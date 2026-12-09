@@ -1,10 +1,11 @@
 # sounds-of-arcade
 
-A synthesiser, a player and a noisemaker for arcade games, and a composer app that writes their songs. A pnpm monorepo: each module is its own package under `packages/` and builds as a standalone deliverable. Package manager: pnpm (version pinned in `packageManager` of the root `package.json`).
+A synthesiser, a player and a soundmaker for arcade games, and a composer app that writes their songs. A pnpm monorepo: each module is its own package under `packages/` and builds as a standalone deliverable. Package manager: pnpm (version pinned in `packageManager` of the root `package.json`).
 
 Packages:
 
 - `packages/synth`: building blocks of the synthesiser (waveforms, envelopes, seeded noise, 16-bit PCM, WAV). Published to npm later.
+- `packages/soundmaker`: an app for designing sound effects, laid out like a synth. Not built yet: its README holds the goal and the steps towards it.
 
 From the root: `pnpm test` (Node's test runner, `*.test.ts` next to the code), `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm build` (each package's `dist/`, without its tests). Node runs the `.ts` files directly; imports end in `.ts`.
 

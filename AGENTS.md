@@ -2,7 +2,13 @@
 
 A synthesiser, a player and a noisemaker for arcade games, and a composer app that writes their songs. A pnpm monorepo: each module is its own package under `packages/` and builds as a standalone deliverable. Package manager: pnpm (version pinned in `packageManager` of the root `package.json`).
 
-There are no packages yet. Once there are, `pnpm -r test` and `pnpm -r run build` run every package's tests and build.
+Packages:
+
+- `packages/synth`: building blocks of the synthesiser (waveforms, envelopes, seeded noise, 16-bit PCM, WAV). Published to npm later.
+
+From the root: `pnpm test` (Node's test runner, `*.test.ts` next to the code), `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm build` (each package's `dist/`, without its tests). Node runs the `.ts` files directly; imports end in `.ts`.
+
+Library code (everything in a package's `src/` except tests) runs in the browser too: no Node APIs such as `Buffer` or `fs`. The build (`tsconfig.build.json`, no Node types) fails if they are used.
 
 ## Changing main
 

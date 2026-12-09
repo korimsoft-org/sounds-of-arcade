@@ -1,0 +1,20 @@
+{
+  "name": "sounds-of-arcade-synth",
+  "version": "0.0.0",
+  "description": "Building blocks of a chiptune synthesiser: waveforms, envelopes, noise, 16-bit PCM and WAV",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc"
+  }
+}

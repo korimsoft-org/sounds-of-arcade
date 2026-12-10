@@ -7,13 +7,17 @@
     "build": "pnpm -r run build",
     "test": "pnpm -r test",
     "typecheck": "tsc && pnpm -r run typecheck",
-    "lint": "eslint --flag unstable_native_nodejs_ts_config . && prettier --check \"**/*.ts\"",
-    "format": "prettier --write \"**/*.ts\""
+    "lint": "eslint --flag unstable_native_nodejs_ts_config . && prettier --check \"**/*.{ts,tsx}\"",
+    "format": "prettier --write \"**/*.{ts,tsx}\""
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@jest/globals": "^30.5.2",
+    "@swc/core": "^1.16.30",
+    "@swc/jest": "^0.2.39",
     "@types/node": "^26.6.11",
     "eslint": "^10.16.0",
+    "jest": "^30.5.2",
     "prettier": "^3.10.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0"

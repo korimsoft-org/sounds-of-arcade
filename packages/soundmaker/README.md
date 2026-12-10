@@ -1,6 +1,11 @@
 # soundmaker
 
-An app for designing sound effects for arcade games. Nothing is built yet: this file holds the goal and the steps towards it.
+An app for designing sound effects for arcade games. So far an empty page: this file holds the goal and the steps towards it.
+
+## Running it
+
+- `pnpm --filter sounds-of-arcade-soundmaker dev`: the dev server at http://localhost:5173/. It reads the synth's source, so the synth needs no build first.
+- `pnpm build` from the repo root: the synth, then the app into `packages/soundmaker/dist/`, which runs from any folder.
 
 ## Goal
 
@@ -18,9 +23,11 @@ The building blocks of the sound (oscillator, envelope) live in the synth packag
 
 Each step is one pull request. This list is updated as the steps are done.
 
-1. Rename the noisemaker to soundmaker and write down this goal.
+1. Rename the noisemaker to soundmaker and write down this goal. Done.
 2. Oscillator in the synth package. Done.
-3. App shell with the oscillator box and the waveform plot.
+3. App shell with the oscillator box and the waveform plot, in two pull requests:
+   1. Preparation: Jest for the whole repo, the synth read from its source during development, and an empty soundmaker app. Done.
+   2. The oscillator box and the waveform plot.
 4. ADSR envelope in the synth package.
 5. Envelope box and result plot.
 6. Play preview.

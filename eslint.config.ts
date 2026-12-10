@@ -21,7 +21,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['**/*.ts'],
+    files: ['**/*.{ts,tsx}'],
     extends: [tseslint.configs.recommended],
     languageOptions: {
       parser: tseslint.parser,
@@ -31,14 +31,7 @@ export default defineConfig(
     },
     rules: {
       '@typescript-eslint/ban-ts-comment': 'warn',
-      '@typescript-eslint/no-floating-promises': [
-        'error',
-        {
-          allowForKnownSafeCalls: [
-            {from: 'package', package: 'node:test', name: ['describe', 'it']},
-          ],
-        },
-      ],
+      '@typescript-eslint/no-floating-promises': 'error',
     },
   },
 );

@@ -5,12 +5,13 @@ export {
   swell,
 } from './envelopes/envelope.ts';
 export {type Random, seededRandom, signedNoise} from './noise/seeded-random.ts';
+export {type Cycles, constantFrequency} from './oscillators/cycles.ts';
+export {type Oscillator, Wave, oscillator} from './oscillators/oscillator.ts';
 export {clamp} from './pcm/clamp.ts';
 export {normalizeToPeak, toPcm16} from './pcm/pcm.ts';
 export {toWav} from './pcm/wav.ts';
+export type {Signal} from './signals/signal.ts';
 export {sawtoothWave} from './waveforms/sawtooth-wave.ts';
-export {sineSquare} from './waveforms/sine-square.ts';
 export {sineWave} from './waveforms/sine-wave.ts';
-export {softSquare} from './waveforms/soft-square.ts';
 export {squareWave} from './waveforms/square-wave.ts';
 export {triangleWave} from './waveforms/triangle-wave.ts';

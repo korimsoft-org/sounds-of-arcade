@@ -4,7 +4,7 @@ A synthesiser, a player and a soundmaker for arcade games, and a composer app th
 
 Packages:
 
-- `packages/synth`: building blocks of the synthesiser (waveforms, envelopes, seeded noise, 16-bit PCM, WAV). Published to npm later.
+- `packages/synth`: building blocks of the synthesiser (waveforms, oscillators, envelopes, seeded noise, 16-bit PCM, WAV). Published to npm later.
 - `packages/soundmaker`: an app for designing sound effects, laid out like a synth. Not built yet: its README holds the goal and the steps towards it.
 
 From the root: `pnpm test` (Node's test runner, `*.test.ts` next to the code), `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm build` (each package's `dist/`, without its tests). Node runs the `.ts` files directly; imports end in `.ts`.

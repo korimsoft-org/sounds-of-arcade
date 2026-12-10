@@ -19,7 +19,7 @@ The building blocks of the sound (oscillator, envelope) live in the synth packag
 Each step is one pull request. This list is updated as the steps are done.
 
 1. Rename the noisemaker to soundmaker and write down this goal.
-2. Oscillator in the synth package.
+2. Oscillator in the synth package. Done.
 3. App shell with the oscillator box and the waveform plot.
 4. ADSR envelope in the synth package.
 5. Envelope box and result plot.
@@ -31,6 +31,7 @@ Each step is one pull request. This list is updated as the steps are done.
 - Several oscillators mixed into one sound.
 - Noise.
 - Pitch slide and vibrato.
+- Drive: a modifier that amplifies and clips a signal. Drive 1 leaves a sine as it is, a large drive turns it into a square.
 - Low-pass filter.
 - Loading a saved config.
 - Knobs instead of sliders.

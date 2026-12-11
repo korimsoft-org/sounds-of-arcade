@@ -3,3 +3,10 @@ packages:
 allowBuilds:
   '@parcel/watcher': false
   '@swc/core': false
+
+minimumReleaseAgeExclude:
+  - jsdom@31.1.0
+  - lru-cache@11.6.0
+overrides:
+  glob: ^15.0.3
+  jest-environment-jsdom>jsdom: ^31.1.0

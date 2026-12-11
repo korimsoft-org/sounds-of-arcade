@@ -15,9 +15,9 @@ A desktop app laid out like a hardware synth. The signal flows from top to botto
 2. **Waveform plot**: shows what the oscillator box produces.
 3. **Envelope box**: attack, decay, sustain and release (ADSR), and the note length.
 4. **Result plot**: the oscillator signal shaped by the envelope. These are exactly the samples that are played and exported.
-5. **Play** for a live preview, and **export** to a versioned JSON config, which games and the player can render, and to a 16-bit PCM WAV.
+5. **Play** for a live preview, **save** the design as a versioned JSON config to open again later, and **export** to a 16-bit PCM WAV, which games play.
 
-The building blocks of the sound (oscillator, envelope) live in the synth package (`packages/synth`), so the player can render the same configs in a game.
+The building blocks of the sound (oscillator, envelope) live in the synth package (`packages/synth`), which also writes the WAV.
 
 ## Steps
 

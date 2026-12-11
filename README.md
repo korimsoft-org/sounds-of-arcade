@@ -1,5 +1,5 @@
 # sounds-of-arcade
-A synthetiser, a player, and a soundmaker for your arcade games
+A synthesiser, a soundmaker, a player and a composer for your arcade games. Where it is heading: [PLAN.md](PLAN.md).
 
 ## Contributing
 

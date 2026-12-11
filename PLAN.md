@@ -1,0 +1,70 @@
+# Plan
+
+Where sounds-of-arcade is heading, and the steps that get it there. Each package keeps its own detailed steps in its README; this file holds the big picture. It is updated as decisions are made and steps are done.
+
+## Goal
+
+Sound and music for arcade games, made in three stages:
+
+1. **Sounds.** The synth, through the soundmaker app, makes two things: a bank of sound effects for games (a jump, a coin, an explosion), and a standard instrument set for the composer: drums, one bass, two synths and a few effects.
+2. **Songs.** The composer app writes songs with that instrument set. A harmonic helper hints at what comes next: the notes that fit the current chord, and the chords that usually follow it.
+3. **Games.** The finished song is exported to files a game plays.
+
+The sound to aim for is that of the SNES and early DOS PCs: instruments built from short samples, with echo or reverb. FM synthesis, the sound of the AdLib card, may come later.
+
+## Formats
+
+Standard formats wherever one exists, so that other tools can open what the project makes.
+
+| What | Format | Made by | Used by |
+|---|---|---|---|
+| Sound effect | 16-bit PCM mono WAV, one file per effect | synth, through the soundmaker | games, directly |
+| Instrument set | SoundFont 2 (`.sf2`) | synth, through the soundmaker | composer (live preview), player |
+| Song | Standard MIDI file (`.mid`) | composer | player |
+
+### Instruments in the SoundFont
+
+- **Pitched instruments** (bass, synths) have one sample per octave. The player shifts the pitch of a sample by playing it faster or slower; within half an octave of its root key this sounds right, further away it turns harsh (up) or dull (down). The soundmaker renders all the octaves from one design.
+- Each pitched sample loops a whole number of wave cycles, so a held note does not click. The sample's pitch correction makes up for the rounding: a cycle of 100 samples at 44.1 kHz is 441 Hz, played as A4 with a correction of −4 cents.
+- The volume envelope of a pitched instrument lives in the SoundFont, not in the sample, so notes of any length sustain and fade correctly.
+- **Drums and effects** are one-shot samples, one per key, played at their own pitch. Their envelope is part of the sample.
+- Presets use the General MIDI numbers, so a song sounds roughly right in other programs too: drums on channel 10 (36 kick, 38 snare, 42 closed hi-hat), the bass as program 39 (Synth Bass 1), the synths as programs 81 and 82 (Square Lead, Saw Lead).
+
+### What a song file holds
+
+Everything is a standard MIDI event, so the `.mid` stays a plain MIDI file:
+
+- the notes, tempo and instrument changes;
+- the key, as a key signature event (A minor);
+- the chords, as marker events at each change (`Am` at bar 1, `F` at bar 2), which the harmonic helper reads;
+- the loop, as the markers `loopStart` and `loopEnd`, since games loop their music and MIDI has no standard loop.
+
+### Playing
+
+[SpessaSynth](https://github.com/spessasus/spessasynth_lib) plays `.mid` with `.sf2` in the browser: in the composer's preview and in games. It is written in TypeScript, has no dependencies and is licensed Apache-2.0 (to check in its license file before it is added).
+
+## Packages
+
+- `packages/synth`: the building blocks of sound, and the writers for WAV and SoundFont files. Runs in the browser.
+- `packages/soundmaker`: the app for designing sound effects and instruments.
+- `packages/player` (to come): plays a song with an instrument set in a game, follows the loop markers, starts, stops and switches songs.
+- `packages/composer` (to come): the app for writing songs, with the harmonic helper.
+
+## Steps
+
+Each step is one or more pull requests.
+
+1. **Sound effects.** The soundmaker designs a sound effect and exports it as a WAV. Its steps are in [the soundmaker's README](packages/soundmaker/README.md).
+2. **Looping tones.** The synth renders a tone at a given root key that loops a whole number of cycles, and works out its pitch correction.
+3. **SoundFont writer.** `toSf2` in the synth, next to `toWav`: writes samples, instruments (key ranges, envelopes, loops) and presets (bank and program numbers).
+4. **Instruments in the soundmaker.** Design a pitched instrument and export it with one sample per octave, design a drum kit with one sound per key, and export the standard set as one `.sf2`.
+5. **Player.** A new package that plays a `.mid` with a `.sf2` through SpessaSynth, looping between the loop markers.
+6. **Composer.** A new app: a piano-roll editor over the player, using the standard set, saving `.mid` with the key and chord markers.
+7. **Harmonic helper.** In the composer: the chord tones and the scale highlighted while placing notes, and the usual next chords suggested.
+8. **Export for games.** The song and its instrument set as files a game loads with the player.
+
+## Open questions
+
+- Do games play music live (`.mid` + `.sf2` through the player), or as audio rendered by the composer (OGG or WAV)? Live keeps files small and lets a game change the music while it runs; rendered audio needs no player library. The composer could offer both.
+- Echo in the style of the SNES: SoundFont files only say how much reverb a note gets, and the player brings its own reverb. A real echo would be an effect after the player.
+- FM instruments in the style of the AdLib: not possible in a SoundFont; they would need an FM oscillator in the synth and their own instrument type.

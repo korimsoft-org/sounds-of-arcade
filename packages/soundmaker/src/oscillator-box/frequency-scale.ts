@@ -1,3 +1,11 @@
+import {
+  type Interval,
+  inverseLinearInterpolation,
+  inverseLogarithmicInterpolation,
+  linearInterpolation,
+  logarithmicInterpolation,
+} from 'sounds-of-arcade-shared';
+
 export const FrequencyScale = {
   Linear: 'linear',
   Logarithmic: 'logarithmic',
@@ -6,28 +14,28 @@ export const FrequencyScale = {
 export type FrequencyScale =
   (typeof FrequencyScale)[keyof typeof FrequencyScale];
 
-export type FrequencyRange = {
-  lower: number;
-  upper: number;
+export type FrequencyRange = Interval & {
   scale: FrequencyScale;
 };
 
-export function frequencyAt(position: number, range: FrequencyRange): number {
+export function frequencyAtSliderPosition(
+  position: number,
+  range: FrequencyRange,
+): number {
   if (range.scale === FrequencyScale.Logarithmic) {
-    return range.lower * (range.upper / range.lower) ** position;
+    return logarithmicInterpolation(range, position);
   }
 
-  return range.lower + position * (range.upper - range.lower);
+  return linearInterpolation(range, position);
 }
 
-export function positionOf(hertz: number, range: FrequencyRange): number {
-  if (range.lower === range.upper) {
-    return 0;
-  }
-
+export function sliderPositionOfFrequency(
+  hertz: number,
+  range: FrequencyRange,
+): number {
   if (range.scale === FrequencyScale.Logarithmic) {
-    return Math.log(hertz / range.lower) / Math.log(range.upper / range.lower);
+    return inverseLogarithmicInterpolation(range, hertz);
   }
 
-  return (hertz - range.lower) / (range.upper - range.lower);
+  return inverseLinearInterpolation(range, hertz);
 }

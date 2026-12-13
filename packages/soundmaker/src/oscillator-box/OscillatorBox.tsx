@@ -4,7 +4,11 @@ import Panel from '../panel/Panel.tsx';
 import './OscillatorBox.css';
 import NumberField from '../number-field/NumberField.tsx';
 import Slider from '../slider/Slider.tsx';
-import {FrequencyScale, frequencyAt, positionOf} from './frequency-scale.ts';
+import {
+  FrequencyScale,
+  frequencyAtSliderPosition,
+  sliderPositionOfFrequency,
+} from './frequency-scale.ts';
 import {type OscillatorBoxState, useOscillatorBox} from './useOscillatorBox.ts';
 
 const waveNames: Record<Wave, string> = {
@@ -45,12 +49,14 @@ function OscillatorBox() {
         <legend>Frequency</legend>
         <Slider
           label="Frequency"
-          value={positionOf(settings.frequency, settings.range)}
+          value={sliderPositionOfFrequency(settings.frequency, settings.range)}
           min={0}
           max={1}
           step={0.001}
           onChange={(position: number) =>
-            actions.setFrequency(frequencyAt(position, settings.range))
+            actions.setFrequency(
+              frequencyAtSliderPosition(position, settings.range),
+            )
           }
         />
         <NumberField

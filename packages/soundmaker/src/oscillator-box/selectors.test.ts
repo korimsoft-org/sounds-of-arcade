@@ -20,8 +20,8 @@ describe('selectOscillator', () => {
   });
 
   it('gives the same oscillator while the settings stay the same', () => {
-    const first: Oscillator = selectOscillator(state);
+    const firstOscillator: Oscillator = selectOscillator(state);
 
-    expect(selectOscillator({...state})).toBe(first);
+    expect(selectOscillator({...state})).toBe(firstOscillator);
   });
 });

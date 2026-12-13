@@ -7,24 +7,24 @@ type NumberFieldProps = {
   onCommit: (value: number) => void;
 };
 
-function shown(value: number): string {
+function displayedValue(value: number): string {
   return String(Math.round(value * 100) / 100);
 }
 
 function NumberField(props: NumberFieldProps) {
   const id: string = useId();
-  const [draft, setDraft] = useState<string | null>(null);
+  const [draftText, setDraftText] = useState<string | null>(null);
 
   function commit(): void {
-    if (draft === null) {
+    if (draftText === null) {
       return;
     }
 
-    const typed: number = Number.parseFloat(draft);
-    setDraft(null);
+    const typedValue: number = Number.parseFloat(draftText);
+    setDraftText(null);
 
-    if (Number.isFinite(typed)) {
-      props.onCommit(typed);
+    if (Number.isFinite(typedValue)) {
+      props.onCommit(typedValue);
     }
   }
 
@@ -34,9 +34,9 @@ function NumberField(props: NumberFieldProps) {
       <input
         id={id}
         type="number"
-        value={draft ?? shown(props.value)}
+        value={draftText ?? displayedValue(props.value)}
         onChange={(event: ChangeEvent<HTMLInputElement>) =>
-          setDraft(event.target.value)
+          setDraftText(event.target.value)
         }
         onBlur={commit}
         onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {

@@ -6,6 +6,9 @@ const config: Config = {
     customExportConditions: ['development', 'browser'],
   },
   roots: ['<rootDir>/src'],
+  moduleNameMapper: {
+    '\\.css$': '<rootDir>/style-stub.ts',
+  },
   transform: {
     '^.+\\.ts$': '@swc/jest',
     '^.+\\.tsx$': [

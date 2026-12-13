@@ -1,11 +1,13 @@
+import Panel from '../panel/Panel.tsx';
+import './Scope.css';
+
 function Scope() {
   return (
-    <section className="box" aria-label="Scope">
-      <h2>Scope</h2>
+    <Panel title="Scope">
       <div className="scope-screen">
         <p>No signal yet</p>
       </div>
-    </section>
+    </Panel>
   );
 }
 

@@ -1,3 +1,4 @@
+import './App.css';
 import OscillatorBox from './oscillator-box/OscillatorBox.tsx';
 import {
   type OscillatorBoxState,
@@ -9,8 +10,8 @@ function App() {
   const oscillatorBox: OscillatorBoxState = useOscillatorBox();
 
   return (
-    <main>
-      <h1>soundmaker</h1>
+    <main className="app">
+      <h1 className="app-title">soundmaker</h1>
       <OscillatorBox
         settings={oscillatorBox.settings}
         actions={oscillatorBox.actions}

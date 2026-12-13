@@ -1,0 +1,38 @@
+:root {
+  color-scheme: dark;
+  font-family: var(--font);
+  color: var(--text);
+  background: linear-gradient(
+      to bottom,
+      var(--night) 0%,
+      var(--dusk) 55%,
+      var(--horizon) 100%
+    )
+    fixed;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+/* The perspective grid of the synthwave horizon, drawn behind the panels. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 55vh -50vw 0;
+  z-index: -1;
+  background:
+    repeating-linear-gradient(
+      to right,
+      var(--grid-magenta) 0 1px,
+      transparent 1px 60px
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      var(--grid-magenta) 0 1px,
+      transparent 1px 40px
+    );
+  transform: perspective(300px) rotateX(60deg);
+  transform-origin: top;
+}

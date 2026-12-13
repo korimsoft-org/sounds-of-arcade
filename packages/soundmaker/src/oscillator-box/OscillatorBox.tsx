@@ -1,5 +1,7 @@
 import type {ChangeEvent} from 'react';
 import {Wave} from 'sounds-of-arcade-synth';
+import Panel from '../panel/Panel.tsx';
+import './OscillatorBox.css';
 import NumberField from './NumberField.tsx';
 import Slider from './Slider.tsx';
 import {FrequencyScale, frequencyAt, positionOf} from './frequency-scale.ts';
@@ -28,9 +30,7 @@ function OscillatorBox(props: OscillatorBoxProps) {
   const {settings, actions}: OscillatorBoxProps = props;
 
   return (
-    <section className="box" aria-label="Oscillator">
-      <h2>Oscillator</h2>
-
+    <Panel title="Oscillator" className="oscillator-box">
       <fieldset className="waves">
         <legend>Wave</legend>
         {waves.map((wave: Wave) => (
@@ -122,7 +122,7 @@ function OscillatorBox(props: OscillatorBoxProps) {
           onChange={actions.setDuty}
         />
       )}
-    </section>
+    </Panel>
   );
 }
 

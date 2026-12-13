@@ -1,0 +1,20 @@
+:root {
+  --night: #0d0221;
+  --dusk: #1a0b3b;
+  --horizon: #3b0f4f;
+  --panel: color-mix(in srgb, #1a0933 85%, transparent);
+  --magenta: #ff2a6d;
+  --pink: #ff6ec7;
+  --cyan: #05d9e8;
+  --violet: #b967ff;
+  --sun: #ffb86c;
+  --text: #f3e9ff;
+
+  --font: 'Trebuchet MS', system-ui, sans-serif;
+
+  --glow-magenta: color-mix(in srgb, var(--magenta) 60%, transparent);
+  --glow-cyan: color-mix(in srgb, var(--cyan) 50%, transparent);
+  --line-cyan: color-mix(in srgb, var(--cyan) 50%, transparent);
+  --grid-magenta: color-mix(in srgb, var(--magenta) 35%, transparent);
+  --grid-cyan: color-mix(in srgb, var(--cyan) 15%, transparent);
+}

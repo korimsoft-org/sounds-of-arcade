@@ -1,0 +1,45 @@
+.oscillator-box fieldset {
+  border: 1px solid var(--line-cyan);
+  border-radius: 6px;
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  box-shadow: inset 0 0 10px color-mix(in srgb, var(--cyan) 12%, transparent);
+}
+
+.oscillator-box legend {
+  padding: 0 0.35rem;
+  color: var(--pink);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  text-shadow: 0 0 6px var(--magenta);
+}
+
+.oscillator-box input[type='radio'],
+.oscillator-box input[type='checkbox'] {
+  accent-color: var(--magenta);
+}
+
+.waves {
+  display: flex;
+  gap: 1rem;
+}
+
+.waves label {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.bounds {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.5rem;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}

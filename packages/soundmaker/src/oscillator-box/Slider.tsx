@@ -1,4 +1,5 @@
 import {type ChangeEvent, useId} from 'react';
+import './Slider.css';
 
 type SliderProps = {
   label: string;
@@ -14,7 +15,7 @@ function Slider(props: SliderProps) {
   const id: string = useId();
 
   return (
-    <div className="control slider">
+    <div className="slider">
       <label htmlFor={id}>{props.label}</label>
       <input
         id={id}

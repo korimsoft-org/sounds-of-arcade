@@ -1,0 +1,46 @@
+.slider {
+  display: grid;
+  grid-template-columns: 8rem 1fr 6rem;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.35rem 0;
+}
+
+.slider input {
+  appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--violet), var(--magenta));
+  box-shadow: 0 0 6px var(--glow-magenta);
+}
+
+.slider input::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow:
+    0 0 6px var(--cyan),
+    0 0 14px var(--cyan);
+  cursor: pointer;
+}
+
+.slider input::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: none;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow:
+    0 0 6px var(--cyan),
+    0 0 14px var(--cyan);
+  cursor: pointer;
+}
+
+.slider output {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--cyan);
+  text-shadow: 0 0 6px var(--cyan);
+}

@@ -1,4 +1,5 @@
 import {type ChangeEvent, type KeyboardEvent, useId, useState} from 'react';
+import './NumberField.css';
 
 type NumberFieldProps = {
   label: string;
@@ -29,7 +30,7 @@ function NumberField(props: NumberFieldProps) {
   }
 
   return (
-    <div className="control number-field">
+    <div className="number-field">
       <label htmlFor={id}>{props.label}</label>
       <input
         id={id}

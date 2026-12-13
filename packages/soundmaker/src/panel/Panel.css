@@ -1,0 +1,24 @@
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--magenta);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  box-shadow:
+    0 0 12px var(--glow-magenta),
+    inset 0 0 18px color-mix(in srgb, var(--magenta) 15%, transparent);
+}
+
+.panel + .panel {
+  margin-top: 1.5rem;
+}
+
+.panel-title {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--cyan);
+  text-shadow:
+    0 0 4px var(--cyan),
+    0 0 12px var(--cyan);
+}

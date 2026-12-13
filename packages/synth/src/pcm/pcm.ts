@@ -1,4 +1,4 @@
-import {clamp} from './clamp.ts';
+import {clamp} from '../math/clamp.ts';
 
 const FULL_SCALE = 32767;
 

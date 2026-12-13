@@ -1,4 +1,4 @@
-import {clamp} from '../math/clamp.ts';
+import {clamp} from 'sounds-of-arcade-shared';
 
 const FULL_SCALE = 32767;
 

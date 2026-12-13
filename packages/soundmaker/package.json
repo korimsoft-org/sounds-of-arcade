@@ -15,6 +15,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-redux": "^9.3.1",
+    "sounds-of-arcade-shared": "workspace:*",
     "sounds-of-arcade-synth": "workspace:*"
   },
   "devDependencies": {

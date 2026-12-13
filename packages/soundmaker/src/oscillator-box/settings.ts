@@ -1,9 +1,5 @@
-import {
-  type Oscillator,
-  Wave,
-  clamp,
-  constantFrequency,
-} from 'sounds-of-arcade-synth';
+import {clamp} from 'sounds-of-arcade-shared';
+import {type Oscillator, Wave, constantFrequency} from 'sounds-of-arcade-synth';
 import {type FrequencyRange, FrequencyScale} from './frequency-scale.ts';
 
 export type OscillatorSettings = {

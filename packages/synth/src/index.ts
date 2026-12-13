@@ -4,7 +4,6 @@ export {
   powerDecay,
   swell,
 } from './envelopes/envelope.ts';
-export {clamp} from './math/clamp.ts';
 export {type Random, seededRandom, signedNoise} from './noise/seeded-random.ts';
 export {type Cycles, constantFrequency} from './oscillators/cycles.ts';
 export {type Oscillator, Wave, oscillator} from './oscillators/oscillator.ts';

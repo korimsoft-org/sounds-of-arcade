@@ -1,33 +1,33 @@
 .scope-screen {
   display: grid;
   place-items: center;
-  height: 12rem;
-  border: 1px solid var(--line-cyan);
-  border-radius: 6px;
+  height: var(--scope-height);
+  border: var(--border) solid var(--line-cyan);
+  border-radius: var(--radius-m);
   background:
-    linear-gradient(var(--line-cyan), var(--line-cyan)) center / 100% 1px
-      no-repeat,
+    linear-gradient(var(--line-cyan), var(--line-cyan)) center / 100%
+      var(--border) no-repeat,
     repeating-linear-gradient(
       to right,
-      var(--grid-cyan) 0 1px,
-      transparent 1px 10%
+      var(--grid-cyan) 0 var(--border),
+      transparent var(--border) 10%
     ),
     repeating-linear-gradient(
       to bottom,
-      var(--grid-cyan) 0 1px,
-      transparent 1px 12.5%
+      var(--grid-cyan) 0 var(--border),
+      transparent var(--border) 12.5%
     ),
     var(--night);
-  box-shadow: inset 0 0 24px color-mix(in srgb, var(--cyan) 20%, transparent);
+  box-shadow: inset 0 0 var(--glow-l) var(--haze-cyan);
 }
 
 .scope-screen p {
   margin: 0;
-  padding: 0.2rem 0.6rem;
+  padding: var(--space-2xs) var(--space-s);
   background: var(--night);
   color: var(--pink);
-  font-size: 0.85rem;
+  font-size: var(--font-size-s);
   text-transform: uppercase;
   letter-spacing: 0.2em;
-  text-shadow: 0 0 6px var(--magenta);
+  text-shadow: 0 0 var(--glow-s) var(--magenta);
 }

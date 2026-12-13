@@ -25,14 +25,14 @@ body::before {
   background:
     repeating-linear-gradient(
       to right,
-      var(--grid-magenta) 0 1px,
-      transparent 1px 60px
+      var(--grid-magenta) 0 var(--border),
+      transparent var(--border) var(--horizon-column)
     ),
     repeating-linear-gradient(
       to bottom,
-      var(--grid-magenta) 0 1px,
-      transparent 1px 40px
+      var(--grid-magenta) 0 var(--border),
+      transparent var(--border) var(--horizon-row)
     );
-  transform: perspective(300px) rotateX(60deg);
+  transform: perspective(var(--horizon-depth)) rotateX(60deg);
   transform-origin: top;
 }

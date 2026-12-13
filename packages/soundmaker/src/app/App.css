@@ -1,12 +1,12 @@
 .app {
-  max-width: 44rem;
+  max-width: var(--app-width);
   margin: 0 auto;
-  padding: 2rem 1.5rem;
+  padding: var(--space-2xl) var(--space-xl);
 }
 
 .app-title {
-  margin: 0 0 1.5rem;
-  font-size: 2.4rem;
+  margin: 0 0 var(--space-xl);
+  font-size: var(--font-size-title);
   font-style: italic;
   text-transform: uppercase;
   letter-spacing: 0.12em;
@@ -18,5 +18,5 @@
   );
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 8px var(--glow-magenta));
+  filter: drop-shadow(0 0 var(--glow-s) var(--glow-magenta));
 }

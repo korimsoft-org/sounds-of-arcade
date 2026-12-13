@@ -11,7 +11,6 @@ function shown(value: number): string {
   return String(Math.round(value * 100) / 100);
 }
 
-// A value is committed only on Enter or leaving the field, so that typing 300 does not first commit 3 and pull it to a bound.
 function NumberField(props: NumberFieldProps) {
   const id: string = useId();
   const [draft, setDraft] = useState<string | null>(null);

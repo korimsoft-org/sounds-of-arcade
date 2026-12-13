@@ -3,24 +3,24 @@
   grid-template-columns: auto auto;
   justify-content: start;
   align-items: center;
-  gap: 0.5rem;
-  margin: 0.35rem 0;
+  gap: var(--space-s);
+  margin: var(--space-xs) 0;
 }
 
 .number-field input {
-  width: 6rem;
+  width: var(--field-width);
   background: var(--night);
   color: var(--cyan);
-  border: 1px solid var(--cyan);
-  border-radius: 4px;
-  padding: 0.2rem 0.4rem;
+  border: var(--border) solid var(--cyan);
+  border-radius: var(--radius-s);
+  padding: var(--space-2xs) var(--space-xs);
   font-variant-numeric: tabular-nums;
-  box-shadow: 0 0 6px var(--glow-cyan);
+  box-shadow: 0 0 var(--glow-s) var(--glow-cyan);
 }
 
 .number-field input:focus {
   outline: none;
   border-color: var(--pink);
   color: var(--pink);
-  box-shadow: 0 0 10px var(--magenta);
+  box-shadow: 0 0 var(--glow-m) var(--magenta);
 }

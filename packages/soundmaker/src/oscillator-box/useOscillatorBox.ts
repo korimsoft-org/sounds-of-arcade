@@ -1,14 +1,20 @@
-import {type Dispatch, type SetStateAction, useMemo, useState} from 'react';
-import type {Oscillator, Wave} from 'sounds-of-arcade-synth';
+import {useMemo} from 'react';
+import type {Wave} from 'sounds-of-arcade-synth';
+import {useAppDispatch, useAppSelector} from '../store/hooks.ts';
+import type {AppDispatch} from '../store/store.ts';
 import type {FrequencyScale} from './frequency-scale.ts';
 import {
-  type OscillatorSettings,
-  initialSettings,
-  toOscillator,
-  withFrequency,
-  withLowerBound,
-  withUpperBound,
-} from './settings.ts';
+  amplitudeSet,
+  dutySet,
+  frequencySet,
+  lowerBoundSet,
+  phaseSet,
+  scaleSet,
+  upperBoundSet,
+  wavePicked,
+} from './oscillatorSlice.ts';
+import {selectOscillatorSettings} from './selectors.ts';
+import type {OscillatorSettings} from './settings.ts';
 
 export type OscillatorBoxActions = {
   pickWave: (wave: Wave) => void;
@@ -23,58 +29,42 @@ export type OscillatorBoxActions = {
 
 export type OscillatorBoxState = {
   settings: OscillatorSettings;
-  oscillator: Oscillator;
   actions: OscillatorBoxActions;
 };
 
-type SetSettings = Dispatch<SetStateAction<OscillatorSettings>>;
-
-type HertzChange = (
-  settings: OscillatorSettings,
-  hertz: number,
-) => OscillatorSettings;
-
-function fieldSetter<Key extends keyof OscillatorSettings>(
-  setSettings: SetSettings,
-  key: Key,
-): (value: OscillatorSettings[Key]) => void {
-  return (value: OscillatorSettings[Key]): void =>
-    setSettings((current: OscillatorSettings) => ({...current, [key]: value}));
-}
-
-function hertzSetter(
-  setSettings: SetSettings,
-  change: HertzChange,
-): (hertz: number) => void {
-  return (hertz: number): void =>
-    setSettings((current: OscillatorSettings) => change(current, hertz));
-}
-
 export function useOscillatorBox(): OscillatorBoxState {
-  const [settings, setSettings] = useState<OscillatorSettings>(initialSettings);
-
-  const oscillator: Oscillator = useMemo(
-    (): Oscillator => toOscillator(settings),
-    [settings],
-  );
+  const settings: OscillatorSettings = useAppSelector(selectOscillatorSettings);
+  const dispatch: AppDispatch = useAppDispatch();
 
   const actions: OscillatorBoxActions = useMemo(
     (): OscillatorBoxActions => ({
-      pickWave: fieldSetter(setSettings, 'wave'),
-      setFrequency: hertzSetter(setSettings, withFrequency),
-      setScale: (scale: FrequencyScale): void =>
-        setSettings((current: OscillatorSettings) => ({
-          ...current,
-          range: {...current.range, scale},
-        })),
-      setLowerBound: hertzSetter(setSettings, withLowerBound),
-      setUpperBound: hertzSetter(setSettings, withUpperBound),
-      setAmplitude: fieldSetter(setSettings, 'amplitude'),
-      setPhase: fieldSetter(setSettings, 'phase'),
-      setDuty: fieldSetter(setSettings, 'duty'),
+      pickWave: (wave: Wave): void => {
+        dispatch(wavePicked(wave));
+      },
+      setFrequency: (hertz: number): void => {
+        dispatch(frequencySet(hertz));
+      },
+      setScale: (scale: FrequencyScale): void => {
+        dispatch(scaleSet(scale));
+      },
+      setLowerBound: (hertz: number): void => {
+        dispatch(lowerBoundSet(hertz));
+      },
+      setUpperBound: (hertz: number): void => {
+        dispatch(upperBoundSet(hertz));
+      },
+      setAmplitude: (amplitude: number): void => {
+        dispatch(amplitudeSet(amplitude));
+      },
+      setPhase: (phase: number): void => {
+        dispatch(phaseSet(phase));
+      },
+      setDuty: (duty: number): void => {
+        dispatch(dutySet(duty));
+      },
     }),
-    [],
+    [dispatch],
   );
 
-  return {settings, oscillator, actions};
+  return {settings, actions};
 }

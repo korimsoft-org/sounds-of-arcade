@@ -5,13 +5,7 @@ import './OscillatorBox.css';
 import NumberField from '../number-field/NumberField.tsx';
 import Slider from '../slider/Slider.tsx';
 import {FrequencyScale, frequencyAt, positionOf} from './frequency-scale.ts';
-import type {OscillatorSettings} from './settings.ts';
-import type {OscillatorBoxActions} from './useOscillatorBox.ts';
-
-type OscillatorBoxProps = {
-  settings: OscillatorSettings;
-  actions: OscillatorBoxActions;
-};
+import {type OscillatorBoxState, useOscillatorBox} from './useOscillatorBox.ts';
 
 const waveNames: Record<Wave, string> = {
   [Wave.Sine]: 'Sine',
@@ -26,8 +20,8 @@ function twoDecimals(value: number): string {
   return value.toFixed(2);
 }
 
-function OscillatorBox(props: OscillatorBoxProps) {
-  const {settings, actions}: OscillatorBoxProps = props;
+function OscillatorBox() {
+  const {settings, actions}: OscillatorBoxState = useOscillatorBox();
 
   return (
     <Panel title="Oscillator" className="oscillator-box">

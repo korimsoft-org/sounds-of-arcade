@@ -1,10 +1,20 @@
 import {describe, expect, it} from '@jest/globals';
 import {render, screen} from '@testing-library/react';
+import {Provider} from 'react-redux';
+import {createAppStore} from '../store/store.ts';
 import App from './App.tsx';
+
+function renderApp(): void {
+  render(
+    <Provider store={createAppStore()}>
+      <App />
+    </Provider>,
+  );
+}
 
 describe('App', () => {
   it('shows the title soundmaker as its heading', () => {
-    render(<App />);
+    renderApp();
 
     expect(screen.getByRole('heading', {level: 1}).textContent).toBe(
       'soundmaker',
@@ -12,13 +22,13 @@ describe('App', () => {
   });
 
   it('shows the oscillator box', () => {
-    render(<App />);
+    renderApp();
 
     expect(screen.getByRole('region', {name: 'Oscillator'})).toBeTruthy();
   });
 
   it('shows the scope below the oscillator box', () => {
-    render(<App />);
+    renderApp();
 
     expect(
       screen

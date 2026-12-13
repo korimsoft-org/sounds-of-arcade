@@ -1,23 +1,34 @@
 import {describe, expect, it} from '@jest/globals';
 import {type RenderHookResult, act, renderHook} from '@testing-library/react';
-import {Wave, oscillator} from 'sounds-of-arcade-synth';
+import type {ReactNode} from 'react';
+import {Provider} from 'react-redux';
+import {Wave} from 'sounds-of-arcade-synth';
+import {type AppStore, createAppStore} from '../store/store.ts';
 import {FrequencyScale} from './frequency-scale.ts';
 import {initialSettings} from './settings.ts';
 import {type OscillatorBoxState, useOscillatorBox} from './useOscillatorBox.ts';
 
-function renderBox(): RenderHookResult<OscillatorBoxState, unknown> {
-  return renderHook(useOscillatorBox);
+type BoxHook = RenderHookResult<OscillatorBoxState, unknown>;
+
+function renderBox(): BoxHook {
+  const store: AppStore = createAppStore();
+
+  return renderHook(useOscillatorBox, {
+    wrapper: ({children}: {children: ReactNode}) => (
+      <Provider store={store}>{children}</Provider>
+    ),
+  });
 }
 
 describe('useOscillatorBox', () => {
-  it('opens with the initial settings', () => {
-    const {result}: RenderHookResult<OscillatorBoxState, unknown> = renderBox();
+  it('reads the settings from the store', () => {
+    const {result}: BoxHook = renderBox();
 
     expect(result.current.settings).toStrictEqual(initialSettings);
   });
 
   it('picks the wave', () => {
-    const {result}: RenderHookResult<OscillatorBoxState, unknown> = renderBox();
+    const {result}: BoxHook = renderBox();
 
     act(() => result.current.actions.pickWave(Wave.Square));
 
@@ -25,7 +36,7 @@ describe('useOscillatorBox', () => {
   });
 
   it('pulls a frequency above the upper bound down to it', () => {
-    const {result}: RenderHookResult<OscillatorBoxState, unknown> = renderBox();
+    const {result}: BoxHook = renderBox();
 
     act(() => result.current.actions.setFrequency(9000));
 
@@ -33,7 +44,7 @@ describe('useOscillatorBox', () => {
   });
 
   it('switches the slider to linear without changing the frequency', () => {
-    const {result}: RenderHookResult<OscillatorBoxState, unknown> = renderBox();
+    const {result}: BoxHook = renderBox();
 
     act(() => result.current.actions.setScale(FrequencyScale.Linear));
 
@@ -44,7 +55,7 @@ describe('useOscillatorBox', () => {
   });
 
   it('pulls the frequency to a narrowed upper bound', () => {
-    const {result}: RenderHookResult<OscillatorBoxState, unknown> = renderBox();
+    const {result}: BoxHook = renderBox();
 
     act(() => result.current.actions.setUpperBound(300));
 
@@ -52,7 +63,7 @@ describe('useOscillatorBox', () => {
   });
 
   it('pulls the frequency to a raised lower bound', () => {
-    const {result}: RenderHookResult<OscillatorBoxState, unknown> = renderBox();
+    const {result}: BoxHook = renderBox();
 
     act(() => result.current.actions.setLowerBound(1000));
 
@@ -60,7 +71,7 @@ describe('useOscillatorBox', () => {
   });
 
   it('sets amplitude, phase and duty', () => {
-    const {result}: RenderHookResult<OscillatorBoxState, unknown> = renderBox();
+    const {result}: BoxHook = renderBox();
 
     act(() => {
       result.current.actions.setAmplitude(0.5);
@@ -73,16 +84,5 @@ describe('useOscillatorBox', () => {
       result.current.settings.phase,
       result.current.settings.duty,
     ]).toStrictEqual([0.5, 0.25, 0.125]);
-  });
-
-  it('holds a synth oscillator that follows the settings', () => {
-    const {result}: RenderHookResult<OscillatorBoxState, unknown> = renderBox();
-
-    act(() => {
-      result.current.actions.setPhase(0.25);
-      result.current.actions.setAmplitude(0.5);
-    });
-
-    expect(oscillator(result.current.oscillator)(0)).toBe(0.5);
   });
 });

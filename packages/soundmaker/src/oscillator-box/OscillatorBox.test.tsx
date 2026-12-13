@@ -1,12 +1,15 @@
 import {describe, expect, it} from '@jest/globals';
 import {fireEvent, render, screen} from '@testing-library/react';
+import {Provider} from 'react-redux';
+import {createAppStore} from '../store/store.ts';
 import OscillatorBox from './OscillatorBox.tsx';
-import {type OscillatorBoxState, useOscillatorBox} from './useOscillatorBox.ts';
 
-function WiredBox() {
-  const box: OscillatorBoxState = useOscillatorBox();
-
-  return <OscillatorBox settings={box.settings} actions={box.actions} />;
+function renderBox(): void {
+  render(
+    <Provider store={createAppStore()}>
+      <OscillatorBox />
+    </Provider>,
+  );
 }
 
 function input(label: string): HTMLInputElement {
@@ -20,7 +23,7 @@ function typeInto(label: string, value: string): void {
 
 describe('OscillatorBox', () => {
   it('opens with a sine at 440 Hz, amplitude 1, phase 0, on a logarithmic slider from 20 Hz to 4000 Hz', () => {
-    render(<WiredBox />);
+    renderBox();
 
     expect({
       sine: input('Sine').checked,
@@ -42,7 +45,7 @@ describe('OscillatorBox', () => {
   });
 
   it('offers the four waves', () => {
-    render(<WiredBox />);
+    renderBox();
 
     expect(
       screen
@@ -52,7 +55,7 @@ describe('OscillatorBox', () => {
   });
 
   it('shows the duty slider, at 0.5, only while the square is picked', () => {
-    render(<WiredBox />);
+    renderBox();
     const hiddenForSine: boolean = screen.queryByLabelText('Duty') === null;
 
     fireEvent.click(input('Square'));
@@ -61,7 +64,7 @@ describe('OscillatorBox', () => {
   });
 
   it('hides the duty slider again when another wave is picked', () => {
-    render(<WiredBox />);
+    renderBox();
 
     fireEvent.click(input('Square'));
     fireEvent.click(input('Triangle'));
@@ -70,7 +73,7 @@ describe('OscillatorBox', () => {
   });
 
   it('moves the number field with the slider: the end of the slider is the upper bound', () => {
-    render(<WiredBox />);
+    renderBox();
 
     fireEvent.change(input('Frequency'), {target: {value: '1'}});
 
@@ -78,7 +81,7 @@ describe('OscillatorBox', () => {
   });
 
   it('moves the slider with the number field: 2010 Hz is halfway along a linear slider from 20 Hz to 4000 Hz', () => {
-    render(<WiredBox />);
+    renderBox();
 
     fireEvent.click(screen.getByRole('switch'));
     typeInto('Frequency (Hz)', '2010');
@@ -87,7 +90,7 @@ describe('OscillatorBox', () => {
   });
 
   it('keeps the frequency when the slider switches between linear and logarithmic', () => {
-    render(<WiredBox />);
+    renderBox();
 
     fireEvent.click(screen.getByRole('switch'));
 
@@ -98,7 +101,7 @@ describe('OscillatorBox', () => {
   });
 
   it('pulls 440 Hz to 300 Hz when the upper bound is set to 300 Hz', () => {
-    render(<WiredBox />);
+    renderBox();
 
     typeInto('Upper bound (Hz)', '300');
 
@@ -106,7 +109,7 @@ describe('OscillatorBox', () => {
   });
 
   it('pulls a typed frequency above the upper bound down to it', () => {
-    render(<WiredBox />);
+    renderBox();
 
     typeInto('Frequency (Hz)', '9000');
 
@@ -114,7 +117,7 @@ describe('OscillatorBox', () => {
   });
 
   it('keeps the upper bound at most 20 kHz', () => {
-    render(<WiredBox />);
+    renderBox();
 
     typeInto('Upper bound (Hz)', '50000');
 
@@ -122,7 +125,7 @@ describe('OscillatorBox', () => {
   });
 
   it('keeps the lower bound at least 20 Hz', () => {
-    render(<WiredBox />);
+    renderBox();
 
     typeInto('Lower bound (Hz)', '1');
 
@@ -130,7 +133,7 @@ describe('OscillatorBox', () => {
   });
 
   it('sets amplitude and phase with their sliders and shows their values', () => {
-    render(<WiredBox />);
+    renderBox();
 
     fireEvent.change(input('Amplitude'), {target: {value: '0.5'}});
     fireEvent.change(input('Phase'), {target: {value: '0.25'}});

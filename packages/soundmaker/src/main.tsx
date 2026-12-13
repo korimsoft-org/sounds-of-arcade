@@ -2,7 +2,7 @@ import {StrictMode} from 'react';
 import {type Root, createRoot} from 'react-dom/client';
 import './theme.css';
 import './root.css';
-import App from './App.tsx';
+import App from './app/App.tsx';
 
 const container: HTMLElement | null = document.getElementById('root');
 

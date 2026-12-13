@@ -1,4 +1,4 @@
-import {clamp} from 'sounds-of-arcade-shared';
+import {clamp} from 'korimsoft-korimath';
 import {type Oscillator, Wave, constantFrequency} from 'sounds-of-arcade-synth';
 import {type FrequencyRange, FrequencyScale} from './frequency-scale.ts';
 

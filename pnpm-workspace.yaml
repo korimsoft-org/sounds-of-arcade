@@ -7,6 +7,10 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - jsdom@31.1.0
   - lru-cache@11.6.0
+  # Korimsoft's own libraries: their releases are usable the moment they are published.
+  - korimsoft-korimath
+  - korimsoft-slizz
+  - korimsoft-tyfun
 overrides:
   glob: ^15.0.3
   jest-environment-jsdom>jsdom: ^31.1.0

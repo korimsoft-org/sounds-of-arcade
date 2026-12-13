@@ -220,13 +220,14 @@ importers:
         specifier: ^8.75.0
         version: 8.75.0(eslint@10.16.0(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
 
-  packages/shared: {}
-
   packages/soundmaker:
     dependencies:
       '@reduxjs/toolkit':
         specifier: ^2.16.0
         version: 2.16.0(@types/react@19.3.3)(react-redux@9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1))(react@19.3.1)
+      korimsoft-korimath:
+        specifier: ^0.2.0
+        version: 0.2.0
       korimsoft-slizz:
         specifier: ^1.0.2
         version: 1.0.2(@types/react@19.3.3)(react-redux@9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1))(react@19.3.1)
@@ -239,9 +240,6 @@ importers:
       react-redux:
         specifier: ^9.3.1
         version: 9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1)
-      sounds-of-arcade-shared:
-        specifier: workspace:*
-        version: link:../shared
       sounds-of-arcade-synth:
         specifier: workspace:*
         version: link:../synth
@@ -270,9 +268,9 @@ importers:
 
   packages/synth:
     dependencies:
-      sounds-of-arcade-shared:
-        specifier: workspace:*
-        version: link:../shared
+      korimsoft-korimath:
+        specifier: ^0.2.0
+        version: 0.2.0
 
 packages:
 
@@ -1885,6 +1883,9 @@ packages:
 
   keyv@5.6.0:
     resolution: {integrity: sha512-CYDD3SOtsHtyXeEORYRx2qBtpDJFjRTGXUtmNEMGyzYOKj1TE3tycdlho7kA1Ufx9OYWZzg52QFBGALTirzDSw==}
+
+  korimsoft-korimath@0.2.0:
+    resolution: {integrity: sha512-5+IKlzU2R58pIHPxHJfF8XhRYe78Le9vwYHZR73SQal8bnKI2G/6h18L5/T4aZg4gF7e0RHhEa+5IYOUQg/Gjg==}
 
   korimsoft-slizz@1.0.2:
     resolution: {integrity: sha512-DSzvbFshy16yxda/1FEkI8Z3wBDulPixOPKf54hQUB3frG1ZC5a/V87F0KeSwk8nsQFxBrDZs6v2fiY59LgM4A==}
@@ -4260,6 +4261,8 @@ snapshots:
   keyv@5.6.0:
     dependencies:
       '@keyv/serialize': 1.1.1
+
+  korimsoft-korimath@0.2.0: {}
 
   korimsoft-slizz@1.0.2(@types/react@19.3.3)(react-redux@9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1))(react@19.3.1):
     dependencies:

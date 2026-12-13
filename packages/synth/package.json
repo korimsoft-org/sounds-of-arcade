@@ -19,6 +19,6 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "sounds-of-arcade-shared": "workspace:*"
+    "korimsoft-korimath": "^0.2.0"
   }
 }

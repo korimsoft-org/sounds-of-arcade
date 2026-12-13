@@ -4,7 +4,7 @@ import {
   inverseLogarithmicInterpolation,
   linearInterpolation,
   logarithmicInterpolation,
-} from 'sounds-of-arcade-shared';
+} from 'korimsoft-korimath';
 
 export const FrequencyScale = {
   Linear: 'linear',

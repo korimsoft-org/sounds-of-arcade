@@ -1,4 +1,4 @@
-import {clamp} from 'sounds-of-arcade-shared';
+import {clamp} from 'korimsoft-korimath';
 
 const FULL_SCALE = 32767;
 

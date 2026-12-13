@@ -45,7 +45,8 @@ Everything is a standard MIDI event, so the `.mid` stays a plain MIDI file:
 
 ## Packages
 
-- `packages/shared`: helpers the other packages share, such as clamping a number to a range.
+Math the packages share, such as clamping a number to a range, comes from Korimsoft's library `korimsoft-korimath` on npm.
+
 - `packages/synth`: the building blocks of sound, and the writers for WAV and SoundFont files. Runs in the browser.
 - `packages/soundmaker`: the app for designing sound effects and instruments.
 - `packages/player` (to come): plays a song with an instrument set in a game, follows the loop markers, starts, stops and switches songs.

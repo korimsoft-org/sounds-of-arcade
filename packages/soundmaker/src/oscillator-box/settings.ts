@@ -10,12 +10,16 @@ export type OscillatorSettings = {
   duty: number;
 };
 
-export const audibleLimits = {lower: 20, upper: 20000} as const;
+const audibleLimits = {lower: 20, upper: 20000} as const;
 
 export const initialSettings: OscillatorSettings = {
   wave: Wave.Sine,
   frequency: 440,
-  range: {lower: 20, upper: 4000, scale: FrequencyScale.Logarithmic},
+  range: {
+    lower: audibleLimits.lower,
+    upper: 4000,
+    scale: FrequencyScale.Logarithmic,
+  },
   amplitude: 1,
   phase: 0,
   duty: 0.5,

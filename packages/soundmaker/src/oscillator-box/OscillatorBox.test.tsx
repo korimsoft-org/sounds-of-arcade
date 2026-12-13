@@ -1,13 +1,10 @@
 import {describe, expect, it} from '@jest/globals';
 import {fireEvent, render, screen} from '@testing-library/react';
 import OscillatorBox from './OscillatorBox.tsx';
-import {
-  type OscillatorBox as Box,
-  useOscillatorBox,
-} from './useOscillatorBox.ts';
+import {type OscillatorBoxState, useOscillatorBox} from './useOscillatorBox.ts';
 
 function WiredBox() {
-  const box: Box = useOscillatorBox();
+  const box: OscillatorBoxState = useOscillatorBox();
 
   return <OscillatorBox settings={box.settings} actions={box.actions} />;
 }

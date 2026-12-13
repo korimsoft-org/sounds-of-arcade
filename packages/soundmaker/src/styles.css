@@ -174,14 +174,18 @@ input[type='checkbox'] {
 
 .control {
   display: grid;
-  grid-template-columns: 8rem 1fr 6rem;
   align-items: center;
   gap: 0.5rem;
   margin: 0.35rem 0;
 }
 
-.bounds .control {
+.slider {
+  grid-template-columns: 8rem 1fr 6rem;
+}
+
+.number-field {
   grid-template-columns: auto auto;
+  justify-content: start;
 }
 
 .control input[type='range'] {

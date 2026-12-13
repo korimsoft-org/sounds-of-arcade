@@ -47,7 +47,7 @@ function OscillatorBox(props: OscillatorBoxProps) {
         ))}
       </fieldset>
 
-      <fieldset className="frequency">
+      <fieldset>
         <legend>Frequency</legend>
         <Slider
           label="Frequency"

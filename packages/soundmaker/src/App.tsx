@@ -1,12 +1,12 @@
 import OscillatorBox from './oscillator-box/OscillatorBox.tsx';
 import {
-  type OscillatorBox as Box,
+  type OscillatorBoxState,
   useOscillatorBox,
 } from './oscillator-box/useOscillatorBox.ts';
 import Scope from './scope/Scope.tsx';
 
 function App() {
-  const oscillatorBox: Box = useOscillatorBox();
+  const oscillatorBox: OscillatorBoxState = useOscillatorBox();
 
   return (
     <main>

@@ -13,10 +13,6 @@ export type FrequencyRange = {
 };
 
 export function frequencyAt(position: number, range: FrequencyRange): number {
-  if (range.lower === range.upper) {
-    return range.lower;
-  }
-
   if (range.scale === FrequencyScale.Logarithmic) {
     return range.lower * (range.upper / range.lower) ** position;
   }

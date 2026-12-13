@@ -29,7 +29,7 @@ function NumberField(props: NumberFieldProps) {
   }
 
   return (
-    <div className="control">
+    <div className="control number-field">
       <label htmlFor={id}>{props.label}</label>
       <input
         id={id}

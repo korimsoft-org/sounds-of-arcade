@@ -14,7 +14,7 @@ function Slider(props: SliderProps) {
   const id: string = useId();
 
   return (
-    <div className="control">
+    <div className="control slider">
       <label htmlFor={id}>{props.label}</label>
       <input
         id={id}

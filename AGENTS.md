@@ -10,6 +10,8 @@ Packages:
 
 From the root: `pnpm test` (Jest in every package, `*.test.ts` and `*.test.tsx` next to the code), `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm build` (each package's `dist/`, without its tests). Node runs the `.ts` files directly; imports end in `.ts` or `.tsx`.
 
+Each package has its own `jest.config.ts`, which spreads the settings all packages share from the root `jest.base.ts` and adds its own, such as its test environment.
+
 Tests import `describe`, `it` and `expect` from `@jest/globals`. The shared package's and the synth's tests run in Node's environment, the soundmaker's in jsdom with Testing Library (`@testing-library/react`).
 
 The shared package's and the synth's `package.json` export `src/index.ts` under the `development` condition. The synth's typecheck and tests read the shared package's source through it, and the soundmaker's dev server, typecheck and tests read both, so a change in either shows without building it; `vite build` and published users get `dist/`.

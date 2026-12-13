@@ -1,16 +1,17 @@
 import type {Config} from 'jest';
+import {baseJestConfig} from '../../jest.base.ts';
 
 const config: Config = {
+  ...baseJestConfig,
   testEnvironment: 'jsdom',
   testEnvironmentOptions: {
     customExportConditions: ['development', 'browser'],
   },
-  roots: ['<rootDir>/src'],
   moduleNameMapper: {
     '\\.css$': '<rootDir>/style-stub.ts',
   },
   transform: {
-    '^.+\\.ts$': '@swc/jest',
+    ...baseJestConfig.transform,
     '^.+\\.tsx$': [
       '@swc/jest',
       {

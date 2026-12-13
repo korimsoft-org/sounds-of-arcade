@@ -1,3 +1,3 @@
-export function clamp(value: number): number {
-  return Math.max(-1, Math.min(1, value));
+export function clamp(value: number, lower: number, upper: number): number {
+  return Math.max(lower, Math.min(upper, value));
 }

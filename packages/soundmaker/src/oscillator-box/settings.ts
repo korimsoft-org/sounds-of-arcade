@@ -1,4 +1,9 @@
-import {type Oscillator, Wave, constantFrequency} from 'sounds-of-arcade-synth';
+import {
+  type Oscillator,
+  Wave,
+  clamp,
+  constantFrequency,
+} from 'sounds-of-arcade-synth';
 import {type FrequencyRange, FrequencyScale} from './frequency-scale.ts';
 
 export type OscillatorSettings = {
@@ -25,17 +30,13 @@ export const initialSettings: OscillatorSettings = {
   duty: 0.5,
 };
 
-function within(value: number, lower: number, upper: number): number {
-  return Math.min(upper, Math.max(lower, value));
-}
-
 export function withFrequency(
   settings: OscillatorSettings,
   hertz: number,
 ): OscillatorSettings {
   return {
     ...settings,
-    frequency: within(hertz, settings.range.lower, settings.range.upper),
+    frequency: clamp(hertz, settings.range.lower, settings.range.upper),
   };
 }
 
@@ -50,11 +51,7 @@ export function withLowerBound(
   settings: OscillatorSettings,
   hertz: number,
 ): OscillatorSettings {
-  const lower: number = within(
-    hertz,
-    audibleLimits.lower,
-    settings.range.upper,
-  );
+  const lower: number = clamp(hertz, audibleLimits.lower, settings.range.upper);
 
   return withRange(settings, {...settings.range, lower});
 }
@@ -63,11 +60,7 @@ export function withUpperBound(
   settings: OscillatorSettings,
   hertz: number,
 ): OscillatorSettings {
-  const upper: number = within(
-    hertz,
-    settings.range.lower,
-    audibleLimits.upper,
-  );
+  const upper: number = clamp(hertz, settings.range.lower, audibleLimits.upper);
 
   return withRange(settings, {...settings.range, upper});
 }

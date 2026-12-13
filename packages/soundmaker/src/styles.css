@@ -1,0 +1,248 @@
+:root {
+  --night: #0d0221;
+  --panel: rgb(26 9 51 / 0.85);
+  --magenta: #ff2a6d;
+  --pink: #ff6ec7;
+  --cyan: #05d9e8;
+  --violet: #b967ff;
+  --sun: #ffb86c;
+  --text: #f3e9ff;
+
+  color-scheme: dark;
+  font-family: 'Trebuchet MS', system-ui, sans-serif;
+  color: var(--text);
+  background: linear-gradient(
+      to bottom,
+      var(--night) 0%,
+      #1a0b3b 55%,
+      #3b0f4f 100%
+    )
+    fixed;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+/* The perspective grid of the synthwave horizon, drawn behind the panels. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 55vh -50vw 0;
+  z-index: -1;
+  background:
+    repeating-linear-gradient(
+      to right,
+      rgb(255 42 109 / 0.35) 0 1px,
+      transparent 1px 60px
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      rgb(255 42 109 / 0.35) 0 1px,
+      transparent 1px 40px
+    );
+  transform: perspective(300px) rotateX(60deg);
+  transform-origin: top;
+}
+
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+h1 {
+  margin: 0 0 1.5rem;
+  font-size: 2.4rem;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  background: linear-gradient(
+    to bottom,
+    var(--sun),
+    var(--magenta) 60%,
+    var(--violet)
+  );
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 8px rgb(255 42 109 / 0.7));
+}
+
+.box {
+  background: var(--panel);
+  border: 1px solid var(--magenta);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  box-shadow:
+    0 0 12px rgb(255 42 109 / 0.6),
+    inset 0 0 18px rgb(255 42 109 / 0.15);
+}
+
+.box + .box {
+  margin-top: 1.5rem;
+}
+
+.scope-screen {
+  display: grid;
+  place-items: center;
+  height: 12rem;
+  border: 1px solid rgb(5 217 232 / 0.5);
+  border-radius: 6px;
+  background:
+    linear-gradient(rgb(5 217 232 / 0.45), rgb(5 217 232 / 0.45)) center / 100%
+      1px no-repeat,
+    repeating-linear-gradient(
+      to right,
+      rgb(5 217 232 / 0.15) 0 1px,
+      transparent 1px 10%
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      rgb(5 217 232 / 0.15) 0 1px,
+      transparent 1px 12.5%
+    ),
+    var(--night);
+  box-shadow: inset 0 0 24px rgb(5 217 232 / 0.2);
+}
+
+.scope-screen p {
+  margin: 0;
+  padding: 0.2rem 0.6rem;
+  background: var(--night);
+  color: var(--pink);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  text-shadow: 0 0 6px var(--magenta);
+}
+
+.box h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--cyan);
+  text-shadow:
+    0 0 4px var(--cyan),
+    0 0 12px var(--cyan);
+}
+
+fieldset {
+  border: 1px solid rgb(5 217 232 / 0.5);
+  border-radius: 6px;
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  box-shadow: inset 0 0 10px rgb(5 217 232 / 0.12);
+}
+
+legend {
+  padding: 0 0.35rem;
+  color: var(--pink);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  text-shadow: 0 0 6px var(--magenta);
+}
+
+label {
+  color: var(--text);
+}
+
+.waves {
+  display: flex;
+  gap: 1rem;
+}
+
+.waves label {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+input[type='radio'],
+input[type='checkbox'] {
+  accent-color: var(--magenta);
+}
+
+.bounds {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.5rem;
+}
+
+.control {
+  display: grid;
+  grid-template-columns: 8rem 1fr 6rem;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.35rem 0;
+}
+
+.bounds .control {
+  grid-template-columns: auto auto;
+}
+
+.control input[type='range'] {
+  appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--violet), var(--magenta));
+  box-shadow: 0 0 6px rgb(255 42 109 / 0.7);
+}
+
+.control input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow:
+    0 0 6px var(--cyan),
+    0 0 14px var(--cyan);
+  cursor: pointer;
+}
+
+.control input[type='range']::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: none;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow:
+    0 0 6px var(--cyan),
+    0 0 14px var(--cyan);
+  cursor: pointer;
+}
+
+.control input[type='number'] {
+  width: 6rem;
+  background: var(--night);
+  color: var(--cyan);
+  border: 1px solid var(--cyan);
+  border-radius: 4px;
+  padding: 0.2rem 0.4rem;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 6px rgb(5 217 232 / 0.5);
+}
+
+.control input[type='number']:focus {
+  outline: none;
+  border-color: var(--pink);
+  color: var(--pink);
+  box-shadow: 0 0 10px var(--magenta);
+}
+
+output {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--cyan);
+  text-shadow: 0 0 6px rgb(5 217 232 / 0.8);
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}

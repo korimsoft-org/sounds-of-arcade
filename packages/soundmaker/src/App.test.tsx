@@ -10,4 +10,20 @@ describe('App', () => {
       'soundmaker',
     );
   });
+
+  it('shows the oscillator box', () => {
+    render(<App />);
+
+    expect(screen.getByRole('region', {name: 'Oscillator'})).toBeTruthy();
+  });
+
+  it('shows the scope below the oscillator box', () => {
+    render(<App />);
+
+    expect(
+      screen
+        .getAllByRole('region')
+        .map((region: HTMLElement) => region.getAttribute('aria-label')),
+    ).toStrictEqual(['Oscillator', 'Scope']);
+  });
 });

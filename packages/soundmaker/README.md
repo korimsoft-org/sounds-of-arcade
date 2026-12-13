@@ -1,6 +1,6 @@
 # soundmaker
 
-An app for designing sound effects for arcade games. So far an empty page: this file holds the goal and the steps towards it.
+An app for designing sound effects for arcade games. So far it has the oscillator box: this file holds the goal and the steps towards it.
 
 ## Running it
 
@@ -27,7 +27,7 @@ Each step is one pull request. This list is updated as the steps are done.
 2. Oscillator in the synth package. Done.
 3. App shell with the oscillator box and the waveform plot, in three pull requests:
    1. Preparation: Jest for the whole repo, the synth read from its source during development, and an empty soundmaker app. Done.
-   2. The oscillator box, holding an oscillator of the synth:
+   2. The oscillator box, holding an oscillator of the synth. Done.
       - **Wave**: sine, triangle, sawtooth or square.
       - **Frequency**: a slider and a number field that follow each other. The slider is linear or logarithmic, by a switch, and its lower and upper bounds are set anywhere from 20 Hz to 20 kHz. The frequency always stays within the bounds: narrowing them past it pulls it to the nearest bound (440 Hz becomes 300 Hz when the upper bound is set to 300 Hz), and a typed value outside them is pulled in the same way.
       - **Amplitude**: a slider from 0 to 1.

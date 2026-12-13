@@ -1,6 +1,7 @@
 import {StrictMode} from 'react';
 import {type Root, createRoot} from 'react-dom/client';
 import App from './App.tsx';
+import './styles.css';
 
 const container: HTMLElement | null = document.getElementById('root');
 

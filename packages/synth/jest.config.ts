@@ -1,10 +1,11 @@
 import type {Config} from 'jest';
+import {baseJestConfig} from '../../jest.base.ts';
 
 const config: Config = {
+  ...baseJestConfig,
   testEnvironment: 'node',
-  roots: ['<rootDir>/src'],
-  transform: {
-    '^.+\\.ts$': '@swc/jest',
+  testEnvironmentOptions: {
+    customExportConditions: ['development', 'node'],
   },
 };
 

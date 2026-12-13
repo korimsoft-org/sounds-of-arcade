@@ -1,0 +1,53 @@
+:root {
+  --night: #0d0221;
+  --dusk: #1a0b3b;
+  --horizon: #3b0f4f;
+  --panel: color-mix(in srgb, #1a0933 85%, transparent);
+  --magenta: #ff2a6d;
+  --pink: #ff6ec7;
+  --cyan: #05d9e8;
+  --violet: #b967ff;
+  --sun: #ffb86c;
+  --text: #f3e9ff;
+
+  --glow-magenta: color-mix(in srgb, var(--magenta) 60%, transparent);
+  --glow-cyan: color-mix(in srgb, var(--cyan) 50%, transparent);
+  --haze-magenta: color-mix(in srgb, var(--magenta) 15%, transparent);
+  --haze-cyan: color-mix(in srgb, var(--cyan) 15%, transparent);
+  --line-cyan: color-mix(in srgb, var(--cyan) 50%, transparent);
+  --grid-magenta: color-mix(in srgb, var(--magenta) 35%, transparent);
+  --grid-cyan: color-mix(in srgb, var(--cyan) 15%, transparent);
+
+  --font: 'Trebuchet MS', system-ui, sans-serif;
+  --font-size-s: 0.8rem;
+  --font-size-m: 1rem;
+  --font-size-title: 2.4rem;
+
+  --space-2xs: 0.25rem;
+  --space-xs: 0.375rem;
+  --space-s: 0.5rem;
+  --space-m: 0.75rem;
+  --space-l: 1rem;
+  --space-xl: 1.5rem;
+  --space-2xl: 2rem;
+
+  --radius-s: 4px;
+  --radius-m: 6px;
+  --radius-l: 10px;
+  --radius-round: 999px;
+
+  --border: 1px;
+  --glow-s: 6px;
+  --glow-m: 12px;
+  --glow-l: 24px;
+
+  --app-width: 44rem;
+  --label-width: 8rem;
+  --field-width: 6rem;
+  --track-height: 4px;
+  --thumb-size: 16px;
+  --scope-height: 12rem;
+  --horizon-column: 60px;
+  --horizon-row: 40px;
+  --horizon-depth: 300px;
+}

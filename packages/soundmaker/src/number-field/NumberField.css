@@ -1,0 +1,26 @@
+.number-field {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  align-items: center;
+  gap: var(--space-s);
+  margin: var(--space-xs) 0;
+}
+
+.number-field input {
+  width: var(--field-width);
+  background: var(--night);
+  color: var(--cyan);
+  border: var(--border) solid var(--cyan);
+  border-radius: var(--radius-s);
+  padding: var(--space-2xs) var(--space-xs);
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 var(--glow-s) var(--glow-cyan);
+}
+
+.number-field input:focus {
+  outline: none;
+  border-color: var(--pink);
+  color: var(--pink);
+  box-shadow: 0 0 var(--glow-m) var(--magenta);
+}

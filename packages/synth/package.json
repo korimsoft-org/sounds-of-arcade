@@ -17,5 +17,8 @@
     "build": "tsc -p tsconfig.build.json",
     "test": "jest",
     "typecheck": "tsc"
+  },
+  "dependencies": {
+    "sounds-of-arcade-shared": "workspace:*"
   }
 }

@@ -1,0 +1,24 @@
+.panel {
+  background: var(--panel);
+  border: var(--border) solid var(--magenta);
+  border-radius: var(--radius-l);
+  padding: var(--space-l) var(--space-xl);
+  box-shadow:
+    0 0 var(--glow-m) var(--glow-magenta),
+    inset 0 0 var(--glow-l) var(--haze-magenta);
+}
+
+.panel + .panel {
+  margin-top: var(--space-xl);
+}
+
+.panel-title {
+  margin: 0 0 var(--space-m);
+  font-size: var(--font-size-m);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--cyan);
+  text-shadow:
+    0 0 var(--glow-s) var(--cyan),
+    0 0 var(--glow-m) var(--cyan);
+}

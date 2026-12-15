@@ -1,4 +1,5 @@
 import {type ChangeEvent, type KeyboardEvent, useId, useState} from 'react';
+import {roundTo} from 'korimsoft-korimath';
 import './NumberField.css';
 
 type NumberFieldProps = {
@@ -8,7 +9,7 @@ type NumberFieldProps = {
 };
 
 function displayedValue(value: number): string {
-  return String(Math.round(value * 100) / 100);
+  return String(roundTo(value, 2));
 }
 
 function NumberField(props: NumberFieldProps) {

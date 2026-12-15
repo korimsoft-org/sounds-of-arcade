@@ -1,3 +1,4 @@
+import {roundTo} from 'korimsoft-korimath';
 import {
   type Cycles,
   type Oscillator,
@@ -15,6 +16,9 @@ export const plotSize = {width: 100, height: 80} as const;
 // ±1 reaches 3 of the screen's 8 grid rows above and below the centre line.
 const unitHeight = (plotSize.height * 3) / 8;
 
+// 0.01 of the plot's 100 units is well under a pixel, and the points stay short.
+const coordinateDecimals = 2;
+
 // The plot counts in cycles rather than seconds, so the frequency cannot change it.
 const cyclesAsTime: Cycles = (cycles: number): number => cycles;
 
@@ -28,17 +32,18 @@ export function twoCycles(shape: WaveShape): number[] {
   );
 }
 
-function rounded(coordinate: number): number {
-  return Math.round(coordinate * 100) / 100;
-}
-
 export function toPolylinePoints(samples: number[]): string {
   const step: number = plotSize.width / (samples.length - 1);
 
   return samples
-    .map(
-      (sample: number, index: number): string =>
-        `${rounded(index * step)},${rounded(plotSize.height / 2 - sample * unitHeight)}`,
-    )
+    .map((sample: number, index: number): string => {
+      const x: number = roundTo(index * step, coordinateDecimals);
+      const y: number = roundTo(
+        plotSize.height / 2 - sample * unitHeight,
+        coordinateDecimals,
+      );
+
+      return `${x},${y}`;
+    })
     .join(' ');
 }

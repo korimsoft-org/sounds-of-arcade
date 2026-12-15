@@ -1,6 +1,6 @@
 # soundmaker
 
-An app for designing sound effects for arcade games. So far it has the oscillator box: this file holds the goal and the steps towards it.
+An app for designing sound effects for arcade games. So far it has the oscillator box and the waveform plot: this file holds the goal and the steps towards it.
 
 ## Running it
 
@@ -34,7 +34,7 @@ Each step is one pull request. This list is updated as the steps are done.
       - **Phase**: a slider from 0 to 1 cycle, for every wave.
       - **Duty**: a slider from 0 to 1, shown only while the square is picked (0.5 is an even square, 0.125 a thin pulse).
       - On opening: a sine at 440 Hz, amplitude 1, phase 0, duty 0.5, on a logarithmic slider from 20 Hz to 4000 Hz.
-   3. The waveform plot: two cycles of the oscillator's wave, whatever its frequency, redrawn as the box changes. A change of frequency does not change the plot; wave, amplitude, phase and duty do.
+   3. The waveform plot: two cycles of the oscillator's wave, whatever its frequency, redrawn as the box changes. A change of frequency does not change the plot; wave, amplitude, phase and duty do. Done.
 4. ADSR envelope in the synth package.
 5. Envelope box and result plot.
 6. Play preview.

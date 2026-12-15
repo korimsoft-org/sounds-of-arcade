@@ -1,9 +1,10 @@
-import {useWaveform} from './useWaveform.ts';
+import {useAppSelector} from '../../store/hooks.ts';
+import {selectWaveformPoints} from './selectors.ts';
 import {plotSize} from './waveform.ts';
 import './WaveformPlot.css';
 
 function WaveformPlot() {
-  const points: string = useWaveform();
+  const points: string = useAppSelector(selectWaveformPoints);
 
   return (
     <div className="waveform-screen">

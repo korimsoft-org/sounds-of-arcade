@@ -2,15 +2,15 @@ import {describe, expect, it} from '@jest/globals';
 import {act, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {Wave} from 'sounds-of-arcade-synth';
-import {wavePicked} from '../oscillator-box/oscillatorSlice.ts';
-import {initialSettings} from '../oscillator-box/settings.ts';
-import {type AppStore, createAppStore} from '../store/store.ts';
-import Scope from './Scope.tsx';
+import {wavePicked} from '../oscillatorSlice.ts';
+import {initialSettings} from '../settings.ts';
+import {type AppStore, createAppStore} from '../../store/store.ts';
+import WaveformPlot from './WaveformPlot.tsx';
 
-function renderScope(store: AppStore): void {
+function renderPlot(store: AppStore): void {
   render(
     <Provider store={store}>
-      <Scope />
+      <WaveformPlot />
     </Provider>,
   );
 }
@@ -25,9 +25,9 @@ function plottedPoints(): string[] {
   );
 }
 
-describe('Scope', () => {
+describe('WaveformPlot', () => {
   it('plots the oscillator wave: a sawtooth at amplitude 1 starts at the bottom (y 70) and is at the centre (y 40) half a cycle in (x 25)', () => {
-    renderScope(
+    renderPlot(
       createAppStore({
         oscillator: {
           ...initialSettings,
@@ -53,7 +53,7 @@ describe('Scope', () => {
         duty: 0.5,
       },
     });
-    renderScope(store);
+    renderPlot(store);
 
     act(() => {
       store.dispatch(wavePicked(Wave.Square));

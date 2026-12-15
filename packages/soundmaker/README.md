@@ -11,11 +11,10 @@ An app for designing sound effects for arcade games. So far it has the oscillato
 
 A desktop app laid out like a hardware synth. The signal flows from top to bottom through these blocks:
 
-1. **Oscillator box**: pick the wave (sine, triangle, sawtooth, square) and set its frequency, amplitude, and phase or duty cycle (duty for the square). It is tweaked with sliders or knobs.
-2. **Waveform plot**: shows what the oscillator box produces.
-3. **Envelope box**: attack, decay, sustain and release (ADSR), and the note length.
-4. **Result plot**: the oscillator signal shaped by the envelope. These are exactly the samples that are played and exported.
-5. **Play** for a live preview, **save** the design as a versioned JSON config to open again later, and **export** to a 16-bit PCM WAV, which games play.
+1. **Oscillator box**: pick the wave (sine, triangle, sawtooth, square) and set its frequency, amplitude, and phase or duty cycle (duty for the square). It is tweaked with sliders or knobs. Its waveform plot, at the bottom of the box, shows what it produces.
+2. **Envelope box**: attack, decay, sustain and release (ADSR), and the note length.
+3. **Result plot**: the oscillator signal shaped by the envelope. These are exactly the samples that are played and exported.
+4. **Play** for a live preview, **save** the design as a versioned JSON config to open again later, and **export** to a 16-bit PCM WAV, which games play.
 
 The building blocks of the sound (oscillator, envelope) live in the synth package (`packages/synth`), which also writes the WAV.
 
@@ -34,7 +33,7 @@ Each step is one pull request. This list is updated as the steps are done.
       - **Phase**: a slider from 0 to 1 cycle, for every wave.
       - **Duty**: a slider from 0 to 1, shown only while the square is picked (0.5 is an even square, 0.125 a thin pulse).
       - On opening: a sine at 440 Hz, amplitude 1, phase 0, duty 0.5, on a logarithmic slider from 20 Hz to 4000 Hz.
-   3. The waveform plot: two cycles of the oscillator's wave, whatever its frequency, redrawn as the box changes. A change of frequency does not change the plot; wave, amplitude, phase and duty do. Done.
+   3. The waveform plot, at the bottom of the oscillator box: two cycles of the oscillator's wave, whatever its frequency, redrawn as the box changes. A change of frequency does not change the plot; wave, amplitude, phase and duty do. Done.
 4. ADSR envelope in the synth package.
 5. Envelope box and result plot.
 6. Play preview.

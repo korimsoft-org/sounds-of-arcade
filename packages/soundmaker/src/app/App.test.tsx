@@ -21,19 +21,13 @@ describe('App', () => {
     );
   });
 
-  it('shows the oscillator box', () => {
-    renderApp();
-
-    expect(screen.getByRole('region', {name: 'Oscillator'})).toBeTruthy();
-  });
-
-  it('shows the scope below the oscillator box', () => {
+  it('shows the oscillator box as its only panel', () => {
     renderApp();
 
     expect(
       screen
         .getAllByRole('region')
         .map((region: HTMLElement) => region.getAttribute('aria-label')),
-    ).toStrictEqual(['Oscillator', 'Scope']);
+    ).toStrictEqual(['Oscillator']);
   });
 });

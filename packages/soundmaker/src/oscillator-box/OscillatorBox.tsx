@@ -9,6 +9,7 @@ import {
   frequencyAtSliderPosition,
   sliderPositionOfFrequency,
 } from './frequency-scale.ts';
+import WaveformPlot from './waveform-plot/WaveformPlot.tsx';
 import {type OscillatorBoxState, useOscillatorBox} from './useOscillatorBox.ts';
 
 const waveNames: Record<Wave, string> = {
@@ -122,6 +123,7 @@ function OscillatorBox() {
           onChange={actions.setDuty}
         />
       )}
+      <WaveformPlot />
     </Panel>
   );
 }

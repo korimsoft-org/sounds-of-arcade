@@ -3,9 +3,9 @@ import {type RenderHookResult, act, renderHook} from '@testing-library/react';
 import type {ReactNode} from 'react';
 import {Provider} from 'react-redux';
 import {Wave} from 'sounds-of-arcade-synth';
-import {amplitudeSet} from '../oscillator-box/oscillatorSlice.ts';
-import {initialSettings} from '../oscillator-box/settings.ts';
-import {type AppStore, createAppStore} from '../store/store.ts';
+import {amplitudeSet} from '../oscillatorSlice.ts';
+import {initialSettings} from '../settings.ts';
+import {type AppStore, createAppStore} from '../../store/store.ts';
 import {useWaveform} from './useWaveform.ts';
 
 type WaveformHook = RenderHookResult<string, unknown>;

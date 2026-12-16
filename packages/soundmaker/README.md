@@ -12,7 +12,7 @@ An app for designing sound effects for arcade games. So far it has the oscillato
 A desktop app laid out like a hardware synth. The signal flows from top to bottom through these blocks:
 
 1. **Oscillator box**: pick the wave (sine, triangle, sawtooth, square) and set its frequency, amplitude, and phase or duty cycle (duty for the square). It is tweaked with sliders or knobs. Its waveform plot, at the bottom of the box, shows what it produces.
-2. **Envelope box**: attack, decay, sustain and release (ADSR), and the note length.
+2. **Envelope box**: attack, decay, sustain and release (ADSR), and the gate length.
 3. **Result plot**: the oscillator signal shaped by the envelope. These are exactly the samples that are played and exported.
 4. **Play** for a live preview, **save** the design as a versioned JSON config to open again later, and **export** to a 16-bit PCM WAV, which games play.
 
@@ -34,8 +34,15 @@ Each step is one pull request. This list is updated as the steps are done.
       - **Duty**: a slider from 0 to 1, shown only while the square is picked (0.5 is an even square, 0.125 a thin pulse).
       - On opening: a sine at 440 Hz, amplitude 1, phase 0, duty 0.5, on a logarithmic slider from 20 Hz to 4000 Hz.
    3. The waveform plot, at the bottom of the oscillator box: two cycles of the oscillator's wave, whatever its frequency, redrawn as the box changes. A change of frequency does not change the plot; wave, amplitude, phase and duty do. Done.
-4. ADSR envelope in the synth package.
-5. Envelope box and result plot.
+4. ADSR envelope in the synth package: a signal that gives the envelope's level, from 0 to 1, at every second of the sound. It replaces the synth's envelope helpers taken from freefall (`attack`, `powerDecay`, `exponentialDecay`, `swell`).
+   - **Attack**: seconds to rise from 0 to 1. With 0 the sound starts at 1.
+   - **Decay**: seconds to fall from 1 to the sustain level.
+   - **Sustain**: the level held after the decay, from 0 to 1.
+   - **Release**: seconds to fall from the level the sound has when the gate closes down to 0.
+   - **Gate length**: seconds from the start until the release begins, like a key held down. A gate that closes during the attack or the decay starts the release at once, from the level reached so far (attack 0.1 s, gate 0.05 s: the release starts from 0.5 on a linear attack). The sound lasts the gate length plus the release, and the envelope is 0 after that.
+   - **Curve**: attack, decay and release are each linear or exponential. A linear stage changes at an even pace. An exponential stage changes fast at first and slowly towards its end, and still reaches its target at the end of the stage.
+   - The attack, decay, sustain level and release have the same meaning as a SoundFont 2 instrument's volume envelope, so the composer can later reuse them for its instruments. There the player holds each note as long as the song says, and the gate length is not used.
+5. Envelope box and result plot. The synth multiplies the oscillator's signal by the envelope and renders it at a sample rate into the samples that are plotted, played and exported.
 6. Play preview.
 7. Export to JSON and WAV.
 

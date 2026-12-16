@@ -1,13 +1,18 @@
+import type {CSSProperties} from 'react';
 import {useAppSelector} from '../../store/hooks.ts';
 import {selectWaveformPoints} from './selectors.ts';
-import {plotSize} from './waveform.ts';
+import {gridRows, plotSize} from './waveform.ts';
 import './WaveformPlot.css';
+
+const screenStyle: CSSProperties & {'--grid-rows': number} = {
+  '--grid-rows': gridRows,
+};
 
 function WaveformPlot() {
   const points: string = useAppSelector(selectWaveformPoints);
 
   return (
-    <div className="waveform-screen">
+    <div className="waveform-screen" style={screenStyle}>
       <svg
         className="waveform-plot"
         role="img"

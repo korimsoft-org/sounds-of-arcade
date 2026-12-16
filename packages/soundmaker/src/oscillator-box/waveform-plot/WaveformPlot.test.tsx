@@ -61,4 +61,14 @@ describe('WaveformPlot', () => {
 
     expect(plottedPoints()[50]).toBe('12.5,10');
   });
+
+  it('hands the grid row count to the screen, which draws its 8 rows from it', () => {
+    renderPlot(createAppStore());
+
+    const screenBox: HTMLElement | null = screen.getByRole('img', {
+      name: 'Two cycles of the oscillator wave',
+    }).parentElement;
+
+    expect(screenBox?.style.getPropertyValue('--grid-rows')).toBe('8');
+  });
 });

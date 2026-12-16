@@ -13,7 +13,7 @@ const sampleCount = 401;
 
 export const plotSize = {width: 100, height: 80} as const;
 
-const gridRows = 8;
+export const gridRows = 8;
 const gridRowsPerUnit = 3;
 
 const unitHeight = (plotSize.height * gridRowsPerUnit) / gridRows;

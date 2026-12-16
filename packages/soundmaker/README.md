@@ -34,7 +34,7 @@ Each step is one pull request. This list is updated as the steps are done.
       - **Duty**: a slider from 0 to 1, shown only while the square is picked (0.5 is an even square, 0.125 a thin pulse).
       - On opening: a sine at 440 Hz, amplitude 1, phase 0, duty 0.5, on a logarithmic slider from 20 Hz to 4000 Hz.
    3. The waveform plot, at the bottom of the oscillator box: two cycles of the oscillator's wave, whatever its frequency, redrawn as the box changes. A change of frequency does not change the plot; wave, amplitude, phase and duty do. Done.
-4. ADSR envelope in the synth package: a signal that gives the envelope's level, from 0 to 1, at every second of the sound. It replaces the synth's envelope helpers taken from freefall (`attack`, `powerDecay`, `exponentialDecay`, `swell`).
+4. ADSR envelope in the synth package: a signal that gives the envelope's level, from 0 to 1, at every second of the sound. It replaces the synth's envelope helpers taken from freefall (`attack`, `powerDecay`, `exponentialDecay`, `swell`). Done.
    - **Attack**: seconds to rise from 0 to 1. With 0 the sound starts at 1.
    - **Decay**: seconds to fall from 1 to the sustain level.
    - **Sustain**: the level held after the decay, from 0 to 1.

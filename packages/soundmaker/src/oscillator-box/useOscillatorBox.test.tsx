@@ -4,7 +4,6 @@ import type {ReactNode} from 'react';
 import {Provider} from 'react-redux';
 import {Wave} from 'sounds-of-arcade-synth';
 import {type AppStore, createAppStore} from '../store/store.ts';
-import {FrequencyScale} from './frequency-scale.ts';
 import {initialSettings} from './settings.ts';
 import {type OscillatorBoxState, useOscillatorBox} from './useOscillatorBox.ts';
 
@@ -41,17 +40,6 @@ describe('useOscillatorBox', () => {
     act(() => result.current.actions.setFrequency(9000));
 
     expect(result.current.settings.frequency).toBe(4000);
-  });
-
-  it('switches the slider to linear without changing the frequency', () => {
-    const {result}: BoxHook = renderBox();
-
-    act(() => result.current.actions.setScale(FrequencyScale.Linear));
-
-    expect([
-      result.current.settings.range.scale,
-      result.current.settings.frequency,
-    ]).toStrictEqual([FrequencyScale.Linear, 440]);
   });
 
   it('pulls the frequency to a narrowed upper bound', () => {

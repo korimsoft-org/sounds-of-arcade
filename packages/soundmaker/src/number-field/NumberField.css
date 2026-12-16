@@ -1,6 +1,6 @@
 .number-field {
   display: grid;
-  grid-template-columns: auto auto;
+  grid-template-columns: var(--label-width) auto;
   justify-content: start;
   align-items: center;
   gap: var(--space-s);

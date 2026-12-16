@@ -18,10 +18,10 @@ function renderField(value: number, onCommit: Commit): HTMLInputElement {
 }
 
 describe('NumberField', () => {
-  it('shows the value rounded to two decimals', () => {
-    const input: HTMLInputElement = renderField(440.1234, jest.fn());
+  it('shows the value rounded to three decimals, so a duty of 0.125 stays 0.125', () => {
+    const input: HTMLInputElement = renderField(0.1254, jest.fn());
 
-    expect(input.value).toBe('440.12');
+    expect(input.value).toBe('0.125');
   });
 
   it('does not commit while typing', () => {

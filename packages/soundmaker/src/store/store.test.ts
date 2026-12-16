@@ -1,13 +1,16 @@
 import {describe, expect, it} from '@jest/globals';
 import {Wave} from 'sounds-of-arcade-synth';
+import {sustainSet} from '../envelope-box/envelopeSlice.ts';
+import {initialSettings as initialEnvelopeSettings} from '../envelope-box/settings.ts';
 import {wavePicked} from '../oscillator-box/oscillatorSlice.ts';
 import {initialSettings} from '../oscillator-box/settings.ts';
 import {type AppStore, createAppStore} from './store.ts';
 
 describe('createAppStore', () => {
-  it('opens with the oscillator box at its initial settings', () => {
+  it('opens with the oscillator box and the envelope box at their initial settings', () => {
     expect(createAppStore().getState()).toStrictEqual({
       oscillator: initialSettings,
+      envelope: initialEnvelopeSettings,
     });
   });
 
@@ -19,12 +22,28 @@ describe('createAppStore', () => {
     expect(store.getState().oscillator.wave).toBe(Wave.Square);
   });
 
+  it('starts the boxes left out of a given state at their initial settings', () => {
+    const store: AppStore = createAppStore({
+      oscillator: {...initialSettings, wave: Wave.Square},
+    });
+
+    expect(store.getState().envelope).toStrictEqual(initialEnvelopeSettings);
+  });
+
   it('applies the oscillator box actions', () => {
     const store: AppStore = createAppStore();
 
     store.dispatch(wavePicked(Wave.Triangle));
 
     expect(store.getState().oscillator.wave).toBe(Wave.Triangle);
+  });
+
+  it('applies the envelope box actions', () => {
+    const store: AppStore = createAppStore();
+
+    store.dispatch(sustainSet(0.2));
+
+    expect(store.getState().envelope.sustain).toBe(0.2);
   });
 
   it('gives every store its own state', () => {

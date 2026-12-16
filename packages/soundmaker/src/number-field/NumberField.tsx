@@ -9,7 +9,7 @@ type NumberFieldProps = {
 };
 
 function displayedValue(value: number): string {
-  return String(roundTo(value, 2));
+  return String(roundTo(value, 3));
 }
 
 function NumberField(props: NumberFieldProps) {

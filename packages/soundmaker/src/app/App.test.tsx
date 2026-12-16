@@ -21,13 +21,13 @@ describe('App', () => {
     );
   });
 
-  it('shows the oscillator box as its only panel', () => {
+  it('shows the oscillator box, then the envelope box', () => {
     renderApp();
 
     expect(
       screen
         .getAllByRole('region')
         .map((region: HTMLElement) => region.getAttribute('aria-label')),
-    ).toStrictEqual(['Oscillator']);
+    ).toStrictEqual(['Oscillator', 'Envelope']);
   });
 });

@@ -1,5 +1,6 @@
 :root {
   color-scheme: dark;
+  font-size: var(--font-size-root);
   font-family: var(--font);
   color: var(--text);
   background: linear-gradient(

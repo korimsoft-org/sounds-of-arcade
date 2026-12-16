@@ -22,7 +22,7 @@ function typeInto(label: string, value: string): void {
 }
 
 describe('OscillatorBox', () => {
-  it('opens with a sine at 440 Hz, amplitude 1, phase 0, on a logarithmic slider from 20 Hz to 4000 Hz', () => {
+  it('opens with a sine at 440 Hz, amplitude 1, phase 0, bounded from 20 Hz to 4000 Hz', () => {
     renderBox();
 
     expect({
@@ -30,15 +30,13 @@ describe('OscillatorBox', () => {
       frequency: input('Frequency (Hz)').value,
       lower: input('Lower bound (Hz)').value,
       upper: input('Upper bound (Hz)').value,
-      logarithmic: screen.getByRole<HTMLInputElement>('switch').checked,
       amplitude: input('Amplitude').value,
-      phase: input('Phase').value,
+      phase: input('Phase (cycles)').value,
     }).toStrictEqual({
       sine: true,
       frequency: '440',
       lower: '20',
       upper: '4000',
-      logarithmic: true,
       amplitude: '1',
       phase: '0',
     });
@@ -83,32 +81,10 @@ describe('OscillatorBox', () => {
     expect(screen.queryByLabelText('Duty')).toBeNull();
   });
 
-  it('moves the number field with the slider: the end of the slider is the upper bound', () => {
+  it('has no sliders', () => {
     renderBox();
 
-    fireEvent.change(input('Frequency'), {target: {value: '1'}});
-
-    expect(input('Frequency (Hz)').value).toBe('4000');
-  });
-
-  it('moves the slider with the number field: 2010 Hz is halfway along a linear slider from 20 Hz to 4000 Hz', () => {
-    renderBox();
-
-    fireEvent.click(screen.getByRole('switch'));
-    typeInto('Frequency (Hz)', '2010');
-
-    expect(input('Frequency').value).toBe('0.5');
-  });
-
-  it('keeps the frequency when the slider switches between linear and logarithmic', () => {
-    renderBox();
-
-    fireEvent.click(screen.getByRole('switch'));
-
-    expect([
-      screen.getByRole<HTMLInputElement>('switch').checked,
-      input('Frequency (Hz)').value,
-    ]).toStrictEqual([false, '440']);
+    expect(screen.queryAllByRole('slider')).toStrictEqual([]);
   });
 
   it('pulls 440 Hz to 300 Hz when the upper bound is set to 300 Hz', () => {
@@ -143,16 +119,36 @@ describe('OscillatorBox', () => {
     expect(input('Lower bound (Hz)').value).toBe('20');
   });
 
-  it('sets amplitude and phase with their sliders and shows their values', () => {
+  it.each([
+    {field: 'Amplitude', typed: '0.5', expected: '0.5'},
+    {field: 'Amplitude', typed: '3', expected: '1'},
+    {field: 'Phase (cycles)', typed: '0.25', expected: '0.25'},
+    {field: 'Phase (cycles)', typed: '-1', expected: '0'},
+  ])(
+    'shows $expected after $typed is typed into $field',
+    ({
+      field,
+      typed,
+      expected,
+    }: {
+      field: string;
+      typed: string;
+      expected: string;
+    }) => {
+      renderBox();
+
+      typeInto(field, typed);
+
+      expect(input(field).value).toBe(expected);
+    },
+  );
+
+  it('pulls a typed duty above 1 down to 1', () => {
     renderBox();
 
-    fireEvent.change(input('Amplitude'), {target: {value: '0.5'}});
-    fireEvent.change(input('Phase'), {target: {value: '0.25'}});
+    fireEvent.click(input('Square'));
+    typeInto('Duty', '4');
 
-    expect(
-      screen
-        .getAllByRole('status')
-        .map((readout: HTMLElement) => readout.textContent),
-    ).toStrictEqual(['0.50', '0.25 cycle']);
+    expect(input('Duty').value).toBe('1');
   });
 });

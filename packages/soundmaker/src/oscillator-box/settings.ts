@@ -1,11 +1,10 @@
-import {clamp} from 'korimsoft-korimath';
+import {type Interval, clamp} from 'korimsoft-korimath';
 import {type Oscillator, Wave, constantFrequency} from 'sounds-of-arcade-synth';
-import {type FrequencyRange, FrequencyScale} from './frequency-scale.ts';
 
 export type OscillatorSettings = {
   wave: Wave;
   frequency: number;
-  range: FrequencyRange;
+  range: Interval;
   amplitude: number;
   phase: number;
   duty: number;
@@ -13,14 +12,12 @@ export type OscillatorSettings = {
 
 const audibleLimits = {lower: 20, upper: 20000} as const;
 
+const unitLimits = {lower: 0, upper: 1} as const;
+
 export const initialSettings: OscillatorSettings = {
   wave: Wave.Sine,
   frequency: 440,
-  range: {
-    lower: audibleLimits.lower,
-    upper: 4000,
-    scale: FrequencyScale.Logarithmic,
-  },
+  range: {lower: audibleLimits.lower, upper: 4000},
   amplitude: 1,
   phase: 0,
   duty: 0.5,
@@ -38,7 +35,7 @@ export function withFrequency(
 
 function withRange(
   settings: OscillatorSettings,
-  range: FrequencyRange,
+  range: Interval,
 ): OscillatorSettings {
   return withFrequency({...settings, range}, settings.frequency);
 }
@@ -59,6 +56,33 @@ export function withUpperBound(
   const upper: number = clamp(hertz, settings.range.lower, audibleLimits.upper);
 
   return withRange(settings, {...settings.range, upper});
+}
+
+export function withAmplitude(
+  settings: OscillatorSettings,
+  amplitude: number,
+): OscillatorSettings {
+  return {
+    ...settings,
+    amplitude: clamp(amplitude, unitLimits.lower, unitLimits.upper),
+  };
+}
+
+export function withPhase(
+  settings: OscillatorSettings,
+  cycles: number,
+): OscillatorSettings {
+  return {
+    ...settings,
+    phase: clamp(cycles, unitLimits.lower, unitLimits.upper),
+  };
+}
+
+export function withDuty(
+  settings: OscillatorSettings,
+  duty: number,
+): OscillatorSettings {
+  return {...settings, duty: clamp(duty, unitLimits.lower, unitLimits.upper)};
 }
 
 export function toOscillator(settings: OscillatorSettings): Oscillator {

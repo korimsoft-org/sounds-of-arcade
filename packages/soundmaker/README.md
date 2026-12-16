@@ -1,6 +1,6 @@
 # soundmaker
 
-An app for designing sound effects for arcade games. So far it has the oscillator box and the waveform plot: this file holds the goal and the steps towards it.
+An app for designing sound effects for arcade games. So far it has the oscillator box with its waveform plot, and the envelope box: this file holds the goal and the steps towards it.
 
 ## Running it
 
@@ -9,9 +9,9 @@ An app for designing sound effects for arcade games. So far it has the oscillato
 
 ## Goal
 
-A desktop app laid out like a hardware synth. The signal flows from top to bottom through these blocks:
+A desktop app laid out like a hardware synth. The signal flows from left to right through these blocks:
 
-1. **Oscillator box**: pick the wave (sine, triangle, sawtooth, square) and set its frequency, amplitude, and phase or duty cycle (duty for the square). It is tweaked with sliders or knobs. Its waveform plot, at the bottom of the box, shows what it produces.
+1. **Oscillator box**: pick the wave (sine, triangle, sawtooth, square) and set its frequency, amplitude, and phase or duty cycle (duty for the square). Every value is typed into a number field. Its waveform plot, at the bottom of the box, shows what it produces.
 2. **Envelope box**: attack, decay, sustain and release (ADSR), the gate length, and the sample rate the sound is rendered at.
 3. **Result plot**: the oscillator signal shaped by the envelope. These are exactly the samples that are played and exported.
 4. **Play** for a live preview, **save** the design as a versioned JSON config to open again later, and **export** to a 16-bit PCM WAV, which games play.
@@ -28,11 +28,12 @@ Each step is one pull request. This list is updated as the steps are done.
    1. Preparation: Jest for the whole repo, the synth read from its source during development, and an empty soundmaker app. Done.
    2. The oscillator box, holding an oscillator of the synth. Done.
       - **Wave**: sine, triangle, sawtooth or square.
-      - **Frequency**: a slider and a number field that follow each other. The slider is linear or logarithmic, by a switch, and its lower and upper bounds are set anywhere from 20 Hz to 20 kHz. The frequency always stays within the bounds: narrowing them past it pulls it to the nearest bound (440 Hz becomes 300 Hz when the upper bound is set to 300 Hz), and a typed value outside them is pulled in the same way.
-      - **Amplitude**: a slider from 0 to 1.
-      - **Phase**: a slider from 0 to 1 cycle, for every wave.
-      - **Duty**: a slider from 0 to 1, shown only while the square is picked (0.5 is an even square, 0.125 a thin pulse).
-      - On opening: a sine at 440 Hz, amplitude 1, phase 0, duty 0.5, on a logarithmic slider from 20 Hz to 4000 Hz.
+      - **Frequency**: a number field, with lower and upper bounds set anywhere from 20 Hz to 20 kHz. The frequency always stays within the bounds: narrowing them past it pulls it to the nearest bound (440 Hz becomes 300 Hz when the upper bound is set to 300 Hz), and a typed value outside them is pulled in the same way.
+      - **Amplitude**: a number field from 0 to 1.
+      - **Phase**: a number field from 0 to 1 cycle, for every wave.
+      - **Duty**: a number field from 0 to 1, shown only while the square is picked (0.5 is an even square, 0.125 a thin pulse).
+      - A typed amplitude, phase or duty outside 0 to 1 is pulled to the nearest end.
+      - On opening: a sine at 440 Hz, amplitude 1, phase 0, duty 0.5, bounded from 20 Hz to 4000 Hz.
    3. The waveform plot, at the bottom of the oscillator box: two cycles of the oscillator's wave, whatever its frequency, redrawn as the box changes. A change of frequency does not change the plot; wave, amplitude, phase and duty do. Done.
 4. ADSR envelope in the synth package: a signal that gives the envelope's level, from 0 to 1, at every second of the sound. It replaces the synth's envelope helpers taken from freefall (`attack`, `powerDecay`, `exponentialDecay`, `swell`). Done.
    - **Attack**: seconds to rise from 0 to 1. With 0 the sound starts at 1.
@@ -43,10 +44,10 @@ Each step is one pull request. This list is updated as the steps are done.
    - **Curve**: attack, decay and release are each linear or exponential. A linear stage changes at an even pace. An exponential stage changes fast at first and slowly towards its end, and still reaches its target at the end of the stage.
    - The attack, decay, sustain level and release have the same meaning as a SoundFont 2 instrument's volume envelope, so the composer can later reuse them for its instruments. There the player holds each note as long as the song says, and the gate length is not used.
 5. Envelope box and result plot, in two pull requests:
-   1. The envelope box, below the oscillator box, holding an ADSR envelope of the synth.
-      - **Attack**, **Decay**, **Release** and **Gate length**: each a linear slider from 0 to 5 s and a number field that follow each other. A typed value outside 0 to 5 s is pulled to the nearest end.
+   1. The envelope box, to the right of the oscillator box, holding an ADSR envelope of the synth. Done.
+      - **Attack**, **Decay**, **Release** and **Gate length**: each a number field from 0 to 5 s. A typed value outside 0 to 5 s is pulled to the nearest end.
       - **Curve**: a linear or exponential switch for each of attack, decay and release.
-      - **Sustain**: a slider from 0 to 1 and a number field that follow each other, pulled into 0 to 1 the same way.
+      - **Sustain**: a number field from 0 to 1, pulled into 0 to 1 the same way.
       - **Sample rate**: a pick of 11 025, 22 050, 32 000 or 44 100 Hz. It is the rate the sound is rendered at in 5.2, and played and exported at later.
       - On opening: attack 0.01 s linear, decay 0.1 s exponential, sustain 0.6, release 0.3 s exponential, gate length 0.5 s (a plucked tone of 0.8 s), at 22 050 Hz.
    2. The render and the result plot. The synth renders a sound: it multiplies the oscillator's signal by the envelope and samples it at the sample rate, from 0 to the gate length plus the release (0.8 s at 22 050 Hz is 17 640 samples). These samples are what the result plot draws and what is played and exported later; they are rendered again whenever the oscillator box or the envelope box changes. The result plot, below the envelope box, shows the whole sound as a filled band, like an audio editor: for each slice of its width, a bar from the lowest to the highest sample in that slice. A sine with a slow attack looks like a band that widens.
@@ -61,5 +62,4 @@ Each step is one pull request. This list is updated as the steps are done.
 - Drive: a modifier that amplifies and clips a signal. Drive 1 leaves a sine as it is, a large drive turns it into a square.
 - Low-pass filter.
 - Loading a saved config.
-- Knobs instead of sliders.
 - A desktop app built with Tauri, with native save and open dialogs. Until then the app is a web page, and exports are browser downloads.

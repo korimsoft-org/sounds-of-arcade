@@ -1,6 +1,5 @@
 import {describe, expect, it} from '@jest/globals';
 import {Wave} from 'sounds-of-arcade-synth';
-import {FrequencyScale} from './frequency-scale.ts';
 import {
   amplitudeSet,
   dutySet,
@@ -8,7 +7,6 @@ import {
   lowerBoundSet,
   oscillatorSlice,
   phaseSet,
-  scaleSet,
   upperBoundSet,
   wavePicked,
 } from './oscillatorSlice.ts';
@@ -31,18 +29,6 @@ describe('oscillatorSlice', () => {
     expect(reduce(initialSettings, frequencySet(9000)).frequency).toBe(4000);
   });
 
-  it('switches the scale without changing the frequency', () => {
-    const settings: OscillatorSettings = reduce(
-      initialSettings,
-      scaleSet(FrequencyScale.Linear),
-    );
-
-    expect([settings.range.scale, settings.frequency]).toStrictEqual([
-      FrequencyScale.Linear,
-      440,
-    ]);
-  });
-
   it('pulls 440 Hz to 300 Hz when the upper bound is set to 300 Hz', () => {
     const settings: OscillatorSettings = reduce(
       initialSettings,
@@ -62,6 +48,18 @@ describe('oscillatorSlice', () => {
 
     expect([settings.range.lower, settings.frequency]).toStrictEqual([
       1000, 1000,
+    ]);
+  });
+
+  it('pulls amplitude, phase and duty into 0 to 1', () => {
+    const settings: OscillatorSettings = [
+      amplitudeSet(2),
+      phaseSet(-1),
+      dutySet(1.5),
+    ].reduce(reduce, initialSettings);
+
+    expect([settings.amplitude, settings.phase, settings.duty]).toStrictEqual([
+      1, 0, 1,
     ]);
   });
 

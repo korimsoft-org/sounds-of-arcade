@@ -19,9 +19,10 @@
   --grid-cyan: color-mix(in srgb, var(--cyan) 15%, transparent);
 
   --font: 'Trebuchet MS', system-ui, sans-serif;
+  --font-size-root: 87.5%;
   --font-size-s: 0.8rem;
   --font-size-m: 1rem;
-  --font-size-title: 2.4rem;
+  --font-size-title: 2rem;
 
   --space-2xs: 0.25rem;
   --space-xs: 0.375rem;
@@ -41,12 +42,10 @@
   --glow-m: 12px;
   --glow-l: 24px;
 
-  --app-width: 44rem;
-  --label-width: 8rem;
+  --app-width: 84rem;
+  --label-width: 9rem;
   --field-width: 6rem;
-  --track-height: 4px;
-  --thumb-size: 16px;
-  --waveform-height: 12rem;
+  --waveform-height: 8rem;
   --horizon-column: 60px;
   --horizon-row: 40px;
   --horizon-depth: 300px;

@@ -1,12 +1,12 @@
 import {describe, expect, it} from '@jest/globals';
 import {fireEvent, render, screen, within} from '@testing-library/react';
 import {Provider} from 'react-redux';
-import {createAppStore} from '../store/store.ts';
+import {type AppStore, createAppStore} from '../store/store.ts';
 import EnvelopeBox from './EnvelopeBox.tsx';
 
-function renderBox(): void {
+function renderBox(store: AppStore = createAppStore()): void {
   render(
-    <Provider store={createAppStore()}>
+    <Provider store={store}>
       <EnvelopeBox />
     </Provider>,
   );
@@ -113,6 +113,15 @@ describe('EnvelopeBox', () => {
       ]).toStrictEqual(['0', max, '0.01']);
     },
   );
+
+  it('applies a release of 1.2 s as soon as it is typed, before Enter', () => {
+    const store: AppStore = createAppStore();
+    renderBox(store);
+
+    fireEvent.change(input('Release (s)'), {target: {value: '1.2'}});
+
+    expect(store.getState().envelope.release.seconds).toBe(1.2);
+  });
 
   it('switches the attack to exponential without changing the other stages', () => {
     renderBox();

@@ -1,6 +1,7 @@
 import {Wave} from 'sounds-of-arcade-synth';
 import Panel from '../panel/Panel.tsx';
 import NumberField from '../number-field/NumberField.tsx';
+import {CommitTiming} from '../number-field/commit-timing.ts';
 import {audibleLimits, unitLimits} from './settings.ts';
 import WaveformPlot from './waveform-plot/WaveformPlot.tsx';
 import {type OscillatorBoxState, useOscillatorBox} from './useOscillatorBox.ts';
@@ -58,8 +59,10 @@ function OscillatorBox() {
             value={settings.range.lower}
             onCommit={actions.setLowerBound}
           />
+          {/* Typed digit by digit, 300 passes 30, which would already pull the frequency down to 30 Hz. */}
           <NumberField
             label="Upper bound (Hz)"
+            commitTiming={CommitTiming.AfterEditing}
             limits={{lower: settings.range.lower, upper: audibleLimits.upper}}
             step={frequencyStep}
             value={settings.range.upper}

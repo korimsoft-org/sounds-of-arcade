@@ -7,6 +7,7 @@ import {
 } from '@testing-library/react';
 import type {Interval} from 'korimsoft-korimath';
 import NumberField from './NumberField.tsx';
+import {CommitTiming} from './commit-timing.ts';
 
 const label: string = 'Frequency (Hz)';
 
@@ -16,13 +17,18 @@ const step: number = 1;
 
 type Commit = jest.Mock<(value: number) => void>;
 
-function renderField(value: number, onCommit: Commit): HTMLInputElement {
+function renderField(
+  value: number,
+  onCommit: Commit,
+  commitTiming?: CommitTiming,
+): HTMLInputElement {
   render(
     <NumberField
       label={label}
       value={value}
       limits={limits}
       step={step}
+      commitTiming={commitTiming}
       onCommit={onCommit}
     />,
   );
@@ -47,7 +53,16 @@ describe('NumberField', () => {
     expect(input.value).toBe('0.125');
   });
 
-  it('does not commit while typing', () => {
+  it('commits a value within its limits as soon as it is typed or stepped to, when left at its default timing', () => {
+    const onCommit: Commit = jest.fn();
+    const input: HTMLInputElement = renderField(440, onCommit);
+
+    fireEvent.change(input, {target: {value: '300'}});
+
+    expect(onCommit).toHaveBeenCalledWith(300);
+  });
+
+  it('does not commit a value outside its limits while it is typed: 3 Hz below 20 Hz', () => {
     const onCommit: Commit = jest.fn();
     const input: HTMLInputElement = renderField(440, onCommit);
 
@@ -56,24 +71,37 @@ describe('NumberField', () => {
     expect(onCommit).not.toHaveBeenCalled();
   });
 
-  it('commits the typed value on Enter', () => {
+  it('commits nothing while typing when it commits after editing', () => {
     const onCommit: Commit = jest.fn();
-    const input: HTMLInputElement = renderField(440, onCommit);
+    const input: HTMLInputElement = renderField(
+      440,
+      onCommit,
+      CommitTiming.AfterEditing,
+    );
 
     fireEvent.change(input, {target: {value: '300'}});
-    fireEvent.keyDown(input, {key: 'Enter'});
 
-    expect(onCommit).toHaveBeenCalledWith(300);
+    expect(onCommit).not.toHaveBeenCalled();
   });
 
-  it('commits the typed value on leaving the field', () => {
+  it('commits a typed value outside its limits on Enter', () => {
     const onCommit: Commit = jest.fn();
     const input: HTMLInputElement = renderField(440, onCommit);
 
-    fireEvent.change(input, {target: {value: '300'}});
+    fireEvent.change(input, {target: {value: '9000'}});
+    fireEvent.keyDown(input, {key: 'Enter'});
+
+    expect(onCommit).toHaveBeenCalledWith(9000);
+  });
+
+  it('commits a typed value outside its limits on leaving the field', () => {
+    const onCommit: Commit = jest.fn();
+    const input: HTMLInputElement = renderField(440, onCommit);
+
+    fireEvent.change(input, {target: {value: '9000'}});
     fireEvent.blur(input);
 
-    expect(onCommit).toHaveBeenCalledWith(300);
+    expect(onCommit).toHaveBeenCalledWith(9000);
   });
 
   it('commits nothing and shows the value again when the field is left empty', () => {

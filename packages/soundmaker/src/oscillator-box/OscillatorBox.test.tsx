@@ -1,12 +1,12 @@
 import {describe, expect, it} from '@jest/globals';
 import {fireEvent, render, screen, within} from '@testing-library/react';
 import {Provider} from 'react-redux';
-import {createAppStore} from '../store/store.ts';
+import {type AppStore, createAppStore} from '../store/store.ts';
 import OscillatorBox from './OscillatorBox.tsx';
 
-function renderBox(): void {
+function renderBox(store: AppStore = createAppStore()): void {
   render(
-    <Provider store={createAppStore()}>
+    <Provider store={store}>
       <OscillatorBox />
     </Provider>,
   );
@@ -137,6 +137,30 @@ describe('OscillatorBox', () => {
       input('Frequency (Hz)').max,
       input('Lower bound (Hz)').max,
     ]).toStrictEqual(['300', '300']);
+  });
+
+  it('applies an amplitude of 0.5 as soon as it is typed, before Enter', () => {
+    const store: AppStore = createAppStore();
+    renderBox(store);
+
+    fireEvent.change(input('Amplitude'), {target: {value: '0.5'}});
+
+    expect(store.getState().oscillator.amplitude).toBe(0.5);
+  });
+
+  it('keeps 440 Hz while 300 is typed into the upper bound digit by digit, and pulls it to 300 Hz on Enter', () => {
+    renderBox();
+
+    fireEvent.change(input('Upper bound (Hz)'), {target: {value: '3'}});
+    fireEvent.change(input('Upper bound (Hz)'), {target: {value: '30'}});
+    fireEvent.change(input('Upper bound (Hz)'), {target: {value: '300'}});
+    const whileTyping: string = input('Frequency (Hz)').value;
+    fireEvent.keyDown(input('Upper bound (Hz)'), {key: 'Enter'});
+
+    expect([whileTyping, input('Frequency (Hz)').value]).toStrictEqual([
+      '440',
+      '300',
+    ]);
   });
 
   it('pulls 440 Hz to 300 Hz when the upper bound is set to 300 Hz', () => {

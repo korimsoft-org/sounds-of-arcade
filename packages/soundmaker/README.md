@@ -33,6 +33,8 @@ Each step is one pull request. This list is updated as the steps are done.
       - **Phase**: a number field from 0 to 1 cycle, for every wave.
       - **Duty**: a number field from 0 to 1, shown only while the square is picked (0.5 is an even square, 0.125 a thin pulse).
       - A typed amplitude, phase or duty outside 0 to 1 is pulled to the nearest end.
+      - A value applies as soon as it is typed or stepped to. A typed value outside its field's range waits for Enter or for the field to be left, and is pulled in then. The upper bound always waits: typed digit by digit, 300 passes 30, which would already pull the frequency down to 30 Hz.
+      - The arrow keys and the spinner step each field within its range: 1 Hz for the frequency and its bounds, 0.01 for amplitude and phase, 0.005 for the duty.
       - On opening: a sine at 440 Hz, amplitude 1, phase 0, duty 0.5, bounded from 20 Hz to 4000 Hz.
    3. The waveform plot, at the bottom of the oscillator box: two cycles of the oscillator's wave, whatever its frequency, redrawn as the box changes. A change of frequency does not change the plot; wave, amplitude, phase and duty do. Done.
 4. ADSR envelope in the synth package: a signal that gives the envelope's level, from 0 to 1, at every second of the sound. It replaces the synth's envelope helpers taken from freefall (`attack`, `powerDecay`, `exponentialDecay`, `swell`). Done.
@@ -48,6 +50,7 @@ Each step is one pull request. This list is updated as the steps are done.
       - **Attack**, **Decay**, **Release** and **Gate length**: each a number field from 0 to 5 s. A typed value outside 0 to 5 s is pulled to the nearest end.
       - **Curve**: a linear or exponential switch for each of attack, decay and release.
       - **Sustain**: a number field from 0 to 1, pulled into 0 to 1 the same way.
+      - Values apply as they are typed, as in the oscillator box. The arrow keys and the spinner step every field by 0.01 within its range.
       - **Sample rate**: a pick of 11 025, 22 050, 32 000 or 44 100 Hz. It is the rate the sound is rendered at in 5.2, and played and exported at later.
       - On opening: attack 0.01 s linear, decay 0.1 s exponential, sustain 0.6, release 0.3 s exponential, gate length 0.5 s (a plucked tone of 0.8 s), at 22 050 Hz.
    2. The render and the result plot. The synth renders a sound: it multiplies the oscillator's signal by the envelope and samples it at the sample rate, from 0 to the gate length plus the release (0.8 s at 22 050 Hz is 17 640 samples). These samples are what the result plot draws and what is played and exported later; they are rendered again whenever the oscillator box or the envelope box changes. The result plot, below the envelope box, shows the whole sound as a filled band, like an audio editor: for each slice of its width, a bar from the lowest to the highest sample in that slice. A sine with a slow attack looks like a band that widens.

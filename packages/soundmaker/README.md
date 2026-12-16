@@ -31,7 +31,7 @@ Each step is one pull request. This list is updated as the steps are done.
       - **Frequency**: a number field, with lower and upper bounds set anywhere from 20 Hz to 20 kHz. The frequency always stays within the bounds: narrowing them past it pulls it to the nearest bound (440 Hz becomes 300 Hz when the upper bound is set to 300 Hz), and a typed value outside them is pulled in the same way.
       - **Amplitude**: a number field from 0 to 1.
       - **Phase**: a number field from 0 to 1 cycle, for every wave.
-      - **Duty**: a number field from 0 to 1, shown only while the square is picked (0.5 is an even square, 0.125 a thin pulse).
+      - **Duty**: a number field from 0 to 1, greyed out unless the square is picked, so the box keeps its size (0.5 is an even square, 0.125 a thin pulse).
       - A typed amplitude, phase or duty outside 0 to 1 is pulled to the nearest end.
       - A value applies as soon as it is typed or stepped to. A typed value outside its field's range waits for Enter or for the field to be left, and is pulled in then. The upper bound always waits: typed digit by digit, 300 passes 30, which would already pull the frequency down to 30 Hz.
       - The arrow keys and the spinner step each field within its range: 1 Hz for the frequency and its bounds, 0.01 for amplitude and phase, 0.005 for the duty.

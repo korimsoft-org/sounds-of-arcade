@@ -9,6 +9,7 @@ type NumberFieldProps = {
   limits: Interval;
   step: number;
   commitTiming?: CommitTiming;
+  disabled?: boolean;
   onCommit: (value: number) => void;
 };
 
@@ -57,6 +58,7 @@ function NumberField(props: NumberFieldProps) {
         min={props.limits.lower}
         max={props.limits.upper}
         step={props.step}
+        disabled={props.disabled}
         value={draftText ?? displayedValue(props.value)}
         onChange={(event: ChangeEvent<HTMLInputElement>) => {
           setDraftText(event.target.value);

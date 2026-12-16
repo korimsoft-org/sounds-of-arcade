@@ -18,6 +18,15 @@
   box-shadow: 0 0 var(--glow-s) var(--glow-cyan);
 }
 
+.number-field:has(input:disabled) {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.number-field input:disabled {
+  cursor: not-allowed;
+}
+
 .number-field input:focus {
   outline: none;
   border-color: var(--pink);

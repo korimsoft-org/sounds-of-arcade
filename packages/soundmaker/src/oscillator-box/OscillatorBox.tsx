@@ -86,15 +86,14 @@ function OscillatorBox() {
           value={settings.phase}
           onCommit={actions.setPhase}
         />
-        {settings.wave === Wave.Square && (
-          <NumberField
-            label="Duty"
-            limits={unitLimits}
-            step={dutyStep}
-            value={settings.duty}
-            onCommit={actions.setDuty}
-          />
-        )}
+        <NumberField
+          label="Duty"
+          disabled={settings.wave !== Wave.Square}
+          limits={unitLimits}
+          step={dutyStep}
+          value={settings.duty}
+          onCommit={actions.setDuty}
+        />
       </div>
       <WaveformPlot />
     </Panel>

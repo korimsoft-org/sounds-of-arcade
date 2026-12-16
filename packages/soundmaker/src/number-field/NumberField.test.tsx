@@ -114,6 +114,21 @@ describe('NumberField', () => {
     expect([onCommit.mock.calls.length, input.value]).toStrictEqual([0, '440']);
   });
 
+  it('greys out its input when it is disabled', () => {
+    render(
+      <NumberField
+        label={label}
+        value={440}
+        limits={limits}
+        step={step}
+        disabled
+        onCommit={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByLabelText<HTMLInputElement>(label).disabled).toBe(true);
+  });
+
   it('shows a new value given from outside', () => {
     const rendered: RenderResult = render(
       <NumberField

@@ -63,22 +63,26 @@ describe('OscillatorBox', () => {
     ).toStrictEqual(['Sine', 'Triangle', 'Sawtooth', 'Square']);
   });
 
-  it('shows the duty slider, at 0.5, only while the square is picked', () => {
+  it('shows the duty field, at 0.5, greyed out for the sine and open to edits for the square', () => {
     renderBox();
-    const hiddenForSine: boolean = screen.queryByLabelText('Duty') === null;
+    const disabledForSine: boolean = input('Duty').disabled;
 
     fireEvent.click(input('Square'));
 
-    expect([hiddenForSine, input('Duty').value]).toStrictEqual([true, '0.5']);
+    expect([
+      disabledForSine,
+      input('Duty').disabled,
+      input('Duty').value,
+    ]).toStrictEqual([true, false, '0.5']);
   });
 
-  it('hides the duty slider again when another wave is picked', () => {
+  it('greys the duty field out again when another wave is picked', () => {
     renderBox();
 
     fireEvent.click(input('Square'));
     fireEvent.click(input('Triangle'));
 
-    expect(screen.queryByLabelText('Duty')).toBeNull();
+    expect(input('Duty').disabled).toBe(true);
   });
 
   it('has no sliders', () => {

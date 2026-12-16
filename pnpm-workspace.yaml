@@ -13,4 +13,7 @@ minimumReleaseAgeExclude:
   - korimsoft-tyfun
 overrides:
   glob: ^15.0.3
+  # test-exclude (Jest's coverage) asks for minimatch ^10, which has GHSA-c859-jr93-m5j4
+  # (minimatch.escape() matches more or less than the literal input).
+  minimatch: ^11.0.8
   jest-environment-jsdom>jsdom: ^31.1.0

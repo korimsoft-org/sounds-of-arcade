@@ -12,7 +12,7 @@ An app for designing sound effects for arcade games. So far it has the oscillato
 A desktop app laid out like a hardware synth. The signal flows from top to bottom through these blocks:
 
 1. **Oscillator box**: pick the wave (sine, triangle, sawtooth, square) and set its frequency, amplitude, and phase or duty cycle (duty for the square). It is tweaked with sliders or knobs. Its waveform plot, at the bottom of the box, shows what it produces.
-2. **Envelope box**: attack, decay, sustain and release (ADSR), and the gate length.
+2. **Envelope box**: attack, decay, sustain and release (ADSR), the gate length, and the sample rate the sound is rendered at.
 3. **Result plot**: the oscillator signal shaped by the envelope. These are exactly the samples that are played and exported.
 4. **Play** for a live preview, **save** the design as a versioned JSON config to open again later, and **export** to a 16-bit PCM WAV, which games play.
 
@@ -42,7 +42,14 @@ Each step is one pull request. This list is updated as the steps are done.
    - **Gate length**: seconds from the start until the release begins, like a key held down. A gate that closes during the attack or the decay starts the release at once, from the level reached so far (attack 0.1 s, gate 0.05 s: the release starts from 0.5 on a linear attack). The sound lasts the gate length plus the release, and the envelope is 0 after that.
    - **Curve**: attack, decay and release are each linear or exponential. A linear stage changes at an even pace. An exponential stage changes fast at first and slowly towards its end, and still reaches its target at the end of the stage.
    - The attack, decay, sustain level and release have the same meaning as a SoundFont 2 instrument's volume envelope, so the composer can later reuse them for its instruments. There the player holds each note as long as the song says, and the gate length is not used.
-5. Envelope box and result plot. The synth multiplies the oscillator's signal by the envelope and renders it at a sample rate into the samples that are plotted, played and exported.
+5. Envelope box and result plot, in two pull requests:
+   1. The envelope box, below the oscillator box, holding an ADSR envelope of the synth.
+      - **Attack**, **Decay**, **Release** and **Gate length**: each a linear slider from 0 to 5 s and a number field that follow each other. A typed value outside 0 to 5 s is pulled to the nearest end.
+      - **Curve**: a linear or exponential switch for each of attack, decay and release.
+      - **Sustain**: a slider from 0 to 1 and a number field that follow each other, pulled into 0 to 1 the same way.
+      - **Sample rate**: a pick of 11 025, 22 050, 32 000 or 44 100 Hz. It is the rate the sound is rendered at in 5.2, and played and exported at later.
+      - On opening: attack 0.01 s linear, decay 0.1 s exponential, sustain 0.6, release 0.3 s exponential, gate length 0.5 s (a plucked tone of 0.8 s), at 22 050 Hz.
+   2. The render and the result plot. The synth renders a sound: it multiplies the oscillator's signal by the envelope and samples it at the sample rate, from 0 to the gate length plus the release (0.8 s at 22 050 Hz is 17 640 samples). These samples are what the result plot draws and what is played and exported later; they are rendered again whenever the oscillator box or the envelope box changes. The result plot, below the envelope box, shows the whole sound as a filled band, like an audio editor: for each slice of its width, a bar from the lowest to the highest sample in that slice. A sine with a slow attack looks like a band that widens.
 6. Play preview.
 7. Export to JSON and WAV.
 

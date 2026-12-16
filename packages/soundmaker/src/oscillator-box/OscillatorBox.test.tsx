@@ -1,5 +1,5 @@
 import {describe, expect, it} from '@jest/globals';
-import {fireEvent, render, screen} from '@testing-library/react';
+import {fireEvent, render, screen, within} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {createAppStore} from '../store/store.ts';
 import OscillatorBox from './OscillatorBox.tsx';
@@ -42,6 +42,17 @@ describe('OscillatorBox', () => {
       amplitude: '1',
       phase: '0',
     });
+  });
+
+  it('draws the waveform plot inside the box', () => {
+    renderBox();
+
+    expect(
+      within(screen.getByRole('region', {name: 'Oscillator'})).getByRole(
+        'img',
+        {name: 'Two cycles of the oscillator wave'},
+      ),
+    ).toBeTruthy();
   });
 
   it('offers the four waves', () => {

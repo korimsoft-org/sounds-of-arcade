@@ -1,7 +1,6 @@
-.scope-screen {
-  display: grid;
-  place-items: center;
-  height: var(--scope-height);
+.waveform-screen {
+  margin-top: var(--space-l);
+  height: var(--waveform-height);
   border: var(--border) solid var(--line-cyan);
   border-radius: var(--radius-m);
   background:
@@ -15,19 +14,23 @@
     repeating-linear-gradient(
       to bottom,
       var(--grid-cyan) 0 var(--border),
-      transparent var(--border) 12.5%
+      transparent var(--border) calc(100% / var(--grid-rows))
     ),
     var(--night);
   box-shadow: inset 0 0 var(--glow-l) var(--haze-cyan);
 }
 
-.scope-screen p {
-  margin: 0;
-  padding: var(--space-2xs) var(--space-s);
-  background: var(--night);
-  color: var(--pink);
-  font-size: var(--font-size-s);
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  text-shadow: 0 0 var(--glow-s) var(--magenta);
+.waveform-plot {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.waveform-trace {
+  fill: none;
+  stroke: var(--pink);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 var(--glow-s) var(--magenta));
 }

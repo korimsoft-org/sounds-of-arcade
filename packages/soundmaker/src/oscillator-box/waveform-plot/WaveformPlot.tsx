@@ -1,7 +1,7 @@
 import type {CSSProperties} from 'react';
 import {useAppSelector} from '../../store/hooks.ts';
 import {selectWaveformPoints} from './selectors.ts';
-import {gridRows, plotSize} from './waveform.ts';
+import {gridRows, plotSize} from './plotScreen.ts';
 import './WaveformPlot.css';
 
 const screenStyle: CSSProperties & {'--grid-rows': number} = {

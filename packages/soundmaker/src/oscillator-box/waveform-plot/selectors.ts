@@ -2,7 +2,8 @@ import {createSelector} from '@reduxjs/toolkit';
 import type {SelectorFn} from 'korimsoft-slizz';
 import type {Wave} from 'sounds-of-arcade-synth';
 import type {RootState} from '../../store/store.ts';
-import {toPolylinePoints, twoCycles} from './waveform.ts';
+import {toPolylinePoints} from './plotScreen.ts';
+import {twoCycles} from './waveform.ts';
 
 const selectWave: SelectorFn<RootState, Wave> = (state: RootState): Wave =>
   state.oscillator.wave;

@@ -1,9 +1,10 @@
 export {
-  attack,
-  exponentialDecay,
-  powerDecay,
-  swell,
-} from './envelopes/envelope.ts';
+  type Adsr,
+  Curve,
+  type Stage,
+  adsrEnvelope,
+  adsrSeconds,
+} from './envelopes/adsr-envelope.ts';
 export {type Random, seededRandom, signedNoise} from './noise/seeded-random.ts';
 export {type Cycles, constantFrequency} from './oscillators/cycles.ts';
 export {type Oscillator, Wave, oscillator} from './oscillators/oscillator.ts';

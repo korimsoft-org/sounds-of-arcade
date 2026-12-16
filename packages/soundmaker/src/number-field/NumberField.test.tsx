@@ -5,26 +5,64 @@ import {
   render,
   screen,
 } from '@testing-library/react';
+import type {Interval} from 'korimsoft-korimath';
 import NumberField from './NumberField.tsx';
+import {CommitTiming} from './commit-timing.ts';
 
 const label: string = 'Frequency (Hz)';
 
+const limits: Interval = {lower: 20, upper: 4000};
+
+const step: number = 1;
+
 type Commit = jest.Mock<(value: number) => void>;
 
-function renderField(value: number, onCommit: Commit): HTMLInputElement {
-  render(<NumberField label={label} value={value} onCommit={onCommit} />);
+function renderField(
+  value: number,
+  onCommit: Commit,
+  commitTiming?: CommitTiming,
+): HTMLInputElement {
+  render(
+    <NumberField
+      label={label}
+      value={value}
+      limits={limits}
+      step={step}
+      commitTiming={commitTiming}
+      onCommit={onCommit}
+    />,
+  );
 
   return screen.getByLabelText(label);
 }
 
 describe('NumberField', () => {
-  it('shows the value rounded to two decimals', () => {
-    const input: HTMLInputElement = renderField(440.1234, jest.fn());
+  it('gives the input its limits and step, so stepping stops at 20 Hz and 4000 Hz in steps of 1 Hz', () => {
+    const input: HTMLInputElement = renderField(440, jest.fn());
 
-    expect(input.value).toBe('440.12');
+    expect([input.min, input.max, input.step]).toStrictEqual([
+      '20',
+      '4000',
+      '1',
+    ]);
   });
 
-  it('does not commit while typing', () => {
+  it('shows the value rounded to three decimals, so a duty of 0.125 stays 0.125', () => {
+    const input: HTMLInputElement = renderField(0.1254, jest.fn());
+
+    expect(input.value).toBe('0.125');
+  });
+
+  it('commits a value within its limits as soon as it is typed or stepped to, when left at its default timing', () => {
+    const onCommit: Commit = jest.fn();
+    const input: HTMLInputElement = renderField(440, onCommit);
+
+    fireEvent.change(input, {target: {value: '300'}});
+
+    expect(onCommit).toHaveBeenCalledWith(300);
+  });
+
+  it('does not commit a value outside its limits while it is typed: 3 Hz below 20 Hz', () => {
     const onCommit: Commit = jest.fn();
     const input: HTMLInputElement = renderField(440, onCommit);
 
@@ -33,24 +71,37 @@ describe('NumberField', () => {
     expect(onCommit).not.toHaveBeenCalled();
   });
 
-  it('commits the typed value on Enter', () => {
+  it('commits nothing while typing when it commits after editing', () => {
     const onCommit: Commit = jest.fn();
-    const input: HTMLInputElement = renderField(440, onCommit);
+    const input: HTMLInputElement = renderField(
+      440,
+      onCommit,
+      CommitTiming.AfterEditing,
+    );
 
     fireEvent.change(input, {target: {value: '300'}});
-    fireEvent.keyDown(input, {key: 'Enter'});
 
-    expect(onCommit).toHaveBeenCalledWith(300);
+    expect(onCommit).not.toHaveBeenCalled();
   });
 
-  it('commits the typed value on leaving the field', () => {
+  it('commits a typed value outside its limits on Enter', () => {
     const onCommit: Commit = jest.fn();
     const input: HTMLInputElement = renderField(440, onCommit);
 
-    fireEvent.change(input, {target: {value: '300'}});
+    fireEvent.change(input, {target: {value: '9000'}});
+    fireEvent.keyDown(input, {key: 'Enter'});
+
+    expect(onCommit).toHaveBeenCalledWith(9000);
+  });
+
+  it('commits a typed value outside its limits on leaving the field', () => {
+    const onCommit: Commit = jest.fn();
+    const input: HTMLInputElement = renderField(440, onCommit);
+
+    fireEvent.change(input, {target: {value: '9000'}});
     fireEvent.blur(input);
 
-    expect(onCommit).toHaveBeenCalledWith(300);
+    expect(onCommit).toHaveBeenCalledWith(9000);
   });
 
   it('commits nothing and shows the value again when the field is left empty', () => {
@@ -63,13 +114,40 @@ describe('NumberField', () => {
     expect([onCommit.mock.calls.length, input.value]).toStrictEqual([0, '440']);
   });
 
+  it('greys out its input when it is disabled', () => {
+    render(
+      <NumberField
+        label={label}
+        value={440}
+        limits={limits}
+        step={step}
+        disabled
+        onCommit={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByLabelText<HTMLInputElement>(label).disabled).toBe(true);
+  });
+
   it('shows a new value given from outside', () => {
     const rendered: RenderResult = render(
-      <NumberField label={label} value={440} onCommit={jest.fn()} />,
+      <NumberField
+        label={label}
+        value={440}
+        limits={limits}
+        step={step}
+        onCommit={jest.fn()}
+      />,
     );
 
     rendered.rerender(
-      <NumberField label={label} value={880} onCommit={jest.fn()} />,
+      <NumberField
+        label={label}
+        value={880}
+        limits={limits}
+        step={step}
+        onCommit={jest.fn()}
+      />,
     );
     const input: HTMLInputElement = screen.getByLabelText(label);
 

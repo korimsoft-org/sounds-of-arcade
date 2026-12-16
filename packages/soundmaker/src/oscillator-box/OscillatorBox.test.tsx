@@ -1,12 +1,12 @@
 import {describe, expect, it} from '@jest/globals';
 import {fireEvent, render, screen, within} from '@testing-library/react';
 import {Provider} from 'react-redux';
-import {createAppStore} from '../store/store.ts';
+import {type AppStore, createAppStore} from '../store/store.ts';
 import OscillatorBox from './OscillatorBox.tsx';
 
-function renderBox(): void {
+function renderBox(store: AppStore = createAppStore()): void {
   render(
-    <Provider store={createAppStore()}>
+    <Provider store={store}>
       <OscillatorBox />
     </Provider>,
   );
@@ -22,7 +22,7 @@ function typeInto(label: string, value: string): void {
 }
 
 describe('OscillatorBox', () => {
-  it('opens with a sine at 440 Hz, amplitude 1, phase 0, on a logarithmic slider from 20 Hz to 4000 Hz', () => {
+  it('opens with a sine at 440 Hz, amplitude 1, phase 0, bounded from 20 Hz to 4000 Hz', () => {
     renderBox();
 
     expect({
@@ -30,15 +30,13 @@ describe('OscillatorBox', () => {
       frequency: input('Frequency (Hz)').value,
       lower: input('Lower bound (Hz)').value,
       upper: input('Upper bound (Hz)').value,
-      logarithmic: screen.getByRole<HTMLInputElement>('switch').checked,
       amplitude: input('Amplitude').value,
-      phase: input('Phase').value,
+      phase: input('Phase (cycles)').value,
     }).toStrictEqual({
       sine: true,
       frequency: '440',
       lower: '20',
       upper: '4000',
-      logarithmic: true,
       amplitude: '1',
       phase: '0',
     });
@@ -65,50 +63,108 @@ describe('OscillatorBox', () => {
     ).toStrictEqual(['Sine', 'Triangle', 'Sawtooth', 'Square']);
   });
 
-  it('shows the duty slider, at 0.5, only while the square is picked', () => {
+  it('shows the duty field, at 0.5, greyed out for the sine and open to edits for the square', () => {
     renderBox();
-    const hiddenForSine: boolean = screen.queryByLabelText('Duty') === null;
+    const disabledForSine: boolean = input('Duty').disabled;
 
     fireEvent.click(input('Square'));
 
-    expect([hiddenForSine, input('Duty').value]).toStrictEqual([true, '0.5']);
+    expect([
+      disabledForSine,
+      input('Duty').disabled,
+      input('Duty').value,
+    ]).toStrictEqual([true, false, '0.5']);
   });
 
-  it('hides the duty slider again when another wave is picked', () => {
+  it('greys the duty field out again when another wave is picked', () => {
     renderBox();
 
     fireEvent.click(input('Square'));
     fireEvent.click(input('Triangle'));
 
-    expect(screen.queryByLabelText('Duty')).toBeNull();
+    expect(input('Duty').disabled).toBe(true);
   });
 
-  it('moves the number field with the slider: the end of the slider is the upper bound', () => {
+  it('has no sliders', () => {
     renderBox();
 
-    fireEvent.change(input('Frequency'), {target: {value: '1'}});
-
-    expect(input('Frequency (Hz)').value).toBe('4000');
+    expect(screen.queryAllByRole('slider')).toStrictEqual([]);
   });
 
-  it('moves the slider with the number field: 2010 Hz is halfway along a linear slider from 20 Hz to 4000 Hz', () => {
+  it.each([
+    {field: 'Frequency (Hz)', min: '20', max: '4000', step: '1'},
+    {field: 'Lower bound (Hz)', min: '20', max: '4000', step: '1'},
+    {field: 'Upper bound (Hz)', min: '20', max: '20000', step: '1'},
+    {field: 'Amplitude', min: '0', max: '1', step: '0.01'},
+    {field: 'Phase (cycles)', min: '0', max: '1', step: '0.01'},
+  ])(
+    'lets $field step from $min to $max by $step',
+    ({
+      field,
+      min,
+      max,
+      step,
+    }: {
+      field: string;
+      min: string;
+      max: string;
+      step: string;
+    }) => {
+      renderBox();
+
+      expect([
+        input(field).min,
+        input(field).max,
+        input(field).step,
+      ]).toStrictEqual([min, max, step]);
+    },
+  );
+
+  it('lets the duty step from 0 to 1 by 0.005', () => {
     renderBox();
 
-    fireEvent.click(screen.getByRole('switch'));
-    typeInto('Frequency (Hz)', '2010');
-
-    expect(input('Frequency').value).toBe('0.5');
-  });
-
-  it('keeps the frequency when the slider switches between linear and logarithmic', () => {
-    renderBox();
-
-    fireEvent.click(screen.getByRole('switch'));
+    fireEvent.click(input('Square'));
 
     expect([
-      screen.getByRole<HTMLInputElement>('switch').checked,
-      input('Frequency (Hz)').value,
-    ]).toStrictEqual([false, '440']);
+      input('Duty').min,
+      input('Duty').max,
+      input('Duty').step,
+    ]).toStrictEqual(['0', '1', '0.005']);
+  });
+
+  it('lets the frequency step only between its bounds: up to 300 Hz once the upper bound is 300 Hz', () => {
+    renderBox();
+
+    typeInto('Upper bound (Hz)', '300');
+
+    expect([
+      input('Frequency (Hz)').max,
+      input('Lower bound (Hz)').max,
+    ]).toStrictEqual(['300', '300']);
+  });
+
+  it('applies an amplitude of 0.5 as soon as it is typed, before Enter', () => {
+    const store: AppStore = createAppStore();
+    renderBox(store);
+
+    fireEvent.change(input('Amplitude'), {target: {value: '0.5'}});
+
+    expect(store.getState().oscillator.amplitude).toBe(0.5);
+  });
+
+  it('keeps 440 Hz while 300 is typed into the upper bound digit by digit, and pulls it to 300 Hz on Enter', () => {
+    renderBox();
+
+    fireEvent.change(input('Upper bound (Hz)'), {target: {value: '3'}});
+    fireEvent.change(input('Upper bound (Hz)'), {target: {value: '30'}});
+    fireEvent.change(input('Upper bound (Hz)'), {target: {value: '300'}});
+    const whileTyping: string = input('Frequency (Hz)').value;
+    fireEvent.keyDown(input('Upper bound (Hz)'), {key: 'Enter'});
+
+    expect([whileTyping, input('Frequency (Hz)').value]).toStrictEqual([
+      '440',
+      '300',
+    ]);
   });
 
   it('pulls 440 Hz to 300 Hz when the upper bound is set to 300 Hz', () => {
@@ -143,16 +199,36 @@ describe('OscillatorBox', () => {
     expect(input('Lower bound (Hz)').value).toBe('20');
   });
 
-  it('sets amplitude and phase with their sliders and shows their values', () => {
+  it.each([
+    {field: 'Amplitude', typed: '0.5', expected: '0.5'},
+    {field: 'Amplitude', typed: '3', expected: '1'},
+    {field: 'Phase (cycles)', typed: '0.25', expected: '0.25'},
+    {field: 'Phase (cycles)', typed: '-1', expected: '0'},
+  ])(
+    'shows $expected after $typed is typed into $field',
+    ({
+      field,
+      typed,
+      expected,
+    }: {
+      field: string;
+      typed: string;
+      expected: string;
+    }) => {
+      renderBox();
+
+      typeInto(field, typed);
+
+      expect(input(field).value).toBe(expected);
+    },
+  );
+
+  it('pulls a typed duty above 1 down to 1', () => {
     renderBox();
 
-    fireEvent.change(input('Amplitude'), {target: {value: '0.5'}});
-    fireEvent.change(input('Phase'), {target: {value: '0.25'}});
+    fireEvent.click(input('Square'));
+    typeInto('Duty', '4');
 
-    expect(
-      screen
-        .getAllByRole('status')
-        .map((readout: HTMLElement) => readout.textContent),
-    ).toStrictEqual(['0.50', '0.25 cycle']);
+    expect(input('Duty').value).toBe('1');
   });
 });

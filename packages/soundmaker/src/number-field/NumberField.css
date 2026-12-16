@@ -1,6 +1,6 @@
 .number-field {
   display: grid;
-  grid-template-columns: auto auto;
+  grid-template-columns: var(--label-width) auto;
   justify-content: start;
   align-items: center;
   gap: var(--space-s);
@@ -16,6 +16,15 @@
   padding: var(--space-2xs) var(--space-xs);
   font-variant-numeric: tabular-nums;
   box-shadow: 0 0 var(--glow-s) var(--glow-cyan);
+}
+
+.number-field:has(input:disabled) {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.number-field input:disabled {
+  cursor: not-allowed;
 }
 
 .number-field input:focus {

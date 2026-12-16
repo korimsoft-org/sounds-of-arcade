@@ -1,11 +1,13 @@
 import {describe, expect, it} from '@jest/globals';
 import {Wave} from 'sounds-of-arcade-synth';
+import {initialSettings as initialEnvelopeSettings} from '../../envelope-box/settings.ts';
 import {initialSettings} from '../settings.ts';
 import type {RootState} from '../../store/store.ts';
 import {selectWaveformSamples} from './selectors.ts';
 
 const sine: RootState = {
   oscillator: {...initialSettings, wave: Wave.Sine, amplitude: 1, phase: 0},
+  envelope: initialEnvelopeSettings,
 };
 
 describe('selectWaveformSamples', () => {
@@ -17,9 +19,11 @@ describe('selectWaveformSamples', () => {
 
   it('gives the same samples when only the frequency changes, from 440 Hz to 880 Hz', () => {
     const at440: number[] = selectWaveformSamples({
+      ...sine,
       oscillator: {...sine.oscillator, frequency: 440},
     });
     const at880: number[] = selectWaveformSamples({
+      ...sine,
       oscillator: {...sine.oscillator, frequency: 880},
     });
 
@@ -28,6 +32,7 @@ describe('selectWaveformSamples', () => {
 
   it('follows the amplitude: a sine at amplitude 0.5 peaks at 0.5', () => {
     const samples: number[] = selectWaveformSamples({
+      ...sine,
       oscillator: {...sine.oscillator, amplitude: 0.5},
     });
 

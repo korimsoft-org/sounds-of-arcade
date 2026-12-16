@@ -1,11 +1,13 @@
 import {type PayloadAction, createSlice} from '@reduxjs/toolkit';
 import type {Wave} from 'sounds-of-arcade-synth';
-import type {FrequencyScale} from './frequency-scale.ts';
 import {
   type OscillatorSettings,
   initialSettings,
+  withAmplitude,
+  withDuty,
   withFrequency,
   withLowerBound,
+  withPhase,
   withUpperBound,
 } from './settings.ts';
 
@@ -22,12 +24,6 @@ export const oscillatorSlice = createSlice({
     ): OscillatorSettings {
       return withFrequency(state, action.payload);
     },
-    scaleSet(
-      state: OscillatorSettings,
-      action: PayloadAction<FrequencyScale>,
-    ): void {
-      state.range.scale = action.payload;
-    },
     lowerBoundSet(
       state: OscillatorSettings,
       action: PayloadAction<number>,
@@ -43,14 +39,20 @@ export const oscillatorSlice = createSlice({
     amplitudeSet(
       state: OscillatorSettings,
       action: PayloadAction<number>,
-    ): void {
-      state.amplitude = action.payload;
+    ): OscillatorSettings {
+      return withAmplitude(state, action.payload);
     },
-    phaseSet(state: OscillatorSettings, action: PayloadAction<number>): void {
-      state.phase = action.payload;
+    phaseSet(
+      state: OscillatorSettings,
+      action: PayloadAction<number>,
+    ): OscillatorSettings {
+      return withPhase(state, action.payload);
     },
-    dutySet(state: OscillatorSettings, action: PayloadAction<number>): void {
-      state.duty = action.payload;
+    dutySet(
+      state: OscillatorSettings,
+      action: PayloadAction<number>,
+    ): OscillatorSettings {
+      return withDuty(state, action.payload);
     },
   },
 });
@@ -58,7 +60,6 @@ export const oscillatorSlice = createSlice({
 export const {
   wavePicked,
   frequencySet,
-  scaleSet,
   lowerBoundSet,
   upperBoundSet,
   amplitudeSet,

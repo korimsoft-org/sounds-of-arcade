@@ -1,11 +1,17 @@
 .app {
   max-width: var(--app-width);
   margin: 0 auto;
-  padding: var(--space-2xl) var(--space-xl);
+  padding: var(--space-l) var(--space-xl);
+}
+
+.boxes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-xl);
 }
 
 .app-title {
-  margin: 0 0 var(--space-xl);
+  margin: 0 0 var(--space-l);
   font-size: var(--font-size-title);
   font-style: italic;
   text-transform: uppercase;

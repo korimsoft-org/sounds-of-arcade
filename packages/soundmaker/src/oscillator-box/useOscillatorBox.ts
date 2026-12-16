@@ -2,14 +2,12 @@ import {useMemo} from 'react';
 import type {Wave} from 'sounds-of-arcade-synth';
 import {useAppDispatch, useAppSelector} from '../store/hooks.ts';
 import type {AppDispatch} from '../store/store.ts';
-import type {FrequencyScale} from './frequency-scale.ts';
 import {
   amplitudeSet,
   dutySet,
   frequencySet,
   lowerBoundSet,
   phaseSet,
-  scaleSet,
   upperBoundSet,
   wavePicked,
 } from './oscillatorSlice.ts';
@@ -19,7 +17,6 @@ import type {OscillatorSettings} from './settings.ts';
 export type OscillatorBoxActions = {
   pickWave: (wave: Wave) => void;
   setFrequency: (hertz: number) => void;
-  setScale: (scale: FrequencyScale) => void;
   setLowerBound: (hertz: number) => void;
   setUpperBound: (hertz: number) => void;
   setAmplitude: (amplitude: number) => void;
@@ -43,9 +40,6 @@ export function useOscillatorBox(): OscillatorBoxState {
       },
       setFrequency: (hertz: number): void => {
         dispatch(frequencySet(hertz));
-      },
-      setScale: (scale: FrequencyScale): void => {
-        dispatch(scaleSet(scale));
       },
       setLowerBound: (hertz: number): void => {
         dispatch(lowerBoundSet(hertz));

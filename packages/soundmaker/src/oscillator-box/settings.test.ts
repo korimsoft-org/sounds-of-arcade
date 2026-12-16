@@ -5,22 +5,24 @@ import {
   Wave,
   oscillator,
 } from 'sounds-of-arcade-synth';
-import {FrequencyScale} from './frequency-scale.ts';
 import {
   type OscillatorSettings,
   initialSettings,
   toOscillator,
+  withAmplitude,
+  withDuty,
   withFrequency,
   withLowerBound,
+  withPhase,
   withUpperBound,
 } from './settings.ts';
 
 describe('initialSettings', () => {
-  it('is a sine at 440 Hz, amplitude 1, phase 0, duty 0.5, on a logarithmic slider from 20 Hz to 4000 Hz', () => {
+  it('is a sine at 440 Hz, amplitude 1, phase 0, duty 0.5, bounded from 20 Hz to 4000 Hz', () => {
     expect(initialSettings).toStrictEqual({
       wave: Wave.Sine,
       frequency: 440,
-      range: {lower: 20, upper: 4000, scale: FrequencyScale.Logarithmic},
+      range: {lower: 20, upper: 4000},
       amplitude: 1,
       phase: 0,
       duty: 0.5,
@@ -80,6 +82,29 @@ describe('withLowerBound', () => {
   it('goes no higher than the upper bound', () => {
     expect(withLowerBound(initialSettings, 9000).range.lower).toBe(4000);
   });
+});
+
+type UnitSetter = {
+  name: string;
+  setter: (settings: OscillatorSettings, value: number) => OscillatorSettings;
+  field: 'amplitude' | 'phase' | 'duty';
+};
+
+describe.each<UnitSetter>([
+  {name: 'withAmplitude', setter: withAmplitude, field: 'amplitude'},
+  {name: 'withPhase', setter: withPhase, field: 'phase'},
+  {name: 'withDuty', setter: withDuty, field: 'duty'},
+])('$name', ({setter, field}: UnitSetter) => {
+  it.each([
+    {given: 0.25, expected: 0.25},
+    {given: 3, expected: 1},
+    {given: -0.5, expected: 0},
+  ])(
+    'sets $expected when given $given',
+    ({given, expected}: {given: number; expected: number}) => {
+      expect(setter(initialSettings, given)[field]).toBe(expected);
+    },
+  );
 });
 
 describe('toOscillator', () => {

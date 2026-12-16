@@ -43,6 +43,33 @@ describe('WaveformPlot', () => {
     expect([points[0], points[100]]).toStrictEqual(['0,70', '25,40']);
   });
 
+  it('spreads the 401 samples across the plot, from x 0 to x 100 in steps of 0.25', () => {
+    renderPlot(createAppStore());
+
+    const points: string[] = plottedPoints();
+
+    expect({
+      count: points.length,
+      second: points[1]?.split(',')[0],
+      last: points[400]?.split(',')[0],
+    }).toStrictEqual({count: 401, second: '0.25', last: '100'});
+  });
+
+  it('rounds the coordinates to two decimals: a sine at amplitude 1 is at y 39.06 in its second point', () => {
+    renderPlot(
+      createAppStore({
+        oscillator: {
+          ...initialSettings,
+          wave: Wave.Sine,
+          amplitude: 1,
+          phase: 0,
+        },
+      }),
+    );
+
+    expect(plottedPoints()[1]).toBe('0.25,39.06');
+  });
+
   it('redraws when the wave is picked: a square with duty 0.5 and amplitude 1 is at the top (y 10) a quarter cycle in (x 12.5)', () => {
     const store: AppStore = createAppStore({
       oscillator: {

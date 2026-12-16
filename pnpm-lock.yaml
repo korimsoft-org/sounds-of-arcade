@@ -226,8 +226,8 @@ importers:
         specifier: ^2.16.0
         version: 2.16.0(@types/react@19.3.3)(react-redux@9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1))(react@19.3.1)
       korimsoft-korimath:
-        specifier: ^0.4.0
-        version: 0.4.0
+        specifier: ^0.5.1
+        version: 0.5.1
       korimsoft-slizz:
         specifier: ^1.1.0
         version: 1.1.0(@types/react@19.3.3)(react-redux@9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1))(react@19.3.1)
@@ -269,8 +269,8 @@ importers:
   packages/synth:
     dependencies:
       korimsoft-korimath:
-        specifier: ^0.4.0
-        version: 0.4.0
+        specifier: ^0.5.1
+        version: 0.5.1
 
 packages:
 
@@ -1884,8 +1884,8 @@ packages:
   keyv@5.6.0:
     resolution: {integrity: sha512-CYDD3SOtsHtyXeEORYRx2qBtpDJFjRTGXUtmNEMGyzYOKj1TE3tycdlho7kA1Ufx9OYWZzg52QFBGALTirzDSw==}
 
-  korimsoft-korimath@0.4.0:
-    resolution: {integrity: sha512-mjZdesTcEHXAhSaYQvvAaB/RmE2BMyvsJRuYMTMnsTFE8i9FwfP6s7CCsejnynMJA2Pq+9NnG9/qEulmf2E75g==}
+  korimsoft-korimath@0.5.1:
+    resolution: {integrity: sha512-BtkaREzDM0sYMJnPViw+/RBWjYZFcVeKb77eBjWqUXrBynDP9l/XocVEw5rtAPBihaukU8ojSVXrNwDeqD++jg==}
 
   korimsoft-slizz@1.1.0:
     resolution: {integrity: sha512-GoUYqwzDBurk/We5StmPfwcWZV5UYdwQqW3DUw4NUIQ2bnbS9zpLyw2m86hmMXbFVTZyrN1F/gEQywdNb9I8Pw==}
@@ -4262,7 +4262,7 @@ snapshots:
     dependencies:
       '@keyv/serialize': 1.1.1
 
-  korimsoft-korimath@0.4.0: {}
+  korimsoft-korimath@0.5.1: {}
 
   korimsoft-slizz@1.1.0(@types/react@19.3.3)(react-redux@9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1))(react@19.3.1):
     dependencies:

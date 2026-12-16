@@ -1,5 +1,5 @@
 import {type ChangeEvent, type KeyboardEvent, useId, useState} from 'react';
-import {type Interval, roundTo} from 'korimsoft-korimath';
+import {type Interval, isInInterval, roundTo} from 'korimsoft-korimath';
 import './NumberField.css';
 import {CommitTiming} from './commit-timing.ts';
 
@@ -17,10 +17,6 @@ function displayedValue(value: number): string {
   return String(roundTo(value, 3));
 }
 
-function isWithin(limits: Interval, value: number): boolean {
-  return value >= limits.lower && value <= limits.upper;
-}
-
 function NumberField(props: NumberFieldProps) {
   const id: string = useId();
   const [draftText, setDraftText] = useState<string | null>(null);
@@ -31,7 +27,7 @@ function NumberField(props: NumberFieldProps) {
   function commitWhileTyping(text: string): void {
     const typedValue: number = Number.parseFloat(text);
 
-    if (Number.isFinite(typedValue) && isWithin(props.limits, typedValue)) {
+    if (Number.isFinite(typedValue) && isInInterval(typedValue, props.limits)) {
       props.onCommit(typedValue);
     }
   }

@@ -1,10 +1,12 @@
 import {type ChangeEvent, type KeyboardEvent, useId, useState} from 'react';
-import {roundTo} from 'korimsoft-korimath';
+import {type Interval, roundTo} from 'korimsoft-korimath';
 import './NumberField.css';
 
 type NumberFieldProps = {
   label: string;
   value: number;
+  limits: Interval;
+  step: number;
   onCommit: (value: number) => void;
 };
 
@@ -35,6 +37,9 @@ function NumberField(props: NumberFieldProps) {
       <input
         id={id}
         type="number"
+        min={props.limits.lower}
+        max={props.limits.upper}
+        step={props.step}
         value={draftText ?? displayedValue(props.value)}
         onChange={(event: ChangeEvent<HTMLInputElement>) =>
           setDraftText(event.target.value)

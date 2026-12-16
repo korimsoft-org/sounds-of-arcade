@@ -87,6 +87,58 @@ describe('OscillatorBox', () => {
     expect(screen.queryAllByRole('slider')).toStrictEqual([]);
   });
 
+  it.each([
+    {field: 'Frequency (Hz)', min: '20', max: '4000', step: '1'},
+    {field: 'Lower bound (Hz)', min: '20', max: '4000', step: '1'},
+    {field: 'Upper bound (Hz)', min: '20', max: '20000', step: '1'},
+    {field: 'Amplitude', min: '0', max: '1', step: '0.01'},
+    {field: 'Phase (cycles)', min: '0', max: '1', step: '0.01'},
+  ])(
+    'lets $field step from $min to $max by $step',
+    ({
+      field,
+      min,
+      max,
+      step,
+    }: {
+      field: string;
+      min: string;
+      max: string;
+      step: string;
+    }) => {
+      renderBox();
+
+      expect([
+        input(field).min,
+        input(field).max,
+        input(field).step,
+      ]).toStrictEqual([min, max, step]);
+    },
+  );
+
+  it('lets the duty step from 0 to 1 by 0.005', () => {
+    renderBox();
+
+    fireEvent.click(input('Square'));
+
+    expect([
+      input('Duty').min,
+      input('Duty').max,
+      input('Duty').step,
+    ]).toStrictEqual(['0', '1', '0.005']);
+  });
+
+  it('lets the frequency step only between its bounds: up to 300 Hz once the upper bound is 300 Hz', () => {
+    renderBox();
+
+    typeInto('Upper bound (Hz)', '300');
+
+    expect([
+      input('Frequency (Hz)').max,
+      input('Lower bound (Hz)').max,
+    ]).toStrictEqual(['300', '300']);
+  });
+
   it('pulls 440 Hz to 300 Hz when the upper bound is set to 300 Hz', () => {
     renderBox();
 

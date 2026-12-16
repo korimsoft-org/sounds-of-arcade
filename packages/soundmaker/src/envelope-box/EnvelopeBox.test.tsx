@@ -95,6 +95,25 @@ describe('EnvelopeBox', () => {
     },
   );
 
+  it.each([
+    {field: 'Attack (s)', max: '5'},
+    {field: 'Decay (s)', max: '5'},
+    {field: 'Sustain level', max: '1'},
+    {field: 'Release (s)', max: '5'},
+    {field: 'Gate length (s)', max: '5'},
+  ])(
+    'lets $field step from 0 to $max by 0.01',
+    ({field, max}: {field: string; max: string}) => {
+      renderBox();
+
+      expect([
+        input(field).min,
+        input(field).max,
+        input(field).step,
+      ]).toStrictEqual(['0', max, '0.01']);
+    },
+  );
+
   it('switches the attack to exponential without changing the other stages', () => {
     renderBox();
 

@@ -10,9 +10,9 @@ export type OscillatorSettings = {
   duty: number;
 };
 
-const audibleLimits = {lower: 20, upper: 20000} as const;
+export const audibleLimits: Interval = {lower: 20, upper: 20000};
 
-const unitLimits = {lower: 0, upper: 1} as const;
+export const unitLimits: Interval = {lower: 0, upper: 1};
 
 export const initialSettings: OscillatorSettings = {
   wave: Wave.Sine,

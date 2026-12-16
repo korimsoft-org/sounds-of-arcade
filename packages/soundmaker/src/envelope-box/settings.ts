@@ -22,9 +22,9 @@ export type EnvelopeSettings = Adsr & {
   sampleRate: SampleRate;
 };
 
-const secondsLimits: Interval = {lower: 0, upper: 5};
+export const secondsLimits: Interval = {lower: 0, upper: 5};
 
-const sustainLimits: Interval = {lower: 0, upper: 1};
+export const sustainLimits: Interval = {lower: 0, upper: 1};
 
 export const initialSettings: EnvelopeSettings = {
   attack: {seconds: 0.01, curve: Curve.Linear},

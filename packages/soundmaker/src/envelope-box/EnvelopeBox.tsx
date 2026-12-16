@@ -2,7 +2,12 @@ import type {ChangeEvent, ReactNode} from 'react';
 import {Curve} from 'sounds-of-arcade-synth';
 import NumberField from '../number-field/NumberField.tsx';
 import Panel from '../panel/Panel.tsx';
-import {EnvelopeStage, SampleRate} from './settings.ts';
+import {
+  EnvelopeStage,
+  SampleRate,
+  secondsLimits,
+  sustainLimits,
+} from './settings.ts';
 import {type EnvelopeBoxState, useEnvelopeBox} from './useEnvelopeBox.ts';
 
 const stageNames: Record<EnvelopeStage, string> = {
@@ -10,6 +15,8 @@ const stageNames: Record<EnvelopeStage, string> = {
   [EnvelopeStage.Decay]: 'Decay',
   [EnvelopeStage.Release]: 'Release',
 };
+
+const fieldStep: number = 0.01;
 
 const sampleRates: SampleRate[] = Object.values(SampleRate);
 
@@ -28,6 +35,8 @@ function EnvelopeBox() {
       <div className="field-row" role="group" aria-label={stageNames[stage]}>
         <NumberField
           label={`${stageNames[stage]} (s)`}
+          limits={secondsLimits}
+          step={fieldStep}
           value={settings[stage].seconds}
           onCommit={(seconds: number) =>
             actions.setStageSeconds(stage, seconds)
@@ -57,12 +66,16 @@ function EnvelopeBox() {
       {stageRow(EnvelopeStage.Decay)}
       <NumberField
         label="Sustain level"
+        limits={sustainLimits}
+        step={fieldStep}
         value={settings.sustain}
         onCommit={actions.setSustain}
       />
       {stageRow(EnvelopeStage.Release)}
       <NumberField
         label="Gate length (s)"
+        limits={secondsLimits}
+        step={fieldStep}
         value={settings.gate}
         onCommit={actions.setGate}
       />

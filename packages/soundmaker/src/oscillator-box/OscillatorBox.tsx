@@ -1,6 +1,7 @@
 import {Wave} from 'sounds-of-arcade-synth';
 import Panel from '../panel/Panel.tsx';
 import NumberField from '../number-field/NumberField.tsx';
+import {audibleLimits, unitLimits} from './settings.ts';
 import WaveformPlot from './waveform-plot/WaveformPlot.tsx';
 import {type OscillatorBoxState, useOscillatorBox} from './useOscillatorBox.ts';
 
@@ -12,6 +13,12 @@ const waveNames: Record<Wave, string> = {
 };
 
 const waves: Wave[] = Object.values(Wave);
+
+const frequencyStep: number = 1;
+
+const unitStep: number = 0.01;
+
+const dutyStep: number = 0.005;
 
 function OscillatorBox() {
   const {settings, actions}: OscillatorBoxState = useOscillatorBox();
@@ -38,17 +45,23 @@ function OscillatorBox() {
         <legend>Frequency</legend>
         <NumberField
           label="Frequency (Hz)"
+          limits={settings.range}
+          step={frequencyStep}
           value={settings.frequency}
           onCommit={actions.setFrequency}
         />
         <div className="field-row">
           <NumberField
             label="Lower bound (Hz)"
+            limits={{lower: audibleLimits.lower, upper: settings.range.upper}}
+            step={frequencyStep}
             value={settings.range.lower}
             onCommit={actions.setLowerBound}
           />
           <NumberField
             label="Upper bound (Hz)"
+            limits={{lower: settings.range.lower, upper: audibleLimits.upper}}
+            step={frequencyStep}
             value={settings.range.upper}
             onCommit={actions.setUpperBound}
           />
@@ -58,17 +71,23 @@ function OscillatorBox() {
       <div className="field-row">
         <NumberField
           label="Amplitude"
+          limits={unitLimits}
+          step={unitStep}
           value={settings.amplitude}
           onCommit={actions.setAmplitude}
         />
         <NumberField
           label="Phase (cycles)"
+          limits={unitLimits}
+          step={unitStep}
           value={settings.phase}
           onCommit={actions.setPhase}
         />
         {settings.wave === Wave.Square && (
           <NumberField
             label="Duty"
+            limits={unitLimits}
+            step={dutyStep}
             value={settings.duty}
             onCommit={actions.setDuty}
           />

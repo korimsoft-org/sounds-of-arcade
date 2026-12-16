@@ -13,8 +13,10 @@ const sampleCount = 401;
 
 export const plotSize = {width: 100, height: 80} as const;
 
-// ±1 reaches 3 of the screen's 8 grid rows above and below the centre line.
-const unitHeight = (plotSize.height * 3) / 8;
+const gridRows = 8;
+const gridRowsPerUnit = 3;
+
+const unitHeight = (plotSize.height * gridRowsPerUnit) / gridRows;
 
 // 0.01 of the plot's 100 units is well under a pixel, and the points stay short.
 const coordinateDecimals = 2;

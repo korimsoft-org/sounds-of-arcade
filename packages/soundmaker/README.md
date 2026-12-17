@@ -1,6 +1,6 @@
 # soundmaker
 
-An app for designing sound effects for arcade games. So far it has the oscillator box with its waveform plot, the envelope box and the result plot: this file holds the goal and the steps towards it.
+An app for designing sound effects for arcade games. So far it has the oscillator box with its waveform plot, the envelope box, and the result plot with the play preview: this file holds the goal and the steps towards it.
 
 ## Running it
 
@@ -62,6 +62,7 @@ Each step is one pull request. This list is updated as the steps are done.
    - Each round of the loop plays the sound as it is when the round starts. A change during a round is heard from the next round (looping a 0.8 s pluck and changing 440 Hz to 300 Hz at 0.3 s: the round plays out at 440 Hz, the next is at 300 Hz).
    - Switching the loop off while the sound plays lets the current round end, then the sound stops. Switching it on while the sound plays makes the sound start again when it ends.
    - Only the button starts the sound; no key does.
+   - Done. Web Audio needs the next round of a loop before the current one ends, to play it with no gap: it is taken 0.1 s before the end, so a change in those last 0.1 s is heard a round later.
 7. Export to JSON and WAV.
 
 ## Later

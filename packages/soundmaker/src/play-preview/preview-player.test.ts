@@ -1,0 +1,270 @@
+import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
+import {FakeOutput, type ScheduledRound} from './fake-audio-output.ts';
+import {
+  type PreviewPlayer,
+  type PreviewSound,
+  createPreviewPlayer,
+} from './preview-player.ts';
+
+type PlayerSetup = {
+  sound: PreviewSound;
+  looping: boolean;
+};
+
+type GivenPlayer = {
+  player: PreviewPlayer;
+  output: FakeOutput;
+  setup: PlayerSetup;
+  endCount: () => number;
+  advanceTo: (seconds: number) => void;
+};
+
+// 0.8 s each, at 1000 Hz.
+const pluck: PreviewSound = {
+  samples: new Float32Array(800).fill(0.5),
+  sampleRate: 1000,
+};
+const changedPluck: PreviewSound = {
+  samples: new Float32Array(800).fill(0.3),
+  sampleRate: 1000,
+};
+const silence: PreviewSound = {samples: new Float32Array(0), sampleRate: 1000};
+
+function givenAPlayer(setup: PlayerSetup): GivenPlayer {
+  const output: FakeOutput = new FakeOutput();
+  let ends: number = 0;
+  const player: PreviewPlayer = createPreviewPlayer(output, {
+    soundNow: (): PreviewSound => setup.sound,
+    isLooping: (): boolean => setup.looping,
+    onEnd: (): void => {
+      ends += 1;
+    },
+  });
+
+  return {
+    player,
+    output,
+    setup,
+    endCount: (): number => ends,
+    advanceTo: (seconds: number): void => {
+      jest.advanceTimersByTime(Math.round((seconds - output.seconds) * 1000));
+      output.seconds = seconds;
+    },
+  };
+}
+
+function startTimes(output: FakeOutput): number[] {
+  return output.rounds.map((round: ScheduledRound): number => round.startTime);
+}
+
+describe('createPreviewPlayer', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('plays the sound at once', () => {
+    const given: GivenPlayer = givenAPlayer({sound: pluck, looping: false});
+    given.output.seconds = 2;
+
+    given.player.play();
+
+    expect(
+      given.output.rounds.map(({sound, startTime}) => ({sound, startTime})),
+    ).toStrictEqual([{sound: pluck, startTime: 2}]);
+  });
+
+  it('ends when the sound ends, with the loop off', () => {
+    const given: GivenPlayer = givenAPlayer({sound: pluck, looping: false});
+    given.player.play();
+
+    given.advanceTo(0.8);
+    given.output.rounds[0]?.end();
+
+    expect([given.endCount(), given.output.rounds.length]).toStrictEqual([
+      1, 1,
+    ]);
+  });
+
+  it('silences the sound at once on stop, without reporting an end', () => {
+    const given: GivenPlayer = givenAPlayer({sound: pluck, looping: false});
+    given.player.play();
+
+    given.advanceTo(0.3);
+    given.player.stop();
+
+    expect([given.output.rounds[0]?.stopped, given.endCount()]).toStrictEqual([
+      true,
+      0,
+    ]);
+  });
+
+  it('plays a sound changed while it plays as it was: the change is not played', () => {
+    const given: GivenPlayer = givenAPlayer({sound: pluck, looping: false});
+    given.player.play();
+
+    given.advanceTo(0.3);
+    given.setup.sound = changedPluck;
+    given.advanceTo(0.8);
+    given.output.rounds[0]?.end();
+
+    expect(given.output.rounds.map(({sound}) => sound)).toStrictEqual([pluck]);
+  });
+
+  it('ends at once for a sound with no samples', () => {
+    const given: GivenPlayer = givenAPlayer({sound: silence, looping: false});
+
+    given.player.play();
+
+    expect([given.endCount(), given.output.rounds.length]).toStrictEqual([
+      1, 0,
+    ]);
+  });
+
+  describe('looping', () => {
+    it('does not queue the next round until 0.1 s before the end: none at 0.69 s of a 0.8 s round', () => {
+      const given: GivenPlayer = givenAPlayer({sound: pluck, looping: true});
+      given.player.play();
+
+      given.advanceTo(0.69);
+
+      expect(startTimes(given.output)).toStrictEqual([0]);
+    });
+
+    it('queues the next round 0.1 s before the end, to start right as the round ends at 0.8 s', () => {
+      const given: GivenPlayer = givenAPlayer({sound: pluck, looping: true});
+      given.player.play();
+
+      given.advanceTo(0.7);
+
+      expect(startTimes(given.output)).toStrictEqual([0, 0.8]);
+    });
+
+    it('plays each round as the sound is when it is queued: a change at 0.3 s is heard from the second round', () => {
+      const given: GivenPlayer = givenAPlayer({sound: pluck, looping: true});
+      given.player.play();
+
+      given.advanceTo(0.3);
+      given.setup.sound = changedPluck;
+      given.advanceTo(0.7);
+
+      expect(given.output.rounds.map(({sound}) => sound)).toStrictEqual([
+        pluck,
+        changedPluck,
+      ]);
+    });
+
+    it('keeps looping: the third round is queued 0.1 s before the second ends, at 1.5 s', () => {
+      const given: GivenPlayer = givenAPlayer({sound: pluck, looping: true});
+      given.player.play();
+
+      given.advanceTo(0.8);
+      given.output.rounds[0]?.end();
+      given.advanceTo(1.5);
+
+      expect([startTimes(given.output), given.endCount()]).toStrictEqual([
+        [0, 0.8, 1.6],
+        0,
+      ]);
+    });
+
+    it('stops every round on stop, the queued one too', () => {
+      const given: GivenPlayer = givenAPlayer({sound: pluck, looping: true});
+      given.player.play();
+
+      given.advanceTo(0.75);
+      given.player.stop();
+
+      expect(given.output.rounds.map(({stopped}) => stopped)).toStrictEqual([
+        true,
+        true,
+      ]);
+    });
+
+    it('starts the next round at once when a round ends before it was queued', () => {
+      const given: GivenPlayer = givenAPlayer({sound: pluck, looping: true});
+      given.player.play();
+
+      given.output.seconds = 0.8;
+      given.output.rounds[0]?.end();
+
+      expect([startTimes(given.output), given.endCount()]).toStrictEqual([
+        [0, 0.8],
+        0,
+      ]);
+    });
+
+    it('ends when the next round has no samples', () => {
+      const given: GivenPlayer = givenAPlayer({sound: pluck, looping: true});
+      given.player.play();
+
+      given.setup.sound = silence;
+      given.advanceTo(0.8);
+      given.output.rounds[0]?.end();
+
+      expect([given.output.rounds.length, given.endCount()]).toStrictEqual([
+        1, 1,
+      ]);
+    });
+  });
+
+  describe('switching the loop while the sound plays', () => {
+    it('off before the next round is queued: the round ends, then the sound', () => {
+      const given: GivenPlayer = givenAPlayer({sound: pluck, looping: true});
+      given.player.play();
+
+      given.advanceTo(0.3);
+      given.setup.looping = false;
+      given.player.loopSwitched();
+      given.advanceTo(0.8);
+      given.output.rounds[0]?.end();
+
+      expect([startTimes(given.output), given.endCount()]).toStrictEqual([
+        [0],
+        1,
+      ]);
+    });
+
+    it('off after the next round is queued: the queued round is taken back, then the sound ends with its round', () => {
+      const given: GivenPlayer = givenAPlayer({sound: pluck, looping: true});
+      given.player.play();
+
+      given.advanceTo(0.75);
+      given.setup.looping = false;
+      given.player.loopSwitched();
+      given.advanceTo(0.8);
+      given.output.rounds[0]?.end();
+
+      expect([
+        given.output.rounds.map(({stopped}) => stopped),
+        given.endCount(),
+      ]).toStrictEqual([[false, true], 1]);
+    });
+
+    it('on early in the round: the next round is queued 0.1 s before the end', () => {
+      const given: GivenPlayer = givenAPlayer({sound: pluck, looping: false});
+      given.player.play();
+
+      given.advanceTo(0.3);
+      given.setup.looping = true;
+      given.player.loopSwitched();
+      given.advanceTo(0.7);
+
+      expect(startTimes(given.output)).toStrictEqual([0, 0.8]);
+    });
+
+    it('on in the last 0.1 s of the round: the next round is queued at once, to start at the end', () => {
+      const given: GivenPlayer = givenAPlayer({sound: pluck, looping: false});
+      given.player.play();
+
+      given.advanceTo(0.75);
+      given.setup.looping = true;
+      given.player.loopSwitched();
+
+      expect(startTimes(given.output)).toStrictEqual([0, 0.8]);
+    });
+  });
+});

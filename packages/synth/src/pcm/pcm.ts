@@ -13,6 +13,13 @@ export function toPcm16(
   );
 }
 
+export function fromPcm16(pcm: Int16Array): Float32Array<ArrayBuffer> {
+  return Float32Array.from(
+    pcm,
+    (sample: number): number => sample / FULL_SCALE,
+  );
+}
+
 export function normalizeToPeak(
   samples: readonly number[],
   peak: number,

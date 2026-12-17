@@ -1,0 +1,25 @@
+.play-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xl);
+  margin-top: var(--space-m);
+}
+
+.play-controls .play-button {
+  min-width: var(--field-width);
+  padding: var(--space-xs) var(--space-l);
+  border: var(--border) solid var(--magenta);
+  border-radius: var(--radius-m);
+  background: var(--haze-magenta);
+  color: var(--text);
+  font: inherit;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  cursor: pointer;
+  box-shadow: 0 0 var(--glow-s) var(--glow-magenta);
+}
+
+.play-controls .play-button:hover,
+.play-controls .play-button:focus-visible {
+  box-shadow: 0 0 var(--glow-m) var(--glow-magenta);
+}

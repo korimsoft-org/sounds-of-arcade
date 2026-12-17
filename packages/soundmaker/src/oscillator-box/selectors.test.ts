@@ -1,6 +1,7 @@
 import {describe, expect, it} from '@jest/globals';
 import {type Oscillator, oscillator} from 'sounds-of-arcade-synth';
 import {initialSettings as initialEnvelopeSettings} from '../envelope-box/settings.ts';
+import {initialPlayback} from '../play-preview/playbackSlice.ts';
 import type {RootState} from '../store/store.ts';
 import {initialSettings} from './settings.ts';
 import {selectOscillator, selectOscillatorSettings} from './selectors.ts';
@@ -8,6 +9,7 @@ import {selectOscillator, selectOscillatorSettings} from './selectors.ts';
 const state: RootState = {
   oscillator: {...initialSettings, frequency: 1, phase: 0.25, amplitude: 0.5},
   envelope: initialEnvelopeSettings,
+  playback: initialPlayback,
 };
 
 describe('selectOscillatorSettings', () => {

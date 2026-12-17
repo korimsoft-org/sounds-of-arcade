@@ -5,6 +5,7 @@ import {
   type OscillatorSettings,
   initialSettings as initialOscillatorSettings,
 } from '../oscillator-box/settings.ts';
+import {initialPlayback} from '../play-preview/playbackSlice.ts';
 import type {RootState} from '../store/store.ts';
 import {selectRenderedSound} from './selectors.ts';
 
@@ -28,6 +29,7 @@ const linearRiseAndFall: EnvelopeSettings = {
 const state: RootState = {
   oscillator: steadyHigh,
   envelope: linearRiseAndFall,
+  playback: initialPlayback,
 };
 
 describe('selectRenderedSound', () => {

@@ -1,0 +1,95 @@
+import {describe, expect, it} from '@jest/globals';
+import {act, fireEvent, render, screen} from '@testing-library/react';
+import {Provider} from 'react-redux';
+import {type AppStore, createAppStore} from '../store/store.ts';
+import {AudioOutputContext} from './AudioOutputContext.ts';
+import {FakeOutput} from './fake-audio-output.ts';
+import PlayControls from './PlayControls.tsx';
+import type {AudioOutput} from './preview-player.ts';
+
+function renderControls(
+  output: FakeOutput,
+  store: AppStore = createAppStore(),
+): void {
+  render(
+    <Provider store={store}>
+      <AudioOutputContext value={(): AudioOutput => output}>
+        <PlayControls />
+      </AudioOutputContext>
+    </Provider>,
+  );
+}
+
+function playButton(): HTMLElement {
+  return screen.getByRole('button');
+}
+
+function loopSwitch(): HTMLInputElement {
+  return screen.getByRole('switch', {name: 'Loop'});
+}
+
+describe('PlayControls', () => {
+  it('opens with the Play button and the Loop switch off', () => {
+    renderControls(new FakeOutput());
+
+    expect([playButton().textContent, loopSwitch().checked]).toStrictEqual([
+      'Play',
+      false,
+    ]);
+  });
+
+  it('plays the sound on Play, and the button says Stop', () => {
+    const output: FakeOutput = new FakeOutput();
+    renderControls(output);
+
+    fireEvent.click(playButton());
+
+    expect([playButton().textContent, output.rounds.length]).toStrictEqual([
+      'Stop',
+      1,
+    ]);
+  });
+
+  it('silences the sound on Stop, and the button says Play again', () => {
+    const output: FakeOutput = new FakeOutput();
+    renderControls(output);
+    fireEvent.click(playButton());
+
+    fireEvent.click(playButton());
+
+    expect([playButton().textContent, output.rounds[0]?.stopped]).toStrictEqual(
+      ['Play', true],
+    );
+  });
+
+  it('says Play again when the sound ends', () => {
+    const output: FakeOutput = new FakeOutput();
+    renderControls(output);
+    fireEvent.click(playButton());
+
+    act(() => output.rounds[0]?.end());
+
+    expect(playButton().textContent).toBe('Play');
+  });
+
+  it('switches the loop on', () => {
+    const store: AppStore = createAppStore();
+    renderControls(new FakeOutput(), store);
+
+    fireEvent.click(loopSwitch());
+
+    expect([
+      loopSwitch().checked,
+      store.getState().playback.looping,
+    ]).toStrictEqual([true, true]);
+  });
+
+  it('plays nothing on a key outside the button: Space on the page', () => {
+    const output: FakeOutput = new FakeOutput();
+    renderControls(output);
+
+    fireEvent.keyDown(document.body, {key: ' '});
+
+    expect(output.rounds.length).toBe(0);
+  });
+});

@@ -7,10 +7,11 @@ import {initialSettings} from '../oscillator-box/settings.ts';
 import {type AppStore, createAppStore} from './store.ts';
 
 describe('createAppStore', () => {
-  it('opens with the oscillator box and the envelope box at their initial settings', () => {
+  it('opens with the oscillator box and the envelope box at their initial settings, stopped, with the loop off', () => {
     expect(createAppStore().getState()).toStrictEqual({
       oscillator: initialSettings,
       envelope: initialEnvelopeSettings,
+      playback: {playing: false, looping: false},
     });
   });
 

@@ -30,11 +30,14 @@ export type PreviewPlayer = {
 
 type Round = {
   playing: PlayingSound;
+  startTime: number;
   endTime: number;
 };
 
-// The next round of a loop is handed to the audio output this long before the current one ends, so it starts with no gap.
+// The next round of a loop is handed to the audio output this long before the current one ends, so it starts on time after the pause.
 const lookaheadSeconds = 0.1;
+
+const loopPauseSeconds = 0.25;
 
 export function createPreviewPlayer(
   output: AudioOutput,
@@ -51,6 +54,7 @@ export function createPreviewPlayer(
     }
 
     const round: Round = {
+      startTime,
       endTime: startTime + sound.samples.length / sound.sampleRate,
       playing: output.play(sound, startTime, () => roundEnded(round)),
     };
@@ -77,7 +81,7 @@ export function createPreviewPlayer(
 
   function queueNextRound(): void {
     if (current !== undefined && queued === undefined && source.isLooping()) {
-      queued = startRound(current.endTime);
+      queued = startRound(current.endTime + loopPauseSeconds);
     }
   }
 
@@ -87,7 +91,7 @@ export function createPreviewPlayer(
       return;
     }
     if (queued === undefined && source.isLooping()) {
-      becomeCurrent(startRound(output.currentTime()));
+      becomeCurrent(startRound(output.currentTime() + loopPauseSeconds));
       return;
     }
     becomeCurrent(queued);
@@ -116,9 +120,13 @@ export function createPreviewPlayer(
         if (now >= current.endTime - lookaheadSeconds) {
           queueNextRound();
         }
-      } else if (queued !== undefined && now < current.endTime) {
+      } else if (queued !== undefined) {
         queued.playing.stop();
         queued = undefined;
+      } else if (now < current.startTime) {
+        // In the pause between rounds: the round that would start next is taken back.
+        stop();
+        source.onEnd();
       }
     },
   };

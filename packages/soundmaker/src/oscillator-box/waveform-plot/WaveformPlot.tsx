@@ -1,5 +1,5 @@
 import {roundTo} from 'korimsoft-korimath';
-import type {CSSProperties} from 'react';
+import PlotScreen from '../../plot-screen/PlotScreen.tsx';
 import {useAppSelector} from '../../store/hooks.ts';
 import {selectWaveformSamples} from './selectors.ts';
 import './WaveformPlot.css';
@@ -13,10 +13,6 @@ const unitHeight = (plotSize.height * gridRowsPerUnit) / gridRows;
 
 // 0.01 of the plot's 100 units is well under a pixel, and the points stay short.
 const coordinateDecimals = 2;
-
-const screenStyle: CSSProperties & {'--grid-rows': number} = {
-  '--grid-rows': gridRows,
-};
 
 function toPolylinePoints(samples: number[]): string {
   const step: number = plotSize.width / (samples.length - 1);
@@ -38,9 +34,8 @@ function WaveformPlot() {
   const samples: number[] = useAppSelector(selectWaveformSamples);
 
   return (
-    <div className="waveform-screen" style={screenStyle}>
+    <PlotScreen gridRows={gridRows} className="waveform-screen">
       <svg
-        className="waveform-plot"
         role="img"
         aria-label="Two cycles of the oscillator wave"
         viewBox={`0 0 ${plotSize.width} ${plotSize.height}`}
@@ -51,7 +46,7 @@ function WaveformPlot() {
           points={toPolylinePoints(samples)}
         />
       </svg>
-    </div>
+    </PlotScreen>
   );
 }
 

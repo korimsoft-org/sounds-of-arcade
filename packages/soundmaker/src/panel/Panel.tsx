@@ -8,8 +8,7 @@ type PanelProps = {
 };
 
 function Panel(props: PanelProps) {
-  const className: string =
-    props.className === undefined ? 'panel' : `panel ${props.className}`;
+  const className: string = `panel ${props.className ?? ''}`.trimEnd();
 
   return (
     <section className={className} aria-label={props.title}>

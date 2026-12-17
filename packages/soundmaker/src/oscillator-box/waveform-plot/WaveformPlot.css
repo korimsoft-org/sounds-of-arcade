@@ -1,29 +1,5 @@
 .waveform-screen {
   margin-top: var(--space-l);
-  height: var(--waveform-height);
-  border: var(--border) solid var(--line-cyan);
-  border-radius: var(--radius-m);
-  background:
-    linear-gradient(var(--line-cyan), var(--line-cyan)) center / 100%
-      var(--border) no-repeat,
-    repeating-linear-gradient(
-      to right,
-      var(--grid-cyan) 0 var(--border),
-      transparent var(--border) 10%
-    ),
-    repeating-linear-gradient(
-      to bottom,
-      var(--grid-cyan) 0 var(--border),
-      transparent var(--border) calc(100% / var(--grid-rows))
-    ),
-    var(--night);
-  box-shadow: inset 0 0 var(--glow-l) var(--haze-cyan);
-}
-
-.waveform-plot {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
 }
 
 .waveform-trace {

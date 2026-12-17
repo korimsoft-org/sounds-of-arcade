@@ -33,6 +33,7 @@ function PlayControls() {
         limits={loopPauseLimits}
         step={0.01}
         value={loopPause}
+        disabled={!looping}
         onCommit={actions.setLoopPause}
       />
     </div>

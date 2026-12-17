@@ -89,9 +89,22 @@ describe('PlayControls', () => {
     ]).toStrictEqual([true, true]);
   });
 
+  it('greys out the pause while the loop is off, and lets it be set once the loop is on', () => {
+    renderControls(new FakeOutput());
+    const greyedWhileOff: boolean = pauseField().disabled;
+
+    fireEvent.click(loopSwitch());
+
+    expect([greyedWhileOff, pauseField().disabled]).toStrictEqual([
+      true,
+      false,
+    ]);
+  });
+
   it('sets the loop pause as it is typed', () => {
     const store: AppStore = createAppStore();
     renderControls(new FakeOutput(), store);
+    fireEvent.click(loopSwitch());
 
     fireEvent.change(pauseField(), {target: {value: '0.5'}});
 

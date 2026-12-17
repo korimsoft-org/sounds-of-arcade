@@ -8,10 +8,7 @@ type PlotScreenProps = {
 };
 
 function PlotScreen(props: PlotScreenProps) {
-  const className: string =
-    props.className === undefined
-      ? 'plot-screen'
-      : `plot-screen ${props.className}`;
+  const className: string = `plot-screen ${props.className ?? ''}`.trimEnd();
   const style: CSSProperties & {'--grid-rows': number} = {
     '--grid-rows': props.gridRows,
   };

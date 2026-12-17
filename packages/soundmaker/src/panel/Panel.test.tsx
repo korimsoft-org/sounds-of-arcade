@@ -25,6 +25,16 @@ describe('Panel', () => {
     expect(screen.getByRole('region').textContent).toContain('content');
   });
 
+  it('has only its own class, with no trailing space, when given none', () => {
+    render(
+      <Panel title="Scope">
+        <p>content</p>
+      </Panel>,
+    );
+
+    expect(screen.getByRole('region').className).toBe('panel');
+  });
+
   it('adds the given class to its own', () => {
     render(
       <Panel title="Scope" className="scope">

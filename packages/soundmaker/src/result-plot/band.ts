@@ -3,21 +3,27 @@ export type Slice = {
   highest: number;
 };
 
+// A sound with fewer samples than maxSliceCount gets one slice per sample, so no slice is empty.
 export function toBand(
   samples: ArrayLike<number>,
-  sliceCount: number,
+  maxSliceCount: number,
 ): Slice[] {
-  const count: number = Math.min(sliceCount, samples.length);
+  const sliceCount: number = Math.min(maxSliceCount, samples.length);
 
-  return Array.from({length: count}, (_: unknown, index: number): Slice => {
-    const start: number = Math.floor((index * samples.length) / count);
-    const end: number = Math.floor(((index + 1) * samples.length) / count);
-    const slice: Slice = {lowest: Infinity, highest: -Infinity};
+  return Array.from(
+    {length: sliceCount},
+    (_: unknown, index: number): Slice => {
+      const start: number = Math.floor((index * samples.length) / sliceCount);
+      const end: number = Math.floor(
+        ((index + 1) * samples.length) / sliceCount,
+      );
+      const slice: Slice = {lowest: Infinity, highest: -Infinity};
 
-    for (let sample = start; sample < end; sample++) {
-      slice.lowest = Math.min(slice.lowest, samples[sample]!);
-      slice.highest = Math.max(slice.highest, samples[sample]!);
-    }
-    return slice;
-  });
+      for (let sample = start; sample < end; sample++) {
+        slice.lowest = Math.min(slice.lowest, samples[sample]!);
+        slice.highest = Math.max(slice.highest, samples[sample]!);
+      }
+      return slice;
+    },
+  );
 }

@@ -14,7 +14,8 @@ const gridRowsPerUnit = 3;
 
 const unitHeight = (plotSize.height * gridRowsPerUnit) / gridRows;
 
-const sliceCount = 400;
+// One bar for every quarter unit of the plot's width of 100.
+const maxSliceCount = 400;
 
 const coordinateDecimals = 2;
 
@@ -49,7 +50,7 @@ function ResultPlot() {
         >
           <path
             className="result-band"
-            d={toBars(toBand(samples, sliceCount))}
+            d={toBars(toBand(samples, maxSliceCount))}
           />
         </svg>
       </PlotScreen>

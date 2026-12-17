@@ -99,6 +99,24 @@ describe('usePlayPreview', () => {
     ]);
   });
 
+  it('sets the loop pause, and the next round of a loop starts after it: 0.5 s after the end', () => {
+    const {hook, output}: GivenHook = renderPreview();
+    act(() => hook.result.current.actions.setLoopPause(0.5));
+    act(() => hook.result.current.actions.switchLoop(true));
+    act(() => hook.result.current.actions.play());
+    const roundSeconds: number =
+      (output.rounds[0]?.sound.samples.length ?? 0) /
+      (output.rounds[0]?.sound.sampleRate ?? 1);
+
+    output.seconds = roundSeconds;
+    act(() => output.rounds[0]?.end());
+
+    expect([
+      hook.result.current.loopPause,
+      output.rounds[1]?.startTime,
+    ]).toStrictEqual([0.5, roundSeconds + 0.5]);
+  });
+
   it('opens the audio output at the first Play only', () => {
     const {hook, outputsCreated}: GivenHook = renderPreview();
     const beforePlay: number = outputsCreated();

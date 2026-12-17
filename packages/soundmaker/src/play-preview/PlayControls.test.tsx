@@ -24,18 +24,23 @@ function playButton(): HTMLElement {
   return screen.getByRole('button');
 }
 
+function pauseField(): HTMLInputElement {
+  return screen.getByLabelText('Pause (s)');
+}
+
 function loopSwitch(): HTMLInputElement {
   return screen.getByRole('switch', {name: 'Loop'});
 }
 
 describe('PlayControls', () => {
-  it('opens with the Play button and the Loop switch off', () => {
+  it('opens with the Play button, the Loop switch off and a pause of 0.25 s', () => {
     renderControls(new FakeOutput());
 
-    expect([playButton().textContent, loopSwitch().checked]).toStrictEqual([
-      'Play',
-      false,
-    ]);
+    expect([
+      playButton().textContent,
+      loopSwitch().checked,
+      pauseField().value,
+    ]).toStrictEqual(['Play', false, '0.25']);
   });
 
   it('plays the sound on Play, and the button says Stop', () => {
@@ -82,6 +87,15 @@ describe('PlayControls', () => {
       loopSwitch().checked,
       store.getState().playback.looping,
     ]).toStrictEqual([true, true]);
+  });
+
+  it('sets the loop pause as it is typed', () => {
+    const store: AppStore = createAppStore();
+    renderControls(new FakeOutput(), store);
+
+    fireEvent.change(pauseField(), {target: {value: '0.5'}});
+
+    expect(store.getState().playback.loopPause).toBe(0.5);
   });
 
   it('plays nothing on a key outside the button: Space on the page', () => {

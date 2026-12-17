@@ -19,6 +19,7 @@ export type AudioOutput = {
 export type PreviewSource = {
   soundNow: () => PreviewSound;
   isLooping: () => boolean;
+  loopPauseSeconds: () => number;
   onEnd: () => void;
 };
 
@@ -36,8 +37,6 @@ type Round = {
 
 // The next round of a loop is handed to the audio output this long before the current one ends, so it starts on time after the pause.
 const lookaheadSeconds = 0.1;
-
-const loopPauseSeconds = 0.25;
 
 export function createPreviewPlayer(
   output: AudioOutput,
@@ -81,7 +80,7 @@ export function createPreviewPlayer(
 
   function queueNextRound(): void {
     if (current !== undefined && queued === undefined && source.isLooping()) {
-      queued = startRound(current.endTime + loopPauseSeconds);
+      queued = startRound(current.endTime + source.loopPauseSeconds());
     }
   }
 
@@ -91,7 +90,9 @@ export function createPreviewPlayer(
       return;
     }
     if (queued === undefined && source.isLooping()) {
-      becomeCurrent(startRound(output.currentTime() + loopPauseSeconds));
+      becomeCurrent(
+        startRound(output.currentTime() + source.loopPauseSeconds()),
+      );
       return;
     }
     becomeCurrent(queued);

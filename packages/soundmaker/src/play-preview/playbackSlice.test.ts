@@ -1,19 +1,21 @@
 import {describe, expect, it} from '@jest/globals';
 import {
   type Playback,
+  loopPauseSet,
   loopSwitched,
   playbackEnded,
   playbackSlice,
   playbackStarted,
 } from './playbackSlice.ts';
 
-const stopped: Playback = {playing: false, looping: false};
+const stopped: Playback = {playing: false, looping: false, loopPause: 0.25};
 
 describe('playbackSlice', () => {
-  it('opens stopped, with the loop off', () => {
+  it('opens stopped, with the loop off and a loop pause of 0.25 s', () => {
     expect(playbackSlice.reducer(undefined, {type: 'opened'})).toStrictEqual({
       playing: false,
       looping: false,
+      loopPause: 0.25,
     });
   });
 
@@ -37,4 +39,17 @@ describe('playbackSlice', () => {
       playbackSlice.reducer(looping, loopSwitched(false)).looping,
     ]).toStrictEqual([true, false]);
   });
+
+  it.each([
+    {typed: 1.5, loopPause: 1.5},
+    {typed: 6, loopPause: 5},
+    {typed: -1, loopPause: 0},
+  ])(
+    'sets the loop pause $typed s as $loopPause s, within 0 to 5 s',
+    ({typed, loopPause}: {typed: number; loopPause: number}) => {
+      expect(
+        playbackSlice.reducer(stopped, loopPauseSet(typed)).loopPause,
+      ).toBe(loopPause);
+    },
+  );
 });

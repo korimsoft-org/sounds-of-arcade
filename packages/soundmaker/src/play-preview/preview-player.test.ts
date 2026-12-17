@@ -9,6 +9,7 @@ import {
 type PlayerSetup = {
   sound: PreviewSound;
   looping: boolean;
+  loopPause: number;
 };
 
 type GivenPlayer = {
@@ -36,6 +37,7 @@ function givenAPlayer(setup: PlayerSetup): GivenPlayer {
   const player: PreviewPlayer = createPreviewPlayer(output, {
     soundNow: (): PreviewSound => setup.sound,
     isLooping: (): boolean => setup.looping,
+    loopPauseSeconds: (): number => setup.loopPause,
     onEnd: (): void => {
       ends += 1;
     },
@@ -67,7 +69,11 @@ describe('createPreviewPlayer', () => {
   });
 
   it('plays the sound at once', () => {
-    const given: GivenPlayer = givenAPlayer({sound: pluck, looping: false});
+    const given: GivenPlayer = givenAPlayer({
+      sound: pluck,
+      looping: false,
+      loopPause: 0.25,
+    });
     given.output.seconds = 2;
 
     given.player.play();
@@ -78,7 +84,11 @@ describe('createPreviewPlayer', () => {
   });
 
   it('ends when the sound ends, with the loop off', () => {
-    const given: GivenPlayer = givenAPlayer({sound: pluck, looping: false});
+    const given: GivenPlayer = givenAPlayer({
+      sound: pluck,
+      looping: false,
+      loopPause: 0.25,
+    });
     given.player.play();
 
     given.advanceTo(0.8);
@@ -90,7 +100,11 @@ describe('createPreviewPlayer', () => {
   });
 
   it('silences the sound at once on stop, without reporting an end', () => {
-    const given: GivenPlayer = givenAPlayer({sound: pluck, looping: false});
+    const given: GivenPlayer = givenAPlayer({
+      sound: pluck,
+      looping: false,
+      loopPause: 0.25,
+    });
     given.player.play();
 
     given.advanceTo(0.3);
@@ -103,7 +117,11 @@ describe('createPreviewPlayer', () => {
   });
 
   it('plays a sound changed while it plays as it was: the change is not played', () => {
-    const given: GivenPlayer = givenAPlayer({sound: pluck, looping: false});
+    const given: GivenPlayer = givenAPlayer({
+      sound: pluck,
+      looping: false,
+      loopPause: 0.25,
+    });
     given.player.play();
 
     given.advanceTo(0.3);
@@ -115,7 +133,11 @@ describe('createPreviewPlayer', () => {
   });
 
   it('ends at once for a sound with no samples', () => {
-    const given: GivenPlayer = givenAPlayer({sound: silence, looping: false});
+    const given: GivenPlayer = givenAPlayer({
+      sound: silence,
+      looping: false,
+      loopPause: 0.25,
+    });
 
     given.player.play();
 
@@ -126,7 +148,11 @@ describe('createPreviewPlayer', () => {
 
   describe('looping', () => {
     it('does not queue the next round until 0.1 s before the end: none at 0.69 s of a 0.8 s round', () => {
-      const given: GivenPlayer = givenAPlayer({sound: pluck, looping: true});
+      const given: GivenPlayer = givenAPlayer({
+        sound: pluck,
+        looping: true,
+        loopPause: 0.25,
+      });
       given.player.play();
 
       given.advanceTo(0.69);
@@ -135,7 +161,11 @@ describe('createPreviewPlayer', () => {
     });
 
     it('queues the next round 0.1 s before the end, to start after a pause of 0.25 s: at 1.05 s', () => {
-      const given: GivenPlayer = givenAPlayer({sound: pluck, looping: true});
+      const given: GivenPlayer = givenAPlayer({
+        sound: pluck,
+        looping: true,
+        loopPause: 0.25,
+      });
       given.player.play();
 
       given.advanceTo(0.7);
@@ -143,8 +173,40 @@ describe('createPreviewPlayer', () => {
       expect(startTimes(given.output)).toStrictEqual([0, 1.05]);
     });
 
+    it('takes the pause as it is when the next round is queued: 0.5 s set at 0.3 s starts the next round at 1.3 s', () => {
+      const given: GivenPlayer = givenAPlayer({
+        sound: pluck,
+        looping: true,
+        loopPause: 0.25,
+      });
+      given.player.play();
+
+      given.advanceTo(0.3);
+      given.setup.loopPause = 0.5;
+      given.advanceTo(0.7);
+
+      expect(startTimes(given.output)).toStrictEqual([0, 1.3]);
+    });
+
+    it('starts the next round right as the round ends with a pause of 0 s: at 0.8 s', () => {
+      const given: GivenPlayer = givenAPlayer({
+        sound: pluck,
+        looping: true,
+        loopPause: 0,
+      });
+      given.player.play();
+
+      given.advanceTo(0.7);
+
+      expect(startTimes(given.output)).toStrictEqual([0, 0.8]);
+    });
+
     it('plays each round as the sound is when it is queued: a change at 0.3 s is heard from the second round', () => {
-      const given: GivenPlayer = givenAPlayer({sound: pluck, looping: true});
+      const given: GivenPlayer = givenAPlayer({
+        sound: pluck,
+        looping: true,
+        loopPause: 0.25,
+      });
       given.player.play();
 
       given.advanceTo(0.3);
@@ -158,7 +220,11 @@ describe('createPreviewPlayer', () => {
     });
 
     it('keeps looping: the second round ends at 1.85 s, the third is queued 0.1 s before, to start at 2.1 s', () => {
-      const given: GivenPlayer = givenAPlayer({sound: pluck, looping: true});
+      const given: GivenPlayer = givenAPlayer({
+        sound: pluck,
+        looping: true,
+        loopPause: 0.25,
+      });
       given.player.play();
 
       given.advanceTo(0.8);
@@ -172,7 +238,11 @@ describe('createPreviewPlayer', () => {
     });
 
     it('stops every round on stop, the queued one too', () => {
-      const given: GivenPlayer = givenAPlayer({sound: pluck, looping: true});
+      const given: GivenPlayer = givenAPlayer({
+        sound: pluck,
+        looping: true,
+        loopPause: 0.25,
+      });
       given.player.play();
 
       given.advanceTo(0.75);
@@ -185,7 +255,11 @@ describe('createPreviewPlayer', () => {
     });
 
     it('starts the next round after the pause of 0.25 s when a round ends before it was queued', () => {
-      const given: GivenPlayer = givenAPlayer({sound: pluck, looping: true});
+      const given: GivenPlayer = givenAPlayer({
+        sound: pluck,
+        looping: true,
+        loopPause: 0.25,
+      });
       given.player.play();
 
       given.output.seconds = 0.8;
@@ -198,7 +272,11 @@ describe('createPreviewPlayer', () => {
     });
 
     it('ends when the next round has no samples', () => {
-      const given: GivenPlayer = givenAPlayer({sound: pluck, looping: true});
+      const given: GivenPlayer = givenAPlayer({
+        sound: pluck,
+        looping: true,
+        loopPause: 0.25,
+      });
       given.player.play();
 
       given.setup.sound = silence;
@@ -213,7 +291,11 @@ describe('createPreviewPlayer', () => {
 
   describe('switching the loop while the sound plays', () => {
     it('off before the next round is queued: the round ends, then the sound', () => {
-      const given: GivenPlayer = givenAPlayer({sound: pluck, looping: true});
+      const given: GivenPlayer = givenAPlayer({
+        sound: pluck,
+        looping: true,
+        loopPause: 0.25,
+      });
       given.player.play();
 
       given.advanceTo(0.3);
@@ -229,7 +311,11 @@ describe('createPreviewPlayer', () => {
     });
 
     it('off after the next round is queued: the queued round is taken back, then the sound ends with its round', () => {
-      const given: GivenPlayer = givenAPlayer({sound: pluck, looping: true});
+      const given: GivenPlayer = givenAPlayer({
+        sound: pluck,
+        looping: true,
+        loopPause: 0.25,
+      });
       given.player.play();
 
       given.advanceTo(0.75);
@@ -245,7 +331,11 @@ describe('createPreviewPlayer', () => {
     });
 
     it('off in the pause between rounds: the next round is taken back, and the sound ends', () => {
-      const given: GivenPlayer = givenAPlayer({sound: pluck, looping: true});
+      const given: GivenPlayer = givenAPlayer({
+        sound: pluck,
+        looping: true,
+        loopPause: 0.25,
+      });
       given.player.play();
 
       given.advanceTo(0.8);
@@ -261,7 +351,11 @@ describe('createPreviewPlayer', () => {
     });
 
     it('on early in the round: the next round is queued 0.1 s before the end', () => {
-      const given: GivenPlayer = givenAPlayer({sound: pluck, looping: false});
+      const given: GivenPlayer = givenAPlayer({
+        sound: pluck,
+        looping: false,
+        loopPause: 0.25,
+      });
       given.player.play();
 
       given.advanceTo(0.3);
@@ -273,7 +367,11 @@ describe('createPreviewPlayer', () => {
     });
 
     it('on in the last 0.1 s of the round: the next round is queued at once, to start after the pause', () => {
-      const given: GivenPlayer = givenAPlayer({sound: pluck, looping: false});
+      const given: GivenPlayer = givenAPlayer({
+        sound: pluck,
+        looping: false,
+        loopPause: 0.25,
+      });
       given.player.play();
 
       given.advanceTo(0.75);

@@ -58,9 +58,10 @@ Each step is one pull request. This list is updated as the steps are done.
    - What is played is the WAV that export writes later: the rendered samples turned into 16-bit PCM by the synth. A tail too quiet for 16 bits is silent in the preview as in the file.
    - While the sound plays, the button says **Stop**, and pressing it silences the sound at once. When the sound ends or is stopped, the button says **Play** again.
    - A change in the oscillator box or the envelope box while the sound plays does not touch it: the sound plays to its end as it was (a 3 s tone changed from 440 Hz to 300 Hz at 1 s goes on at 440 Hz). The next Play plays the changed sound.
-   - **Loop**: a switch next to the button, off on opening. While it is on, the sound starts again 0.25 s after it ends, until Stop is pressed.
+   - **Loop**: a switch next to the button, off on opening. While it is on, the sound starts again after a pause once it ends, until Stop is pressed.
+   - **Pause (s)**: a number field next to the switch, from 0 to 5 s, 0.25 s on opening: the silence between two rounds of the loop. With 0 the next round follows with no gap. It is typed and stepped like the envelope box's fields, by 0.01, and a typed value outside 0 to 5 s is pulled to the nearest end. A change is used from the next round on.
    - Each round of the loop plays the sound as it is when the round starts. A change during a round is heard from the next round (looping a 0.8 s pluck and changing 440 Hz to 300 Hz at 0.3 s: the round plays out at 440 Hz, the next is at 300 Hz).
-   - Switching the loop off while the sound plays lets the current round end, then the sound stops. Switched off in the pause between rounds, the sound stops there. Switching it on while the sound plays makes the sound start again 0.25 s after it ends.
+   - Switching the loop off while the sound plays lets the current round end, then the sound stops. Switched off in the pause between rounds, the sound stops there. Switching it on while the sound plays makes the sound start again after the pause once it ends.
    - Only the button starts the sound; no key does.
    - Done. Web Audio needs the next round of a loop before it is due, to start it on time after the pause: it is taken 0.1 s before the current round ends, so a change in those last 0.1 s is heard a round later.
 7. Export to JSON and WAV.

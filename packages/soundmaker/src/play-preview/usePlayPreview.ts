@@ -7,6 +7,7 @@ import {
 } from './AudioOutputContext.ts';
 import {
   type Playback,
+  loopPauseSet,
   loopSwitched,
   playbackEnded,
   playbackStarted,
@@ -22,6 +23,7 @@ export type PlayPreviewActions = {
   play: () => void;
   stop: () => void;
   switchLoop: (looping: boolean) => void;
+  setLoopPause: (seconds: number) => void;
 };
 
 export type PlayPreviewState = Playback & {
@@ -43,6 +45,8 @@ export function usePlayPreview(): PlayPreviewState {
       playerRef.current ??= createPreviewPlayer(createOutput(), {
         soundNow: (): PreviewSound => selectPreviewSound(store.getState()),
         isLooping: (): boolean => selectPlayback(store.getState()).looping,
+        loopPauseSeconds: (): number =>
+          selectPlayback(store.getState()).loopPause,
         onEnd: (): void => {
           store.dispatch(playbackEnded());
         },
@@ -62,6 +66,9 @@ export function usePlayPreview(): PlayPreviewState {
       switchLoop: (looping: boolean): void => {
         store.dispatch(loopSwitched(looping));
         playerRef.current?.loopSwitched();
+      },
+      setLoopPause: (seconds: number): void => {
+        store.dispatch(loopPauseSet(seconds));
       },
     };
   }, [store, createOutput]);

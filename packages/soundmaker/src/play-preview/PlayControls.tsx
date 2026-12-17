@@ -1,9 +1,12 @@
 import type {ChangeEvent} from 'react';
+import NumberField from '../number-field/NumberField.tsx';
+import {loopPauseLimits} from './playbackSlice.ts';
 import './PlayControls.css';
 import {type PlayPreviewState, usePlayPreview} from './usePlayPreview.ts';
 
 function PlayControls() {
-  const {playing, looping, actions}: PlayPreviewState = usePlayPreview();
+  const {playing, looping, loopPause, actions}: PlayPreviewState =
+    usePlayPreview();
 
   return (
     <div className="play-controls">
@@ -25,6 +28,13 @@ function PlayControls() {
         />
         Loop
       </label>
+      <NumberField
+        label="Pause (s)"
+        limits={loopPauseLimits}
+        step={0.01}
+        value={loopPause}
+        onCommit={actions.setLoopPause}
+      />
     </div>
   );
 }

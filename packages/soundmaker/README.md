@@ -58,7 +58,10 @@ Each step is one pull request. This list is updated as the steps are done.
    - What is played is the WAV that export writes later: the rendered samples turned into 16-bit PCM by the synth. A tail too quiet for 16 bits is silent in the preview as in the file.
    - While the sound plays, the button says **Stop**, and pressing it silences the sound at once. When the sound ends or is stopped, the button says **Play** again.
    - A change in the oscillator box or the envelope box while the sound plays does not touch it: the sound plays to its end as it was (a 3 s tone changed from 440 Hz to 300 Hz at 1 s goes on at 440 Hz). The next Play plays the changed sound.
-   - Only the button plays; no key does.
+   - **Loop**: a switch next to the button, off on opening. While it is on, the sound starts again as soon as it ends, with no gap, until Stop is pressed.
+   - Each round of the loop plays the sound as it is when the round starts. A change during a round is heard from the next round (looping a 0.8 s pluck and changing 440 Hz to 300 Hz at 0.3 s: the round plays out at 440 Hz, the next is at 300 Hz).
+   - Switching the loop off while the sound plays lets the current round end, then the sound stops. Switching it on while the sound plays makes the sound start again when it ends.
+   - Only the button starts the sound; no key does.
 7. Export to JSON and WAV.
 
 ## Later

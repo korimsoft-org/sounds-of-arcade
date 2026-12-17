@@ -54,7 +54,14 @@ Each step is one pull request. This list is updated as the steps are done.
       - **Sample rate**: a pick of 11 025, 22 050, 32 000 or 44 100 Hz. It is the rate the sound is rendered at in 5.2, and played and exported at later.
       - On opening: attack 0.01 s linear, decay 0.1 s exponential, sustain 0.6, release 0.3 s exponential, gate length 0.5 s (a plucked tone of 0.8 s), at 22 050 Hz.
    2. The render and the result plot. The synth renders a sound: it multiplies the oscillator's signal by the envelope and samples it at the sample rate, from 0 to the gate length plus the release (0.8 s at 22 050 Hz is 17 640 samples). These samples are what the result plot draws and what is played and exported later; they are rendered again whenever the oscillator box or the envelope box changes. The result plot, below the envelope box, shows the whole sound as a filled band, like an audio editor: for each slice of its width, a bar from the lowest to the highest sample in that slice. A sine with a slow attack looks like a band that widens. Done.
-6. Play preview.
+6. Play preview: a **Play** button below the result plot plays the rendered sound through the browser's audio, at the sound's sample rate.
+   - What is played is the WAV that export writes later: the rendered samples turned into 16-bit PCM by the synth. A tail too quiet for 16 bits is silent in the preview as in the file.
+   - While the sound plays, the button says **Stop**, and pressing it silences the sound at once. When the sound ends or is stopped, the button says **Play** again.
+   - A change in the oscillator box or the envelope box while the sound plays does not touch it: the sound plays to its end as it was (a 3 s tone changed from 440 Hz to 300 Hz at 1 s goes on at 440 Hz). The next Play plays the changed sound.
+   - **Loop**: a switch next to the button, off on opening. While it is on, the sound starts again as soon as it ends, with no gap, until Stop is pressed.
+   - Each round of the loop plays the sound as it is when the round starts. A change during a round is heard from the next round (looping a 0.8 s pluck and changing 440 Hz to 300 Hz at 0.3 s: the round plays out at 440 Hz, the next is at 300 Hz).
+   - Switching the loop off while the sound plays lets the current round end, then the sound stops. Switching it on while the sound plays makes the sound start again when it ends.
+   - Only the button starts the sound; no key does.
 7. Export to JSON and WAV.
 
 ## Later

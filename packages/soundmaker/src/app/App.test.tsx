@@ -21,13 +21,13 @@ describe('App', () => {
     );
   });
 
-  it('shows the oscillator box, then the envelope box', () => {
+  it('shows the oscillator box, then the envelope box and the result plot', () => {
     renderApp();
 
     expect(
       screen
         .getAllByRole('region')
         .map((region: HTMLElement) => region.getAttribute('aria-label')),
-    ).toStrictEqual(['Oscillator', 'Envelope']);
+    ).toStrictEqual(['Oscillator', 'Envelope', 'Result']);
   });
 });

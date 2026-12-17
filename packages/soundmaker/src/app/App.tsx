@@ -1,6 +1,7 @@
 import './App.css';
 import EnvelopeBox from '../envelope-box/EnvelopeBox.tsx';
 import OscillatorBox from '../oscillator-box/OscillatorBox.tsx';
+import ResultPlot from '../result-plot/ResultPlot.tsx';
 
 function App() {
   return (
@@ -8,7 +9,10 @@ function App() {
       <h1 className="app-title">soundmaker</h1>
       <div className="boxes">
         <OscillatorBox />
-        <EnvelopeBox />
+        <div className="box-column">
+          <EnvelopeBox />
+          <ResultPlot />
+        </div>
       </div>
     </main>
   );

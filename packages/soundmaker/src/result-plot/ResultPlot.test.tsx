@@ -1,0 +1,124 @@
+import {describe, expect, it} from '@jest/globals';
+import {act, render, screen} from '@testing-library/react';
+import {Provider} from 'react-redux';
+import {Curve, Wave} from 'sounds-of-arcade-synth';
+import {sustainSet} from '../envelope-box/envelopeSlice.ts';
+import {type EnvelopeSettings, SampleRate} from '../envelope-box/settings.ts';
+import {
+  type OscillatorSettings,
+  initialSettings as initialOscillatorSettings,
+} from '../oscillator-box/settings.ts';
+import {type AppStore, createAppStore} from '../store/store.ts';
+import ResultPlot from './ResultPlot.tsx';
+
+// At 4000 Hz a cycle is under 3 samples at 11 025 Hz, so every slice of the plot holds both 1 and -1.
+const fastSquare: OscillatorSettings = {
+  ...initialOscillatorSettings,
+  wave: Wave.Square,
+  frequency: 4000,
+  amplitude: 1,
+  duty: 0.5,
+};
+
+// No attack, decay or release: the level is the sustain for the whole second.
+const heldOneSecond: EnvelopeSettings = {
+  attack: {seconds: 0, curve: Curve.Linear},
+  decay: {seconds: 0, curve: Curve.Linear},
+  sustain: 1,
+  release: {seconds: 0, curve: Curve.Linear},
+  gate: 1,
+  sampleRate: SampleRate.Hz11025,
+};
+
+function renderPlot(store: AppStore): void {
+  render(
+    <Provider store={store}>
+      <ResultPlot />
+    </Provider>,
+  );
+}
+
+function plottedBars(): string[] {
+  const plot: HTMLElement = screen.getByRole('img', {
+    name: 'The whole sound, as it is played and exported',
+  });
+  const outline: string = plot.querySelector('path')?.getAttribute('d') ?? '';
+
+  return outline
+    .split('Z')
+    .filter((bar: string): boolean => bar !== '')
+    .map((bar: string): string => `${bar}Z`);
+}
+
+describe('ResultPlot', () => {
+  it('is the Result panel', () => {
+    renderPlot(createAppStore());
+
+    expect(screen.getByRole('region', {name: 'Result'})).not.toBeNull();
+  });
+
+  it('draws 400 bars across the plot, each from the highest sample (1 at y 10) to the lowest (-1 at y 70) of its slice', () => {
+    renderPlot(
+      createAppStore({oscillator: fastSquare, envelope: heldOneSecond}),
+    );
+
+    const bars: string[] = plottedBars();
+
+    expect({
+      count: bars.length,
+      first: bars[0],
+      last: bars[399],
+    }).toStrictEqual({
+      count: 400,
+      first: 'M0,10H0.25V70H0Z',
+      last: 'M99.75,10H100V70H99.75Z',
+    });
+  });
+
+  it('draws silence as flat bars on the centre line (y 40): amplitude 0', () => {
+    renderPlot(
+      createAppStore({
+        oscillator: {...fastSquare, amplitude: 0},
+        envelope: heldOneSecond,
+      }),
+    );
+
+    expect(plottedBars()[0]).toBe('M0,40H0.25V40H0Z');
+  });
+
+  it('draws one bar per sample for a sound of fewer than 400 samples: 0.01 s at 11 025 Hz is 110', () => {
+    renderPlot(
+      createAppStore({
+        oscillator: fastSquare,
+        envelope: {...heldOneSecond, gate: 0.01},
+      }),
+    );
+
+    expect(plottedBars().length).toBe(110);
+  });
+
+  it('draws nothing for a sound with no length: gate 0 s and release 0 s', () => {
+    renderPlot(
+      createAppStore({
+        oscillator: fastSquare,
+        envelope: {...heldOneSecond, gate: 0},
+      }),
+    );
+
+    expect(plottedBars()).toStrictEqual([]);
+  });
+
+  it('redraws when the envelope changes: sustain 0.5 narrows the bars to y 25 to 55', () => {
+    const store: AppStore = createAppStore({
+      oscillator: fastSquare,
+      envelope: heldOneSecond,
+    });
+    renderPlot(store);
+
+    act(() => {
+      store.dispatch(sustainSet(0.5));
+    });
+
+    expect(plottedBars()[0]).toBe('M0,25H0.25V55H0Z');
+  });
+});

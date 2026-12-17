@@ -1,0 +1,8 @@
+/* The stroke keeps a silent stretch, whose bars have no height, visible as a line. */
+.result-band {
+  fill: var(--pink);
+  stroke: var(--pink);
+  stroke-width: var(--border);
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 var(--glow-s) var(--magenta));
+}

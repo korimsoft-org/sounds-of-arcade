@@ -10,6 +10,12 @@
   gap: var(--space-xl);
 }
 
+.box-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
 .app-title {
   margin: 0 0 var(--space-l);
   font-size: var(--font-size-title);

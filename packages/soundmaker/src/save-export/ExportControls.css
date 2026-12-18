@@ -67,7 +67,7 @@
 }
 
 .export-dialog .export-button {
-  min-width: var(--field-width);
+  width: var(--dialog-button-width);
 }
 
 .export-dialog .dialog-buttons {

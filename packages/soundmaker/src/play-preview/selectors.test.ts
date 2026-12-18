@@ -5,6 +5,7 @@ import {
   type OscillatorSettings,
   initialSettings as initialOscillatorSettings,
 } from '../oscillator-box/settings.ts';
+import {initialExport} from '../save-export/exportSlice.ts';
 import type {RootState} from '../store/store.ts';
 import type {PreviewSound} from './preview-player.ts';
 import {selectPlayback, selectPreviewSound} from './selectors.ts';
@@ -30,6 +31,7 @@ function stateWithAmplitude(amplitude: number): RootState {
     oscillator: {...steadyHigh, amplitude},
     envelope: heldTenthOfASecond,
     playback: {isPlaying: true, isLooping: true, loopPause: 0.5},
+    export: initialExport,
   };
 }
 

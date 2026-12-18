@@ -6,8 +6,9 @@ import {
   initialSettings as initialOscillatorSettings,
 } from '../oscillator-box/settings.ts';
 import {initialPlayback} from '../play-preview/playbackSlice.ts';
+import {initialExport} from '../save-export/exportSlice.ts';
 import type {RootState} from '../store/store.ts';
-import {selectRenderedSound} from './selectors.ts';
+import {selectRenderedSound, selectSoundPcm16} from './selectors.ts';
 
 // Duty 1 keeps the square high the whole cycle, so the sound is the envelope times the amplitude.
 const steadyHigh: OscillatorSettings = {
@@ -30,6 +31,7 @@ const state: RootState = {
   oscillator: steadyHigh,
   envelope: linearRiseAndFall,
   playback: initialPlayback,
+  export: initialExport,
 };
 
 describe('selectRenderedSound', () => {
@@ -56,5 +58,13 @@ describe('selectRenderedSound', () => {
 
   it('keeps the same samples while neither box changes', () => {
     expect(selectRenderedSound(state)).toBe(selectRenderedSound(state));
+  });
+});
+
+describe('selectSoundPcm16', () => {
+  it('turns the rendered sound into 16-bit samples, rounded: 0.25 at sample 2205 is 8192 (0.25 of 32 767, rounded)', () => {
+    const pcm: Int16Array = selectSoundPcm16(state);
+
+    expect([pcm.length, pcm[0], pcm[2205]]).toStrictEqual([11025, 0, 8192]);
   });
 });

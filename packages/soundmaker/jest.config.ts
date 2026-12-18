@@ -4,6 +4,7 @@ import {baseJestConfig} from '../../jest.base.ts';
 const config: Config = {
   ...baseJestConfig,
   testEnvironment: 'jsdom',
+  setupFiles: ['<rootDir>/jest.setup.ts'],
   testEnvironmentOptions: {
     customExportConditions: ['development', 'browser'],
   },

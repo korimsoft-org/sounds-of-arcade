@@ -1,0 +1,85 @@
+.export-controls .export-button {
+  padding: var(--space-xs) var(--space-l);
+  border: var(--border) solid var(--cyan);
+  border-radius: var(--radius-m);
+  background: var(--haze-cyan);
+  color: var(--text);
+  font: inherit;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  cursor: pointer;
+  box-shadow: 0 0 var(--glow-s) var(--glow-cyan);
+}
+
+.export-controls .export-button:hover:enabled,
+.export-controls .export-button:focus-visible {
+  box-shadow: 0 0 var(--glow-m) var(--glow-cyan);
+}
+
+.export-controls .export-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* The same width as the Play button above it. */
+.export-controls > .export-button {
+  width: var(--button-width);
+}
+
+.export-dialog {
+  min-width: var(--dialog-width);
+  color: var(--text);
+  background: var(--dusk);
+  border: var(--border) solid var(--magenta);
+  border-radius: var(--radius-l);
+  padding: var(--space-l) var(--space-xl);
+  box-shadow:
+    0 0 var(--glow-l) var(--glow-magenta),
+    inset 0 0 var(--glow-l) var(--haze-magenta);
+}
+
+.export-dialog::backdrop {
+  background: var(--backdrop);
+}
+
+.export-dialog .name-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-l);
+}
+
+.export-dialog .name-field input {
+  flex: 1;
+  background: var(--night);
+  color: var(--cyan);
+  border: var(--border) solid var(--cyan);
+  border-radius: var(--radius-s);
+  padding: var(--space-2xs) var(--space-xs);
+  font: inherit;
+  box-shadow: 0 0 var(--glow-s) var(--glow-cyan);
+}
+
+.export-dialog .name-field input:focus {
+  outline: none;
+  border-color: var(--pink);
+  color: var(--pink);
+  box-shadow: 0 0 var(--glow-m) var(--magenta);
+}
+
+/* Every row spans the dialog's width, so the name field, the file type box and the buttons share their edges. */
+.export-dialog .export-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.export-dialog .panel-title,
+.export-dialog fieldset {
+  margin: 0;
+}
+
+.export-dialog .dialog-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-l);
+}

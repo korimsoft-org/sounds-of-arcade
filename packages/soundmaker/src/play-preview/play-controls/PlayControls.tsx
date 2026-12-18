@@ -1,4 +1,5 @@
 import type {ChangeEvent} from 'react';
+import Icon, {IconName} from '../../icon/Icon.tsx';
 import NumberField from '../../number-field/NumberField.tsx';
 import {loopPauseLimits} from '../playbackSlice.ts';
 import './PlayControls.css';
@@ -13,9 +14,11 @@ function PlayControls() {
       <button
         type="button"
         className="play-button"
+        aria-label={isPlaying ? 'Stop' : 'Play'}
+        title={isPlaying ? 'Stop' : 'Play'}
         onClick={isPlaying ? actions.stop : actions.play}
       >
-        {isPlaying ? 'Stop' : 'Play'}
+        <Icon name={isPlaying ? IconName.Stop : IconName.Play} />
       </button>
       <label className="switch">
         <input

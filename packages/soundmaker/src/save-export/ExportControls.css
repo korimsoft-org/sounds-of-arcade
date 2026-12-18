@@ -3,7 +3,6 @@
 }
 
 .export-controls .export-button {
-  min-width: var(--field-width);
   padding: var(--space-xs) var(--space-l);
   border: var(--border) solid var(--cyan);
   border-radius: var(--radius-m);
@@ -69,6 +68,10 @@
   border-color: var(--pink);
   color: var(--pink);
   box-shadow: 0 0 var(--glow-m) var(--magenta);
+}
+
+.export-dialog .export-button {
+  min-width: var(--field-width);
 }
 
 .export-dialog .dialog-buttons {

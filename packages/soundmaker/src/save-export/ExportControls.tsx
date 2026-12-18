@@ -1,3 +1,4 @@
+import Icon, {IconName} from '../icon/Icon.tsx';
 import './ExportControls.css';
 import ExportDialog from './ExportDialog.tsx';
 import {type ExportState, useExport} from './useExport.ts';
@@ -10,9 +11,11 @@ function ExportControls() {
       <button
         type="button"
         className="export-button"
+        aria-label="Export"
+        title="Export"
         onClick={exportState.actions.open}
       >
-        Export
+        <Icon name={IconName.Export} />
       </button>
       <ExportDialog exportState={exportState} />
     </div>

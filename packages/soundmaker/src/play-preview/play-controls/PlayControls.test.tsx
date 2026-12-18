@@ -24,6 +24,21 @@ function playButton(): HTMLElement {
   return screen.getByRole('button');
 }
 
+type ButtonFace = {
+  name: string | null;
+  icon: string | undefined;
+};
+
+function playButtonFace(): ButtonFace {
+  return {
+    name: playButton().getAttribute('aria-label'),
+    icon: playButton().querySelector('svg')?.dataset.icon,
+  };
+}
+
+const playFace: ButtonFace = {name: 'Play', icon: 'play'};
+const stopFace: ButtonFace = {name: 'Stop', icon: 'stop'};
+
 function pauseField(): HTMLInputElement {
   return screen.getByLabelText('Pause (s)');
 }
@@ -33,49 +48,49 @@ function loopSwitch(): HTMLInputElement {
 }
 
 describe('PlayControls', () => {
-  it('opens with the Play button, the Loop switch off and a pause of 0.25 s', () => {
+  it('opens with the Play button (the play icon), the Loop switch off and a pause of 0.25 s', () => {
     renderControls(new FakeOutput());
 
     expect([
-      playButton().textContent,
+      playButtonFace(),
       loopSwitch().checked,
       pauseField().value,
-    ]).toStrictEqual(['Play', false, '0.25']);
+    ]).toStrictEqual([playFace, false, '0.25']);
   });
 
-  it('plays the sound on Play, and the button says Stop', () => {
+  it('plays the sound on Play, and the button turns into Stop (the stop icon)', () => {
     const output: FakeOutput = new FakeOutput();
     renderControls(output);
 
     fireEvent.click(playButton());
 
-    expect([playButton().textContent, output.rounds.length]).toStrictEqual([
-      'Stop',
+    expect([playButtonFace(), output.rounds.length]).toStrictEqual([
+      stopFace,
       1,
     ]);
   });
 
-  it('silences the sound on Stop, and the button says Play again', () => {
+  it('silences the sound on Stop, and the button turns back into Play', () => {
     const output: FakeOutput = new FakeOutput();
     renderControls(output);
     fireEvent.click(playButton());
 
     fireEvent.click(playButton());
 
-    expect([
-      playButton().textContent,
-      output.rounds[0]?.isStopped,
-    ]).toStrictEqual(['Play', true]);
+    expect([playButtonFace(), output.rounds[0]?.isStopped]).toStrictEqual([
+      playFace,
+      true,
+    ]);
   });
 
-  it('says Play again when the sound ends', () => {
+  it('turns back into Play when the sound ends', () => {
     const output: FakeOutput = new FakeOutput();
     renderControls(output);
     fireEvent.click(playButton());
 
     act(() => output.rounds[0]?.end());
 
-    expect(playButton().textContent).toBe('Play');
+    expect(playButtonFace()).toStrictEqual(playFace);
   });
 
   it('switches the loop on', () => {

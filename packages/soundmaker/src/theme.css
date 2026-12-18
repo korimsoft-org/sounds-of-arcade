@@ -46,7 +46,8 @@
   --app-width: 84rem;
   --label-width: 9rem;
   --field-width: 6rem;
-  --button-width: 7.5rem;
+  --button-width: 4rem;
+  --icon-size: 1.25rem;
   --dialog-width: 22rem;
   --plot-height: 8rem;
   --horizon-column: 60px;

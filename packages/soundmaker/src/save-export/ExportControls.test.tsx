@@ -46,13 +46,13 @@ function openDialog(): void {
 }
 
 describe('ExportControls', () => {
-  it('opens with the Export button and the dialog closed', () => {
+  it('opens with the Export button (the export icon) and the dialog closed', () => {
     renderControls([]);
 
-    expect([button('Export').textContent, exportDialog().open]).toStrictEqual([
-      'Export',
-      false,
-    ]);
+    expect([
+      button('Export').querySelector('svg')?.dataset.icon,
+      exportDialog().open,
+    ]).toStrictEqual(['export', false]);
   });
 
   it('opens the dialog on Export, with the name "sound" and both WAV and JSON ticked', () => {

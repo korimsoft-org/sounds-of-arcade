@@ -45,7 +45,7 @@
 .export-dialog .name-field {
   display: flex;
   align-items: center;
-  gap: var(--space-s);
+  gap: var(--space-l);
 }
 
 .export-dialog .name-field input {

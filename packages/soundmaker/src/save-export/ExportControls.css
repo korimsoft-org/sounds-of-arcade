@@ -1,0 +1,73 @@
+.export-controls {
+  margin-top: var(--space-m);
+}
+
+.export-controls .export-button {
+  min-width: var(--field-width);
+  padding: var(--space-xs) var(--space-l);
+  border: var(--border) solid var(--cyan);
+  border-radius: var(--radius-m);
+  background: var(--haze-cyan);
+  color: var(--text);
+  font: inherit;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  cursor: pointer;
+  box-shadow: 0 0 var(--glow-s) var(--glow-cyan);
+}
+
+.export-controls .export-button:hover:enabled,
+.export-controls .export-button:focus-visible {
+  box-shadow: 0 0 var(--glow-m) var(--glow-cyan);
+}
+
+.export-controls .export-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.export-dialog {
+  min-width: var(--dialog-width);
+  color: var(--text);
+  background: var(--dusk);
+  border: var(--border) solid var(--magenta);
+  border-radius: var(--radius-l);
+  padding: var(--space-l) var(--space-xl);
+  box-shadow:
+    0 0 var(--glow-l) var(--glow-magenta),
+    inset 0 0 var(--glow-l) var(--haze-magenta);
+}
+
+.export-dialog::backdrop {
+  background: var(--backdrop);
+}
+
+.export-dialog .name-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+.export-dialog .name-field input {
+  flex: 1;
+  background: var(--night);
+  color: var(--cyan);
+  border: var(--border) solid var(--cyan);
+  border-radius: var(--radius-s);
+  padding: var(--space-2xs) var(--space-xs);
+  font: inherit;
+  box-shadow: 0 0 var(--glow-s) var(--glow-cyan);
+}
+
+.export-dialog .name-field input:focus {
+  outline: none;
+  border-color: var(--pink);
+  color: var(--pink);
+  box-shadow: 0 0 var(--glow-m) var(--magenta);
+}
+
+.export-dialog .dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-l);
+}

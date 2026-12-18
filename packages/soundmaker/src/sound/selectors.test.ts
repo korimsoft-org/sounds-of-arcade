@@ -6,7 +6,7 @@ import {
   initialSettings as initialOscillatorSettings,
 } from '../oscillator-box/settings.ts';
 import {initialPlayback} from '../play-preview/playbackSlice.ts';
-import {initialFile} from '../save-export/fileSlice.ts';
+import {initialExport} from '../save-export/exportSlice.ts';
 import type {RootState} from '../store/store.ts';
 import {selectRenderedSound, selectSoundPcm16} from './selectors.ts';
 
@@ -31,7 +31,7 @@ const state: RootState = {
   oscillator: steadyHigh,
   envelope: linearRiseAndFall,
   playback: initialPlayback,
-  file: initialFile,
+  export: initialExport,
 };
 
 describe('selectRenderedSound', () => {

@@ -2,8 +2,8 @@ import {describe, expect, it} from '@jest/globals';
 import {toPcm16, toWav} from 'sounds-of-arcade-synth';
 import {selectRenderedSound} from '../sound/selectors.ts';
 import {type AppStore, type RootState, createAppStore} from '../store/store.ts';
-import {nameTyped} from './fileSlice.ts';
-import {selectSoundConfig, selectWav} from './selectors.ts';
+import {jsonPicked, nameTyped, wavPicked} from './exportSlice.ts';
+import {selectCanDownload, selectSoundConfig, selectWav} from './selectors.ts';
 import {type SoundConfig, toConfigJson} from './sound-config.ts';
 
 describe('selectSoundConfig', () => {
@@ -69,4 +69,29 @@ describe('selectWav', () => {
 
     expect([wav.length, wav]).toStrictEqual([44 + 17640 * 2, expected]);
   });
+});
+
+describe('selectCanDownload', () => {
+  it.each([
+    ['sound', true, true, true],
+    ['sound', true, false, true],
+    ['sound', false, true, true],
+    ['sound', false, false, false],
+    ['   ', true, true, false],
+  ])(
+    'with the name %j, WAV ticked %s and JSON ticked %s, can download: %s',
+    (
+      name: string,
+      isWavPicked: boolean,
+      isJsonPicked: boolean,
+      canDownload: boolean,
+    ) => {
+      const store: AppStore = createAppStore();
+      store.dispatch(nameTyped(name));
+      store.dispatch(wavPicked(isWavPicked));
+      store.dispatch(jsonPicked(isJsonPicked));
+
+      expect(selectCanDownload(store.getState())).toBe(canDownload);
+    },
+  );
 });

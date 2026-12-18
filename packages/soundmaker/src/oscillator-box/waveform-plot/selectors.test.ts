@@ -3,7 +3,7 @@ import {Wave} from 'sounds-of-arcade-synth';
 import {initialSettings as initialEnvelopeSettings} from '../../envelope-box/settings.ts';
 import {initialSettings} from '../settings.ts';
 import {initialPlayback} from '../../play-preview/playbackSlice.ts';
-import {initialFile} from '../../save-export/fileSlice.ts';
+import {initialExport} from '../../save-export/exportSlice.ts';
 import type {RootState} from '../../store/store.ts';
 import {selectWaveformSamples} from './selectors.ts';
 
@@ -11,7 +11,7 @@ const sine: RootState = {
   oscillator: {...initialSettings, wave: Wave.Sine, amplitude: 1, phase: 0},
   envelope: initialEnvelopeSettings,
   playback: initialPlayback,
-  file: initialFile,
+  export: initialExport,
 };
 
 describe('selectWaveformSamples', () => {

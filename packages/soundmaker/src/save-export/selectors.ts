@@ -7,15 +7,27 @@ import {selectOscillatorSettings} from '../oscillator-box/selectors.ts';
 import type {OscillatorSettings} from '../oscillator-box/settings.ts';
 import {selectSoundPcm16} from '../sound/selectors.ts';
 import type {RootState} from '../store/store.ts';
+import type {Export} from './exportSlice.ts';
+import {isBlankName} from './file-name.ts';
 import {
   type SoundConfig,
   soundConfigFormat,
   soundConfigVersion,
 } from './sound-config.ts';
 
+export const selectExport: SelectorFn<RootState, Export> = (
+  state: RootState,
+): Export => state.export;
+
 export const selectName: SelectorFn<RootState, string> = (
   state: RootState,
-): string => state.file.name;
+): string => state.export.name;
+
+export const selectCanDownload: SelectorFn<RootState, boolean> = (
+  state: RootState,
+): boolean =>
+  !isBlankName(state.export.name) &&
+  (state.export.isWavPicked || state.export.isJsonPicked);
 
 export const selectSoundConfig: SelectorFn<RootState, SoundConfig> =
   createSelector(

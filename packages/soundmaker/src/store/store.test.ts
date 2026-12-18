@@ -12,7 +12,12 @@ describe('createAppStore', () => {
       oscillator: initialSettings,
       envelope: initialEnvelopeSettings,
       playback: {isPlaying: false, isLooping: false, loopPause: 0.25},
-      file: {name: 'sound'},
+      export: {
+        isDialogOpen: false,
+        name: 'sound',
+        isWavPicked: true,
+        isJsonPicked: true,
+      },
     });
   });
 

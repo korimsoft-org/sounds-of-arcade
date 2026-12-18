@@ -1,6 +1,6 @@
 # soundmaker
 
-An app for designing sound effects for arcade games. So far it has the oscillator box with its waveform plot, the envelope box, and the result plot with the play preview: this file holds the goal and the steps towards it.
+An app for designing sound effects for arcade games. So far it has the oscillator box with its waveform plot, the envelope box, and the result plot with the play preview, the WAV export and the JSON save: this file holds the goal and the steps towards it.
 
 ## Running it
 
@@ -64,35 +64,16 @@ Each step is one pull request. This list is updated as the steps are done.
    - Switching the loop off while the sound plays lets the current round end, then the sound stops. Switched off in the pause between rounds, the sound stops there. Switching it on while the sound plays makes the sound start again after the pause once it ends.
    - Only the button starts the sound; no key does.
    - Done. Web Audio needs the next round of a loop before it is due, to start it on time after the pause: it is taken 0.1 s before the current round ends, so a change in those last 0.1 s is heard a round later.
-7. Save and export: below the play controls, a **Name** field and two buttons, **Save** and **Export WAV**. Each button downloads one file through the browser.
-   - **Name**: a text field, "sound" on opening. Both files take their name from it: with "laser", Save downloads `laser.json` and Export WAV downloads `laser.wav`. Spaces at either end are dropped, a character a file name cannot hold (`/ \ : * ? " < > |`) becomes `-`, and an empty name gives `sound`.
-   - **Save** downloads the design as a JSON config: a `version` (1 for now, raised when the format changes, so a later step can still open older files), the `oscillator` box (wave, frequency, its lower and upper bounds, amplitude, phase, duty) and the `envelope` box (attack, decay and release, each with its seconds and curve, sustain, gate length, sample rate). The play preview's loop switch and pause are not saved: they do not change the sound.
-   - Example of the config on opening:
-
-     ```json
-     {
-       "version": 1,
-       "oscillator": {
-         "wave": "sine",
-         "frequency": 440,
-         "range": {"lower": 20, "upper": 4000},
-         "amplitude": 1,
-         "phase": 0,
-         "duty": 0.5
-       },
-       "envelope": {
-         "attack": {"seconds": 0.01, "curve": "linear"},
-         "decay": {"seconds": 0.1, "curve": "exponential"},
-         "sustain": 0.6,
-         "release": {"seconds": 0.3, "curve": "exponential"},
-         "gate": 0.5,
-         "sampleRate": 22050
-       }
-     }
-     ```
-
-   - **Export WAV** downloads the rendered sound as a 16-bit PCM mono WAV at the sound's sample rate, written by the synth: the same samples the play preview plays (the pluck on opening is 17 640 samples at 22 050 Hz). A sound of 0 s (gate length and release both 0) gives a WAV with no samples.
-   - Both buttons work while the sound plays and do not touch it.
+7. Export to WAV and save as JSON, in one pull request. Both are browser downloads, from a row below the play controls.
+   - **Name**: a text field, "sound" on opening. Both files take their name from it: "jump" gives jump.wav and jump.json.
+   - The name is trimmed of spaces at its ends. While it is empty, both buttons are greyed out.
+   - A character a file name cannot hold (`/ \ : * ? " < > |`) becomes `-` in the file name: "hit/2" gives hit-2.wav. The JSON keeps the name as typed.
+   - **Export WAV**: downloads the sound as a 16-bit PCM mono WAV at the sound's sample rate, written by the synth. It is the same WAV the play preview plays, so what is heard is what is exported.
+   - **Save JSON**: downloads the design as a config to open again later: the name, the oscillator box (wave, frequency with its lower and upper bounds, amplitude, phase, duty) and the envelope box (attack, decay and release with their curves, sustain, gate length, sample rate).
+   - The loop switch and the pause are not saved: they belong to the preview, not to the sound.
+   - The config holds a format name and a version number, `"format": "sounds-of-arcade-sound"` and `"version": 1`, so a later loader can tell a config from another JSON file and read older versions. It is indented to be readable and compared in a diff.
+   - Loading a config stays under "Later".
+   - Done.
 
 ## Later
 
@@ -101,5 +82,5 @@ Each step is one pull request. This list is updated as the steps are done.
 - Pitch slide and vibrato.
 - Drive: a modifier that amplifies and clips a signal. Drive 1 leaves a sine as it is, a large drive turns it into a square.
 - Low-pass filter.
-- Loading a saved config (the JSON of step 7).
+- Loading a saved config.
 - A desktop app built with Tauri, with native save and open dialogs. Until then the app is a web page, and exports are browser downloads.

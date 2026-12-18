@@ -1,8 +1,8 @@
 import type {ChangeEvent} from 'react';
-import NumberField from '../number-field/NumberField.tsx';
-import {loopPauseLimits} from './playbackSlice.ts';
+import NumberField from '../../number-field/NumberField.tsx';
+import {loopPauseLimits} from '../playbackSlice.ts';
 import './PlayControls.css';
-import {type PlayPreviewState, usePlayPreview} from './usePlayPreview.ts';
+import {type PlayPreviewState, usePlayPreview} from '../usePlayPreview.ts';
 
 function PlayControls() {
   const {isPlaying, isLooping, loopPause, actions}: PlayPreviewState =

@@ -1,11 +1,11 @@
 import {describe, expect, it} from '@jest/globals';
 import {act, fireEvent, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
-import {type AppStore, createAppStore} from '../store/store.ts';
-import {AudioOutputContext} from './audio-output/AudioOutputContext.ts';
-import {FakeOutput} from './audio-output/fake-audio-output.ts';
+import {type AppStore, createAppStore} from '../../store/store.ts';
+import {AudioOutputContext} from '../audio-output/AudioOutputContext.ts';
+import {FakeOutput} from '../audio-output/fake-audio-output.ts';
 import PlayControls from './PlayControls.tsx';
-import type {AudioOutput} from './preview-player.ts';
+import type {AudioOutput} from '../preview-player.ts';
 
 function renderControls(
   output: FakeOutput,

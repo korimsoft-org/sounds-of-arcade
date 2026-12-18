@@ -5,7 +5,7 @@ import './PlayControls.css';
 import {type PlayPreviewState, usePlayPreview} from './usePlayPreview.ts';
 
 function PlayControls() {
-  const {playing, looping, loopPause, actions}: PlayPreviewState =
+  const {isPlaying, isLooping, loopPause, actions}: PlayPreviewState =
     usePlayPreview();
 
   return (
@@ -13,15 +13,15 @@ function PlayControls() {
       <button
         type="button"
         className="play-button"
-        onClick={playing ? actions.stop : actions.play}
+        onClick={isPlaying ? actions.stop : actions.play}
       >
-        {playing ? 'Stop' : 'Play'}
+        {isPlaying ? 'Stop' : 'Play'}
       </button>
       <label className="switch">
         <input
           type="checkbox"
           role="switch"
-          checked={looping}
+          checked={isLooping}
           onChange={(event: ChangeEvent<HTMLInputElement>) =>
             actions.switchLoop(event.target.checked)
           }
@@ -33,7 +33,7 @@ function PlayControls() {
         limits={loopPauseLimits}
         step={0.01}
         value={loopPause}
-        disabled={!looping}
+        disabled={!isLooping}
         onCommit={actions.setLoopPause}
       />
     </div>

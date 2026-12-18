@@ -2,7 +2,7 @@ import type {
   AudioOutput,
   PlayingSound,
   PreviewSound,
-} from './preview-player.ts';
+} from '../preview-player.ts';
 
 export type ChannelBuffer = {
   copyToChannel: (

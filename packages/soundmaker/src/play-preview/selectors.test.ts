@@ -29,15 +29,15 @@ function stateWithAmplitude(amplitude: number): RootState {
   return {
     oscillator: {...steadyHigh, amplitude},
     envelope: heldTenthOfASecond,
-    playback: {playing: true, looping: true, loopPause: 0.5},
+    playback: {isPlaying: true, isLooping: true, loopPause: 0.5},
   };
 }
 
 describe('selectPlayback', () => {
   it('reads whether the sound plays and loops, and the loop pause', () => {
     expect(selectPlayback(stateWithAmplitude(1))).toStrictEqual({
-      playing: true,
-      looping: true,
+      isPlaying: true,
+      isLooping: true,
       loopPause: 0.5,
     });
   });

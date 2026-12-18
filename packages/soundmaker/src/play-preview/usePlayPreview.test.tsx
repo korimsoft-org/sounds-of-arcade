@@ -6,8 +6,11 @@ import {type AppStore, createAppStore} from '../store/store.ts';
 import {
   type AudioOutputFactory,
   AudioOutputContext,
-} from './AudioOutputContext.ts';
-import {FakeOutput, type ScheduledRound} from './fake-audio-output.ts';
+} from './audio-output/AudioOutputContext.ts';
+import {
+  FakeOutput,
+  type ScheduledRound,
+} from './audio-output/fake-audio-output.ts';
 import type {AudioOutput} from './preview-player.ts';
 import {selectPreviewSound} from './selectors.ts';
 import {type PlayPreviewState, usePlayPreview} from './usePlayPreview.ts';
@@ -46,8 +49,8 @@ describe('usePlayPreview', () => {
     const {hook}: GivenHook = renderPreview();
 
     expect([
-      hook.result.current.playing,
-      hook.result.current.looping,
+      hook.result.current.isPlaying,
+      hook.result.current.isLooping,
     ]).toStrictEqual([false, false]);
   });
 
@@ -57,7 +60,7 @@ describe('usePlayPreview', () => {
     act(() => hook.result.current.actions.play());
 
     expect([
-      hook.result.current.playing,
+      hook.result.current.isPlaying,
       output.rounds.map((round: ScheduledRound) => round.sound),
     ]).toStrictEqual([true, [selectPreviewSound(store.getState())]]);
   });
@@ -68,7 +71,7 @@ describe('usePlayPreview', () => {
 
     act(() => output.rounds[0]?.end());
 
-    expect(hook.result.current.playing).toBe(false);
+    expect(hook.result.current.isPlaying).toBe(false);
   });
 
   it('silences the sound on stop', () => {
@@ -78,8 +81,8 @@ describe('usePlayPreview', () => {
     act(() => hook.result.current.actions.stop());
 
     expect([
-      hook.result.current.playing,
-      output.rounds[0]?.stopped,
+      hook.result.current.isPlaying,
+      output.rounds[0]?.isStopped,
     ]).toStrictEqual([false, true]);
   });
 
@@ -93,10 +96,9 @@ describe('usePlayPreview', () => {
     output.seconds = roundSeconds - 0.05;
     act(() => hook.result.current.actions.switchLoop(true));
 
-    expect([hook.result.current.looping, output.rounds.length]).toStrictEqual([
-      true,
-      2,
-    ]);
+    expect([hook.result.current.isLooping, output.rounds.length]).toStrictEqual(
+      [true, 2],
+    );
   });
 
   it('sets the loop pause, and the next round of a loop starts after it: 0.5 s after the end', () => {
@@ -134,6 +136,6 @@ describe('usePlayPreview', () => {
 
     hook.unmount();
 
-    expect(output.rounds[0]?.stopped).toBe(true);
+    expect(output.rounds[0]?.isStopped).toBe(true);
   });
 });

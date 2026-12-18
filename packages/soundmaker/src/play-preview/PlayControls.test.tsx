@@ -2,8 +2,8 @@ import {describe, expect, it} from '@jest/globals';
 import {act, fireEvent, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {type AppStore, createAppStore} from '../store/store.ts';
-import {AudioOutputContext} from './AudioOutputContext.ts';
-import {FakeOutput} from './fake-audio-output.ts';
+import {AudioOutputContext} from './audio-output/AudioOutputContext.ts';
+import {FakeOutput} from './audio-output/fake-audio-output.ts';
 import PlayControls from './PlayControls.tsx';
 import type {AudioOutput} from './preview-player.ts';
 
@@ -62,9 +62,10 @@ describe('PlayControls', () => {
 
     fireEvent.click(playButton());
 
-    expect([playButton().textContent, output.rounds[0]?.stopped]).toStrictEqual(
-      ['Play', true],
-    );
+    expect([
+      playButton().textContent,
+      output.rounds[0]?.isStopped,
+    ]).toStrictEqual(['Play', true]);
   });
 
   it('says Play again when the sound ends', () => {
@@ -85,7 +86,7 @@ describe('PlayControls', () => {
 
     expect([
       loopSwitch().checked,
-      store.getState().playback.looping,
+      store.getState().playback.isLooping,
     ]).toStrictEqual([true, true]);
   });
 

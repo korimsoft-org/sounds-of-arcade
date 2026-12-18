@@ -1,5 +1,5 @@
 import {createContext} from 'react';
-import type {AudioOutput} from './preview-player.ts';
+import type {AudioOutput} from '../preview-player.ts';
 import {webAudioOutput} from './web-audio-output.ts';
 
 export type AudioOutputFactory = () => AudioOutput;

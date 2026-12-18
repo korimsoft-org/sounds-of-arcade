@@ -8,13 +8,13 @@ import {
   playbackStarted,
 } from './playbackSlice.ts';
 
-const stopped: Playback = {playing: false, looping: false, loopPause: 0.25};
+const stopped: Playback = {isPlaying: false, isLooping: false, loopPause: 0.25};
 
 describe('playbackSlice', () => {
   it('opens stopped, with the loop off and a loop pause of 0.25 s', () => {
     expect(playbackSlice.reducer(undefined, {type: 'opened'})).toStrictEqual({
-      playing: false,
-      looping: false,
+      isPlaying: false,
+      isLooping: false,
       loopPause: 0.25,
     });
   });
@@ -23,20 +23,20 @@ describe('playbackSlice', () => {
     const started: Playback = playbackSlice.reducer(stopped, playbackStarted());
 
     expect([
-      started.playing,
-      playbackSlice.reducer(started, playbackEnded()).playing,
+      started.isPlaying,
+      playbackSlice.reducer(started, playbackEnded()).isPlaying,
     ]).toStrictEqual([true, false]);
   });
 
   it('switches the loop on and off', () => {
-    const looping: Playback = playbackSlice.reducer(
+    const loopingPlayback: Playback = playbackSlice.reducer(
       stopped,
       loopSwitched(true),
     );
 
     expect([
-      looping.looping,
-      playbackSlice.reducer(looping, loopSwitched(false)).looping,
+      loopingPlayback.isLooping,
+      playbackSlice.reducer(loopingPlayback, loopSwitched(false)).isLooping,
     ]).toStrictEqual([true, false]);
   });
 

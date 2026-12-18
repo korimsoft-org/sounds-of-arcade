@@ -4,7 +4,7 @@ import type {AppStore} from '../store/store.ts';
 import {
   type AudioOutputFactory,
   AudioOutputContext,
-} from './AudioOutputContext.ts';
+} from './audio-output/AudioOutputContext.ts';
 import {
   type Playback,
   loopPauseSet,
@@ -22,7 +22,7 @@ import {selectPlayback, selectPreviewSound} from './selectors.ts';
 export type PlayPreviewActions = {
   play: () => void;
   stop: () => void;
-  switchLoop: (looping: boolean) => void;
+  switchLoop: (isLooping: boolean) => void;
   setLoopPause: (seconds: number) => void;
 };
 
@@ -44,7 +44,7 @@ export function usePlayPreview(): PlayPreviewState {
     function player(): PreviewPlayer {
       playerRef.current ??= createPreviewPlayer(createOutput(), {
         soundNow: (): PreviewSound => selectPreviewSound(store.getState()),
-        isLooping: (): boolean => selectPlayback(store.getState()).looping,
+        isLooping: (): boolean => selectPlayback(store.getState()).isLooping,
         loopPauseSeconds: (): number =>
           selectPlayback(store.getState()).loopPause,
         onEnd: (): void => {
@@ -63,8 +63,8 @@ export function usePlayPreview(): PlayPreviewState {
         player().stop();
         store.dispatch(playbackEnded());
       },
-      switchLoop: (looping: boolean): void => {
-        store.dispatch(loopSwitched(looping));
+      switchLoop: (isLooping: boolean): void => {
+        store.dispatch(loopSwitched(isLooping));
         playerRef.current?.loopSwitched();
       },
       setLoopPause: (seconds: number): void => {

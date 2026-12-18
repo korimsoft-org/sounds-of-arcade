@@ -11,7 +11,7 @@ describe('createAppStore', () => {
     expect(createAppStore().getState()).toStrictEqual({
       oscillator: initialSettings,
       envelope: initialEnvelopeSettings,
-      playback: {playing: false, looping: false, loopPause: 0.25},
+      playback: {isPlaying: false, isLooping: false, loopPause: 0.25},
     });
   });
 

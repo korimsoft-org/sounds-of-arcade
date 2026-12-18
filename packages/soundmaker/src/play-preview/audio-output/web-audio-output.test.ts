@@ -1,5 +1,5 @@
 import {describe, expect, it} from '@jest/globals';
-import type {AudioOutput, PlayingSound} from './preview-player.ts';
+import type {AudioOutput, PlayingSound} from '../preview-player.ts';
 import {
   type ChannelBuffer,
   type SourceNode,

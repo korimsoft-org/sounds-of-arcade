@@ -2,12 +2,12 @@ import type {
   AudioOutput,
   PlayingSound,
   PreviewSound,
-} from './preview-player.ts';
+} from '../preview-player.ts';
 
 export type ScheduledRound = {
   sound: PreviewSound;
   startTime: number;
-  stopped: boolean;
+  isStopped: boolean;
   end: () => void;
 };
 
@@ -28,14 +28,14 @@ export class FakeOutput implements AudioOutput {
     const round: ScheduledRound = {
       sound,
       startTime,
-      stopped: false,
+      isStopped: false,
       end: onEnded,
     };
     this.rounds.push(round);
 
     return {
       stop: (): void => {
-        round.stopped = true;
+        round.isStopped = true;
         onEnded();
       },
     };

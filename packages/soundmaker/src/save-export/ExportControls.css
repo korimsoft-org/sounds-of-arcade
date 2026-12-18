@@ -66,12 +66,20 @@
   box-shadow: 0 0 var(--glow-m) var(--magenta);
 }
 
-.export-dialog .export-button {
-  width: var(--dialog-button-width);
+/* Every row spans the dialog's width, so the name field, the file type box and the buttons share their edges. */
+.export-dialog .export-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.export-dialog .panel-title,
+.export-dialog fieldset {
+  margin: 0;
 }
 
 .export-dialog .dialog-buttons {
-  display: flex;
-  justify-content: flex-end;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: var(--space-l);
 }

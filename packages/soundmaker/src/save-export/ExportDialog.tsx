@@ -40,6 +40,7 @@ function ExportDialog(props: ExportDialogProps) {
       onClose={actions.close}
     >
       <form
+        className="export-form"
         onSubmit={(event: FormEvent<HTMLFormElement>) => {
           event.preventDefault();
           actions.download();
@@ -59,7 +60,7 @@ function ExportDialog(props: ExportDialogProps) {
           />
         </label>
         <fieldset>
-          <legend>Files</legend>
+          <legend>File type</legend>
           <div className="choices">
             <label>
               <input

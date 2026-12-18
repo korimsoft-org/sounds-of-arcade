@@ -8,7 +8,7 @@ export {
 export {type Random, seededRandom, signedNoise} from './noise/seeded-random.ts';
 export {type Cycles, constantFrequency} from './oscillators/cycles.ts';
 export {type Oscillator, Wave, oscillator} from './oscillators/oscillator.ts';
-export {normalizeToPeak, toPcm16} from './pcm/pcm.ts';
+export {fromPcm16, normalizeToPeak, toPcm16} from './pcm/pcm.ts';
 export {toWav} from './pcm/wav.ts';
 export type {Signal} from './signals/signal.ts';
 export {type Sound, renderSound} from './sounds/sound.ts';

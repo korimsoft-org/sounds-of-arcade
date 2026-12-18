@@ -1,5 +1,5 @@
 import {describe, expect, it} from '@jest/globals';
-import {act, render, screen} from '@testing-library/react';
+import {act, render, screen, within} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {Curve, Wave} from 'sounds-of-arcade-synth';
 import {sustainSet} from '../envelope-box/envelopeSlice.ts';
@@ -55,6 +55,26 @@ describe('ResultPlot', () => {
     renderPlot(createAppStore());
 
     expect(screen.getByRole('region', {name: 'Result'})).not.toBeNull();
+  });
+
+  it('holds the Play button and the Loop switch below the plot', () => {
+    renderPlot(createAppStore());
+
+    const result: HTMLElement = screen.getByRole('region', {name: 'Result'});
+    const plot: HTMLElement = within(result).getByRole('img');
+    const controls: HTMLElement[] = [
+      within(result).getByRole('button', {name: 'Play'}),
+      within(result).getByRole('switch', {name: 'Loop'}),
+    ];
+
+    expect(
+      controls.map(
+        (control: HTMLElement): boolean =>
+          (plot.compareDocumentPosition(control) &
+            Node.DOCUMENT_POSITION_FOLLOWING) !==
+          0,
+      ),
+    ).toStrictEqual([true, true]);
   });
 
   it('draws 400 bars across the plot, each from the highest sample (1 at y 10) to the lowest (-1 at y 70) of its slice', () => {

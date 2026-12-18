@@ -7,7 +7,7 @@
 }
 
 .play-controls .play-button {
-  min-width: var(--field-width);
+  width: var(--button-width);
   padding: var(--space-xs) var(--space-l);
   border: var(--border) solid var(--magenta);
   border-radius: var(--radius-m);

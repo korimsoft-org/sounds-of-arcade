@@ -26,6 +26,11 @@
   cursor: not-allowed;
 }
 
+/* The same width as the Play button above it. */
+.export-controls > .export-button {
+  width: var(--button-width);
+}
+
 .export-dialog {
   min-width: var(--dialog-width);
   color: var(--text);

@@ -19,10 +19,6 @@ Math that more than one package or project needs, such as `clamp` (a number limi
 
 Library code (everything in a package's `src/` except tests) runs in the browser too: no Node APIs such as `Buffer` or `fs`. The build (`tsconfig.build.json`, no Node types) fails if they are used.
 
-## Names
-
-A boolean value (a field, a variable, a parameter) is named as a yes-or-no question: `isPlaying`, `isLooping`, `hasRelease`, not `playing` or `looping`. A prop that passes an HTML attribute on, such as `disabled`, keeps the attribute's name.
-
 ## Changing main
 
 Direct pushes to `main` are forbidden: every change goes through a pull request. CI (`.github/workflows/ci.yml`) and CodeQL (`.github/workflows/codeql.yml`) run on every pull request into `main`.

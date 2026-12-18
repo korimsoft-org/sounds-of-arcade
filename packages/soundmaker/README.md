@@ -64,7 +64,7 @@ Each step is one pull request. This list is updated as the steps are done.
    - Switching the loop off while the sound plays lets the current round end, then the sound stops. Switched off in the pause between rounds, the sound stops there. Switching it on while the sound plays makes the sound start again after the pause once it ends.
    - Only the button starts the sound; no key does.
    - Done. Web Audio needs the next round of a loop before it is due, to start it on time after the pause: it is taken 0.1 s before the current round ends, so a change in those last 0.1 s is heard a round later.
-7. Export to WAV and save as JSON, in one pull request. An **Export** button (a download arrow) below the play controls opens the export dialog, over the darkened app; both files are browser downloads.
+7. Export to WAV and save as JSON, in one pull request. An **Export** button (a download arrow), at the right end of the play controls' line, opens the export dialog, over the darkened app; both files are browser downloads.
    - **Name**: a text field, "sound" on opening. Both files take their name from it: "jump" gives jump.wav and jump.json.
    - **WAV** and **JSON**: two checkboxes, both ticked on opening. **Download** saves each ticked file and closes the dialog: with only WAV ticked, "jump" gives jump.wav alone.
    - The name is trimmed of spaces at its ends. While it is empty, or while neither checkbox is ticked, Download is greyed out.

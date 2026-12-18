@@ -56,8 +56,10 @@ function ResultPlot() {
           />
         </svg>
       </PlotScreen>
-      <PlayControls />
-      <ExportControls />
+      <div className="result-controls">
+        <PlayControls />
+        <ExportControls />
+      </div>
     </Panel>
   );
 }

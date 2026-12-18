@@ -6,3 +6,12 @@
   vector-effect: non-scaling-stroke;
   filter: drop-shadow(0 0 var(--glow-s) var(--magenta));
 }
+
+/* Play on the left, Export on the right of the same line. */
+.result-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-m);
+  margin-top: var(--space-m);
+}

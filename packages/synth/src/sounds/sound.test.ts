@@ -9,6 +9,7 @@ const oneHertzSquare: Oscillator = {
   cycles: constantFrequency(1),
   phase: 0,
   duty: 0.5,
+  seed: 1,
   amplitude: 1,
 };
 

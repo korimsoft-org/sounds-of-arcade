@@ -1,6 +1,6 @@
 # soundmaker
 
-An app for designing sound effects for arcade games. So far it has the oscillator box with its waveform plot, the envelope box, and the result plot with the play preview and the export to WAV and JSON: this file holds the goal and the steps towards it.
+An app for designing sound effects for arcade games. So far it has the oscillator box with its waveform plot and noise, the envelope box, and the result plot with the play preview and the export to WAV and JSON: this file holds the goal and the steps towards it.
 
 ## Running it
 
@@ -11,7 +11,7 @@ An app for designing sound effects for arcade games. So far it has the oscillato
 
 A desktop app laid out like a hardware synth. The signal flows from left to right through these blocks:
 
-1. **Oscillator box**: pick the wave (sine, triangle, sawtooth, square) and set its frequency, amplitude, and phase or duty cycle (duty for the square). Every value is typed into a number field. Its waveform plot, at the bottom of the box, shows what it produces.
+1. **Oscillator box**: pick the wave (sine, triangle, sawtooth, square or noise) and set its frequency, amplitude, and phase, duty cycle (for the square) or seed (for the noise). Every value is typed into a number field. Its waveform plot, at the bottom of the box, shows what it produces.
 2. **Envelope box**: attack, decay, sustain and release (ADSR), the gate length, and the sample rate the sound is rendered at.
 3. **Result plot**: the oscillator signal shaped by the envelope. These are exactly the samples that are played and exported.
 4. **Play** for a live preview, **save** the design as a versioned JSON config to open again later, and **export** to a 16-bit PCM WAV, which games play.
@@ -77,11 +77,18 @@ Each step is one pull request. This list is updated as the steps are done.
    - Loading a config stays under "Later".
    - The Play, Stop and Export buttons show icons instead of words (▶, ■ and an arrow up out of a tray), all three of one width. Each still has its word as its name for screen readers and as its tooltip.
    - Done.
+8. Noise, as a fifth wave of the oscillator box, in one pull request.
+   - **Noise**: picked like the other waves. It jumps to a new random level once each cycle and holds it until the next, as on old arcade sound chips, so the frequency sets its pitch: 100 Hz rumbles like an explosion, 8000 Hz hisses. Amplitude scales it like any wave.
+   - **Seed**: a number field next to the duty, a whole number from 0 to 9999, 1 on opening, greyed out unless the noise is picked. The same seed always gives the same noise, so the plot, the preview and the WAV agree; another seed gives noise that sounds alike but not the same. It steps by 1, and a typed fraction is rounded to the nearest whole number (2.5 gives 3), pulled into 0 to 9999 like the other fields.
+   - **Phase** is greyed out while the noise is picked: noise has no shape to shift.
+   - The waveform plot shows 32 steps of the noise instead of two cycles, as two cycles would be only two flat steps. Its name for screen readers says so.
+   - The synth's oscillator takes the wave `noise` and a `seed`. Its noise is a hash of the seed and the number of the cycle rather than a generator that counts on, so a signal gives the same level whenever and in whatever order it is asked.
+   - The JSON config holds the seed in the oscillator box and goes to `"version": 2`.
+   - Done.
 
 ## Later
 
 - Several oscillators mixed into one sound.
-- Noise.
 - Pitch slide and vibrato.
 - Drive: a modifier that amplifies and clips a signal. Drive 1 leaves a sine as it is, a large drive turns it into a square.
 - Low-pass filter.

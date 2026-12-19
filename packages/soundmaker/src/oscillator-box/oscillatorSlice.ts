@@ -8,6 +8,7 @@ import {
   withFrequency,
   withLowerBound,
   withPhase,
+  withSeed,
   withUpperBound,
 } from './settings.ts';
 
@@ -54,6 +55,12 @@ export const oscillatorSlice = createSlice({
     ): OscillatorSettings {
       return withDuty(state, action.payload);
     },
+    seedSet(
+      state: OscillatorSettings,
+      action: PayloadAction<number>,
+    ): OscillatorSettings {
+      return withSeed(state, action.payload);
+    },
   },
 });
 
@@ -65,4 +72,5 @@ export const {
   amplitudeSet,
   phaseSet,
   dutySet,
+  seedSet,
 } = oscillatorSlice.actions;

@@ -14,11 +14,12 @@ import {
   withFrequency,
   withLowerBound,
   withPhase,
+  withSeed,
   withUpperBound,
 } from './settings.ts';
 
 describe('initialSettings', () => {
-  it('is a sine at 440 Hz, amplitude 1, phase 0, duty 0.5, bounded from 20 Hz to 4000 Hz', () => {
+  it('is a sine at 440 Hz, amplitude 1, phase 0, duty 0.5, seed 1, bounded from 20 Hz to 4000 Hz', () => {
     expect(initialSettings).toStrictEqual({
       wave: Wave.Sine,
       frequency: 440,
@@ -26,6 +27,7 @@ describe('initialSettings', () => {
       amplitude: 1,
       phase: 0,
       duty: 0.5,
+      seed: 1,
     });
   });
 });
@@ -107,6 +109,21 @@ describe.each<UnitSetter>([
   );
 });
 
+describe('withSeed', () => {
+  it.each([
+    {given: 42, expected: 42},
+    {given: 2.5, expected: 3},
+    {given: 2.4, expected: 2},
+    {given: -3, expected: 0},
+    {given: 12000, expected: 9999},
+  ])(
+    'sets $expected when given $given',
+    ({given, expected}: {given: number; expected: number}) => {
+      expect(withSeed(initialSettings, given).seed).toBe(expected);
+    },
+  );
+});
+
 describe('toOscillator', () => {
   it('makes a synth oscillator that plays the settings: a 1 Hz sine with phase 0.25 and amplitude 0.5 gives 0.5 at t = 0', () => {
     const synthOscillator: Oscillator = toOscillator({
@@ -129,5 +146,26 @@ describe('toOscillator', () => {
     );
 
     expect(signal(0.005)).toBeCloseTo(0);
+  });
+
+  it('passes the seed on: noise with seed 5 gives the same levels as a synth noise with seed 5', () => {
+    const noiseSettings: OscillatorSettings = {
+      ...withSeed(initialSettings, 5),
+      wave: Wave.Noise,
+    };
+    const times: number[] = [0, 0.01, 0.02];
+
+    expect(times.map(oscillator(toOscillator(noiseSettings)))).toStrictEqual(
+      times.map(
+        oscillator({
+          wave: Wave.Noise,
+          cycles: (seconds: number): number => 440 * seconds,
+          phase: 0,
+          duty: 0.5,
+          seed: 5,
+          amplitude: 1,
+        }),
+      ),
+    );
   });
 });

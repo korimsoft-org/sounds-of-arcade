@@ -98,4 +98,17 @@ describe('WaveformPlot', () => {
 
     expect(screenBox?.style.getPropertyValue('--grid-rows')).toBe('8');
   });
+
+  it('names the plot after what it shows: 32 steps of the noise once the noise is picked', () => {
+    const store: AppStore = createAppStore();
+    renderPlot(store);
+
+    act(() => {
+      store.dispatch(wavePicked(Wave.Noise));
+    });
+
+    expect(
+      screen.getByRole('img', {name: '32 steps of the oscillator noise'}),
+    ).toBeTruthy();
+  });
 });

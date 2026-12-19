@@ -7,6 +7,7 @@ import {
   lowerBoundSet,
   oscillatorSlice,
   phaseSet,
+  seedSet,
   upperBoundSet,
   wavePicked,
 } from './oscillatorSlice.ts';
@@ -73,5 +74,9 @@ describe('oscillatorSlice', () => {
     expect([settings.amplitude, settings.phase, settings.duty]).toStrictEqual([
       0.5, 0.25, 0.125,
     ]);
+  });
+
+  it('sets the seed, rounded to a whole number: 7.6 gives 8', () => {
+    expect(reduce(initialSettings, seedSet(7.6)).seed).toBe(8);
   });
 });

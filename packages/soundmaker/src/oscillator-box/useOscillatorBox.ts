@@ -8,6 +8,7 @@ import {
   frequencySet,
   lowerBoundSet,
   phaseSet,
+  seedSet,
   upperBoundSet,
   wavePicked,
 } from './oscillatorSlice.ts';
@@ -22,6 +23,7 @@ export type OscillatorBoxActions = {
   setAmplitude: (amplitude: number) => void;
   setPhase: (phase: number) => void;
   setDuty: (duty: number) => void;
+  setSeed: (seed: number) => void;
 };
 
 export type OscillatorBoxState = {
@@ -55,6 +57,9 @@ export function useOscillatorBox(): OscillatorBoxState {
       },
       setDuty: (duty: number): void => {
         dispatch(dutySet(duty));
+      },
+      setSeed: (seed: number): void => {
+        dispatch(seedSet(seed));
       },
     }),
     [dispatch],

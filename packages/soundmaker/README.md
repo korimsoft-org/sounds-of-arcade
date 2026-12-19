@@ -1,6 +1,6 @@
 # soundmaker
 
-An app for designing sound effects for arcade games. So far it has the oscillator box with its waveform plot, the envelope box, and the result plot with the play preview: this file holds the goal and the steps towards it.
+An app for designing sound effects for arcade games. So far it has the oscillator box with its waveform plot, the envelope box, and the result plot with the play preview and the export to WAV and JSON: this file holds the goal and the steps towards it.
 
 ## Running it
 
@@ -64,7 +64,19 @@ Each step is one pull request. This list is updated as the steps are done.
    - Switching the loop off while the sound plays lets the current round end, then the sound stops. Switched off in the pause between rounds, the sound stops there. Switching it on while the sound plays makes the sound start again after the pause once it ends.
    - Only the button starts the sound; no key does.
    - Done. Web Audio needs the next round of a loop before it is due, to start it on time after the pause: it is taken 0.1 s before the current round ends, so a change in those last 0.1 s is heard a round later.
-7. Export to JSON and WAV.
+7. Export to WAV and save as JSON, in one pull request. An **Export** button (an arrow up out of a tray), at the right end of the play controls' line, opens the export dialog, over the darkened app; both files are browser downloads.
+   - **Name**: a text field, "sound" on opening. Both files take their name from it: "jump" gives jump.wav and jump.json.
+   - **WAV** and **JSON**: two checkboxes, both ticked on opening. **Download** saves each ticked file and closes the dialog: with only WAV ticked, "jump" gives jump.wav alone.
+   - The name is trimmed of spaces at its ends. While it is empty, or while neither checkbox is ticked, Download is greyed out.
+   - **Cancel** or the Escape key closes the dialog without a download. The name and the ticks stay as they were for the next time the dialog opens, until the page is reloaded.
+   - A character a file name cannot hold (`/ \ : * ? " < > |`) becomes `-` in the file name: "hit/2" gives hit-2.wav. The JSON keeps the name as typed.
+   - **WAV**: the sound as a 16-bit PCM mono WAV at the sound's sample rate, written by the synth. It is the same WAV the play preview plays, so what is heard is what is exported.
+   - **JSON**: the design as a config to open again later: the name, the oscillator box (wave, frequency with its lower and upper bounds, amplitude, phase, duty) and the envelope box (attack, decay and release with their curves, sustain, gate length, sample rate).
+   - The loop switch and the pause are not saved: they belong to the preview, not to the sound.
+   - The config holds a format name and a version number, `"format": "sounds-of-arcade-sound"` and `"version": 1`, so a later loader can tell a config from another JSON file and read older versions. It is indented to be readable and compared in a diff.
+   - Loading a config stays under "Later".
+   - The Play, Stop and Export buttons show icons instead of words (▶, ■ and an arrow up out of a tray), all three of one width. Each still has its word as its name for screen readers and as its tooltip.
+   - Done.
 
 ## Later
 

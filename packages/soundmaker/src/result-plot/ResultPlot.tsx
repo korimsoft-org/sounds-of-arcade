@@ -2,6 +2,7 @@ import {roundTo} from 'korimsoft-korimath';
 import Panel from '../panel/Panel.tsx';
 import PlayControls from '../play-preview/play-controls/PlayControls.tsx';
 import PlotScreen from '../plot-screen/PlotScreen.tsx';
+import ExportControls from '../save-export/ExportControls.tsx';
 import {selectRenderedSound} from '../sound/selectors.ts';
 import {useAppSelector} from '../store/hooks.ts';
 import {type Slice, toBand} from './band.ts';
@@ -55,7 +56,10 @@ function ResultPlot() {
           />
         </svg>
       </PlotScreen>
-      <PlayControls />
+      <div className="result-controls">
+        <PlayControls />
+        <ExportControls />
+      </div>
     </Panel>
   );
 }

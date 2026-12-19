@@ -2,11 +2,13 @@ import {combineReducers, configureStore} from '@reduxjs/toolkit';
 import {envelopeSlice} from '../envelope-box/envelopeSlice.ts';
 import {oscillatorSlice} from '../oscillator-box/oscillatorSlice.ts';
 import {playbackSlice} from '../play-preview/playbackSlice.ts';
+import {exportSlice} from '../save-export/exportSlice.ts';
 
 const rootReducer = combineReducers({
   oscillator: oscillatorSlice.reducer,
   envelope: envelopeSlice.reducer,
   playback: playbackSlice.reducer,
+  export: exportSlice.reducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;

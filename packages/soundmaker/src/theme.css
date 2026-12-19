@@ -13,6 +13,7 @@
   --glow-magenta: color-mix(in srgb, var(--magenta) 60%, transparent);
   --glow-cyan: color-mix(in srgb, var(--cyan) 50%, transparent);
   --haze-magenta: color-mix(in srgb, var(--magenta) 15%, transparent);
+  --backdrop: color-mix(in srgb, var(--night) 75%, transparent);
   --haze-cyan: color-mix(in srgb, var(--cyan) 15%, transparent);
   --line-cyan: color-mix(in srgb, var(--cyan) 50%, transparent);
   --grid-magenta: color-mix(in srgb, var(--magenta) 35%, transparent);
@@ -42,9 +43,14 @@
   --glow-m: 12px;
   --glow-l: 24px;
 
+  --opacity-disabled: 0.4;
+
   --app-width: 84rem;
   --label-width: 9rem;
   --field-width: 6rem;
+  --button-width: 4rem;
+  --icon-size: 1.25rem;
+  --dialog-width: 22rem;
   --plot-height: 8rem;
   --horizon-column: 60px;
   --horizon-row: 40px;

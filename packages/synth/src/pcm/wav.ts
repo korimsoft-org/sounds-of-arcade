@@ -5,9 +5,12 @@ const PCM_FORMAT = 1;
 const MONO = 1;
 const LITTLE_ENDIAN = true;
 
-export function toWav(pcm: Int16Array, sampleRate: number): Uint8Array {
+export function toWav(
+  pcm: Int16Array,
+  sampleRate: number,
+): Uint8Array<ArrayBuffer> {
   const dataSize: number = pcm.length * BYTES_PER_SAMPLE;
-  const wav: Uint8Array = new Uint8Array(HEADER_SIZE + dataSize);
+  const wav: Uint8Array<ArrayBuffer> = new Uint8Array(HEADER_SIZE + dataSize);
   const view: DataView = new DataView(wav.buffer);
   writeAscii(view, 0, 'RIFF');
   view.setUint32(4, HEADER_SIZE - 8 + dataSize, LITTLE_ENDIAN);

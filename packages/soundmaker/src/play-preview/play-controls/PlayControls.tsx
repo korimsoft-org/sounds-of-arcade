@@ -5,17 +5,27 @@ import {loopPauseLimits} from '../playbackSlice.ts';
 import './PlayControls.css';
 import {type PlayPreviewState, usePlayPreview} from '../usePlayPreview.ts';
 
+const PlayButtonLabel = {
+  Play: 'Play',
+  Stop: 'Stop',
+} as const;
+
+type PlayButtonLabel = (typeof PlayButtonLabel)[keyof typeof PlayButtonLabel];
+
 function PlayControls() {
   const {isPlaying, isLooping, loopPause, actions}: PlayPreviewState =
     usePlayPreview();
+  const playButtonLabel: PlayButtonLabel = isPlaying
+    ? PlayButtonLabel.Stop
+    : PlayButtonLabel.Play;
 
   return (
     <div className="play-controls">
       <button
         type="button"
         className="play-button"
-        aria-label={isPlaying ? 'Stop' : 'Play'}
-        title={isPlaying ? 'Stop' : 'Play'}
+        aria-label={playButtonLabel}
+        title={playButtonLabel}
         onClick={isPlaying ? actions.stop : actions.play}
       >
         <Icon name={isPlaying ? IconName.Stop : IconName.Play} />

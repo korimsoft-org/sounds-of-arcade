@@ -43,6 +43,8 @@
   --glow-m: 12px;
   --glow-l: 24px;
 
+  --opacity-disabled: 0.4;
+
   --app-width: 84rem;
   --label-width: 9rem;
   --field-width: 6rem;

@@ -5,7 +5,8 @@ import {
   useEffect,
   useRef,
 } from 'react';
-import {type ExportState, useExport} from './useExport.ts';
+import {type ExportState, useExport} from '../useExport.ts';
+import './ExportDialog.css';
 
 function ExportDialog() {
   const {
@@ -28,6 +29,11 @@ function ExportDialog() {
     }
   }, [isDialogOpen]);
 
+  function downloadOnSubmit(event: FormEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    actions.download();
+  }
+
   return (
     <dialog
       ref={dialogRef}
@@ -35,13 +41,7 @@ function ExportDialog() {
       aria-labelledby="export-dialog-title"
       onClose={actions.close}
     >
-      <form
-        className="export-form"
-        onSubmit={(event: FormEvent<HTMLFormElement>) => {
-          event.preventDefault();
-          actions.download();
-        }}
-      >
+      <form className="export-form" onSubmit={downloadOnSubmit}>
         <h2 id="export-dialog-title" className="panel-title">
           Export
         </h2>

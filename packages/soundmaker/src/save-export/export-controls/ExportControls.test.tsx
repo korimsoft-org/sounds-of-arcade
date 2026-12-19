@@ -6,10 +6,10 @@ import {
   type EnvelopeSettings,
   SampleRate,
   initialSettings as initialEnvelopeSettings,
-} from '../envelope-box/settings.ts';
-import {type AppStore, createAppStore} from '../store/store.ts';
-import type {DownloadedFile} from './download/Download.ts';
-import {DownloadContext} from './download/DownloadContext.ts';
+} from '../../envelope-box/settings.ts';
+import {type AppStore, createAppStore} from '../../store/store.ts';
+import type {DownloadedFile} from '../download/Download.ts';
+import {DownloadContext} from '../download/DownloadContext.ts';
 import ExportControls from './ExportControls.tsx';
 
 // Only the gate, the release and the sample rate decide the length of the sound.

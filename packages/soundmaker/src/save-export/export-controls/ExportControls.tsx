@@ -1,7 +1,7 @@
-import Icon, {IconName} from '../icon/Icon.tsx';
+import Icon, {IconName} from '../../icon/Icon.tsx';
 import './ExportControls.css';
-import ExportDialog from './ExportDialog.tsx';
-import {type ExportActions, useExport} from './useExport.ts';
+import ExportDialog from '../export-dialog/ExportDialog.tsx';
+import {type ExportActions, useExport} from '../useExport.ts';
 
 const exportButtonLabel: string = 'Export';
 

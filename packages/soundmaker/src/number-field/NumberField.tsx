@@ -45,6 +45,19 @@ function NumberField(props: NumberFieldProps) {
     }
   }
 
+  function changeDraft(event: ChangeEvent<HTMLInputElement>): void {
+    setDraftText(event.target.value);
+    if (commitTiming === CommitTiming.WhileTyping) {
+      commitWhileTyping(event.target.value);
+    }
+  }
+
+  function commitOnEnter(event: KeyboardEvent<HTMLInputElement>): void {
+    if (event.key === 'Enter') {
+      commit();
+    }
+  }
+
   return (
     <div className="number-field">
       <label htmlFor={id}>{props.label}</label>
@@ -56,18 +69,9 @@ function NumberField(props: NumberFieldProps) {
         step={props.step}
         disabled={props.disabled}
         value={draftText ?? displayedValue(props.value)}
-        onChange={(event: ChangeEvent<HTMLInputElement>) => {
-          setDraftText(event.target.value);
-          if (commitTiming === CommitTiming.WhileTyping) {
-            commitWhileTyping(event.target.value);
-          }
-        }}
+        onChange={changeDraft}
         onBlur={commit}
-        onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
-          if (event.key === 'Enter') {
-            commit();
-          }
-        }}
+        onKeyDown={commitOnEnter}
       />
     </div>
   );

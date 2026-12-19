@@ -1,18 +1,12 @@
 import {describe, expect, it} from '@jest/globals';
 import {Wave} from 'sounds-of-arcade-synth';
-import {initialSettings as initialEnvelopeSettings} from '../../envelope-box/settings.ts';
 import {initialSettings} from '../settings.ts';
-import {initialPlayback} from '../../play-preview/playbackSlice.ts';
-import {initialExport} from '../../save-export/exportSlice.ts';
-import type {RootState} from '../../store/store.ts';
+import {type RootState, createAppStore} from '../../store/store.ts';
 import {selectWaveformSamples} from './selectors.ts';
 
-const sine: RootState = {
+const sine: RootState = createAppStore({
   oscillator: {...initialSettings, wave: Wave.Sine, amplitude: 1, phase: 0},
-  envelope: initialEnvelopeSettings,
-  playback: initialPlayback,
-  export: initialExport,
-};
+}).getState();
 
 describe('selectWaveformSamples', () => {
   it('samples two cycles of the oscillator wave: a sine at amplitude 1 starts at 0 and peaks at 1 a quarter cycle in (index 50)', () => {

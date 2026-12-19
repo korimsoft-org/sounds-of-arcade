@@ -4,14 +4,22 @@ import type {ReactNode} from 'react';
 import {Provider} from 'react-redux';
 import {Wave} from 'sounds-of-arcade-synth';
 import {type AppStore, createAppStore} from '../store/store.ts';
-import {initialSettings} from './settings.ts';
+import {type OscillatorSettings, initialSettings} from './settings.ts';
 import {type OscillatorBoxState, useOscillatorBox} from './useOscillatorBox.ts';
 
 type BoxHook = RenderHookResult<OscillatorBoxState, unknown>;
 
-function renderBox(): BoxHook {
-  const store: AppStore = createAppStore();
+const sineAt440: OscillatorSettings = {
+  wave: Wave.Sine,
+  frequency: 440,
+  range: {lower: 20, upper: 4000},
+  amplitude: 1,
+  phase: 0,
+  duty: 0.5,
+  seed: 1,
+};
 
+function renderBox(store: AppStore): BoxHook {
   return renderHook(useOscillatorBox, {
     wrapper: ({children}: {children: ReactNode}) => (
       <Provider store={store}>{children}</Provider>
@@ -21,37 +29,45 @@ function renderBox(): BoxHook {
 
 describe('useOscillatorBox', () => {
   it('reads the settings from the store', () => {
-    const {result}: BoxHook = renderBox();
+    const {result}: BoxHook = renderBox(createAppStore());
 
     expect(result.current.settings).toStrictEqual(initialSettings);
   });
 
   it('picks the wave', () => {
-    const {result}: BoxHook = renderBox();
+    const {result}: BoxHook = renderBox(
+      createAppStore({oscillator: sineAt440}),
+    );
 
     act(() => result.current.actions.pickWave(Wave.Square));
 
     expect(result.current.settings.wave).toBe(Wave.Square);
   });
 
-  it('pulls a frequency above the upper bound down to it', () => {
-    const {result}: BoxHook = renderBox();
+  it('pulls 9000 Hz down to the upper bound of 4000 Hz', () => {
+    const {result}: BoxHook = renderBox(
+      createAppStore({oscillator: sineAt440}),
+    );
 
     act(() => result.current.actions.setFrequency(9000));
 
     expect(result.current.settings.frequency).toBe(4000);
   });
 
-  it('pulls the frequency to a narrowed upper bound', () => {
-    const {result}: BoxHook = renderBox();
+  it('pulls 440 Hz down to an upper bound narrowed to 300 Hz', () => {
+    const {result}: BoxHook = renderBox(
+      createAppStore({oscillator: sineAt440}),
+    );
 
     act(() => result.current.actions.setUpperBound(300));
 
     expect(result.current.settings.frequency).toBe(300);
   });
 
-  it('pulls the frequency to a raised lower bound', () => {
-    const {result}: BoxHook = renderBox();
+  it('pulls 440 Hz up to a lower bound raised to 1000 Hz', () => {
+    const {result}: BoxHook = renderBox(
+      createAppStore({oscillator: sineAt440}),
+    );
 
     act(() => result.current.actions.setLowerBound(1000));
 
@@ -59,7 +75,9 @@ describe('useOscillatorBox', () => {
   });
 
   it('sets amplitude, phase and duty', () => {
-    const {result}: BoxHook = renderBox();
+    const {result}: BoxHook = renderBox(
+      createAppStore({oscillator: sineAt440}),
+    );
 
     act(() => {
       result.current.actions.setAmplitude(0.5);
@@ -75,7 +93,9 @@ describe('useOscillatorBox', () => {
   });
 
   it('sets the seed', () => {
-    const {result}: BoxHook = renderBox();
+    const {result}: BoxHook = renderBox(
+      createAppStore({oscillator: sineAt440}),
+    );
 
     act(() => result.current.actions.setSeed(42));
 

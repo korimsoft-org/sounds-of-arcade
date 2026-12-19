@@ -1,8 +1,10 @@
 import {describe, expect, it} from '@jest/globals';
 import {fireEvent, render, screen, within} from '@testing-library/react';
 import {Provider} from 'react-redux';
+import {Curve} from 'sounds-of-arcade-synth';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import EnvelopeBox from './EnvelopeBox.tsx';
+import {type EnvelopeSettings, initialSettings} from './settings.ts';
 
 function renderBox(store: AppStore = createAppStore()): void {
   render(
@@ -123,8 +125,14 @@ describe('EnvelopeBox', () => {
     expect(store.getState().envelope.release.seconds).toBe(1.2);
   });
 
-  it('switches the attack to exponential without changing the other stages', () => {
-    renderBox();
+  it('switches the attack to exponential without changing the exponential decay and release', () => {
+    const allButAttackExponential: EnvelopeSettings = {
+      ...initialSettings,
+      attack: {seconds: 0.01, curve: Curve.Linear},
+      decay: {seconds: 0.1, curve: Curve.Exponential},
+      release: {seconds: 0.3, curve: Curve.Exponential},
+    };
+    renderBox(createAppStore({envelope: allButAttackExponential}));
 
     fireEvent.click(exponentialSwitch('Attack'));
 
@@ -135,8 +143,15 @@ describe('EnvelopeBox', () => {
     ]).toStrictEqual([true, true, true]);
   });
 
-  it('switches the decay to linear', () => {
-    renderBox();
+  it('switches an exponential decay to linear', () => {
+    renderBox(
+      createAppStore({
+        envelope: {
+          ...initialSettings,
+          decay: {seconds: 0.1, curve: Curve.Exponential},
+        },
+      }),
+    );
 
     fireEvent.click(exponentialSwitch('Decay'));
 

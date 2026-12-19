@@ -18,6 +18,16 @@ import {
   withUpperBound,
 } from './settings.ts';
 
+const sineAt440: OscillatorSettings = {
+  wave: Wave.Sine,
+  frequency: 440,
+  range: {lower: 100, upper: 4000},
+  amplitude: 1,
+  phase: 0,
+  duty: 0.5,
+  seed: 1,
+};
+
 describe('initialSettings', () => {
   it('is a sine at 440 Hz, amplitude 1, phase 0, duty 0.5, seed 1, bounded from 20 Hz to 4000 Hz', () => {
     expect(initialSettings).toStrictEqual({
@@ -33,57 +43,60 @@ describe('initialSettings', () => {
 });
 
 describe('withFrequency', () => {
-  it('sets a frequency within the bounds', () => {
-    expect(withFrequency(initialSettings, 1000).frequency).toBe(1000);
-  });
-
-  it('pulls a frequency above the upper bound down to it', () => {
-    expect(withFrequency(initialSettings, 5000).frequency).toBe(4000);
-  });
-
-  it('pulls a frequency below the lower bound up to it', () => {
-    expect(withFrequency(initialSettings, 5).frequency).toBe(20);
-  });
+  it.each([
+    {hertz: 1000, expected: 1000},
+    {hertz: 5000, expected: 4000},
+    {hertz: 5, expected: 100},
+  ])(
+    'sets $expected Hz when given $hertz Hz, within the bounds of 100 Hz to 4000 Hz',
+    ({hertz, expected}: {hertz: number; expected: number}) => {
+      expect(withFrequency(sineAt440, hertz).frequency).toBe(expected);
+    },
+  );
 });
 
 describe('withUpperBound', () => {
   it('pulls 440 Hz down to 300 Hz when the upper bound is set to 300 Hz', () => {
-    const settings: OscillatorSettings = withUpperBound(initialSettings, 300);
+    const settings: OscillatorSettings = withUpperBound(sineAt440, 300);
 
     expect([settings.range.upper, settings.frequency]).toStrictEqual([
       300, 300,
     ]);
   });
 
-  it('keeps the frequency when it stays within the new bounds', () => {
-    expect(withUpperBound(initialSettings, 10000).frequency).toBe(440);
+  it('keeps 440 Hz when the upper bound is raised to 10 kHz', () => {
+    expect(withUpperBound(sineAt440, 10000).frequency).toBe(440);
   });
 
-  it('goes no higher than 20 kHz', () => {
-    expect(withUpperBound(initialSettings, 30000).range.upper).toBe(20000);
-  });
-
-  it('goes no lower than the lower bound', () => {
-    expect(withUpperBound(initialSettings, 10).range.upper).toBe(20);
-  });
+  it.each([
+    {hertz: 30000, expected: 20000},
+    {hertz: 10, expected: 100},
+  ])(
+    'sets the upper bound to $expected Hz when given $hertz Hz, between the lower bound of 100 Hz and 20 kHz',
+    ({hertz, expected}: {hertz: number; expected: number}) => {
+      expect(withUpperBound(sineAt440, hertz).range.upper).toBe(expected);
+    },
+  );
 });
 
 describe('withLowerBound', () => {
   it('pulls 440 Hz up to 500 Hz when the lower bound is set to 500 Hz', () => {
-    const settings: OscillatorSettings = withLowerBound(initialSettings, 500);
+    const settings: OscillatorSettings = withLowerBound(sineAt440, 500);
 
     expect([settings.range.lower, settings.frequency]).toStrictEqual([
       500, 500,
     ]);
   });
 
-  it('goes no lower than 20 Hz', () => {
-    expect(withLowerBound(initialSettings, 5).range.lower).toBe(20);
-  });
-
-  it('goes no higher than the upper bound', () => {
-    expect(withLowerBound(initialSettings, 9000).range.lower).toBe(4000);
-  });
+  it.each([
+    {hertz: 5, expected: 20},
+    {hertz: 9000, expected: 4000},
+  ])(
+    'sets the lower bound to $expected Hz when given $hertz Hz, between 20 Hz and the upper bound of 4000 Hz',
+    ({hertz, expected}: {hertz: number; expected: number}) => {
+      expect(withLowerBound(sineAt440, hertz).range.lower).toBe(expected);
+    },
+  );
 });
 
 type UnitSetter = {
@@ -104,7 +117,7 @@ describe.each<UnitSetter>([
   ])(
     'sets $expected when given $given',
     ({given, expected}: {given: number; expected: number}) => {
-      expect(setter(initialSettings, given)[field]).toBe(expected);
+      expect(setter(sineAt440, given)[field]).toBe(expected);
     },
   );
 });
@@ -119,7 +132,7 @@ describe('withSeed', () => {
   ])(
     'sets $expected when given $given',
     ({given, expected}: {given: number; expected: number}) => {
-      expect(withSeed(initialSettings, given).seed).toBe(expected);
+      expect(withSeed(sineAt440, given).seed).toBe(expected);
     },
   );
 });
@@ -127,7 +140,7 @@ describe('withSeed', () => {
 describe('toOscillator', () => {
   it('makes a synth oscillator that plays the settings: a 1 Hz sine with phase 0.25 and amplitude 0.5 gives 0.5 at t = 0', () => {
     const synthOscillator: Oscillator = toOscillator({
-      ...initialSettings,
+      ...sineAt440,
       frequency: 1,
       phase: 0.25,
       amplitude: 0.5,
@@ -140,7 +153,7 @@ describe('toOscillator', () => {
   it('runs at the set frequency: a 100 Hz sawtooth is halfway through its cycle at 5 ms', () => {
     const signal: Signal = oscillator(
       toOscillator({
-        ...withFrequency(initialSettings, 100),
+        ...withFrequency(sineAt440, 100),
         wave: Wave.Sawtooth,
       }),
     );
@@ -150,7 +163,7 @@ describe('toOscillator', () => {
 
   it('passes the seed on: noise with seed 5 gives the same levels as a synth noise with seed 5', () => {
     const noiseSettings: OscillatorSettings = {
-      ...withSeed(initialSettings, 5),
+      ...withSeed(sineAt440, 5),
       wave: Wave.Noise,
     };
     const times: number[] = [0, 0.01, 0.02];

@@ -12,9 +12,9 @@ const firstSteps: number[] = Array.from(
 
 describe('noiseLevel', () => {
   it('gives the same level for the same seed and step, whenever it is asked: step 3, then 1, then 3 again', () => {
-    const [first, , again]: number[] = levels(7, [3, 1, 3]);
+    const [firstLevel, , repeatedLevel]: number[] = levels(7, [3, 1, 3]);
 
-    expect(again).toBe(first);
+    expect(repeatedLevel).toBe(firstLevel);
   });
 
   it('gives other levels for another seed', () => {

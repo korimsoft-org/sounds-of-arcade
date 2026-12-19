@@ -1,0 +1,43 @@
+/* The glowing button and text field, shared by every component that has one. A button glows cyan unless its component sets the three --button-* colours. */
+.glow-button {
+  --button-tint: var(--cyan);
+  --button-haze: var(--haze-cyan);
+  --button-glow: var(--glow-cyan);
+
+  padding: var(--space-xs) var(--space-l);
+  border: var(--border) solid var(--button-tint);
+  border-radius: var(--radius-m);
+  background: var(--button-haze);
+  color: var(--text);
+  font: inherit;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  cursor: pointer;
+  box-shadow: 0 0 var(--glow-s) var(--button-glow);
+}
+
+.glow-button:hover:enabled,
+.glow-button:focus-visible {
+  box-shadow: 0 0 var(--glow-m) var(--button-glow);
+}
+
+.glow-button:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+.glow-field {
+  background: var(--night);
+  color: var(--cyan);
+  border: var(--border) solid var(--cyan);
+  border-radius: var(--radius-s);
+  padding: var(--space-2xs) var(--space-xs);
+  box-shadow: 0 0 var(--glow-s) var(--glow-cyan);
+}
+
+.glow-field:focus {
+  outline: none;
+  border-color: var(--pink);
+  color: var(--pink);
+  box-shadow: 0 0 var(--glow-m) var(--magenta);
+}

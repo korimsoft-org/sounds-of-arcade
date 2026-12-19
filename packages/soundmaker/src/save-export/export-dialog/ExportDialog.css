@@ -22,20 +22,7 @@
 
 .export-dialog .name-field input {
   flex: 1;
-  background: var(--night);
-  color: var(--cyan);
-  border: var(--border) solid var(--cyan);
-  border-radius: var(--radius-s);
-  padding: var(--space-2xs) var(--space-xs);
   font: inherit;
-  box-shadow: 0 0 var(--glow-s) var(--glow-cyan);
-}
-
-.export-dialog .name-field input:focus {
-  outline: none;
-  border-color: var(--pink);
-  color: var(--pink);
-  box-shadow: 0 0 var(--glow-m) var(--magenta);
 }
 
 /* Every row spans the dialog's width, so the name field, the file type box and the buttons share their edges. */

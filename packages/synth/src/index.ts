@@ -6,7 +6,6 @@ export {
   adsrSeconds,
 } from './envelopes/adsr-envelope.ts';
 export {noiseLevel} from './noise/noise-level.ts';
-export {type Random, seededRandom, signedNoise} from './noise/seeded-random.ts';
 export {type Cycles, constantFrequency} from './oscillators/cycles.ts';
 export {type Oscillator, Wave, oscillator} from './oscillators/oscillator.ts';
 export {fromPcm16, normalizeToPeak, toPcm16} from './pcm/pcm.ts';

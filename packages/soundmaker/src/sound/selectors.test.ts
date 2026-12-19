@@ -5,9 +5,7 @@ import {
   type OscillatorSettings,
   initialSettings as initialOscillatorSettings,
 } from '../oscillator-box/settings.ts';
-import {initialPlayback} from '../play-preview/playbackSlice.ts';
-import {initialExport} from '../save-export/exportSlice.ts';
-import type {RootState} from '../store/store.ts';
+import {type RootState, createAppStore} from '../store/store.ts';
 import {selectRenderedSound, selectSoundPcm16} from './selectors.ts';
 
 // Duty 1 keeps the square high the whole cycle, so the sound is the envelope times the amplitude.
@@ -27,12 +25,10 @@ const linearRiseAndFall: EnvelopeSettings = {
   sampleRate: SampleRate.Hz11025,
 };
 
-const state: RootState = {
+const state: RootState = createAppStore({
   oscillator: steadyHigh,
   envelope: linearRiseAndFall,
-  playback: initialPlayback,
-  export: initialExport,
-};
+}).getState();
 
 describe('selectRenderedSound', () => {
   it('renders the oscillator box times the envelope box at its sample rate: 1 s at 11 025 Hz is 11 025 samples', () => {

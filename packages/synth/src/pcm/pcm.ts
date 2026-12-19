@@ -24,7 +24,11 @@ export function normalizeToPeak(
   samples: readonly number[],
   peak: number,
 ): Int16Array {
-  const loudest: number = Math.max(...samples.map(Math.abs));
+  const loudest: number = samples.reduce(
+    (louder: number, sample: number): number =>
+      Math.max(louder, Math.abs(sample)),
+    0,
+  );
   const gain: number = peak / loudest;
   return Int16Array.from(samples, sample => Math.trunc(sample * gain));
 }

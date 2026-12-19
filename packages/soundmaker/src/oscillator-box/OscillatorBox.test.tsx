@@ -1,10 +1,26 @@
 import {describe, expect, it} from '@jest/globals';
 import {fireEvent, render, screen, within} from '@testing-library/react';
 import {Provider} from 'react-redux';
+import {Wave} from 'sounds-of-arcade-synth';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import OscillatorBox from './OscillatorBox.tsx';
+import type {OscillatorSettings} from './settings.ts';
 
-function renderBox(store: AppStore = createAppStore()): void {
+const sineAt440: OscillatorSettings = {
+  wave: Wave.Sine,
+  frequency: 440,
+  range: {lower: 20, upper: 4000},
+  amplitude: 1,
+  phase: 0,
+  duty: 0.5,
+  seed: 1,
+};
+
+function storeWith(oscillator: OscillatorSettings): AppStore {
+  return createAppStore({oscillator});
+}
+
+function renderBox(store: AppStore): void {
   render(
     <Provider store={store}>
       <OscillatorBox />
@@ -23,7 +39,7 @@ function typeInto(label: string, value: string): void {
 
 describe('OscillatorBox', () => {
   it('opens with a sine at 440 Hz, amplitude 1, phase 0, bounded from 20 Hz to 4000 Hz', () => {
-    renderBox();
+    renderBox(createAppStore());
 
     expect({
       sine: input('Sine').checked,
@@ -43,7 +59,7 @@ describe('OscillatorBox', () => {
   });
 
   it('draws the waveform plot inside the box', () => {
-    renderBox();
+    renderBox(storeWith(sineAt440));
 
     expect(
       within(screen.getByRole('region', {name: 'Oscillator'})).getByRole(
@@ -54,7 +70,7 @@ describe('OscillatorBox', () => {
   });
 
   it('offers the four waves and the noise', () => {
-    renderBox();
+    renderBox(storeWith(sineAt440));
 
     expect(
       screen
@@ -64,7 +80,7 @@ describe('OscillatorBox', () => {
   });
 
   it('shows the duty field, at 0.5, greyed out for the sine and open to edits for the square', () => {
-    renderBox();
+    renderBox(storeWith(sineAt440));
     const disabledForSine: boolean = input('Duty').disabled;
 
     fireEvent.click(input('Square'));
@@ -77,7 +93,7 @@ describe('OscillatorBox', () => {
   });
 
   it('greys the duty field out again when another wave is picked', () => {
-    renderBox();
+    renderBox(storeWith(sineAt440));
 
     fireEvent.click(input('Square'));
     fireEvent.click(input('Triangle'));
@@ -86,7 +102,7 @@ describe('OscillatorBox', () => {
   });
 
   it('has no sliders', () => {
-    renderBox();
+    renderBox(storeWith(sineAt440));
 
     expect(screen.queryAllByRole('slider')).toStrictEqual([]);
   });
@@ -110,7 +126,7 @@ describe('OscillatorBox', () => {
       max: string;
       step: string;
     }) => {
-      renderBox();
+      renderBox(storeWith(sineAt440));
 
       expect([
         input(field).min,
@@ -121,7 +137,7 @@ describe('OscillatorBox', () => {
   );
 
   it('lets the duty step from 0 to 1 by 0.005', () => {
-    renderBox();
+    renderBox(storeWith(sineAt440));
 
     fireEvent.click(input('Square'));
 
@@ -133,7 +149,7 @@ describe('OscillatorBox', () => {
   });
 
   it('lets the frequency step only between its bounds: up to 300 Hz once the upper bound is 300 Hz', () => {
-    renderBox();
+    renderBox(storeWith(sineAt440));
 
     typeInto('Upper bound (Hz)', '300');
 
@@ -144,7 +160,7 @@ describe('OscillatorBox', () => {
   });
 
   it('applies an amplitude of 0.5 as soon as it is typed, before Enter', () => {
-    const store: AppStore = createAppStore();
+    const store: AppStore = storeWith(sineAt440);
     renderBox(store);
 
     fireEvent.change(input('Amplitude'), {target: {value: '0.5'}});
@@ -153,7 +169,7 @@ describe('OscillatorBox', () => {
   });
 
   it('keeps 440 Hz while 300 is typed into the upper bound digit by digit, and pulls it to 300 Hz on Enter', () => {
-    renderBox();
+    renderBox(storeWith(sineAt440));
 
     fireEvent.change(input('Upper bound (Hz)'), {target: {value: '3'}});
     fireEvent.change(input('Upper bound (Hz)'), {target: {value: '30'}});
@@ -167,16 +183,8 @@ describe('OscillatorBox', () => {
     ]);
   });
 
-  it('pulls 440 Hz to 300 Hz when the upper bound is set to 300 Hz', () => {
-    renderBox();
-
-    typeInto('Upper bound (Hz)', '300');
-
-    expect(input('Frequency (Hz)').value).toBe('300');
-  });
-
   it('pulls a typed frequency above the upper bound down to it', () => {
-    renderBox();
+    renderBox(storeWith(sineAt440));
 
     typeInto('Frequency (Hz)', '9000');
 
@@ -184,7 +192,7 @@ describe('OscillatorBox', () => {
   });
 
   it('keeps the upper bound at most 20 kHz', () => {
-    renderBox();
+    renderBox(storeWith(sineAt440));
 
     typeInto('Upper bound (Hz)', '50000');
 
@@ -192,7 +200,7 @@ describe('OscillatorBox', () => {
   });
 
   it('keeps the lower bound at least 20 Hz', () => {
-    renderBox();
+    renderBox(storeWith(sineAt440));
 
     typeInto('Lower bound (Hz)', '1');
 
@@ -215,7 +223,7 @@ describe('OscillatorBox', () => {
       typed: string;
       expected: string;
     }) => {
-      renderBox();
+      renderBox(storeWith(sineAt440));
 
       typeInto(field, typed);
 
@@ -224,7 +232,7 @@ describe('OscillatorBox', () => {
   );
 
   it('pulls a typed duty above 1 down to 1', () => {
-    renderBox();
+    renderBox(storeWith(sineAt440));
 
     fireEvent.click(input('Square'));
     typeInto('Duty', '4');
@@ -233,7 +241,7 @@ describe('OscillatorBox', () => {
   });
 
   it('shows the seed field, at 1, greyed out for the sine and open to edits for the noise', () => {
-    renderBox();
+    renderBox(storeWith(sineAt440));
     const disabledForSine: boolean = input('Seed').disabled;
 
     fireEvent.click(input('Noise'));
@@ -246,7 +254,7 @@ describe('OscillatorBox', () => {
   });
 
   it('greys the phase field out for the noise only', () => {
-    renderBox();
+    renderBox(storeWith(sineAt440));
     const disabledForSine: boolean = input('Phase (cycles)').disabled;
 
     fireEvent.click(input('Noise'));
@@ -258,7 +266,7 @@ describe('OscillatorBox', () => {
   });
 
   it('lets the seed step from 0 to 9999 by 1', () => {
-    renderBox();
+    renderBox(storeWith(sineAt440));
 
     fireEvent.click(input('Noise'));
 
@@ -276,7 +284,7 @@ describe('OscillatorBox', () => {
   ])(
     'shows seed $expected after $typed is typed into it',
     ({typed, expected}: {typed: string; expected: string}) => {
-      renderBox();
+      renderBox(storeWith(sineAt440));
 
       fireEvent.click(input('Noise'));
       typeInto('Seed', typed);

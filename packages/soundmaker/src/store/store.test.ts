@@ -3,7 +3,10 @@ import {Wave} from 'sounds-of-arcade-synth';
 import {sustainSet} from '../envelope-box/envelopeSlice.ts';
 import {initialSettings as initialEnvelopeSettings} from '../envelope-box/settings.ts';
 import {wavePicked} from '../oscillator-box/oscillatorSlice.ts';
-import {initialSettings} from '../oscillator-box/settings.ts';
+import {
+  type OscillatorSettings,
+  initialSettings,
+} from '../oscillator-box/settings.ts';
 import {type AppStore, createAppStore} from './store.ts';
 
 describe('createAppStore', () => {
@@ -53,12 +56,13 @@ describe('createAppStore', () => {
     expect(store.getState().envelope.sustain).toBe(0.2);
   });
 
-  it('gives every store its own state', () => {
-    const first: AppStore = createAppStore();
-    const second: AppStore = createAppStore();
+  it('gives every store its own state: a triangle picked in one leaves the sine of the other', () => {
+    const sine: OscillatorSettings = {...initialSettings, wave: Wave.Sine};
+    const changedStore: AppStore = createAppStore({oscillator: sine});
+    const untouchedStore: AppStore = createAppStore({oscillator: sine});
 
-    first.dispatch(wavePicked(Wave.Triangle));
+    changedStore.dispatch(wavePicked(Wave.Triangle));
 
-    expect(second.getState().oscillator.wave).toBe(Wave.Sine);
+    expect(untouchedStore.getState().oscillator.wave).toBe(Wave.Sine);
   });
 });

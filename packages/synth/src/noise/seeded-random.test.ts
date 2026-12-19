@@ -17,9 +17,9 @@ describe('seededRandom', () => {
   });
 
   it('gives numbers from 0 to 1', () => {
-    for (const value of draw(seededRandom(12345), 1000)) {
-      expect(value).toBeGreaterThanOrEqual(0);
-      expect(value).toBeLessThanOrEqual(1);
+    for (const randomNumber of draw(seededRandom(12345), 1000)) {
+      expect(randomNumber).toBeGreaterThanOrEqual(0);
+      expect(randomNumber).toBeLessThanOrEqual(1);
     }
   });
 });

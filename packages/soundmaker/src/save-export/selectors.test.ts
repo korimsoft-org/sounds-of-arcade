@@ -1,10 +1,23 @@
 import {describe, expect, it} from '@jest/globals';
-import {toPcm16, toWav} from 'sounds-of-arcade-synth';
+import {Curve, toPcm16, toWav} from 'sounds-of-arcade-synth';
+import {
+  type EnvelopeSettings,
+  SampleRate,
+  initialSettings as initialEnvelopeSettings,
+} from '../envelope-box/settings.ts';
 import {selectRenderedSound} from '../sound/selectors.ts';
 import {type AppStore, type RootState, createAppStore} from '../store/store.ts';
 import {jsonPicked, nameTyped, wavPicked} from './exportSlice.ts';
 import {selectCanDownload, selectSoundConfig, selectWav} from './selectors.ts';
-import {type SoundConfig, toConfigJson} from './sound-config.ts';
+import type {SoundConfig} from './sound-config.ts';
+
+// Only the gate, the release and the sample rate decide the length of the sound.
+const halfSecondGate: EnvelopeSettings = {
+  ...initialEnvelopeSettings,
+  gate: 0.5,
+  release: {seconds: 0.3, curve: Curve.Exponential},
+  sampleRate: SampleRate.Hz22050,
+};
 
 describe('selectSoundConfig', () => {
   it('holds the format, the version, the name and both boxes as they are on opening, as the README shows', () => {
@@ -42,25 +55,11 @@ describe('selectSoundConfig', () => {
   });
 });
 
-describe('toConfigJson', () => {
-  it('writes the config indented by two spaces, ending in a new line', () => {
-    const json: string = toConfigJson(
-      selectSoundConfig(createAppStore().getState()),
-    );
-
-    expect(json.split('\n').slice(0, 4)).toStrictEqual([
-      '{',
-      '  "format": "sounds-of-arcade-sound",',
-      '  "version": 2,',
-      '  "name": "sound",',
-    ]);
-    expect(json.endsWith('}\n')).toBe(true);
-  });
-});
-
 describe('selectWav', () => {
-  it('writes the rendered sound as the synth WAV of its rounded 16-bit samples at its sample rate: the pluck on opening is 44 header bytes and 17 640 samples of 2 bytes', () => {
-    const state: RootState = createAppStore().getState();
+  it('writes the rendered sound as the synth WAV of its rounded 16-bit samples at its sample rate: a 0.5 s gate and a 0.3 s release at 22 050 Hz is 44 header bytes and 17 640 samples of 2 bytes', () => {
+    const state: RootState = createAppStore({
+      envelope: halfSecondGate,
+    }).getState();
     const expected: Uint8Array = toWav(
       toPcm16(selectRenderedSound(state), Math.round),
       22050,

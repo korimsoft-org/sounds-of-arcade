@@ -1,13 +1,29 @@
 import {describe, expect, it} from '@jest/globals';
 import {act, fireEvent, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
+import {Curve} from 'sounds-of-arcade-synth';
+import {
+  type EnvelopeSettings,
+  SampleRate,
+  initialSettings as initialEnvelopeSettings,
+} from '../envelope-box/settings.ts';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import type {DownloadedFile} from './download/Download.ts';
 import {DownloadContext} from './download/DownloadContext.ts';
 import ExportControls from './ExportControls.tsx';
 
-function renderControls(downloads: DownloadedFile[]): void {
-  const store: AppStore = createAppStore();
+// Only the gate, the release and the sample rate decide the length of the sound.
+const halfSecondGate: EnvelopeSettings = {
+  ...initialEnvelopeSettings,
+  gate: 0.5,
+  release: {seconds: 0.3, curve: Curve.Exponential},
+  sampleRate: SampleRate.Hz22050,
+};
+
+function renderControls(
+  downloads: DownloadedFile[],
+  store: AppStore = createAppStore(),
+): void {
   render(
     <Provider store={store}>
       <DownloadContext
@@ -87,9 +103,9 @@ describe('ExportControls', () => {
     ]);
   });
 
-  it('writes the WAV of the pluck on opening: 44 header bytes and 17 640 samples of 2 bytes', () => {
+  it('writes the WAV of a 0.5 s gate and a 0.3 s release at 22 050 Hz: 44 header bytes and 17 640 samples of 2 bytes', () => {
     const downloads: DownloadedFile[] = [];
-    renderControls(downloads);
+    renderControls(downloads, createAppStore({envelope: halfSecondGate}));
     openDialog();
 
     fireEvent.click(button('Download'));

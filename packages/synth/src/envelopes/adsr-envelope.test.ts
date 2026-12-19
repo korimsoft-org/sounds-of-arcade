@@ -1,4 +1,5 @@
 import {describe, expect, it} from '@jest/globals';
+import {inverseLinearInterpolation} from 'korimsoft-korimath';
 import type {Signal} from '../signals/signal.ts';
 import {type Adsr, Curve, adsrEnvelope, adsrSeconds} from './adsr-envelope.ts';
 
@@ -151,7 +152,9 @@ describe('adsrEnvelope', () => {
         gate: 3,
       });
 
-      expect((envelope(halfway) - from) / (to - from)).toBeGreaterThan(0.5);
+      expect(
+        inverseLinearInterpolation({lower: from, upper: to}, envelope(halfway)),
+      ).toBeGreaterThan(0.5);
       expect(envelope(end)).toBeCloseTo(to, 12);
     },
   );

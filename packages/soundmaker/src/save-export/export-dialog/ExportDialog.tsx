@@ -49,6 +49,7 @@ function ExportDialog() {
           Name
           <input
             type="text"
+            className="glow-field"
             value={name}
             onChange={(event: ChangeEvent<HTMLInputElement>) =>
               actions.typeName(event.target.value)
@@ -81,18 +82,10 @@ function ExportDialog() {
           </div>
         </fieldset>
         <div className="dialog-buttons">
-          <button
-            type="button"
-            className="export-button"
-            onClick={actions.close}
-          >
+          <button type="button" className="glow-button" onClick={actions.close}>
             Cancel
           </button>
-          <button
-            type="submit"
-            className="export-button"
-            disabled={!canDownload}
-          >
+          <button type="submit" className="glow-button" disabled={!canDownload}>
             Download
           </button>
         </div>

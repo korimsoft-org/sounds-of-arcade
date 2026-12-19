@@ -9,13 +9,7 @@
 
 .number-field input {
   width: var(--field-width);
-  background: var(--night);
-  color: var(--cyan);
-  border: var(--border) solid var(--cyan);
-  border-radius: var(--radius-s);
-  padding: var(--space-2xs) var(--space-xs);
   font-variant-numeric: tabular-nums;
-  box-shadow: 0 0 var(--glow-s) var(--glow-cyan);
 }
 
 .number-field:has(input:disabled) {
@@ -25,11 +19,4 @@
 
 .number-field input:disabled {
   cursor: not-allowed;
-}
-
-.number-field input:focus {
-  outline: none;
-  border-color: var(--pink);
-  color: var(--pink);
-  box-shadow: 0 0 var(--glow-m) var(--magenta);
 }

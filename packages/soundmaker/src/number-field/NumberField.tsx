@@ -64,6 +64,7 @@ function NumberField(props: NumberFieldProps) {
       <input
         id={id}
         type="number"
+        className="glow-field"
         min={props.limits.lower}
         max={props.limits.upper}
         step={props.step}

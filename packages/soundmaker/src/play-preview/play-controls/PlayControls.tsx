@@ -23,7 +23,7 @@ function PlayControls() {
     <div className="play-controls">
       <button
         type="button"
-        className="play-button"
+        className="glow-button play-button"
         aria-label={playButtonLabel}
         title={playButtonLabel}
         onClick={isPlaying ? actions.stop : actions.play}

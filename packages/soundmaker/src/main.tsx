@@ -3,6 +3,7 @@ import {type Root, createRoot} from 'react-dom/client';
 import {Provider} from 'react-redux';
 import './theme.css';
 import './root.css';
+import './controls.css';
 import App from './app/App.tsx';
 import {type AppStore, createAppStore} from './store/store.ts';
 

@@ -12,7 +12,7 @@ function ExportControls() {
     <div className="export-controls">
       <button
         type="button"
-        className="export-button"
+        className="glow-button export-button"
         aria-label={exportButtonLabel}
         title={exportButtonLabel}
         onClick={actions.open}

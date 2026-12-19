@@ -1,11 +1,11 @@
 import {describe, expect, it} from '@jest/globals';
 import {act, fireEvent, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
-import {type AppStore, createAppStore} from '../store/store.ts';
-import type {DownloadedFile} from './download/Download.ts';
-import {DownloadContext} from './download/DownloadContext.ts';
+import {type AppStore, createAppStore} from '../../store/store.ts';
+import type {DownloadedFile} from '../download/Download.ts';
+import {DownloadContext} from '../download/DownloadContext.ts';
 import ExportDialog from './ExportDialog.tsx';
-import type {Export} from './exportSlice.ts';
+import type {Export} from '../exportSlice.ts';
 
 const openJump: Export = {
   isDialogOpen: true,

@@ -1,0 +1,27 @@
+.export-controls .export-button {
+  padding: var(--space-xs) var(--space-l);
+  border: var(--border) solid var(--cyan);
+  border-radius: var(--radius-m);
+  background: var(--haze-cyan);
+  color: var(--text);
+  font: inherit;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  cursor: pointer;
+  box-shadow: 0 0 var(--glow-s) var(--glow-cyan);
+}
+
+.export-controls .export-button:hover:enabled,
+.export-controls .export-button:focus-visible {
+  box-shadow: 0 0 var(--glow-m) var(--glow-cyan);
+}
+
+.export-controls .export-button:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+/* The same width as the Play button above it. */
+.export-controls > .export-button {
+  width: var(--button-width);
+}

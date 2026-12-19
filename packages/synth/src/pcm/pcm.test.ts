@@ -25,6 +25,16 @@ describe('normalizeToPeak', () => {
       250, -1000, 500,
     ]);
   });
+
+  it('normalizes a 10 s sound at 44 100 Hz (441 000 samples) with its loudest sample last', () => {
+    const samples: number[] = new Array<number>(441_000).fill(0.1);
+    samples[samples.length - 1] = -0.4;
+
+    const normalized: Int16Array = normalizeToPeak(samples, 1000);
+
+    expect(normalized[0]).toBe(250);
+    expect(normalized[normalized.length - 1]).toBe(-1000);
+  });
 });
 
 describe('fromPcm16', () => {

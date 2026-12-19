@@ -53,14 +53,14 @@ describe('OscillatorBox', () => {
     ).toBeTruthy();
   });
 
-  it('offers the four waves', () => {
+  it('offers the four waves and the noise', () => {
     renderBox();
 
     expect(
       screen
         .getAllByRole('radio')
         .map((radio: HTMLElement) => radio.closest('label')?.textContent),
-    ).toStrictEqual(['Sine', 'Triangle', 'Sawtooth', 'Square']);
+    ).toStrictEqual(['Sine', 'Triangle', 'Sawtooth', 'Square', 'Noise']);
   });
 
   it('shows the duty field, at 0.5, greyed out for the sine and open to edits for the square', () => {
@@ -231,4 +231,57 @@ describe('OscillatorBox', () => {
 
     expect(input('Duty').value).toBe('1');
   });
+
+  it('shows the seed field, at 1, greyed out for the sine and open to edits for the noise', () => {
+    renderBox();
+    const disabledForSine: boolean = input('Seed').disabled;
+
+    fireEvent.click(input('Noise'));
+
+    expect([
+      disabledForSine,
+      input('Seed').disabled,
+      input('Seed').value,
+    ]).toStrictEqual([true, false, '1']);
+  });
+
+  it('greys the phase field out for the noise only', () => {
+    renderBox();
+    const disabledForSine: boolean = input('Phase (cycles)').disabled;
+
+    fireEvent.click(input('Noise'));
+
+    expect([disabledForSine, input('Phase (cycles)').disabled]).toStrictEqual([
+      false,
+      true,
+    ]);
+  });
+
+  it('lets the seed step from 0 to 9999 by 1', () => {
+    renderBox();
+
+    fireEvent.click(input('Noise'));
+
+    expect([
+      input('Seed').min,
+      input('Seed').max,
+      input('Seed').step,
+    ]).toStrictEqual(['0', '9999', '1']);
+  });
+
+  it.each([
+    {typed: '42', expected: '42'},
+    {typed: '2.5', expected: '3'},
+    {typed: '12000', expected: '9999'},
+  ])(
+    'shows seed $expected after $typed is typed into it',
+    ({typed, expected}: {typed: string; expected: string}) => {
+      renderBox();
+
+      fireEvent.click(input('Noise'));
+      typeInto('Seed', typed);
+
+      expect(input('Seed').value).toBe(expected);
+    },
+  );
 });

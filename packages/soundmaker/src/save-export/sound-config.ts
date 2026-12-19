@@ -4,7 +4,7 @@ import type {OscillatorSettings} from '../oscillator-box/settings.ts';
 export const soundConfigFormat = 'sounds-of-arcade-sound';
 
 // Raised whenever the config's shape changes, so a loader can still read older files.
-export const soundConfigVersion = 1;
+export const soundConfigVersion = 2;
 
 export type SoundConfig = {
   format: typeof soundConfigFormat;

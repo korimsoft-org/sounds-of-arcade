@@ -42,4 +42,18 @@ describe('selectWaveformSamples', () => {
 
     expect(samples[50]).toBe(0.5);
   });
+
+  it('follows the seed of the noise: seed 2 draws other levels than seed 1', () => {
+    const noise: RootState = {
+      ...sine,
+      oscillator: {...sine.oscillator, wave: Wave.Noise, seed: 1},
+    };
+
+    expect(
+      selectWaveformSamples({
+        ...noise,
+        oscillator: {...noise.oscillator, seed: 2},
+      }),
+    ).not.toStrictEqual(selectWaveformSamples(noise));
+  });
 });

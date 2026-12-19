@@ -73,4 +73,12 @@ describe('useOscillatorBox', () => {
       result.current.settings.duty,
     ]).toStrictEqual([0.5, 0.25, 0.125]);
   });
+
+  it('sets the seed', () => {
+    const {result}: BoxHook = renderBox();
+
+    act(() => result.current.actions.setSeed(42));
+
+    expect(result.current.settings.seed).toBe(42);
+  });
 });

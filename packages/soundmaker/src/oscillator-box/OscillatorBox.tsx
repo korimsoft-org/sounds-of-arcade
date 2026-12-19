@@ -2,7 +2,7 @@ import {Wave} from 'sounds-of-arcade-synth';
 import Panel from '../panel/Panel.tsx';
 import NumberField from '../number-field/NumberField.tsx';
 import {CommitTiming} from '../number-field/commit-timing.ts';
-import {audibleLimits, unitLimits} from './settings.ts';
+import {audibleLimits, seedLimits, unitLimits} from './settings.ts';
 import WaveformPlot from './waveform-plot/WaveformPlot.tsx';
 import {type OscillatorBoxState, useOscillatorBox} from './useOscillatorBox.ts';
 
@@ -11,6 +11,7 @@ const waveNames: Record<Wave, string> = {
   [Wave.Triangle]: 'Triangle',
   [Wave.Sawtooth]: 'Sawtooth',
   [Wave.Square]: 'Square',
+  [Wave.Noise]: 'Noise',
 };
 
 const waves: Wave[] = Object.values(Wave);
@@ -20,6 +21,8 @@ const frequencyStep: number = 1;
 const unitStep: number = 0.01;
 
 const dutyStep: number = 0.005;
+
+const seedStep: number = 1;
 
 function OscillatorBox() {
   const {settings, actions}: OscillatorBoxState = useOscillatorBox();
@@ -81,6 +84,7 @@ function OscillatorBox() {
         />
         <NumberField
           label="Phase (cycles)"
+          disabled={settings.wave === Wave.Noise}
           limits={unitLimits}
           step={unitStep}
           value={settings.phase}
@@ -93,6 +97,14 @@ function OscillatorBox() {
           step={dutyStep}
           value={settings.duty}
           onCommit={actions.setDuty}
+        />
+        <NumberField
+          label="Seed"
+          disabled={settings.wave !== Wave.Noise}
+          limits={seedLimits}
+          step={seedStep}
+          value={settings.seed}
+          onCommit={actions.setSeed}
         />
       </div>
       <WaveformPlot />

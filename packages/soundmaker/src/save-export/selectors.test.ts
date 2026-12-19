@@ -12,7 +12,7 @@ describe('selectSoundConfig', () => {
 
     expect(config).toStrictEqual({
       format: 'sounds-of-arcade-sound',
-      version: 1,
+      version: 2,
       name: 'sound',
       oscillator: {
         wave: 'sine',
@@ -21,6 +21,7 @@ describe('selectSoundConfig', () => {
         amplitude: 1,
         phase: 0,
         duty: 0.5,
+        seed: 1,
       },
       envelope: {
         attack: {seconds: 0.01, curve: 'linear'},
@@ -50,7 +51,7 @@ describe('toConfigJson', () => {
     expect(json.split('\n').slice(0, 4)).toStrictEqual([
       '{',
       '  "format": "sounds-of-arcade-sound",',
-      '  "version": 1,',
+      '  "version": 2,',
       '  "name": "sound",',
     ]);
     expect(json.endsWith('}\n')).toBe(true);

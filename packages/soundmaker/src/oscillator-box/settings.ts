@@ -8,11 +8,14 @@ export type OscillatorSettings = {
   amplitude: number;
   phase: number;
   duty: number;
+  seed: number;
 };
 
 export const audibleLimits: Interval = {lower: 20, upper: 20000};
 
 export const unitLimits: Interval = {lower: 0, upper: 1};
+
+export const seedLimits: Interval = {lower: 0, upper: 9999};
 
 export const initialSettings: OscillatorSettings = {
   wave: Wave.Sine,
@@ -21,6 +24,7 @@ export const initialSettings: OscillatorSettings = {
   amplitude: 1,
   phase: 0,
   duty: 0.5,
+  seed: 1,
 };
 
 export function withFrequency(
@@ -85,12 +89,23 @@ export function withDuty(
   return {...settings, duty: clamp(duty, unitLimits.lower, unitLimits.upper)};
 }
 
+export function withSeed(
+  settings: OscillatorSettings,
+  seed: number,
+): OscillatorSettings {
+  return {
+    ...settings,
+    seed: clamp(Math.round(seed), seedLimits.lower, seedLimits.upper),
+  };
+}
+
 export function toOscillator(settings: OscillatorSettings): Oscillator {
   return {
     wave: settings.wave,
     cycles: constantFrequency(settings.frequency),
     phase: settings.phase,
     duty: settings.duty,
+    seed: settings.seed,
     amplitude: settings.amplitude,
   };
 }

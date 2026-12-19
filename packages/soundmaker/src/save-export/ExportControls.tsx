@@ -1,12 +1,12 @@
 import Icon, {IconName} from '../icon/Icon.tsx';
 import './ExportControls.css';
 import ExportDialog from './ExportDialog.tsx';
-import {type ExportState, useExport} from './useExport.ts';
+import {type ExportActions, useExport} from './useExport.ts';
 
 const exportButtonLabel: string = 'Export';
 
 function ExportControls() {
-  const exportState: ExportState = useExport();
+  const actions: ExportActions = useExport().actions;
 
   return (
     <div className="export-controls">
@@ -15,11 +15,11 @@ function ExportControls() {
         className="export-button"
         aria-label={exportButtonLabel}
         title={exportButtonLabel}
-        onClick={exportState.actions.open}
+        onClick={actions.open}
       >
         <Icon name={IconName.Export} />
       </button>
-      <ExportDialog exportState={exportState} />
+      <ExportDialog />
     </div>
   );
 }

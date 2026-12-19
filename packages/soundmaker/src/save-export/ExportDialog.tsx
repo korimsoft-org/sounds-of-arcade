@@ -5,13 +5,9 @@ import {
   useEffect,
   useRef,
 } from 'react';
-import type {ExportState} from './useExport.ts';
+import {type ExportState, useExport} from './useExport.ts';
 
-type ExportDialogProps = {
-  exportState: ExportState;
-};
-
-function ExportDialog(props: ExportDialogProps) {
+function ExportDialog() {
   const {
     isDialogOpen,
     name,
@@ -19,7 +15,7 @@ function ExportDialog(props: ExportDialogProps) {
     isJsonPicked,
     canDownload,
     actions,
-  }: ExportState = props.exportState;
+  }: ExportState = useExport();
   const dialogRef: RefObject<HTMLDialogElement | null> =
     useRef<HTMLDialogElement>(null);
 

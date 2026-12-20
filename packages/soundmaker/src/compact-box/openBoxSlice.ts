@@ -12,7 +12,7 @@ export type OpenBox = {
   openBox: BoxName | null;
 };
 
-export const initialOpenBox: OpenBox = {openBox: null};
+const initialOpenBox: OpenBox = {openBox: null};
 
 export const openBoxSlice = createSlice({
   name: 'openBox',

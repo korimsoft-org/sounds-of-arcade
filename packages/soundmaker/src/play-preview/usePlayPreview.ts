@@ -1,12 +1,11 @@
 import {type RefObject, useContext, useEffect, useMemo, useRef} from 'react';
-import {useAppSelector, useAppStore} from '../store/hooks.ts';
+import {useAppStore} from '../store/hooks.ts';
 import type {AppStore} from '../store/store.ts';
 import {
   type AudioOutputFactory,
   AudioOutputContext,
 } from './audio-output/AudioOutputContext.ts';
 import {
-  type Playback,
   loopPauseSet,
   loopSwitched,
   playbackEnded,
@@ -26,12 +25,7 @@ export type PlayPreviewActions = {
   setLoopPause: (seconds: number) => void;
 };
 
-export type PlayPreviewState = Playback & {
-  actions: PlayPreviewActions;
-};
-
-export function usePlayPreview(): PlayPreviewState {
-  const playback: Playback = useAppSelector(selectPlayback);
+export function usePlayPreview(): PlayPreviewActions {
   const store: AppStore = useAppStore();
   const createOutput: AudioOutputFactory = useContext(AudioOutputContext);
   const playerRef: RefObject<PreviewPlayer | undefined> = useRef<
@@ -40,7 +34,7 @@ export function usePlayPreview(): PlayPreviewState {
 
   useEffect(() => () => playerRef.current?.stop(), []);
 
-  const actions: PlayPreviewActions = useMemo((): PlayPreviewActions => {
+  return useMemo((): PlayPreviewActions => {
     function player(): PreviewPlayer {
       playerRef.current ??= createPreviewPlayer(createOutput(), {
         soundNow: (): PreviewSound => selectPreviewSound(store.getState()),
@@ -72,6 +66,4 @@ export function usePlayPreview(): PlayPreviewState {
       },
     };
   }, [store, createOutput]);
-
-  return {...playback, actions};
 }

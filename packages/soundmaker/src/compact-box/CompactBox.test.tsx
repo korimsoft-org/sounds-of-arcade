@@ -6,6 +6,10 @@ import PlayPreviewProvider from '../play-preview/PlayPreviewProvider.tsx';
 import CompactBox from './CompactBox.tsx';
 import {BoxName} from './openBoxSlice.ts';
 
+const pitchLines: string[] = ['Slide: 440 → 110 Hz', 'Time: 0.1 s'];
+
+const envelopeLines: string[] = ['A: 0.01 s'];
+
 function renderBoxes(store: AppStore): void {
   render(
     <Provider store={store}>
@@ -13,7 +17,7 @@ function renderBoxes(store: AppStore): void {
         <CompactBox
           box={BoxName.Pitch}
           title="Pitch"
-          summary={['Slide: 440 → 110 Hz', 'Time: 0.1 s']}
+          selectSummary={(): string[] => pitchLines}
         >
           <label>
             <input type="radio" name="wave" />
@@ -29,7 +33,7 @@ function renderBoxes(store: AppStore): void {
         <CompactBox
           box={BoxName.Envelope}
           title="Envelope"
-          summary={['A: 0.01 s']}
+          selectSummary={(): string[] => envelopeLines}
         >
           <input aria-label="Attack (s)" />
         </CompactBox>

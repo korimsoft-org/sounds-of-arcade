@@ -3,7 +3,6 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
-  type RefObject,
   useLayoutEffect,
   useRef,
   useState,
@@ -12,16 +11,18 @@ import PlayControls, {
   PlayControlsLayout,
 } from '../play-preview/play-controls/PlayControls.tsx';
 import {useAppDispatch, useAppSelector} from '../store/hooks.ts';
-import type {AppDispatch} from '../store/store.ts';
+import type {AppDispatch, RootState} from '../store/store.ts';
 import {growthStart} from './growth.ts';
 import {BoxName, boxClosed, boxOpened} from './openBoxSlice.ts';
+import type {SelectorFn} from 'korimsoft-slizz';
 import {selectOpenBox} from './selectors.ts';
 import './CompactBox.css';
 
 type CompactBoxProps = {
   box: BoxName;
   title: string;
-  summary: string[];
+  // Read by the box itself, so a changed value re-renders only its own box.
+  selectSummary: SelectorFn<RootState, string[]>;
   picture?: ReactNode;
   children: ReactNode;
 };
@@ -100,32 +101,34 @@ function animateClosing(parts: OpenBoxParts, onEnd: () => void): Animation[] {
 }
 
 function boxNameOf(element: Element): BoxName | undefined {
+  if (!(element instanceof HTMLElement)) {
+    return undefined;
+  }
+
   return Object.values(BoxName).find(
-    (name: BoxName) =>
-      element instanceof HTMLElement && element.dataset.box === name,
+    (name: BoxName) => name === element.dataset.box,
   );
 }
 
 // The small boxes lie under the backdrop: the press is looked up among every element at its point.
 function smallBoxUnder(event: MouseEvent<HTMLElement>): BoxName | undefined {
-  return document
+  const pressed: Element | undefined = document
     .elementsFromPoint(event.clientX, event.clientY)
-    .map(boxNameOf)
-    .find((name: BoxName | undefined) => name !== undefined);
+    .find((element: Element) => boxNameOf(element) !== undefined);
+
+  return pressed === undefined ? undefined : boxNameOf(pressed);
 }
 
 function CompactBox(props: CompactBoxProps) {
   const openBox: BoxName | null = useAppSelector(selectOpenBox);
+  const summary: string[] = useAppSelector(props.selectSummary);
   const dispatch: AppDispatch = useAppDispatch();
-  const smallBoxRef: RefObject<HTMLButtonElement | null> =
-    useRef<HTMLButtonElement>(null);
-  const openBoxRef: RefObject<HTMLDivElement | null> =
-    useRef<HTMLDivElement>(null);
-  const playStripRef: RefObject<HTMLDivElement | null> =
-    useRef<HTMLDivElement>(null);
-  const backdropRef: RefObject<HTMLDivElement | null> =
-    useRef<HTMLDivElement>(null);
+  const smallBoxRef = useRef<HTMLButtonElement>(null);
+  const openBoxRef = useRef<HTMLDivElement>(null);
+  const playStripRef = useRef<HTMLDivElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
   const isOpen: boolean = openBox === props.box;
+  const closingClass: string = isOpen ? '' : ' is-closing';
   // The closing animation is this component's own: the app's state already has the box closed.
   const [wasOpen, setWasOpen] = useState<boolean>(isOpen);
   const [isClosing, setIsClosing] = useState<boolean>(false);
@@ -153,8 +156,11 @@ function CompactBox(props: CompactBoxProps) {
   }
 
   useLayoutEffect(() => {
+    if (!isOpen) {
+      return;
+    }
     const parts: OpenBoxParts | null = openBoxParts();
-    if (!isOpen || parts === null) {
+    if (parts === null) {
       return;
     }
 
@@ -165,10 +171,10 @@ function CompactBox(props: CompactBoxProps) {
   }, [isOpen]);
 
   useLayoutEffect(() => {
-    const parts: OpenBoxParts | null = openBoxParts();
     if (!isClosing) {
       return;
     }
+    const parts: OpenBoxParts | null = openBoxParts();
     if (parts === null || prefersReducedMotion()) {
       setIsClosing(false);
       return;
@@ -230,7 +236,7 @@ function CompactBox(props: CompactBoxProps) {
       >
         <span className="panel-title">{props.title}</span>
         <span className="small-box-summary">
-          {props.summary.map((line: string) => (
+          {summary.map((line: string) => (
             <span key={line} className="small-box-line">
               {line}
             </span>
@@ -242,7 +248,7 @@ function CompactBox(props: CompactBoxProps) {
         <>
           <div
             ref={backdropRef}
-            className={`open-box-backdrop ${isOpen ? '' : 'is-closing'}`.trimEnd()}
+            className={`open-box-backdrop${closingClass}`}
             inert={!isOpen}
             onMouseDown={isOpen ? pressOutside : undefined}
           />
@@ -254,7 +260,7 @@ function CompactBox(props: CompactBoxProps) {
             aria-hidden={!isOpen}
             inert={!isOpen}
             tabIndex={-1}
-            className={`open-box ${isOpen ? '' : 'is-closing'}`.trimEnd()}
+            className={`open-box${closingClass}`}
             onKeyDown={isOpen ? closeOnEscape : undefined}
             onBlur={isOpen ? closeOnFocusLeaving : undefined}
           >

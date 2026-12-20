@@ -25,14 +25,3 @@
   flex-wrap: nowrap;
   align-items: stretch;
 }
-
-/* Outside a panel too, as beside an open box. */
-.play-controls .switch {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-}
-
-.play-controls input[type='checkbox'] {
-  accent-color: var(--magenta);
-}

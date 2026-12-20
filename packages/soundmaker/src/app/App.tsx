@@ -10,13 +10,8 @@ import PlayPreviewProvider from '../play-preview/PlayPreviewProvider.tsx';
 import PitchBox from '../pitch-box/PitchBox.tsx';
 import {selectPitchSummary} from '../pitch-box/selectors.ts';
 import ResultPlot from '../result-plot/ResultPlot.tsx';
-import {useAppSelector} from '../store/hooks.ts';
 
 function App() {
-  const oscillatorSummary: string[] = useAppSelector(selectOscillatorSummary);
-  const pitchSummary: string[] = useAppSelector(selectPitchSummary);
-  const envelopeSummary: string[] = useAppSelector(selectEnvelopeSummary);
-
   return (
     <PlayPreviewProvider>
       <main className="app">
@@ -26,7 +21,7 @@ function App() {
             <CompactBox
               box={BoxName.Oscillator}
               title="Oscillator"
-              summary={oscillatorSummary}
+              selectSummary={selectOscillatorSummary}
               picture={<WaveformPlot />}
             >
               <OscillatorBox />
@@ -34,14 +29,14 @@ function App() {
             <CompactBox
               box={BoxName.Pitch}
               title="Pitch"
-              summary={pitchSummary}
+              selectSummary={selectPitchSummary}
             >
               <PitchBox />
             </CompactBox>
             <CompactBox
               box={BoxName.Envelope}
               title="Envelope"
-              summary={envelopeSummary}
+              selectSummary={selectEnvelopeSummary}
             >
               <EnvelopeBox />
             </CompactBox>

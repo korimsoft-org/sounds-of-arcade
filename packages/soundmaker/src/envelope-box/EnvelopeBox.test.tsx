@@ -1,10 +1,10 @@
 import {describe, expect, it} from '@jest/globals';
 import {fireEvent, render, screen, within} from '@testing-library/react';
 import {Provider} from 'react-redux';
-import {Curve} from 'sounds-of-arcade-synth';
+
 import {type AppStore, createAppStore} from '../store/store.ts';
 import EnvelopeBox from './EnvelopeBox.tsx';
-import {type EnvelopeSettings, initialSettings} from './settings.ts';
+import {initialSettings} from './settings.ts';
 
 function renderBox(store: AppStore = createAppStore()): void {
   render(
@@ -18,39 +18,33 @@ function input(label: string): HTMLInputElement {
   return screen.getByLabelText(label);
 }
 
-function exponentialSwitch(stageName: string): HTMLInputElement {
-  return within(screen.getByRole('group', {name: stageName})).getByRole(
-    'switch',
-  );
-}
-
 function typeInto(label: string, value: string): void {
   fireEvent.change(input(label), {target: {value}});
   fireEvent.keyDown(input(label), {key: 'Enter'});
 }
 
 describe('EnvelopeBox', () => {
-  it('opens as a plucked tone: attack 0.01 s linear, decay 0.1 s exponential, sustain 0.6, release 0.3 s exponential, gate 0.5 s, at 22 050 Hz', () => {
+  it('opens as a plucked tone: attack 0.01 s with bend 0, decay 0.1 s with bend 1, sustain 0.6, release 0.3 s with bend 1, gate 0.5 s, at 22 050 Hz', () => {
     renderBox();
 
     expect({
       attack: input('Attack (s)').value,
-      attackExponential: exponentialSwitch('Attack').checked,
+      attackBend: input('Attack bend').value,
       decay: input('Decay (s)').value,
-      decayExponential: exponentialSwitch('Decay').checked,
+      decayBend: input('Decay bend').value,
       sustain: input('Sustain level').value,
       release: input('Release (s)').value,
-      releaseExponential: exponentialSwitch('Release').checked,
+      releaseBend: input('Release bend').value,
       gate: input('Gate length (s)').value,
       sampleRate: input('22 050 Hz').checked,
     }).toStrictEqual({
       attack: '0.01',
-      attackExponential: false,
+      attackBend: '0',
       decay: '0.1',
-      decayExponential: true,
+      decayBend: '1',
       sustain: '0.6',
       release: '0.3',
-      releaseExponential: true,
+      releaseBend: '1',
       gate: '0.5',
       sampleRate: true,
     });
@@ -78,6 +72,8 @@ describe('EnvelopeBox', () => {
     {field: 'Gate length (s)', typed: '-3', expected: '0'},
     {field: 'Sustain level', typed: '1.4', expected: '1'},
     {field: 'Sustain level', typed: '-0.2', expected: '0'},
+    {field: 'Decay bend', typed: '3', expected: '1'},
+    {field: 'Release bend', typed: '-1.5', expected: '-1'},
   ])(
     'shows $expected after $typed is typed into $field',
     ({
@@ -116,6 +112,20 @@ describe('EnvelopeBox', () => {
     },
   );
 
+  it.each([
+    {field: 'Attack bend'},
+    {field: 'Decay bend'},
+    {field: 'Release bend'},
+  ])('lets $field step from -1 to 1 by 0.1', ({field}: {field: string}) => {
+    renderBox();
+
+    expect([
+      input(field).min,
+      input(field).max,
+      input(field).step,
+    ]).toStrictEqual(['-1', '1', '0.1']);
+  });
+
   it('applies a release of 1.2 s as soon as it is typed, before Enter', () => {
     const store: AppStore = createAppStore();
     renderBox(store);
@@ -125,37 +135,24 @@ describe('EnvelopeBox', () => {
     expect(store.getState().envelope.release.seconds).toBe(1.2);
   });
 
-  it('switches the attack to exponential without changing the exponential decay and release', () => {
-    const allButAttackExponential: EnvelopeSettings = {
-      ...initialSettings,
-      attack: {seconds: 0.01, curve: Curve.Linear},
-      decay: {seconds: 0.1, curve: Curve.Exponential},
-      release: {seconds: 0.3, curve: Curve.Exponential},
-    };
-    renderBox(createAppStore({envelope: allButAttackExponential}));
+  it('bends the attack to start slowly without changing the bends of the decay and release', () => {
+    const store: AppStore = createAppStore({
+      envelope: {
+        ...initialSettings,
+        attack: {seconds: 0.01, bend: 0},
+        decay: {seconds: 0.1, bend: 1},
+        release: {seconds: 0.3, bend: 1},
+      },
+    });
+    renderBox(store);
 
-    fireEvent.click(exponentialSwitch('Attack'));
+    typeInto('Attack bend', '-0.8');
 
     expect([
-      exponentialSwitch('Attack').checked,
-      exponentialSwitch('Decay').checked,
-      exponentialSwitch('Release').checked,
-    ]).toStrictEqual([true, true, true]);
-  });
-
-  it('switches an exponential decay to linear', () => {
-    renderBox(
-      createAppStore({
-        envelope: {
-          ...initialSettings,
-          decay: {seconds: 0.1, curve: Curve.Exponential},
-        },
-      }),
-    );
-
-    fireEvent.click(exponentialSwitch('Decay'));
-
-    expect(exponentialSwitch('Decay').checked).toBe(false);
+      store.getState().envelope.attack.bend,
+      store.getState().envelope.decay.bend,
+      store.getState().envelope.release.bend,
+    ]).toStrictEqual([-0.8, 1, 1]);
   });
 
   it('picks another sample rate', () => {

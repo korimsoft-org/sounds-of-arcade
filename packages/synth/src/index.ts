@@ -1,6 +1,6 @@
 export {
   type Adsr,
-  Curve,
+  bendLimits,
   type Stage,
   adsrEnvelope,
   adsrSeconds,

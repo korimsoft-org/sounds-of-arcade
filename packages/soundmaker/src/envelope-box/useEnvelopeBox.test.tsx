@@ -2,7 +2,7 @@ import {describe, expect, it} from '@jest/globals';
 import {type RenderHookResult, act, renderHook} from '@testing-library/react';
 import type {ReactNode} from 'react';
 import {Provider} from 'react-redux';
-import {Curve} from 'sounds-of-arcade-synth';
+
 import {type AppStore, createAppStore} from '../store/store.ts';
 import {EnvelopeStage, SampleRate, initialSettings} from './settings.ts';
 import {type EnvelopeBoxState, useEnvelopeBox} from './useEnvelopeBox.ts';
@@ -26,17 +26,17 @@ describe('useEnvelopeBox', () => {
     expect(result.current.settings).toStrictEqual(initialSettings);
   });
 
-  it('sets the seconds and the curve of a stage', () => {
+  it('sets the seconds and the bend of a stage', () => {
     const {result}: BoxHook = renderBox();
 
     act(() => {
       result.current.actions.setStageSeconds(EnvelopeStage.Release, 1.2);
-      result.current.actions.setCurve(EnvelopeStage.Release, Curve.Linear);
+      result.current.actions.setStageBend(EnvelopeStage.Release, -0.7);
     });
 
     expect(result.current.settings.release).toStrictEqual({
       seconds: 1.2,
-      curve: Curve.Linear,
+      bend: -0.7,
     });
   });
 

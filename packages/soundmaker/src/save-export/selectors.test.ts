@@ -1,5 +1,5 @@
 import {describe, expect, it} from '@jest/globals';
-import {Curve, toPcm16, toWav} from 'sounds-of-arcade-synth';
+import {toPcm16, toWav} from 'sounds-of-arcade-synth';
 import {
   type EnvelopeSettings,
   SampleRate,
@@ -15,7 +15,7 @@ import type {SoundConfig} from './sound-config.ts';
 const halfSecondGate: EnvelopeSettings = {
   ...initialEnvelopeSettings,
   gate: 0.5,
-  release: {seconds: 0.3, curve: Curve.Exponential},
+  release: {seconds: 0.3, bend: 1},
   sampleRate: SampleRate.Hz22050,
 };
 
@@ -37,10 +37,10 @@ describe('selectSoundConfig', () => {
         seed: 1,
       },
       envelope: {
-        attack: {seconds: 0.01, curve: 'linear'},
-        decay: {seconds: 0.1, curve: 'exponential'},
+        attack: {seconds: 0.01, bend: 0},
+        decay: {seconds: 0.1, bend: 1},
         sustain: 0.6,
-        release: {seconds: 0.3, curve: 'exponential'},
+        release: {seconds: 0.3, bend: 1},
         gate: 0.5,
         sampleRate: 22050,
       },

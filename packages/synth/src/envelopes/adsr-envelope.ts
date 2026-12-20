@@ -1,16 +1,14 @@
 import {type Interval, clamp, linearInterpolation} from 'korimsoft-korimath';
 import type {Signal} from '../signals/signal.ts';
 
-export const Curve = {
-  Linear: 'linear',
-  Exponential: 'exponential',
-} as const;
-
-export type Curve = (typeof Curve)[keyof typeof Curve];
+// How a stage bends: 0 changes at an even pace, 1 changes fast at first and
+// slowly towards its end, -1 slowly at first and fast towards its end. Values
+// in between bend less; every stage still reaches its target at its end.
+export const bendLimits: Interval = {lower: -1, upper: 1};
 
 export type Stage = {
   seconds: number;
-  curve: Curve;
+  bend: number;
 };
 
 export type Adsr = {
@@ -21,24 +19,23 @@ export type Adsr = {
   gate: number;
 };
 
-// How sharply an exponential stage bends: by its halfway point it has covered
+// How sharply a stage of bend 1 bends: by its halfway point it has covered
 // about 92 % of its way.
-const exponentialSteepness: number = 5;
+const fullBendSteepness: number = 5;
 
-function curveProgress(curve: Curve, progress: number): number {
-  if (curve === Curve.Linear) {
+function bentProgress(bend: number, progress: number): number {
+  const steepness: number =
+    fullBendSteepness * clamp(bend, bendLimits.lower, bendLimits.upper);
+  if (steepness === 0) {
     return progress;
   }
-  return (
-    (1 - Math.exp(-exponentialSteepness * progress)) /
-    (1 - Math.exp(-exponentialSteepness))
-  );
+  return Math.expm1(-steepness * progress) / Math.expm1(-steepness);
 }
 
 function stageLevel(stage: Stage, levels: Interval, seconds: number): number {
   const progress: number =
     stage.seconds === 0 ? 1 : clamp(seconds / stage.seconds, 0, 1);
-  return linearInterpolation(levels, curveProgress(stage.curve, progress));
+  return linearInterpolation(levels, bentProgress(stage.bend, progress));
 }
 
 function heldLevel(config: Adsr, seconds: number): number {

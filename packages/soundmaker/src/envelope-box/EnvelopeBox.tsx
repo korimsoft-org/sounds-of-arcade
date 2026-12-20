@@ -1,5 +1,5 @@
-import type {ChangeEvent, ReactNode} from 'react';
-import {Curve} from 'sounds-of-arcade-synth';
+import type {ReactNode} from 'react';
+import {bendLimits} from 'sounds-of-arcade-synth';
 import NumberField from '../number-field/NumberField.tsx';
 import Panel from '../panel/Panel.tsx';
 import {
@@ -17,6 +17,8 @@ const stageNames: Record<EnvelopeStage, string> = {
 };
 
 const fieldStep: number = 0.01;
+
+const bendStep: number = 0.1;
 
 const sampleRates: SampleRate[] = Object.values(SampleRate);
 
@@ -42,20 +44,13 @@ function EnvelopeBox() {
             actions.setStageSeconds(stage, seconds)
           }
         />
-        <label className="switch">
-          <input
-            type="checkbox"
-            role="switch"
-            checked={settings[stage].curve === Curve.Exponential}
-            onChange={(event: ChangeEvent<HTMLInputElement>) =>
-              actions.setCurve(
-                stage,
-                event.target.checked ? Curve.Exponential : Curve.Linear,
-              )
-            }
-          />
-          Exponential
-        </label>
+        <NumberField
+          label={`${stageNames[stage]} bend`}
+          limits={bendLimits}
+          step={bendStep}
+          value={settings[stage].bend}
+          onCommit={(bend: number) => actions.setStageBend(stage, bend)}
+        />
       </div>
     );
   }

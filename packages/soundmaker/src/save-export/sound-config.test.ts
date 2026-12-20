@@ -1,5 +1,5 @@
 import {describe, expect, it} from '@jest/globals';
-import {Curve, Wave} from 'sounds-of-arcade-synth';
+import {Wave} from 'sounds-of-arcade-synth';
 import {SampleRate} from '../envelope-box/settings.ts';
 import {
   type SoundConfig,
@@ -22,10 +22,10 @@ const jump: SoundConfig = {
     seed: 1,
   },
   envelope: {
-    attack: {seconds: 0, curve: Curve.Linear},
-    decay: {seconds: 0.1, curve: Curve.Exponential},
+    attack: {seconds: 0, bend: 0},
+    decay: {seconds: 0.1, bend: 1},
     sustain: 0.5,
-    release: {seconds: 0.2, curve: Curve.Exponential},
+    release: {seconds: 0.2, bend: 1},
     gate: 0.3,
     sampleRate: SampleRate.Hz22050,
   },

@@ -43,16 +43,16 @@ Each step is one pull request. This list is updated as the steps are done.
    - **Sustain**: the level held after the decay, from 0 to 1.
    - **Release**: seconds to fall from the level the sound has when the gate closes down to 0.
    - **Gate length**: seconds from the start until the release begins, like a key held down. A gate that closes during the attack or the decay starts the release at once, from the level reached so far (attack 0.1 s, gate 0.05 s: the release starts from 0.5 on a linear attack). The sound lasts the gate length plus the release, and the envelope is 0 after that.
-   - **Curve**: attack, decay and release are each linear or exponential. A linear stage changes at an even pace. An exponential stage changes fast at first and slowly towards its end, and still reaches its target at the end of the stage.
+   - **Bend**: attack, decay and release each have a bend from -1 to 1. With 0 the stage changes at an even pace. A positive bend changes fast at first and slowly towards its end, a negative bend slowly at first and fast towards its end; the nearer to 1 or -1, the stronger the bend (an attack of 1 s is at about 0.92 halfway through with bend 1, 0.5 with bend 0 and 0.08 with bend -1). Every stage still reaches its target at its end. A bend outside -1 to 1 is pulled to the nearest end.
    - The attack, decay, sustain level and release have the same meaning as a SoundFont 2 instrument's volume envelope, so the composer can later reuse them for its instruments. There the player holds each note as long as the song says, and the gate length is not used.
 5. Envelope box and result plot, in two pull requests:
    1. The envelope box, to the right of the oscillator box, holding an ADSR envelope of the synth. Done.
       - **Attack**, **Decay**, **Release** and **Gate length**: each a number field from 0 to 5 s. A typed value outside 0 to 5 s is pulled to the nearest end.
-      - **Curve**: a linear or exponential switch for each of attack, decay and release.
+      - **Bend**: a number field from -1 to 1 for each of attack, decay and release, stepping by 0.1. A typed value outside -1 to 1 is pulled to the nearest end.
       - **Sustain**: a number field from 0 to 1, pulled into 0 to 1 the same way.
-      - Values apply as they are typed, as in the oscillator box. The arrow keys and the spinner step every field by 0.01 within its range.
+      - Values apply as they are typed, as in the oscillator box. The arrow keys and the spinner step every other field by 0.01 within its range.
       - **Sample rate**: a pick of 11 025, 22 050, 32 000 or 44 100 Hz. It is the rate the sound is rendered at in 5.2, and played and exported at later.
-      - On opening: attack 0.01 s linear, decay 0.1 s exponential, sustain 0.6, release 0.3 s exponential, gate length 0.5 s (a plucked tone of 0.8 s), at 22 050 Hz.
+      - On opening: attack 0.01 s with bend 0, decay 0.1 s with bend 1, sustain 0.6, release 0.3 s with bend 1, gate length 0.5 s (a plucked tone of 0.8 s), at 22 050 Hz.
    2. The render and the result plot. The synth renders a sound: it multiplies the oscillator's signal by the envelope and samples it at the sample rate, from 0 to the gate length plus the release (0.8 s at 22 050 Hz is 17 640 samples). These samples are what the result plot draws and what is played and exported later; they are rendered again whenever the oscillator box or the envelope box changes. The result plot, below the envelope box, shows the whole sound as a filled band, like an audio editor: for each slice of its width, a bar from the lowest to the highest sample in that slice. A sine with a slow attack looks like a band that widens. Done.
 6. Play preview: a **Play** button below the result plot plays the rendered sound through the browser's audio, at the sound's sample rate.
    - What is played is the WAV that export writes later: the rendered samples turned into 16-bit PCM by the synth. A tail too quiet for 16 bits is silent in the preview as in the file.
@@ -71,7 +71,7 @@ Each step is one pull request. This list is updated as the steps are done.
    - **Cancel** or the Escape key closes the dialog without a download. The name and the ticks stay as they were for the next time the dialog opens, until the page is reloaded.
    - A character a file name cannot hold (`/ \ : * ? " < > |`) becomes `-` in the file name: "hit/2" gives hit-2.wav. The JSON keeps the name as typed.
    - **WAV**: the sound as a 16-bit PCM mono WAV at the sound's sample rate, written by the synth. It is the same WAV the play preview plays, so what is heard is what is exported.
-   - **JSON**: the design as a config to open again later: the name, the oscillator box (wave, frequency with its lower and upper bounds, amplitude, phase, duty) and the envelope box (attack, decay and release with their curves, sustain, gate length, sample rate).
+   - **JSON**: the design as a config to open again later: the name, the oscillator box (wave, frequency with its lower and upper bounds, amplitude, phase, duty) and the envelope box (attack, decay and release with their bends, sustain, gate length, sample rate).
    - The loop switch and the pause are not saved: they belong to the preview, not to the sound.
    - The config holds a format name and a version number, `"format": "sounds-of-arcade-sound"` and `"version": 1`, so a later loader can tell a config from another JSON file and read older versions. It is indented to be readable and compared in a diff.
    - Loading a config stays under "Later".

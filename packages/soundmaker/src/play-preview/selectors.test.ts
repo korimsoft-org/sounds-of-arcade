@@ -1,5 +1,5 @@
 import {describe, expect, it} from '@jest/globals';
-import {Curve, Wave} from 'sounds-of-arcade-synth';
+import {Wave} from 'sounds-of-arcade-synth';
 import {type EnvelopeSettings, SampleRate} from '../envelope-box/settings.ts';
 import {
   type OscillatorSettings,
@@ -17,10 +17,10 @@ const steadyHigh: OscillatorSettings = {
 };
 
 const heldTenthOfASecond: EnvelopeSettings = {
-  attack: {seconds: 0, curve: Curve.Linear},
-  decay: {seconds: 0, curve: Curve.Linear},
+  attack: {seconds: 0, bend: 0},
+  decay: {seconds: 0, bend: 0},
   sustain: 1,
-  release: {seconds: 0, curve: Curve.Linear},
+  release: {seconds: 0, bend: 0},
   gate: 0.1,
   sampleRate: SampleRate.Hz11025,
 };

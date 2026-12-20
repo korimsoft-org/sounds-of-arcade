@@ -1,21 +1,22 @@
 import {describe, expect, it} from '@jest/globals';
-import {Curve} from 'sounds-of-arcade-synth';
+
 import {
   EnvelopeStage,
   SampleRate,
   initialSettings,
   withGate,
+  withStageBend,
   withStageSeconds,
   withSustain,
 } from './settings.ts';
 
 describe('initialSettings', () => {
-  it('is a plucked tone: attack 0.01 s linear, decay 0.1 s exponential, sustain 0.6, release 0.3 s exponential, gate 0.5 s, at 22 050 Hz', () => {
+  it('is a plucked tone: attack 0.01 s with bend 0, decay 0.1 s with bend 1, sustain 0.6, release 0.3 s with bend 1, gate 0.5 s, at 22 050 Hz', () => {
     expect(initialSettings).toStrictEqual({
-      attack: {seconds: 0.01, curve: Curve.Linear},
-      decay: {seconds: 0.1, curve: Curve.Exponential},
+      attack: {seconds: 0.01, bend: 0},
+      decay: {seconds: 0.1, bend: 1},
       sustain: 0.6,
-      release: {seconds: 0.3, curve: Curve.Exponential},
+      release: {seconds: 0.3, bend: 1},
       gate: 0.5,
       sampleRate: SampleRate.Hz22050,
     });
@@ -42,7 +43,31 @@ describe('withStageSeconds', () => {
         withStageSeconds(initialSettings, stage, seconds)[stage],
       ).toStrictEqual({
         seconds: expectedSeconds,
-        curve: initialSettings[stage].curve,
+        bend: initialSettings[stage].bend,
+      });
+    },
+  );
+});
+
+describe('withStageBend', () => {
+  it.each([
+    {stage: EnvelopeStage.Attack, bend: -0.4, expectedBend: -0.4},
+    {stage: EnvelopeStage.Decay, bend: 2, expectedBend: 1},
+    {stage: EnvelopeStage.Release, bend: -3, expectedBend: -1},
+  ])(
+    'sets the bend of the $stage to $expectedBend when given $bend',
+    ({
+      stage,
+      bend,
+      expectedBend,
+    }: {
+      stage: EnvelopeStage;
+      bend: number;
+      expectedBend: number;
+    }) => {
+      expect(withStageBend(initialSettings, stage, bend)[stage]).toStrictEqual({
+        seconds: initialSettings[stage].seconds,
+        bend: expectedBend,
       });
     },
   );

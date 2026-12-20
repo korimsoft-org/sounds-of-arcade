@@ -1,11 +1,11 @@
 import {type PayloadAction, createSlice} from '@reduxjs/toolkit';
-import type {Curve} from 'sounds-of-arcade-synth';
 import {
   type EnvelopeSettings,
   type EnvelopeStage,
   type SampleRate,
   initialSettings,
   withGate,
+  withStageBend,
   withStageSeconds,
   withSustain,
 } from './settings.ts';
@@ -15,9 +15,9 @@ export type StageSeconds = {
   seconds: number;
 };
 
-export type StageCurve = {
+export type StageBend = {
   stage: EnvelopeStage;
-  curve: Curve;
+  bend: number;
 };
 
 export const envelopeSlice = createSlice({
@@ -34,8 +34,11 @@ export const envelopeSlice = createSlice({
         action.payload.seconds,
       );
     },
-    curveSet(state: EnvelopeSettings, action: PayloadAction<StageCurve>): void {
-      state[action.payload.stage].curve = action.payload.curve;
+    stageBendSet(
+      state: EnvelopeSettings,
+      action: PayloadAction<StageBend>,
+    ): EnvelopeSettings {
+      return withStageBend(state, action.payload.stage, action.payload.bend);
     },
     sustainSet(
       state: EnvelopeSettings,
@@ -60,7 +63,7 @@ export const envelopeSlice = createSlice({
 
 export const {
   stageSecondsSet,
-  curveSet,
+  stageBendSet,
   sustainSet,
   gateSet,
   sampleRatePicked,

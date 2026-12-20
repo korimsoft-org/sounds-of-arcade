@@ -1,7 +1,7 @@
 import {describe, expect, it} from '@jest/globals';
 import {act, fireEvent, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
-import {Curve} from 'sounds-of-arcade-synth';
+
 import {
   type EnvelopeSettings,
   SampleRate,
@@ -16,7 +16,7 @@ import ExportControls from './ExportControls.tsx';
 const halfSecondGate: EnvelopeSettings = {
   ...initialEnvelopeSettings,
   gate: 0.5,
-  release: {seconds: 0.3, curve: Curve.Exponential},
+  release: {seconds: 0.3, bend: 1},
   sampleRate: SampleRate.Hz22050,
 };
 

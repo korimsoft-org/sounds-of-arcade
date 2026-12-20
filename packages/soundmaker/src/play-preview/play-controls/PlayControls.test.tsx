@@ -3,8 +3,12 @@ import {act, fireEvent, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import {AudioOutputContext} from '../audio-output/AudioOutputContext.ts';
-import {FakeOutput} from '../audio-output/fake-audio-output.ts';
-import PlayControls from './PlayControls.tsx';
+import {
+  FakeOutput,
+  type ScheduledRound,
+} from '../audio-output/fake-audio-output.ts';
+import PlayPreviewProvider from '../PlayPreviewProvider.tsx';
+import PlayControls, {PlayControlsLayout} from './PlayControls.tsx';
 import type {AudioOutput} from '../preview-player.ts';
 
 function renderControls(
@@ -14,7 +18,9 @@ function renderControls(
   render(
     <Provider store={store}>
       <AudioOutputContext value={(): AudioOutput => output}>
-        <PlayControls />
+        <PlayPreviewProvider>
+          <PlayControls />
+        </PlayPreviewProvider>
       </AudioOutputContext>
     </Provider>,
   );
@@ -134,5 +140,44 @@ describe('PlayControls', () => {
     fireEvent.keyDown(document.body, {key: ' '});
 
     expect(output.rounds.length).toBe(0);
+  });
+
+  it('shows the Play button and the Loop switch, without the pause, in the small layout', () => {
+    render(
+      <Provider store={createAppStore()}>
+        <PlayPreviewProvider>
+          <PlayControls layout={PlayControlsLayout.Small} />
+        </PlayPreviewProvider>
+      </Provider>,
+    );
+
+    expect([
+      playButtonFace(),
+      loopSwitch().checked,
+      screen.queryByLabelText('Pause (s)'),
+    ]).toStrictEqual([playFace, false, null]);
+  });
+
+  it('plays one sound for every set of controls: Stop in the small ones silences what Play in the full ones started', () => {
+    const output: FakeOutput = new FakeOutput();
+    render(
+      <Provider store={createAppStore()}>
+        <AudioOutputContext value={(): AudioOutput => output}>
+          <PlayPreviewProvider>
+            <PlayControls />
+            <PlayControls layout={PlayControlsLayout.Small} />
+          </PlayPreviewProvider>
+        </AudioOutputContext>
+      </Provider>,
+    );
+    const [fullButton, smallButton]: HTMLElement[] =
+      screen.getAllByRole('button');
+
+    fireEvent.click(fullButton as HTMLElement);
+    fireEvent.click(smallButton as HTMLElement);
+
+    expect(
+      output.rounds.map((round: ScheduledRound) => round.isStopped),
+    ).toStrictEqual([true]);
   });
 });

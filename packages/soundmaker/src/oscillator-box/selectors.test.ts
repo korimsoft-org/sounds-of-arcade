@@ -2,7 +2,11 @@ import {describe, expect, it} from '@jest/globals';
 import {type Oscillator, oscillator} from 'sounds-of-arcade-synth';
 import {type RootState, createAppStore} from '../store/store.ts';
 import {initialSettings} from './settings.ts';
-import {selectOscillator, selectOscillatorSettings} from './selectors.ts';
+import {
+  selectOscillator,
+  selectOscillatorSettings,
+  selectOscillatorSummary,
+} from './selectors.ts';
 
 const state: RootState = createAppStore({
   oscillator: {...initialSettings, frequency: 1, phase: 0.25, amplitude: 0.5},
@@ -23,5 +27,16 @@ describe('selectOscillator', () => {
     const firstOscillator: Oscillator = selectOscillator(state);
 
     expect(selectOscillator({...state})).toBe(firstOscillator);
+  });
+});
+
+describe('selectOscillatorSummary', () => {
+  it('gives the summary of the oscillator box', () => {
+    expect(selectOscillatorSummary(state)).toStrictEqual([
+      'Wave: Sine',
+      'Freq: 1 Hz',
+      'Amp: 0.5',
+      'Phase: 0.25',
+    ]);
   });
 });

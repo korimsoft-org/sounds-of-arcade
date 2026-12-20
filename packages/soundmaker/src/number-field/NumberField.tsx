@@ -1,7 +1,8 @@
 import {type ChangeEvent, type KeyboardEvent, useId, useState} from 'react';
-import {type Interval, isInInterval, roundTo} from 'korimsoft-korimath';
+import {type Interval, isInInterval} from 'korimsoft-korimath';
 import './NumberField.css';
 import {CommitTiming} from './commit-timing.ts';
+import {displayedNumber} from './displayed-number.ts';
 
 type NumberFieldProps = {
   label: string;
@@ -12,10 +13,6 @@ type NumberFieldProps = {
   disabled?: boolean;
   onCommit: (value: number) => void;
 };
-
-function displayedValue(value: number): string {
-  return String(roundTo(value, 3));
-}
 
 function NumberField(props: NumberFieldProps) {
   const id: string = useId();
@@ -69,7 +66,7 @@ function NumberField(props: NumberFieldProps) {
         max={props.limits.upper}
         step={props.step}
         disabled={props.disabled}
-        value={draftText ?? displayedValue(props.value)}
+        value={draftText ?? displayedNumber(props.value)}
         onChange={changeDraft}
         onBlur={commit}
         onKeyDown={commitOnEnter}

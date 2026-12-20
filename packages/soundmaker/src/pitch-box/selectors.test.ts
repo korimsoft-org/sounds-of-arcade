@@ -1,7 +1,11 @@
 import {describe, expect, it} from '@jest/globals';
 import {initialSettings} from '../oscillator-box/settings.ts';
 import {type RootState, createAppStore} from '../store/store.ts';
-import {selectPitchSlide, selectSlideLimits} from './selectors.ts';
+import {
+  selectPitchSlide,
+  selectPitchSummary,
+  selectSlideLimits,
+} from './selectors.ts';
 
 const state: RootState = createAppStore({
   oscillator: {
@@ -25,5 +29,15 @@ describe('selectPitchSlide', () => {
 describe('selectSlideLimits', () => {
   it("gives the oscillator's frequency bounds, 50 Hz to 2000 Hz", () => {
     expect(selectSlideLimits(state)).toStrictEqual({lower: 50, upper: 2000});
+  });
+});
+
+describe('selectPitchSummary', () => {
+  it('gives the summary of the pitch box', () => {
+    expect(selectPitchSummary(state)).toStrictEqual([
+      'Slide: 440 → 55 Hz',
+      'Time: 0.08 s',
+      'Bend: 1',
+    ]);
   });
 });

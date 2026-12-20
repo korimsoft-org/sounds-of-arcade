@@ -45,6 +45,10 @@
 
   --opacity-disabled: 0.4;
 
+  --z-closing-box: 1;
+  --z-backdrop: 2;
+  --z-open-box: 3;
+
   --app-width: 120rem;
   --label-width: 9rem;
   --field-width: 6rem;
@@ -52,6 +56,9 @@
   --icon-size: 1.25rem;
   --dialog-width: 22rem;
   --plot-height: 8rem;
+  --plot-height-s: 3rem;
+  --open-box-margin: 2rem;
+  --open-box-width: 48rem;
   --horizon-column: 60px;
   --horizon-row: 40px;
   --horizon-depth: 300px;

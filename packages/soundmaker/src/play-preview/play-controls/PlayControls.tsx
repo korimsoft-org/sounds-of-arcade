@@ -1,9 +1,12 @@
 import type {ChangeEvent} from 'react';
 import Icon, {IconName} from '../../icon/Icon.tsx';
 import NumberField from '../../number-field/NumberField.tsx';
-import {loopPauseLimits} from '../playbackSlice.ts';
+import {useAppSelector} from '../../store/hooks.ts';
+import {usePlayPreviewActions} from '../PlayPreviewContext.ts';
+import {type Playback, loopPauseLimits} from '../playbackSlice.ts';
+import {selectPlayback} from '../selectors.ts';
+import type {PlayPreviewActions} from '../usePlayPreview.ts';
 import './PlayControls.css';
-import {type PlayPreviewState, usePlayPreview} from '../usePlayPreview.ts';
 
 const PlayButtonLabel = {
   Play: 'Play',
@@ -12,15 +15,34 @@ const PlayButtonLabel = {
 
 type PlayButtonLabel = (typeof PlayButtonLabel)[keyof typeof PlayButtonLabel];
 
-function PlayControls() {
-  const {isPlaying, isLooping, loopPause, actions}: PlayPreviewState =
-    usePlayPreview();
+// The small layout, beside an open box, has no pause field: the pause is set in the result box.
+export const PlayControlsLayout = {
+  Full: 'full',
+  Small: 'small',
+} as const;
+
+export type PlayControlsLayout =
+  (typeof PlayControlsLayout)[keyof typeof PlayControlsLayout];
+
+type PlayControlsProps = {
+  layout?: PlayControlsLayout;
+};
+
+function PlayControls(props: PlayControlsProps) {
+  const {isPlaying, isLooping, loopPause}: Playback =
+    useAppSelector(selectPlayback);
+  const actions: PlayPreviewActions = usePlayPreviewActions();
+  const layout: PlayControlsLayout = props.layout ?? PlayControlsLayout.Full;
   const playButtonLabel: PlayButtonLabel = isPlaying
     ? PlayButtonLabel.Stop
     : PlayButtonLabel.Play;
 
+  function switchLoop(event: ChangeEvent<HTMLInputElement>): void {
+    actions.switchLoop(event.target.checked);
+  }
+
   return (
-    <div className="play-controls">
+    <div className={`play-controls play-controls-${layout}`}>
       <button
         type="button"
         className="glow-button play-button"
@@ -35,20 +57,20 @@ function PlayControls() {
           type="checkbox"
           role="switch"
           checked={isLooping}
-          onChange={(event: ChangeEvent<HTMLInputElement>) =>
-            actions.switchLoop(event.target.checked)
-          }
+          onChange={switchLoop}
         />
         Loop
       </label>
-      <NumberField
-        label="Pause (s)"
-        limits={loopPauseLimits}
-        step={0.01}
-        value={loopPause}
-        disabled={!isLooping}
-        onCommit={actions.setLoopPause}
-      />
+      {layout === PlayControlsLayout.Full && (
+        <NumberField
+          label="Pause (s)"
+          limits={loopPauseLimits}
+          step={0.01}
+          value={loopPause}
+          disabled={!isLooping}
+          onCommit={actions.setLoopPause}
+        />
+      )}
     </div>
   );
 }

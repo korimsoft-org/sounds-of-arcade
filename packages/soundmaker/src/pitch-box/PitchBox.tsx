@@ -2,11 +2,8 @@ import type {ChangeEvent} from 'react';
 import {bendLimits} from 'sounds-of-arcade-synth';
 import NumberField from '../number-field/NumberField.tsx';
 import {slideSecondsLimits} from '../oscillator-box/settings.ts';
-import {
-  type OscillatorBoxState,
-  useOscillatorBox,
-} from '../oscillator-box/useOscillatorBox.ts';
 import Panel from '../panel/Panel.tsx';
+import {type PitchBoxState, usePitchBox} from './usePitchBox.ts';
 
 const frequencyStep: number = 1;
 
@@ -15,7 +12,7 @@ const slideSecondsStep: number = 0.01;
 const bendStep: number = 0.1;
 
 function PitchBox() {
-  const {settings, actions}: OscillatorBoxState = useOscillatorBox();
+  const {slide, slideLimits, actions}: PitchBoxState = usePitchBox();
 
   function switchSlide(event: ChangeEvent<HTMLInputElement>): void {
     actions.switchSlide(event.target.checked);
@@ -27,33 +24,33 @@ function PitchBox() {
         <input
           type="checkbox"
           role="switch"
-          checked={settings.slide.active}
+          checked={slide.active}
           onChange={switchSlide}
         />
         Slide
       </label>
       <NumberField
         label="Slide to (Hz)"
-        disabled={!settings.slide.active}
-        limits={settings.range}
+        disabled={!slide.active}
+        limits={slideLimits}
         step={frequencyStep}
-        value={settings.slide.frequency}
+        value={slide.frequency}
         onCommit={actions.setSlideFrequency}
       />
       <NumberField
         label="Slide time (s)"
-        disabled={!settings.slide.active}
+        disabled={!slide.active}
         limits={slideSecondsLimits}
         step={slideSecondsStep}
-        value={settings.slide.seconds}
+        value={slide.seconds}
         onCommit={actions.setSlideSeconds}
       />
       <NumberField
         label="Slide bend"
-        disabled={!settings.slide.active}
+        disabled={!slide.active}
         limits={bendLimits}
         step={bendStep}
-        value={settings.slide.bend}
+        value={slide.bend}
         onCommit={actions.setSlideBend}
       />
     </Panel>

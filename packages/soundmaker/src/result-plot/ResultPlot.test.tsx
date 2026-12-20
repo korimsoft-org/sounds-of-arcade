@@ -1,7 +1,7 @@
 import {describe, expect, it} from '@jest/globals';
 import {act, render, screen, within} from '@testing-library/react';
 import {Provider} from 'react-redux';
-import {Curve, Wave} from 'sounds-of-arcade-synth';
+import {Wave} from 'sounds-of-arcade-synth';
 import {sustainSet} from '../envelope-box/envelopeSlice.ts';
 import {type EnvelopeSettings, SampleRate} from '../envelope-box/settings.ts';
 import {
@@ -22,10 +22,10 @@ const fastSquare: OscillatorSettings = {
 
 // No attack, decay or release: the level is the sustain for the whole second.
 const heldOneSecond: EnvelopeSettings = {
-  attack: {seconds: 0, curve: Curve.Linear},
-  decay: {seconds: 0, curve: Curve.Linear},
+  attack: {seconds: 0, bend: 0},
+  decay: {seconds: 0, bend: 0},
   sustain: 1,
-  release: {seconds: 0, curve: Curve.Linear},
+  release: {seconds: 0, bend: 0},
   gate: 1,
   sampleRate: SampleRate.Hz11025,
 };

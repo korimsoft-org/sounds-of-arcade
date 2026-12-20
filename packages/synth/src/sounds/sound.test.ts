@@ -1,5 +1,5 @@
 import {describe, expect, it} from '@jest/globals';
-import {type Adsr, Curve} from '../envelopes/adsr-envelope.ts';
+import type {Adsr} from '../envelopes/adsr-envelope.ts';
 import {constantFrequency} from '../oscillators/cycles.ts';
 import {type Oscillator, Wave} from '../oscillators/oscillator.ts';
 import {type Sound, renderSound} from './sound.ts';
@@ -14,10 +14,10 @@ const oneHertzSquare: Oscillator = {
 };
 
 const linearRiseAndFall: Adsr = {
-  attack: {seconds: 1, curve: Curve.Linear},
-  decay: {seconds: 0, curve: Curve.Linear},
+  attack: {seconds: 1, bend: 0},
+  decay: {seconds: 0, bend: 0},
   sustain: 1,
-  release: {seconds: 1, curve: Curve.Linear},
+  release: {seconds: 1, bend: 0},
   gate: 1,
 };
 
@@ -45,7 +45,7 @@ describe('renderSound', () => {
         envelope: {
           ...linearRiseAndFall,
           gate,
-          release: {seconds: release, curve: Curve.Linear},
+          release: {seconds: release, bend: 0},
         },
       };
 

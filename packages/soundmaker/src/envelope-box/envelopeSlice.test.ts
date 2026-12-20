@@ -1,10 +1,10 @@
 import {describe, expect, it} from '@jest/globals';
-import {Curve} from 'sounds-of-arcade-synth';
+
 import {
-  curveSet,
   envelopeSlice,
   gateSet,
   sampleRatePicked,
+  stageBendSet,
   stageSecondsSet,
   sustainSet,
 } from './envelopeSlice.ts';
@@ -31,20 +31,28 @@ describe('envelopeSlice', () => {
     ).toBe(5);
   });
 
-  it('switches the curve of one stage only', () => {
+  it('sets the bend of one stage only', () => {
     const settings: EnvelopeSettings = reduce(
       {
         ...initialSettings,
-        decay: {seconds: 0.1, curve: Curve.Exponential},
-        release: {seconds: 0.3, curve: Curve.Exponential},
+        decay: {seconds: 0.1, bend: 1},
+        release: {seconds: 0.3, bend: 1},
       },
-      curveSet({stage: EnvelopeStage.Decay, curve: Curve.Linear}),
+      stageBendSet({stage: EnvelopeStage.Decay, bend: -0.5}),
     );
 
-    expect([settings.decay.curve, settings.release.curve]).toStrictEqual([
-      Curve.Linear,
-      Curve.Exponential,
+    expect([settings.decay.bend, settings.release.bend]).toStrictEqual([
+      -0.5, 1,
     ]);
+  });
+
+  it('pulls a bend above 1 down to 1', () => {
+    expect(
+      reduce(
+        initialSettings,
+        stageBendSet({stage: EnvelopeStage.Attack, bend: 4}),
+      ).attack.bend,
+    ).toBe(1);
   });
 
   it('pulls a gate length below 0 s up to 0 s', () => {

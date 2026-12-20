@@ -1,5 +1,5 @@
 import {type Interval, clamp} from 'korimsoft-korimath';
-import {type Adsr, Curve} from 'sounds-of-arcade-synth';
+import {type Adsr, bendLimits} from 'sounds-of-arcade-synth';
 
 export const SampleRate = {
   Hz11025: 11025,
@@ -27,10 +27,10 @@ export const secondsLimits: Interval = {lower: 0, upper: 5};
 export const sustainLimits: Interval = {lower: 0, upper: 1};
 
 export const initialSettings: EnvelopeSettings = {
-  attack: {seconds: 0.01, curve: Curve.Linear},
-  decay: {seconds: 0.1, curve: Curve.Exponential},
+  attack: {seconds: 0.01, bend: 0},
+  decay: {seconds: 0.1, bend: 1},
   sustain: 0.6,
-  release: {seconds: 0.3, curve: Curve.Exponential},
+  release: {seconds: 0.3, bend: 1},
   gate: 0.5,
   sampleRate: SampleRate.Hz22050,
 };
@@ -47,6 +47,17 @@ export function withStageSeconds(
   return {
     ...settings,
     [stage]: {...settings[stage], seconds: clampedTo(secondsLimits, seconds)},
+  };
+}
+
+export function withStageBend(
+  settings: EnvelopeSettings,
+  stage: EnvelopeStage,
+  bend: number,
+): EnvelopeSettings {
+  return {
+    ...settings,
+    [stage]: {...settings[stage], bend: clampedTo(bendLimits, bend)},
   };
 }
 

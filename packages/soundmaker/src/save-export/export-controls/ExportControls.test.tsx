@@ -4,7 +4,6 @@ import {Provider} from 'react-redux';
 
 import {
   type EnvelopeSettings,
-  SampleRate,
   initialSettings as initialEnvelopeSettings,
 } from '../../envelope-box/settings.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
@@ -17,7 +16,6 @@ const halfSecondGate: EnvelopeSettings = {
   ...initialEnvelopeSettings,
   gate: 0.5,
   release: {seconds: 0.3, bend: 1},
-  sampleRate: SampleRate.Hz22050,
 };
 
 function renderControls(

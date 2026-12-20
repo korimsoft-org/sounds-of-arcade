@@ -3,11 +3,12 @@ import {act, render, screen, within} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {Wave} from 'sounds-of-arcade-synth';
 import {sustainSet} from '../envelope-box/envelopeSlice.ts';
-import {type EnvelopeSettings, SampleRate} from '../envelope-box/settings.ts';
+import type {EnvelopeSettings} from '../envelope-box/settings.ts';
 import {
   type OscillatorSettings,
   initialSettings as initialOscillatorSettings,
 } from '../oscillator-box/settings.ts';
+import {SampleRate} from '../sound/sampleRateSlice.ts';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import ResultPlot from './ResultPlot.tsx';
 
@@ -27,7 +28,6 @@ const heldOneSecond: EnvelopeSettings = {
   sustain: 1,
   release: {seconds: 0, bend: 0},
   gate: 1,
-  sampleRate: SampleRate.Hz11025,
 };
 
 function renderPlot(store: AppStore): void {
@@ -57,6 +57,16 @@ describe('ResultPlot', () => {
     expect(screen.getByRole('region', {name: 'Result'})).not.toBeNull();
   });
 
+  it('holds the sample rate choice', () => {
+    renderPlot(createAppStore());
+
+    expect(
+      within(screen.getByRole('region', {name: 'Result'})).getByRole('group', {
+        name: 'Sample rate',
+      }),
+    ).not.toBeNull();
+  });
+
   it('holds the Play button and the Loop switch below the plot', () => {
     renderPlot(createAppStore());
 
@@ -79,7 +89,11 @@ describe('ResultPlot', () => {
 
   it('draws 400 bars across the plot, each from the highest sample (1 at y 10) to the lowest (-1 at y 70) of its slice', () => {
     renderPlot(
-      createAppStore({oscillator: fastSquare, envelope: heldOneSecond}),
+      createAppStore({
+        oscillator: fastSquare,
+        envelope: heldOneSecond,
+        sampleRate: SampleRate.Hz11025,
+      }),
     );
 
     const bars: string[] = plottedBars();
@@ -100,6 +114,7 @@ describe('ResultPlot', () => {
       createAppStore({
         oscillator: {...fastSquare, amplitude: 0},
         envelope: heldOneSecond,
+        sampleRate: SampleRate.Hz11025,
       }),
     );
 
@@ -111,6 +126,7 @@ describe('ResultPlot', () => {
       createAppStore({
         oscillator: fastSquare,
         envelope: {...heldOneSecond, gate: 0.01},
+        sampleRate: SampleRate.Hz11025,
       }),
     );
 
@@ -122,6 +138,7 @@ describe('ResultPlot', () => {
       createAppStore({
         oscillator: fastSquare,
         envelope: {...heldOneSecond, gate: 0},
+        sampleRate: SampleRate.Hz11025,
       }),
     );
 
@@ -132,6 +149,7 @@ describe('ResultPlot', () => {
     const store: AppStore = createAppStore({
       oscillator: fastSquare,
       envelope: heldOneSecond,
+      sampleRate: SampleRate.Hz11025,
     });
     renderPlot(store);
 

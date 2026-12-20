@@ -2,7 +2,6 @@ import {describe, expect, it} from '@jest/globals';
 import {toPcm16, toWav} from 'sounds-of-arcade-synth';
 import {
   type EnvelopeSettings,
-  SampleRate,
   initialSettings as initialEnvelopeSettings,
 } from '../envelope-box/settings.ts';
 import {selectRenderedSound} from '../sound/selectors.ts';
@@ -16,7 +15,6 @@ const halfSecondGate: EnvelopeSettings = {
   ...initialEnvelopeSettings,
   gate: 0.5,
   release: {seconds: 0.3, bend: 1},
-  sampleRate: SampleRate.Hz22050,
 };
 
 describe('selectSoundConfig', () => {
@@ -25,7 +23,7 @@ describe('selectSoundConfig', () => {
 
     expect(config).toStrictEqual({
       format: 'sounds-of-arcade-sound',
-      version: 2,
+      version: 3,
       name: 'sound',
       oscillator: {
         wave: 'sine',
@@ -35,6 +33,7 @@ describe('selectSoundConfig', () => {
         phase: 0,
         duty: 0.5,
         seed: 1,
+        slide: {active: false, frequency: 110, seconds: 0.1, bend: 1},
       },
       envelope: {
         attack: {seconds: 0.01, bend: 0},
@@ -42,8 +41,8 @@ describe('selectSoundConfig', () => {
         sustain: 0.6,
         release: {seconds: 0.3, bend: 1},
         gate: 0.5,
-        sampleRate: 22050,
       },
+      sampleRate: 22050,
     });
   });
 

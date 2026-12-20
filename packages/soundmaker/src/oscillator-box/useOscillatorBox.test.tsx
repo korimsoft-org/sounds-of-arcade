@@ -17,6 +17,7 @@ const sineAt440: OscillatorSettings = {
   phase: 0,
   duty: 0.5,
   seed: 1,
+  slide: {active: false, frequency: 110, seconds: 0.1, bend: 1},
 };
 
 function renderBox(store: AppStore): BoxHook {
@@ -100,5 +101,25 @@ describe('useOscillatorBox', () => {
     act(() => result.current.actions.setSeed(42));
 
     expect(result.current.settings.seed).toBe(42);
+  });
+
+  it('switches the slide on and sets where to, how long and how bent it slides', () => {
+    const {result}: BoxHook = renderBox(
+      createAppStore({oscillator: sineAt440}),
+    );
+
+    act(() => {
+      result.current.actions.switchSlide(true);
+      result.current.actions.setSlideFrequency(55);
+      result.current.actions.setSlideSeconds(0.08);
+      result.current.actions.setSlideBend(-0.6);
+    });
+
+    expect(result.current.settings.slide).toStrictEqual({
+      active: true,
+      frequency: 55,
+      seconds: 0.08,
+      bend: -0.6,
+    });
   });
 });

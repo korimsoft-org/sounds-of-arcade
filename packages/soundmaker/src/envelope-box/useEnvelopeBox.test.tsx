@@ -4,7 +4,7 @@ import type {ReactNode} from 'react';
 import {Provider} from 'react-redux';
 
 import {type AppStore, createAppStore} from '../store/store.ts';
-import {EnvelopeStage, SampleRate, initialSettings} from './settings.ts';
+import {EnvelopeStage, initialSettings} from './settings.ts';
 import {type EnvelopeBoxState, useEnvelopeBox} from './useEnvelopeBox.ts';
 
 type BoxHook = RenderHookResult<EnvelopeBoxState, unknown>;
@@ -48,17 +48,11 @@ describe('useEnvelopeBox', () => {
     expect(result.current.settings.gate).toBe(5);
   });
 
-  it('sets the sustain and picks the sample rate', () => {
+  it('sets the sustain', () => {
     const {result}: BoxHook = renderBox();
 
-    act(() => {
-      result.current.actions.setSustain(0.3);
-      result.current.actions.pickSampleRate(SampleRate.Hz11025);
-    });
+    act(() => result.current.actions.setSustain(0.3));
 
-    expect([
-      result.current.settings.sustain,
-      result.current.settings.sampleRate,
-    ]).toStrictEqual([0.3, SampleRate.Hz11025]);
+    expect(result.current.settings.sustain).toBe(0.3);
   });
 });

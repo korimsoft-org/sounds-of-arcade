@@ -12,9 +12,10 @@ An app for designing sound effects for arcade games. So far it has the oscillato
 A desktop app laid out like a hardware synth. The signal flows from left to right through these blocks:
 
 1. **Oscillator box**: pick the wave (sine, triangle, sawtooth, square or noise) and set its frequency, amplitude, and phase, duty cycle (for the square) or seed (for the noise). Every value is typed into a number field. Its waveform plot, at the bottom of the box, shows what it produces.
-2. **Envelope box**: attack, decay, sustain and release (ADSR), the gate length, and the sample rate the sound is rendered at.
-3. **Result plot**: the oscillator signal shaped by the envelope. These are exactly the samples that are played and exported.
-4. **Play** for a live preview, **save** the design as a versioned JSON config to open again later, and **export** to a 16-bit PCM WAV, which games play.
+2. **Pitch box**: slide the oscillator's pitch to another frequency over a set time.
+3. **Envelope box**: attack, decay, sustain and release (ADSR) and the gate length.
+4. **Result box**: the result plot, the oscillator signal shaped by the envelope, and the sample rate the sound is rendered at. These are exactly the samples that are played and exported.
+5. **Play** for a live preview, **save** the design as a versioned JSON config to open again later, and **export** to a 16-bit PCM WAV, which games play.
 
 The building blocks of the sound (oscillator, envelope) live in the synth package (`packages/synth`), which also writes the WAV.
 
@@ -71,7 +72,7 @@ Each step is one pull request. This list is updated as the steps are done.
    - **Cancel** or the Escape key closes the dialog without a download. The name and the ticks stay as they were for the next time the dialog opens, until the page is reloaded.
    - A character a file name cannot hold (`/ \ : * ? " < > |`) becomes `-` in the file name: "hit/2" gives hit-2.wav. The JSON keeps the name as typed.
    - **WAV**: the sound as a 16-bit PCM mono WAV at the sound's sample rate, written by the synth. It is the same WAV the play preview plays, so what is heard is what is exported.
-   - **JSON**: the design as a config to open again later: the name, the oscillator box (wave, frequency with its lower and upper bounds, amplitude, phase, duty) and the envelope box (attack, decay and release with their bends, sustain, gate length, sample rate).
+   - **JSON**: the design as a config to open again later: the name, the oscillator box (wave, frequency with its lower and upper bounds, amplitude, phase, duty, seed) with the pitch box's slide and the envelope box (attack, decay and release with their bends, sustain, gate length) and the sample rate.
    - The loop switch and the pause are not saved: they belong to the preview, not to the sound.
    - The config holds a format name and a version number, `"format": "sounds-of-arcade-sound"` and `"version": 1`, so a later loader can tell a config from another JSON file and read older versions. It is indented to be readable and compared in a diff.
    - Loading a config stays under "Later".
@@ -85,11 +86,23 @@ Each step is one pull request. This list is updated as the steps are done.
    - The synth's oscillator takes the wave `noise` and a `seed`. Its noise is a hash of the seed and the number of the cycle rather than a generator that counts on, so a signal gives the same level whenever and in whatever order it is asked.
    - The JSON config holds the seed in the oscillator box and goes to `"version": 2`.
    - Done.
+9. Pitch slide, in a pitch box, and the sample rate moved into the result box, in one pull request. It makes drums possible: a kick is a sine whose pitch falls fast (160 Hz to 55 Hz over 0.08 s) under a short decay.
+   - **Pitch box**: a box of its own between the oscillator box and the envelope box, as the pitch movements (the slide now, vibrato later) belong to the oscillator but would crowd its box. With several oscillators each would get its own pitch box beside it. It holds a **Slide** switch, off on opening. While it is on, the pitch starts at the frequency and slides to **Slide to (Hz)** over **Slide time (s)**, then stays there until the sound ends. Its three fields are greyed out while the slide is off, and the oscillator then stays at its frequency.
+   - **Slide to (Hz)**: a number field within the frequency's lower and upper bounds, stepping by 1 and pulled into them like the frequency, also when the bounds are narrowed past it. 110 Hz on opening.
+   - **Slide time (s)**: a number field from 0 to 5 s, stepping by 0.01. With 0 the pitch is at the slide's end from the start. 0.1 s on opening.
+   - **Slide bend**: a number field from -1 to 1, stepping by 0.1, bent like the envelope's stages: 0 slides at an even pace in hertz, 1 moves fast at first and slowly towards its end (the falling pitch of a kick), -1 slowly at first and fast towards its end. 1 on opening.
+   - A typed value outside a field's range is pulled to the nearest end, as in the other fields.
+   - The noise slides too, as its frequency sets its pitch: noise falling from 8000 Hz to 200 Hz is a sweep from a hiss to a rumble.
+   - **Sample rate**: the choice of 11 025, 22 050, 32 000 or 44 100 Hz moves from the envelope box into the result box, below the result plot, as it belongs to the rendered sound rather than to the envelope's shape: the same envelope keeps its shape at every rate, and a SoundFont instrument takes its rate from its samples, not from its envelope. It is stored on its own beside the boxes.
+   - The boxes stand in one row, in the order the signal flows: oscillator, pitch, envelope, result (until now the result plot was below the envelope box). Rows of choices, such as the waves and the sample rates, wrap onto a second line where a box is narrow.
+   - The waveform plot still shows the wave at the frequency the slide starts from; the result plot shows the whole sound.
+   - The synth's `frequencySlide` gives an oscillator the cycles of the slide, counted from the bent frequency so the wave runs on without a jump. The envelope's stages and the slide share the synth's bend.
+   - The JSON config holds the pitch slide with the oscillator it belongs to, under `"oscillator"`, and the sample rate on its own, as `"sampleRate"` beside `"envelope"`. It goes to `"version": 3`, which also covers the envelope's bends replacing its curves.
 
 ## Later
 
 - Several oscillators mixed into one sound.
-- Pitch slide and vibrato.
+- Vibrato.
 - Drive: a modifier that amplifies and clips a signal. Drive 1 leaves a sine as it is, a large drive turns it into a square.
 - Low-pass filter.
 - Loading a saved config.

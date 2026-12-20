@@ -1,15 +1,6 @@
 import {type Interval, clamp} from 'korimsoft-korimath';
 import {type Adsr, bendLimits} from 'sounds-of-arcade-synth';
 
-export const SampleRate = {
-  Hz11025: 11025,
-  Hz22050: 22050,
-  Hz32000: 32000,
-  Hz44100: 44100,
-} as const;
-
-export type SampleRate = (typeof SampleRate)[keyof typeof SampleRate];
-
 export const EnvelopeStage = {
   Attack: 'attack',
   Decay: 'decay',
@@ -18,9 +9,7 @@ export const EnvelopeStage = {
 
 export type EnvelopeStage = (typeof EnvelopeStage)[keyof typeof EnvelopeStage];
 
-export type EnvelopeSettings = Adsr & {
-  sampleRate: SampleRate;
-};
+export type EnvelopeSettings = Adsr;
 
 export const secondsLimits: Interval = {lower: 0, upper: 5};
 
@@ -32,7 +21,6 @@ export const initialSettings: EnvelopeSettings = {
   sustain: 0.6,
   release: {seconds: 0.3, bend: 1},
   gate: 0.5,
-  sampleRate: SampleRate.Hz22050,
 };
 
 function clampedTo(limits: Interval, value: number): number {

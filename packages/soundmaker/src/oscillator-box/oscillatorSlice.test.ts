@@ -8,6 +8,10 @@ import {
   oscillatorSlice,
   phaseSet,
   seedSet,
+  slideBendSet,
+  slideFrequencySet,
+  slideSecondsSet,
+  slideSwitched,
   upperBoundSet,
   wavePicked,
 } from './oscillatorSlice.ts';
@@ -23,6 +27,7 @@ const sineAt440: OscillatorSettings = {
   phase: 0,
   duty: 0.5,
   seed: 1,
+  slide: {active: false, frequency: 110, seconds: 0.1, bend: 1},
 };
 
 describe('oscillatorSlice', () => {
@@ -80,5 +85,27 @@ describe('oscillatorSlice', () => {
 
   it('sets the seed, rounded to a whole number: 7.6 gives 8', () => {
     expect(reduce(sineAt440, seedSet(7.6)).seed).toBe(8);
+  });
+
+  it('switches the slide on and sets where to, how long and how bent it slides', () => {
+    const settings: OscillatorSettings = [
+      slideSwitched(true),
+      slideFrequencySet(55),
+      slideSecondsSet(0.08),
+      slideBendSet(0.6),
+    ].reduce(reduce, sineAt440);
+
+    expect(settings.slide).toStrictEqual({
+      active: true,
+      frequency: 55,
+      seconds: 0.08,
+      bend: 0.6,
+    });
+  });
+
+  it('pulls a slide to 9000 Hz down to the upper bound of 4000 Hz', () => {
+    expect(reduce(sineAt440, slideFrequencySet(9000)).slide.frequency).toBe(
+      4000,
+    );
   });
 });

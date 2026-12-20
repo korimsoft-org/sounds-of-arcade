@@ -2,7 +2,6 @@ import {describe, expect, it} from '@jest/globals';
 
 import {
   EnvelopeStage,
-  SampleRate,
   initialSettings,
   withGate,
   withStageBend,
@@ -11,14 +10,13 @@ import {
 } from './settings.ts';
 
 describe('initialSettings', () => {
-  it('is a plucked tone: attack 0.01 s with bend 0, decay 0.1 s with bend 1, sustain 0.6, release 0.3 s with bend 1, gate 0.5 s, at 22 050 Hz', () => {
+  it('is a plucked tone: attack 0.01 s with bend 0, decay 0.1 s with bend 1, sustain 0.6, release 0.3 s with bend 1, gate 0.5 s', () => {
     expect(initialSettings).toStrictEqual({
       attack: {seconds: 0.01, bend: 0},
       decay: {seconds: 0.1, bend: 1},
       sustain: 0.6,
       release: {seconds: 0.3, bend: 1},
       gate: 0.5,
-      sampleRate: SampleRate.Hz22050,
     });
   });
 });

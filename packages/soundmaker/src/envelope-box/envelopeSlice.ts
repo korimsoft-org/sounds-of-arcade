@@ -2,7 +2,6 @@ import {type PayloadAction, createSlice} from '@reduxjs/toolkit';
 import {
   type EnvelopeSettings,
   type EnvelopeStage,
-  type SampleRate,
   initialSettings,
   withGate,
   withStageBend,
@@ -52,19 +51,8 @@ export const envelopeSlice = createSlice({
     ): EnvelopeSettings {
       return withGate(state, action.payload);
     },
-    sampleRatePicked(
-      state: EnvelopeSettings,
-      action: PayloadAction<SampleRate>,
-    ): void {
-      state.sampleRate = action.payload;
-    },
   },
 });
 
-export const {
-  stageSecondsSet,
-  stageBendSet,
-  sustainSet,
-  gateSet,
-  sampleRatePicked,
-} = envelopeSlice.actions;
+export const {stageSecondsSet, stageBendSet, sustainSet, gateSet} =
+  envelopeSlice.actions;

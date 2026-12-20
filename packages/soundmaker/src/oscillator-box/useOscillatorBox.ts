@@ -9,6 +9,10 @@ import {
   lowerBoundSet,
   phaseSet,
   seedSet,
+  slideBendSet,
+  slideFrequencySet,
+  slideSecondsSet,
+  slideSwitched,
   upperBoundSet,
   wavePicked,
 } from './oscillatorSlice.ts';
@@ -24,6 +28,10 @@ export type OscillatorBoxActions = {
   setPhase: (phase: number) => void;
   setDuty: (duty: number) => void;
   setSeed: (seed: number) => void;
+  switchSlide: (active: boolean) => void;
+  setSlideFrequency: (hertz: number) => void;
+  setSlideSeconds: (seconds: number) => void;
+  setSlideBend: (bend: number) => void;
 };
 
 export type OscillatorBoxState = {
@@ -60,6 +68,18 @@ export function useOscillatorBox(): OscillatorBoxState {
       },
       setSeed: (seed: number): void => {
         dispatch(seedSet(seed));
+      },
+      switchSlide: (active: boolean): void => {
+        dispatch(slideSwitched(active));
+      },
+      setSlideFrequency: (hertz: number): void => {
+        dispatch(slideFrequencySet(hertz));
+      },
+      setSlideSeconds: (seconds: number): void => {
+        dispatch(slideSecondsSet(seconds));
+      },
+      setSlideBend: (bend: number): void => {
+        dispatch(slideBendSet(bend));
       },
     }),
     [dispatch],

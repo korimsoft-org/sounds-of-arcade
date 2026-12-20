@@ -102,14 +102,15 @@ Each step is one pull request. This list is updated as the steps are done.
    - Done.
 10. Compact boxes that open on click, in one pull request. They make room for the further rows of steps 11 to 13.
    - The oscillator, pitch and envelope boxes stand small in the row. Each is a button with the box's title and its values:
-     - Oscillator: the wave, frequency and amplitude, with the duty for the square or the seed for the noise (`Square · 440 Hz · amp 1 · duty 0.125`), and a small waveform plot below.
+     - Oscillator: the wave, frequency and amplitude, then every other value the picked wave uses: the phase for the sine, triangle, sawtooth and square, also at 0, the duty for the square and the seed for the noise (`Square · 440 Hz · amp 1 · phase 0 · duty 0.125`, `Noise · 100 Hz · amp 1 · seed 1`), and a small waveform plot below.
      - Pitch: `Slide off`, or the slide (`440 → 110 Hz · 0.1 s · bend 1`).
      - Envelope: the stages, sustain and gate (`A 0.01 · D 0.1 · S 0.6 · R 0.3 s · gate 0.5 s`), with a stage's bend only when it is not 0 (`D 0.1 (bend 1)`).
-   - A click, Enter or Space opens the full box. It floats above the row with its top left corner at the small box, and the other boxes stay where they are. Only one box is open at a time: opening another closes the first.
+     - Each value is shown with at most three decimals, trailing zeros dropped: an attack typed as 0.123456 s shows as `A 0.123`. The open box holds the exact value.
+   - A click, Enter or Space opens the full box as an overlay: it grows from its small box towards the centre of the window in a short animation, over the darkened app, as the export dialog does. With the system set to reduce motion, it appears in the centre at once. The focus moves to the box's first field.
    - It closes on a press outside it, on Escape (the focus goes back to the small box), or when the keyboard focus leaves it. Presses and typing inside it keep it open.
-   - Values change while the box is open, and the result plot follows them as before.
-   - The result box always stays full: its plot, the sample rate, Play and Export are always in sight.
-   - Which box is open is kept in the app's state, so only one can be.
+   - Values change while the box is open, and the result plot follows them behind the darkened app: the changed sound is seen once the box closes.
+   - The result box always stays full: its plot, the sample rate, Play and Export are in sight whenever no box is open.
+   - Which box is open, if any, is kept in the app's state, so only one can be. It is not saved in the JSON config, and no box is open when the app starts.
 11. Mixing in the synth, in one pull request. The synth renders a sound from a list of voices, each with its oscillator, envelope, level and delay in seconds. A voice is silent until its delay has passed; the sound lasts until the last voice ends (its delay plus its gate length plus its release), and its samples are the voices added up. Still open: what happens where the sum goes above 1 (clipped, or the mix scaled down).
 12. The app's state as rows, in one pull request. The oscillator (with its pitch slide) and the envelope become one row, and the state holds a list of rows, at most four. The page still shows one row and looks the same. The JSON config holds the rows and goes to `"version": 4`. Still open: whether the sample rate and the result stay shared by all rows (expected: yes).
 13. The plus button and the mixer box, in one pull request.

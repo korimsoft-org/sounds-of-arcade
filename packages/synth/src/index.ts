@@ -1,12 +1,17 @@
+export {bendLimits} from './curves/bend.ts';
 export {
   type Adsr,
-  bendLimits,
   type Stage,
   adsrEnvelope,
   adsrSeconds,
 } from './envelopes/adsr-envelope.ts';
 export {noiseLevel} from './noise/noise-level.ts';
-export {type Cycles, constantFrequency} from './oscillators/cycles.ts';
+export {
+  type Cycles,
+  type FrequencySlide,
+  constantFrequency,
+  frequencySlide,
+} from './oscillators/cycles.ts';
 export {type Oscillator, Wave, oscillator} from './oscillators/oscillator.ts';
 export {fromPcm16, normalizeToPeak, toPcm16} from './pcm/pcm.ts';
 export {toWav} from './pcm/wav.ts';

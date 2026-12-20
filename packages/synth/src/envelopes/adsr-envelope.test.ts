@@ -128,43 +128,6 @@ describe('adsrEnvelope', () => {
   });
 
   it.each([
-    {bend: 1, level: 0.924},
-    {bend: 0.5, level: 0.777},
-    {bend: 0, level: 0.5},
-    {bend: -0.5, level: 0.223},
-    {bend: -1, level: 0.076},
-  ])(
-    'an attack of 1 s with a bend of $bend is at $level halfway through',
-    ({bend, level}: {bend: number; level: number}) => {
-      const envelope: Signal = adsrEnvelope({
-        ...linear,
-        attack: {seconds: 1, bend},
-      });
-
-      expect(envelope(0.5)).toBeCloseTo(level, 3);
-    },
-  );
-
-  it.each([
-    {bend: 3, limit: 1},
-    {bend: -3, limit: -1},
-  ])(
-    'bends an attack with a bend of $bend as much as with a bend of $limit',
-    ({bend, limit}: {bend: number; limit: number}) => {
-      const beyondLimit: Signal = adsrEnvelope({
-        ...linear,
-        attack: {seconds: 1, bend},
-      });
-      const atLimit: Signal = adsrEnvelope({
-        ...linear,
-        attack: {seconds: 1, bend: limit},
-      });
-
-      expect(beyondLimit(0.5)).toBe(atLimit(0.5));
-    },
-  );
-
-  it.each([
     {
       stage: 'attack',
       bend: 1,

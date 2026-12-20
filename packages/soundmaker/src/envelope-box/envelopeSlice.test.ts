@@ -3,7 +3,6 @@ import {describe, expect, it} from '@jest/globals';
 import {
   envelopeSlice,
   gateSet,
-  sampleRatePicked,
   stageBendSet,
   stageSecondsSet,
   sustainSet,
@@ -11,7 +10,6 @@ import {
 import {
   type EnvelopeSettings,
   EnvelopeStage,
-  SampleRate,
   initialSettings,
 } from './settings.ts';
 
@@ -61,11 +59,5 @@ describe('envelopeSlice', () => {
 
   it('pulls a sustain above 1 down to 1', () => {
     expect(reduce(initialSettings, sustainSet(3)).sustain).toBe(1);
-  });
-
-  it('picks the sample rate', () => {
-    expect(
-      reduce(initialSettings, sampleRatePicked(SampleRate.Hz44100)).sampleRate,
-    ).toBe(SampleRate.Hz44100);
   });
 });

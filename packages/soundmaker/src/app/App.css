@@ -6,13 +6,8 @@
 
 .boxes {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-xl);
-}
-
-.box-column {
-  display: flex;
-  flex-direction: column;
+  grid-template-columns: minmax(min-content, 3fr) max-content minmax(min-content, 2fr) minmax(0, 3fr);
+  align-items: start;
   gap: var(--space-xl);
 }
 

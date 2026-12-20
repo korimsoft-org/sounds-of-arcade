@@ -1,6 +1,7 @@
 import {describe, expect, it} from '@jest/globals';
 import {Wave} from 'sounds-of-arcade-synth';
-import {type EnvelopeSettings, SampleRate} from '../envelope-box/settings.ts';
+import type {EnvelopeSettings} from '../envelope-box/settings.ts';
+import {SampleRate} from '../sound/sampleRateSlice.ts';
 import {
   type OscillatorSettings,
   initialSettings as initialOscillatorSettings,
@@ -22,13 +23,13 @@ const heldTenthOfASecond: EnvelopeSettings = {
   sustain: 1,
   release: {seconds: 0, bend: 0},
   gate: 0.1,
-  sampleRate: SampleRate.Hz11025,
 };
 
 function stateWithAmplitude(amplitude: number): RootState {
   return createAppStore({
     oscillator: {...steadyHigh, amplitude},
     envelope: heldTenthOfASecond,
+    sampleRate: SampleRate.Hz11025,
     playback: {isPlaying: true, isLooping: true, loopPause: 0.5},
   }).getState();
 }

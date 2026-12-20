@@ -3,10 +3,12 @@ import {envelopeSlice} from '../envelope-box/envelopeSlice.ts';
 import {oscillatorSlice} from '../oscillator-box/oscillatorSlice.ts';
 import {playbackSlice} from '../play-preview/playbackSlice.ts';
 import {exportSlice} from '../save-export/exportSlice.ts';
+import {sampleRateSlice} from '../sound/sampleRateSlice.ts';
 
 const rootReducer = combineReducers({
   oscillator: oscillatorSlice.reducer,
   envelope: envelopeSlice.reducer,
+  sampleRate: sampleRateSlice.reducer,
   playback: playbackSlice.reducer,
   export: exportSlice.reducer,
 });

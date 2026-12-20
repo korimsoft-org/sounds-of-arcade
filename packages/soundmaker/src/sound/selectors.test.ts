@@ -1,11 +1,12 @@
 import {describe, expect, it} from '@jest/globals';
 import {Wave} from 'sounds-of-arcade-synth';
-import {type EnvelopeSettings, SampleRate} from '../envelope-box/settings.ts';
+import type {EnvelopeSettings} from '../envelope-box/settings.ts';
 import {
   type OscillatorSettings,
   initialSettings as initialOscillatorSettings,
 } from '../oscillator-box/settings.ts';
 import {type RootState, createAppStore} from '../store/store.ts';
+import {SampleRate} from './sampleRateSlice.ts';
 import {selectRenderedSound, selectSoundPcm16} from './selectors.ts';
 
 // Duty 1 keeps the square high the whole cycle, so the sound is the envelope times the amplitude.
@@ -22,12 +23,12 @@ const linearRiseAndFall: EnvelopeSettings = {
   sustain: 1,
   release: {seconds: 0.6, bend: 0},
   gate: 0.4,
-  sampleRate: SampleRate.Hz11025,
 };
 
 const state: RootState = createAppStore({
   oscillator: steadyHigh,
   envelope: linearRiseAndFall,
+  sampleRate: SampleRate.Hz11025,
 }).getState();
 
 describe('selectRenderedSound', () => {
@@ -46,13 +47,13 @@ describe('selectRenderedSound', () => {
   it('renders again for another sample rate: 1 s at 22 050 Hz is 22 050 samples', () => {
     const at22050: Float32Array = selectRenderedSound({
       ...state,
-      envelope: {...linearRiseAndFall, sampleRate: SampleRate.Hz22050},
+      sampleRate: SampleRate.Hz22050,
     });
 
     expect(at22050.length).toBe(22050);
   });
 
-  it('keeps the same samples while neither box changes', () => {
+  it('keeps the same samples while neither box nor the sample rate changes', () => {
     expect(selectRenderedSound(state)).toBe(selectRenderedSound(state));
   });
 });

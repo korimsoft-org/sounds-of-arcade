@@ -1,6 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
 import {Wave} from 'sounds-of-arcade-synth';
-import {SampleRate} from '../envelope-box/settings.ts';
+import {SampleRate} from '../sound/sampleRateSlice.ts';
 import {
   type SoundConfig,
   soundConfigFormat,
@@ -20,6 +20,7 @@ const jump: SoundConfig = {
     phase: 0,
     duty: 0.25,
     seed: 1,
+    slide: {active: true, frequency: 880, seconds: 0.05, bend: 0},
   },
   envelope: {
     attack: {seconds: 0, bend: 0},
@@ -27,8 +28,8 @@ const jump: SoundConfig = {
     sustain: 0.5,
     release: {seconds: 0.2, bend: 1},
     gate: 0.3,
-    sampleRate: SampleRate.Hz22050,
   },
+  sampleRate: SampleRate.Hz22050,
 };
 
 describe('toConfigJson', () => {
@@ -39,7 +40,7 @@ describe('toConfigJson', () => {
       [
         '{',
         '  "format": "sounds-of-arcade-sound",',
-        '  "version": 2,',
+        '  "version": 3,',
         '  "name": "jump",',
         '  "oscillator": {',
       ],

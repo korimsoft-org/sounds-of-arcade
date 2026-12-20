@@ -10,10 +10,11 @@ import {
 import {type AppStore, createAppStore} from './store.ts';
 
 describe('createAppStore', () => {
-  it('opens with the oscillator box and the envelope box at their initial settings, stopped, with the loop off and a loop pause of 0.25 s', () => {
+  it('opens with the oscillator box and the envelope box at their initial settings, at 22 050 Hz, stopped, with the loop off and a loop pause of 0.25 s', () => {
     expect(createAppStore().getState()).toStrictEqual({
       oscillator: initialSettings,
       envelope: initialEnvelopeSettings,
+      sampleRate: 22050,
       playback: {isPlaying: false, isLooping: false, loopPause: 0.25},
       export: {
         isDialogOpen: false,

@@ -43,7 +43,8 @@
 
 .panel .choices {
   display: flex;
-  gap: var(--space-l);
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-l);
 }
 
 .panel .choices label {

@@ -3,6 +3,7 @@ import {
   type Oscillator,
   type Signal,
   Wave,
+  frequencySlide,
   oscillator,
 } from 'sounds-of-arcade-synth';
 import {
@@ -15,6 +16,10 @@ import {
   withLowerBound,
   withPhase,
   withSeed,
+  withSlideActive,
+  withSlideBend,
+  withSlideFrequency,
+  withSlideSeconds,
   withUpperBound,
 } from './settings.ts';
 
@@ -26,10 +31,11 @@ const sineAt440: OscillatorSettings = {
   phase: 0,
   duty: 0.5,
   seed: 1,
+  slide: {active: false, frequency: 110, seconds: 0.1, bend: 1},
 };
 
 describe('initialSettings', () => {
-  it('is a sine at 440 Hz, amplitude 1, phase 0, duty 0.5, seed 1, bounded from 20 Hz to 4000 Hz', () => {
+  it('is a sine at 440 Hz, amplitude 1, phase 0, duty 0.5, seed 1, bounded from 20 Hz to 4000 Hz, with the pitch slide off, set to slide to 110 Hz over 0.1 s with bend 1', () => {
     expect(initialSettings).toStrictEqual({
       wave: Wave.Sine,
       frequency: 440,
@@ -38,6 +44,7 @@ describe('initialSettings', () => {
       phase: 0,
       duty: 0.5,
       seed: 1,
+      slide: {active: false, frequency: 110, seconds: 0.1, bend: 1},
     });
   });
 });
@@ -64,6 +71,15 @@ describe('withUpperBound', () => {
     ]);
   });
 
+  it('pulls a slide to 1000 Hz down to 300 Hz when the upper bound is set to 300 Hz', () => {
+    const slidingTo1000: OscillatorSettings = withSlideFrequency(
+      sineAt440,
+      1000,
+    );
+
+    expect(withUpperBound(slidingTo1000, 300).slide.frequency).toBe(300);
+  });
+
   it('keeps 440 Hz when the upper bound is raised to 10 kHz', () => {
     expect(withUpperBound(sineAt440, 10000).frequency).toBe(440);
   });
@@ -86,6 +102,10 @@ describe('withLowerBound', () => {
     expect([settings.range.lower, settings.frequency]).toStrictEqual([
       500, 500,
     ]);
+  });
+
+  it('pulls a slide to 110 Hz up to 200 Hz when the lower bound is set to 200 Hz', () => {
+    expect(withLowerBound(sineAt440, 200).slide.frequency).toBe(200);
   });
 
   it.each([
@@ -137,6 +157,56 @@ describe('withSeed', () => {
   );
 });
 
+describe('withSlideActive', () => {
+  it('switches the slide on and keeps its other settings', () => {
+    expect(withSlideActive(sineAt440, true).slide).toStrictEqual({
+      ...sineAt440.slide,
+      active: true,
+    });
+  });
+});
+
+describe('withSlideFrequency', () => {
+  it.each([
+    {hertz: 600, expected: 600},
+    {hertz: 9000, expected: 4000},
+    {hertz: 5, expected: 100},
+  ])(
+    'slides to $expected Hz when given $hertz Hz, within the bounds of 100 Hz to 4000 Hz',
+    ({hertz, expected}: {hertz: number; expected: number}) => {
+      expect(withSlideFrequency(sineAt440, hertz).slide.frequency).toBe(
+        expected,
+      );
+    },
+  );
+});
+
+describe('withSlideSeconds', () => {
+  it.each([
+    {given: 0.3, expected: 0.3},
+    {given: 8, expected: 5},
+    {given: -1, expected: 0},
+  ])(
+    'slides over $expected s when given $given s',
+    ({given, expected}: {given: number; expected: number}) => {
+      expect(withSlideSeconds(sineAt440, given).slide.seconds).toBe(expected);
+    },
+  );
+});
+
+describe('withSlideBend', () => {
+  it.each([
+    {given: -0.4, expected: -0.4},
+    {given: 2, expected: 1},
+    {given: -3, expected: -1},
+  ])(
+    'bends the slide by $expected when given $given',
+    ({given, expected}: {given: number; expected: number}) => {
+      expect(withSlideBend(sineAt440, given).slide.bend).toBe(expected);
+    },
+  );
+});
+
 describe('toOscillator', () => {
   it('makes a synth oscillator that plays the settings: a 1 Hz sine with phase 0.25 and amplitude 0.5 gives 0.5 at t = 0', () => {
     const synthOscillator: Oscillator = toOscillator({
@@ -180,5 +250,23 @@ describe('toOscillator', () => {
         }),
       ),
     );
+  });
+
+  it('slides the pitch while the slide is on: from 440 Hz to 110 Hz over 0.1 s with bend 1, as the synth slides it', () => {
+    const times: number[] = [0, 0.03, 0.07, 0.15];
+    const sliding: OscillatorSettings = withSlideActive(sineAt440, true);
+
+    expect(times.map(oscillator(toOscillator(sliding)))).toStrictEqual(
+      times.map(
+        oscillator({
+          ...toOscillator(sineAt440),
+          cycles: frequencySlide({from: 440, to: 110, seconds: 0.1, bend: 1}),
+        }),
+      ),
+    );
+  });
+
+  it('stays at 440 Hz while the slide is off: a 440 Hz sine is back at 0 after 1/440 s', () => {
+    expect(oscillator(toOscillator(sineAt440))(1 / 440)).toBeCloseTo(0, 9);
   });
 });

@@ -1,5 +1,19 @@
 import {type Interval, clamp} from 'korimsoft-korimath';
-import {type Oscillator, Wave, constantFrequency} from 'sounds-of-arcade-synth';
+import {
+  type Cycles,
+  type Oscillator,
+  Wave,
+  bendLimits,
+  constantFrequency,
+  frequencySlide,
+} from 'sounds-of-arcade-synth';
+
+export type PitchSlide = {
+  active: boolean;
+  frequency: number;
+  seconds: number;
+  bend: number;
+};
 
 export type OscillatorSettings = {
   wave: Wave;
@@ -9,6 +23,7 @@ export type OscillatorSettings = {
   phase: number;
   duty: number;
   seed: number;
+  slide: PitchSlide;
 };
 
 export const audibleLimits: Interval = {lower: 20, upper: 20000};
@@ -16,6 +31,8 @@ export const audibleLimits: Interval = {lower: 20, upper: 20000};
 export const unitLimits: Interval = {lower: 0, upper: 1};
 
 export const seedLimits: Interval = {lower: 0, upper: 9999};
+
+export const slideSecondsLimits: Interval = {lower: 0, upper: 5};
 
 export const initialSettings: OscillatorSettings = {
   wave: Wave.Sine,
@@ -25,6 +42,7 @@ export const initialSettings: OscillatorSettings = {
   phase: 0,
   duty: 0.5,
   seed: 1,
+  slide: {active: false, frequency: 110, seconds: 0.1, bend: 1},
 };
 
 export function withFrequency(
@@ -37,11 +55,29 @@ export function withFrequency(
   };
 }
 
+export function withSlideFrequency(
+  settings: OscillatorSettings,
+  hertz: number,
+): OscillatorSettings {
+  return {
+    ...settings,
+    slide: {
+      ...settings.slide,
+      frequency: clamp(hertz, settings.range.lower, settings.range.upper),
+    },
+  };
+}
+
 function withRange(
   settings: OscillatorSettings,
   range: Interval,
 ): OscillatorSettings {
-  return withFrequency({...settings, range}, settings.frequency);
+  const ranged: OscillatorSettings = {...settings, range};
+
+  return withSlideFrequency(
+    withFrequency(ranged, settings.frequency),
+    settings.slide.frequency,
+  );
 }
 
 export function withLowerBound(
@@ -99,10 +135,59 @@ export function withSeed(
   };
 }
 
+export function withSlideActive(
+  settings: OscillatorSettings,
+  active: boolean,
+): OscillatorSettings {
+  return {...settings, slide: {...settings.slide, active}};
+}
+
+export function withSlideSeconds(
+  settings: OscillatorSettings,
+  seconds: number,
+): OscillatorSettings {
+  return {
+    ...settings,
+    slide: {
+      ...settings.slide,
+      seconds: clamp(
+        seconds,
+        slideSecondsLimits.lower,
+        slideSecondsLimits.upper,
+      ),
+    },
+  };
+}
+
+export function withSlideBend(
+  settings: OscillatorSettings,
+  bend: number,
+): OscillatorSettings {
+  return {
+    ...settings,
+    slide: {
+      ...settings.slide,
+      bend: clamp(bend, bendLimits.lower, bendLimits.upper),
+    },
+  };
+}
+
+function toCycles(settings: OscillatorSettings): Cycles {
+  if (!settings.slide.active) {
+    return constantFrequency(settings.frequency);
+  }
+  return frequencySlide({
+    from: settings.frequency,
+    to: settings.slide.frequency,
+    seconds: settings.slide.seconds,
+    bend: settings.slide.bend,
+  });
+}
+
 export function toOscillator(settings: OscillatorSettings): Oscillator {
   return {
     wave: settings.wave,
-    cycles: constantFrequency(settings.frequency),
+    cycles: toCycles(settings),
     phase: settings.phase,
     duty: settings.duty,
     seed: settings.seed,

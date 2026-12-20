@@ -9,6 +9,10 @@ import {
   withLowerBound,
   withPhase,
   withSeed,
+  withSlideActive,
+  withSlideBend,
+  withSlideFrequency,
+  withSlideSeconds,
   withUpperBound,
 } from './settings.ts';
 
@@ -61,6 +65,30 @@ export const oscillatorSlice = createSlice({
     ): OscillatorSettings {
       return withSeed(state, action.payload);
     },
+    slideSwitched(
+      state: OscillatorSettings,
+      action: PayloadAction<boolean>,
+    ): OscillatorSettings {
+      return withSlideActive(state, action.payload);
+    },
+    slideFrequencySet(
+      state: OscillatorSettings,
+      action: PayloadAction<number>,
+    ): OscillatorSettings {
+      return withSlideFrequency(state, action.payload);
+    },
+    slideSecondsSet(
+      state: OscillatorSettings,
+      action: PayloadAction<number>,
+    ): OscillatorSettings {
+      return withSlideSeconds(state, action.payload);
+    },
+    slideBendSet(
+      state: OscillatorSettings,
+      action: PayloadAction<number>,
+    ): OscillatorSettings {
+      return withSlideBend(state, action.payload);
+    },
   },
 });
 
@@ -73,4 +101,8 @@ export const {
   phaseSet,
   dutySet,
   seedSet,
+  slideSwitched,
+  slideFrequencySet,
+  slideSecondsSet,
+  slideBendSet,
 } = oscillatorSlice.actions;

@@ -17,6 +17,7 @@ const sineAt440: OscillatorSettings = {
   phase: 0,
   duty: 0.5,
   seed: 1,
+  slide: {active: false, frequency: 110, seconds: 0.1, bend: 1},
 };
 
 function renderBox(store: AppStore): BoxHook {

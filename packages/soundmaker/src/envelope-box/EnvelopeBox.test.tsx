@@ -1,5 +1,5 @@
 import {describe, expect, it} from '@jest/globals';
-import {fireEvent, render, screen, within} from '@testing-library/react';
+import {fireEvent, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
 
 import {type AppStore, createAppStore} from '../store/store.ts';
@@ -24,7 +24,7 @@ function typeInto(label: string, value: string): void {
 }
 
 describe('EnvelopeBox', () => {
-  it('opens as a plucked tone: attack 0.01 s with bend 0, decay 0.1 s with bend 1, sustain 0.6, release 0.3 s with bend 1, gate 0.5 s, at 22 050 Hz', () => {
+  it('opens as a plucked tone: attack 0.01 s with bend 0, decay 0.1 s with bend 1, sustain 0.6, release 0.3 s with bend 1, gate 0.5 s', () => {
     renderBox();
 
     expect({
@@ -36,7 +36,6 @@ describe('EnvelopeBox', () => {
       release: input('Release (s)').value,
       releaseBend: input('Release bend').value,
       gate: input('Gate length (s)').value,
-      sampleRate: input('22 050 Hz').checked,
     }).toStrictEqual({
       attack: '0.01',
       attackBend: '0',
@@ -46,18 +45,7 @@ describe('EnvelopeBox', () => {
       release: '0.3',
       releaseBend: '1',
       gate: '0.5',
-      sampleRate: true,
     });
-  });
-
-  it('offers the four sample rates', () => {
-    renderBox();
-
-    expect(
-      within(screen.getByRole('group', {name: 'Sample rate'}))
-        .getAllByRole('radio')
-        .map((radio: HTMLElement) => radio.closest('label')?.textContent),
-    ).toStrictEqual(['11 025 Hz', '22 050 Hz', '32 000 Hz', '44 100 Hz']);
   });
 
   it('has no sliders', () => {
@@ -153,16 +141,5 @@ describe('EnvelopeBox', () => {
       store.getState().envelope.decay.bend,
       store.getState().envelope.release.bend,
     ]).toStrictEqual([-0.8, 1, 1]);
-  });
-
-  it('picks another sample rate', () => {
-    renderBox();
-
-    fireEvent.click(input('44 100 Hz'));
-
-    expect([
-      input('44 100 Hz').checked,
-      input('22 050 Hz').checked,
-    ]).toStrictEqual([true, false]);
   });
 });

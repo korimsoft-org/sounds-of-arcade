@@ -8,6 +8,7 @@ import {
   toPlotY,
 } from '../plot-screen/plot-scale.ts';
 import ExportControls from '../save-export/export-controls/ExportControls.tsx';
+import SampleRateChoice from '../sound/sample-rate-choice/SampleRateChoice.tsx';
 import {selectRenderedSound} from '../sound/selectors.ts';
 import {useAppSelector} from '../store/hooks.ts';
 import {type Slice, toBand} from './band.ts';
@@ -45,6 +46,7 @@ function ResultPlot() {
           />
         </svg>
       </PlotScreen>
+      <SampleRateChoice />
       <div className="result-controls">
         <PlayControls />
         <ExportControls />

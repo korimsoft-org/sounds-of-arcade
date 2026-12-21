@@ -115,6 +115,7 @@ Each step is one pull request. This list is updated as the steps are done.
    - A sound also has a **master level**. Its samples are the voices added up, multiplied by the master level. Nothing is scaled down by itself: the levels are always what is heard. A sum beyond -1 to 1 stays as it is in the samples, and the 16-bit conversion cuts it to full scale, as it does now (two sines at level 0.8 peaking together at 1.6, at master level 1, are cut to 1 there; at master level 0.6 they peak at 0.96 and nothing is cut).
    - The levels are used as given: 0.5 halves a voice, 1.5 makes it louder, a negative level turns its wave upside down. A negative delay is pulled to 0.
    - The soundmaker renders its one oscillator and envelope as a list of one voice, at level 1 and delay 0, with master level 1, so the page looks and sounds the same.
+   - Done.
 12. The app's state as rows, in one pull request. The oscillator (with its pitch slide) and the envelope become one row, and the state holds a list of rows, at most four. The page still shows one row and looks the same. The JSON config holds the rows and goes to `"version": 4`. Still open: whether the sample rate and the result stay shared by all rows (expected: yes).
 13. The plus button and the mixer box, in one pull request.
    - A **+** button under the last row adds a row with the boxes' opening values, up to four rows; then it is gone. Each added row can be removed again.

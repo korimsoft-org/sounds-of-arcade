@@ -18,7 +18,14 @@ export const selectRenderedSound: SelectorFn<RootState, Float32Array> =
       oscillator: Oscillator,
       envelope: EnvelopeSettings,
       sampleRate: SampleRate,
-    ): Float32Array => renderSound({oscillator, envelope}, sampleRate),
+    ): Float32Array =>
+      renderSound(
+        {
+          voices: [{oscillator, envelope, level: 1, delay: 0}],
+          masterLevel: 1,
+        },
+        sampleRate,
+      ),
   );
 
 // The 16-bit samples of the WAV: the play preview plays them, so what is heard is what is exported.

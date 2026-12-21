@@ -21,7 +21,7 @@ Each step is one pull request. This list is updated as the steps are done.
 
 1. Rename the noisemaker to soundmaker and write down this goal. Done.
 2. Oscillator in the synth package. Done.
-3. App shell with the oscillator box and the waveform plot, in three pull requests:
+3. App shell with the oscillator box and the waveform plot, in three pull requests. Done:
    1. Preparation: Jest for the whole repo, the synth read from its source during development, and an empty soundmaker app. Done.
    2. The oscillator box, holding an oscillator of the synth. Done.
       - **Wave**: sine, triangle, sawtooth or square.
@@ -42,7 +42,7 @@ Each step is one pull request. This list is updated as the steps are done.
    - **Gate length**: seconds from the start until the release begins, like a key held down. A gate that closes during the attack or the decay starts the release at once, from the level reached so far (attack 0.1 s, gate 0.05 s: the release starts from 0.5 on a linear attack). The sound lasts the gate length plus the release, and the envelope is 0 after that.
    - **Bend**: attack, decay and release each have a bend from -1 to 1. With 0 the stage changes at an even pace. A positive bend changes fast at first and slowly towards its end, a negative bend slowly at first and fast towards its end; the nearer to 1 or -1, the stronger the bend (an attack of 1 s is at about 0.92 halfway through with bend 1, 0.5 with bend 0 and 0.08 with bend -1). Every stage still reaches its target at its end. A bend outside -1 to 1 is pulled to the nearest end.
    - The attack, decay, sustain level and release have the same meaning as a SoundFont 2 instrument's volume envelope, so the composer can later reuse them for its instruments. There the player holds each note as long as the song says, and the gate length is not used.
-5. Envelope box and result plot, in two pull requests:
+5. Envelope box and result plot, in two pull requests. Done:
    1. The envelope box, to the right of the oscillator box, holding an ADSR envelope of the synth. Done.
       - **Attack**, **Decay**, **Release** and **Gate length**: each a number field from 0 to 5 s. A typed value outside 0 to 5 s is pulled to the nearest end.
       - **Bend**: a number field from -1 to 1 for each of attack, decay and release, stepping by 0.1. A typed value outside -1 to 1 is pulled to the nearest end.
@@ -51,7 +51,7 @@ Each step is one pull request. This list is updated as the steps are done.
       - **Sample rate**: a pick of 11 025, 22 050, 32 000 or 44 100 Hz. It is the rate the sound is rendered at in 5.2, and played and exported at later.
       - On opening: attack 0.01 s with bend 0, decay 0.1 s with bend 1, sustain 0.6, release 0.3 s with bend 1, gate length 0.5 s (a plucked tone of 0.8 s), at 22 050 Hz.
    2. The render and the result plot. The synth renders a sound: it multiplies the oscillator's signal by the envelope and samples it at the sample rate, from 0 to the gate length plus the release (0.8 s at 22 050 Hz is 17 640 samples). These samples are what the result plot draws and what is played and exported later; they are rendered again whenever the oscillator box or the envelope box changes. The result plot, below the envelope box, shows the whole sound as a filled band, like an audio editor: for each slice of its width, a bar from the lowest to the highest sample in that slice. A sine with a slow attack looks like a band that widens. Done.
-6. Play preview: a **Play** button below the result plot plays the rendered sound through the browser's audio, at the sound's sample rate.
+6. Play preview: a **Play** button below the result plot plays the rendered sound through the browser's audio, at the sound's sample rate. Done.
    - What is played is the WAV that export writes later: the rendered samples turned into 16-bit PCM by the synth. A tail too quiet for 16 bits is silent in the preview as in the file.
    - While the sound plays, the button says **Stop**, and pressing it silences the sound at once. When the sound ends or is stopped, the button says **Play** again.
    - A change in the oscillator box or the envelope box while the sound plays does not touch it: the sound plays to its end as it was (a 3 s tone changed from 440 Hz to 300 Hz at 1 s goes on at 440 Hz). The next Play plays the changed sound.
@@ -60,8 +60,8 @@ Each step is one pull request. This list is updated as the steps are done.
    - Each round of the loop plays the sound as it is when the round starts. A change during a round is heard from the next round (looping a 0.8 s pluck and changing 440 Hz to 300 Hz at 0.3 s: the round plays out at 440 Hz, the next is at 300 Hz).
    - Switching the loop off while the sound plays lets the current round end, then the sound stops. Switched off in the pause between rounds, the sound stops there. Switching it on while the sound plays makes the sound start again after the pause once it ends.
    - Only the button starts the sound; no key does.
-   - Done. Web Audio needs the next round of a loop before it is due, to start it on time after the pause: it is taken 0.1 s before the current round ends, so a change in those last 0.1 s is heard a round later.
-7. Export to WAV and save as JSON, in one pull request. An **Export** button (an arrow up out of a tray), at the right end of the play controls' line, opens the export dialog, over the darkened app; both files are browser downloads.
+   - Web Audio needs the next round of a loop before it is due, to start it on time after the pause: it is taken 0.1 s before the current round ends, so a change in those last 0.1 s is heard a round later.
+7. Export to WAV and save as JSON, in one pull request. An **Export** button (an arrow up out of a tray), at the right end of the play controls' line, opens the export dialog, over the darkened app; both files are browser downloads. Done.
    - **Name**: a text field, "sound" on opening. Both files take their name from it: "jump" gives jump.wav and jump.json.
    - **WAV** and **JSON**: two checkboxes, both ticked on opening. **Download** saves each ticked file and closes the dialog: with only WAV ticked, "jump" gives jump.wav alone.
    - The name is trimmed of spaces at its ends. While it is empty, or while neither checkbox is ticked, Download is greyed out.
@@ -73,16 +73,14 @@ Each step is one pull request. This list is updated as the steps are done.
    - The config holds a format name and a version number, `"format": "sounds-of-arcade-sound"` and `"version": 1`, so a later loader can tell a config from another JSON file and read older versions. It is indented to be readable and compared in a diff.
    - Loading a config stays under "Later".
    - The Play, Stop and Export buttons show icons instead of words (▶, ■ and an arrow up out of a tray), all three of one width. Each still has its word as its name for screen readers and as its tooltip.
-   - Done.
-8. Noise, as a fifth wave of the oscillator box, in one pull request.
+8. Noise, as a fifth wave of the oscillator box, in one pull request. Done.
    - **Noise**: picked like the other waves. It jumps to a new random level once each cycle and holds it until the next, as on old arcade sound chips, so the frequency sets its pitch: 100 Hz rumbles like an explosion, 8000 Hz hisses. Amplitude scales it like any wave.
    - **Seed**: a number field next to the duty, a whole number from 0 to 9999, 1 on opening, greyed out unless the noise is picked. The same seed always gives the same noise, so the plot, the preview and the WAV agree; another seed gives noise that sounds alike but not the same. It steps by 1, and a typed fraction is rounded to the nearest whole number (2.5 gives 3), pulled into 0 to 9999 like the other fields.
    - **Phase** is greyed out while the noise is picked: noise has no shape to shift.
    - The waveform plot shows 32 steps of the noise instead of two cycles, as two cycles would be only two flat steps. Its name for screen readers says so.
    - The synth's oscillator takes the wave `noise` and a `seed`. Its noise is a hash of the seed and the number of the cycle rather than a generator that counts on, so a signal gives the same level whenever and in whatever order it is asked.
    - The JSON config holds the seed in the oscillator box and goes to `"version": 2`.
-   - Done.
-9. Pitch slide, in a pitch box, and the sample rate moved into the result box, in one pull request. It makes drums possible: a kick is a sine whose pitch falls fast (160 Hz to 55 Hz over 0.08 s) under a short decay.
+9. Pitch slide, in a pitch box, and the sample rate moved into the result box, in one pull request. It makes drums possible: a kick is a sine whose pitch falls fast (160 Hz to 55 Hz over 0.08 s) under a short decay. Done.
    - **Pitch box**: a box of its own between the oscillator box and the envelope box, as the pitch movements (the slide now, vibrato later) belong to the oscillator but would crowd its box. With several oscillators each would get its own pitch box beside it. It holds a **Slide** switch, off on opening. While it is on, the pitch starts at the frequency and slides to **Slide to (Hz)** over **Slide time (s)**, then stays there until the sound ends. Its three fields are greyed out while the slide is off, and the oscillator then stays at its frequency.
    - **Slide to (Hz)**: a number field within the frequency's lower and upper bounds, stepping by 1 and pulled into them like the frequency, also when the bounds are narrowed past it. 110 Hz on opening.
    - **Slide time (s)**: a number field from 0 to 5 s, stepping by 0.01. With 0 the pitch is at the slide's end from the start. 0.1 s on opening.
@@ -94,8 +92,7 @@ Each step is one pull request. This list is updated as the steps are done.
    - The waveform plot still shows the wave at the frequency the slide starts from; the result plot shows the whole sound.
    - The synth's `frequencySlide` gives an oscillator the cycles of the slide, counted from the bent frequency so the wave runs on without a jump. The envelope's stages and the slide share the synth's bend.
    - The JSON config holds the pitch slide with the oscillator it belongs to, under `"oscillator"`, and the sample rate on its own, as `"sampleRate"` beside `"envelope"`. It goes to `"version": 3`, which also covers the envelope's bends replacing its curves.
-   - Done.
-10. Compact boxes that open on click, in one pull request. They make room for the further rows of steps 11 to 13.
+10. Compact boxes that open on click, in one pull request. They make room for the further rows of steps 11 to 13. Done.
    - The oscillator, pitch and envelope boxes stand small in the row. Each is a button with the box's title and its values, each value on a line of its own as its name, a colon and the value:
      - Oscillator: the wave, frequency and amplitude, then every other value the picked wave uses: the phase for the sine, triangle, sawtooth and square, also at 0, the duty for the square and the seed for the noise (`Wave: Square`, `Freq: 440 Hz`, `Amp: 1`, `Phase: 0`, `Duty: 0.125`; `Wave: Noise`, `Freq: 100 Hz`, `Amp: 1`, `Seed: 1`), and a small waveform plot below.
      - Pitch: `Slide: off`, or the slide (`Slide: 440 → 110 Hz`, `Time: 0.1 s`, `Bend: 1`).
@@ -107,8 +104,8 @@ Each step is one pull request. This list is updated as the steps are done.
    - The **Play** button and the **Loop** switch also stand beside the open box, in a narrow strip that slides out from behind it once it has grown, so the changed sound can be heard while it is edited. They play, stop and loop the same sound as those of the result box: a loop started beside the box plays on when it closes, and the result box's button then says **Stop**. The pause between rounds is set in the result box only.
    - The result box always stays full: its plot, the sample rate, Play and Export are in sight whenever no box is open.
    - Which box is open, if any, is kept in the app's state, so only one can be. It is not saved in the JSON config, and no box is open when the app starts.
-   - Done. A press inside the open box on no field keeps it open, as does leaving the window: only a press on the darkened app outside it closes it.
-11. Mixing in the synth, in one pull request.
+   - A press inside the open box on no field keeps it open, as does leaving the window: only a press on the darkened app outside it closes it.
+11. Mixing in the synth, in one pull request. Done.
    - A sound is a list of voices, each with its oscillator, its envelope, a **level** and a **delay** in seconds. `renderSound` takes this list in place of its one oscillator and envelope; there is no separate one-voice form.
    - A voice is silent until its delay has passed, then plays from its start as it would on its own, multiplied by its level.
    - The sound lasts until the last voice ends: its delay plus its gate length plus its release (a voice of 0.8 s delayed by 0.5 s beside one of 0.3 s: the sound lasts 1.3 s). A sound with no voices has no samples.

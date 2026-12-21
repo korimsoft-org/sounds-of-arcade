@@ -9,7 +9,7 @@ A desktop app laid out like a hardware synth. The signal flows from left to righ
 1. **Oscillator box**: pick the wave (sine, triangle, sawtooth, square or noise) and set its frequency, amplitude, and phase, duty cycle (for the square) or seed (for the noise). Every value is typed into a number field. Its waveform plot, at the bottom of the box, shows what it produces.
 2. **Pitch box**: slide the oscillator's pitch to another frequency over a set time.
 3. **Envelope box**: attack, decay, sustain and release (ADSR) and the gate length.
-4. **Mixer box**: where the rows meet, with a level and a delay for each row, so a row can start later than the others, a master level for the whole mix, a warning when the mix clips, and a compressor.
+4. **Mixer box**: where the rows meet, with a level, a delay and a mute for each row, so a row can start later than the others, a master level for the whole mix, a warning when the mix clips, and a compressor.
 5. **Result box**: the result plot, the mix of the rows, each oscillator signal shaped by its envelope, and the sample rate the sound is rendered at. These are exactly the samples that are played and exported.
 6. **Play** for a live preview, **save** the design as a versioned JSON config to open again later, and **export** to a 16-bit PCM WAV, which games play.
 
@@ -120,15 +120,18 @@ Each step is one pull request. This list is updated as the steps are done.
    - **Sound**: the rows are the voices of the synth's sound, each at its level and delay, mixed at the master level. With the one row at level 1 and delay 0 and master level 1 the sound is what it is now.
    - The sample rate, the result box, the play preview and the export stay shared by all rows: they belong to the mixed sound, which the synth renders at one rate.
    - **Open box**: which box is open names its row as well as the box (the pitch box of the second row), so a box of one row opens and closes alone.
-   - The JSON config holds the rows in their order under `"rows"`, each with its `"oscillator"` (with the pitch slide), `"envelope"`, `"level"` and `"delay"`, and `"masterLevel"` and `"sampleRate"` beside them. The rows' ids are not saved: they only tell the rows apart while the app runs. It goes to `"version": 4`, which step 13 keeps.
-13. The plus button and the mixer box, in one pull request.
-   - A **+** button under the last row adds a row with the boxes' opening values, level 1 and delay 0, up to four rows; then it is gone. Each added row can be removed again, with the state's actions of step 12.
-   - The mixer box stands between the rows and the result box, with a line for each row: its **level** (0 to 1) and **delay (s)** (0 to 5 s).
-   - **Master level**: a number field from 0 to 1 below the rows' lines, 1 on opening: the whole mix is multiplied by it.
-   - **Clipping warning**: while any sample of the mix is beyond -1 to 1, the mixer box shows a warning that the mix clips, and the result plot marks where. The preview and the WAV cut those samples to full scale; lowering the levels or the master level makes the warning go away.
-   - The result plot, the preview and the WAV are the mix.
-   - The JSON config already holds each row's level and delay and the master level since step 12, and stays at `"version": 4`.
-   - Still open: whether a row can be muted, and how the result plot marks the clipping.
+   - The JSON config holds the rows in their order under `"rows"`, each with its `"oscillator"` (with the pitch slide), `"envelope"`, `"level"` and `"delay"`, and `"masterLevel"` and `"sampleRate"` beside them. The rows' ids are not saved: they only tell the rows apart while the app runs. It goes to `"version": 4`.
+13. The plus button and the mixer box, with a mute for each row, in one pull request.
+   - **Mixer box**: a column of its own between the rows and the result box. It stands full, like the result box, and does not open on a click. It holds a line for each row, standing level with its row like a channel strip, then the master level and the clipping warning at its bottom.
+   - **A row's line**: its number in the list (**Row 1** to **Row 4**), **Level** (a number field from 0 to 1, 1 on opening), **Delay (s)** (a number field from 0 to 5 s, 0 on opening), a **Mute** switch and a **×** button. The fields are typed and stepped like the envelope box's, by 0.01, and a typed value outside their range is pulled to the nearest end.
+   - **+**: a button under the last row adds a row with the boxes' opening values, level 1, delay 0 and not muted, at the end of the list. With four rows it is gone, and it comes back when a row is removed.
+   - **×**: removes its row, with all its settings, at once. It is shown on every row's line while there are two rows or more, the first row's too, and on none while there is one. The rows below move up and take the next lower number: removing row 2 of three makes row 3 the new row 2.
+   - **Mute**: off on opening. A muted row is left out of the mix, as if it were not there, and its level, delay and boxes keep their values: row 2 at level 0.7, muted, is silent and its level still says 0.7; unmuted, it plays at 0.7 again. A muted row does not count towards the length of the sound either (a muted row of 1.3 s beside one of 0.8 s: the sound lasts 0.8 s). With every row muted the sound has no samples: the result plot is empty and Play is greyed out.
+   - **Master level**: a number field from 0 to 1 below the rows' lines, 1 on opening, typed and stepped like the rows' levels: the whole mix is multiplied by it.
+   - **Clipping warning**: while any sample of the mix is beyond -1 to 1, the mixer box shows a warning that the mix clips. Lowering the levels or the master level, or muting a row, makes it go away.
+   - **The result plot shows the mix as it is heard**: the samples the preview plays and the WAV holds, cut to full scale where they go beyond -1 to 1 (a peak of 1.4 is drawn at 1). The bars of the band where the mix was cut are drawn in the warning colour, the rest in the band's colour: a kick and a hiss together peaking at 1.4 in their first 0.05 s show a red stretch at the start.
+   - The result plot, the preview and the WAV are the mix of the rows that are not muted.
+   - The JSON config holds each row's `"muted"` beside its `"level"` and `"delay"`, and goes to `"version": 5`.
 14. The compressor, in the synth and in the mixer box, in one pull request. It turns the loud parts of the mix down, so a mix can be louder overall without clipping.
    - The synth compresses the voices' sum, then applies the master level: the clipping warning looks at the compressed mix.
    - **Compress**: a switch in the mixer box, off on opening. Its fields are greyed out while it is off, and the mix then passes as it is.

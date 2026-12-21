@@ -14,10 +14,11 @@ export const selectRowIds: SelectorFn<RootState, RowId[]> = (
   state: RootState,
 ): RowId[] => state.rows.allIds;
 
-export const selectRow: RowSelector<Row> = (
+// A removed row's boxes can still ask for it once, while they are being taken away.
+export const selectRow: RowSelector<Row | undefined> = (
   state: RootState,
   rowId: RowId,
-): Row => state.rows.byId[rowId];
+): Row | undefined => state.rows.byId[rowId];
 
 export const selectRows: SelectorFn<RootState, Row[]> = createSelector(
   [selectRowsState],

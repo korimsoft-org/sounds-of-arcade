@@ -1,5 +1,10 @@
 import {describe, expect, it} from '@jest/globals';
-import {fireEvent, render, screen} from '@testing-library/react';
+import {
+  type RenderResult,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import {Provider} from 'react-redux';
 
 import {openingRow, rowsOf} from '../row/settings.ts';
@@ -151,5 +156,15 @@ describe('EnvelopeBox', () => {
       store.getState().rows.byId.first.envelope.decay.bend,
       store.getState().rows.byId.first.envelope.release.bend,
     ]).toStrictEqual([-0.8, 1, 1]);
+  });
+
+  it('shows nothing for a removed row', () => {
+    const {container}: RenderResult = render(
+      <Provider store={createAppStore({rows: rowsOf([openingRow('first')])})}>
+        <EnvelopeBox rowId="removed" />
+      </Provider>,
+    );
+
+    expect(container.innerHTML).toBe('');
   });
 });

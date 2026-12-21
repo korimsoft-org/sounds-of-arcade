@@ -20,6 +20,10 @@ describe('selectRow', () => {
   it('gives the row with the id', () => {
     expect(selectRow(state, 'second')).toStrictEqual(second);
   });
+
+  it('gives no row for the id of a removed row', () => {
+    expect(selectRow(state, 'removed')).toBeUndefined();
+  });
 });
 
 describe('selectRows', () => {

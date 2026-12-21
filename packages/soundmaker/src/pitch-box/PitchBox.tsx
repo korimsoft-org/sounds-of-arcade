@@ -29,10 +29,10 @@ type PitchBoxProps = {
 };
 
 function PitchBox(props: PitchBoxProps) {
-  const slide: PitchSlide = useAppSelector((state: RootState) =>
+  const slide: PitchSlide | undefined = useAppSelector((state: RootState) =>
     selectPitchSlide(state, props.rowId),
   );
-  const slideLimits: Interval = useAppSelector((state: RootState) =>
+  const slideLimits: Interval | undefined = useAppSelector((state: RootState) =>
     selectPitchSlideLimits(state, props.rowId),
   );
   const dispatch: AppDispatch = useAppDispatch();
@@ -51,6 +51,10 @@ function PitchBox(props: PitchBoxProps) {
 
   function setSlideBend(bend: number): void {
     dispatch(slideBendSet({rowId: props.rowId, value: bend}));
+  }
+
+  if (slide === undefined || slideLimits === undefined) {
+    return null;
   }
 
   return (

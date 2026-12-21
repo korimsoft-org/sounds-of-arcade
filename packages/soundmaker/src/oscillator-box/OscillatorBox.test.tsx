@@ -1,5 +1,11 @@
 import {describe, expect, it} from '@jest/globals';
-import {fireEvent, render, screen, within} from '@testing-library/react';
+import {
+  type RenderResult,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {Wave} from 'sounds-of-arcade-synth';
 import {openingRow, rowsOf} from '../row/settings.ts';
@@ -294,4 +300,14 @@ describe('OscillatorBox', () => {
       expect(input('Seed').value).toBe(expected);
     },
   );
+
+  it('shows nothing for a removed row', () => {
+    const {container}: RenderResult = render(
+      <Provider store={createAppStore({rows: rowsOf([openingRow('first')])})}>
+        <OscillatorBox rowId="removed" />
+      </Provider>,
+    );
+
+    expect(container.innerHTML).toBe('');
+  });
 });

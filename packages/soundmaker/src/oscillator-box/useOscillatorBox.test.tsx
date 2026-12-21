@@ -55,7 +55,7 @@ describe('useOscillatorBox', () => {
 
     expect([
       store.getState().rows.byId.first.oscillator.frequency,
-      result.current.settings.frequency,
+      result.current.settings?.frequency,
     ]).toStrictEqual([440, 220]);
   });
 
@@ -64,7 +64,7 @@ describe('useOscillatorBox', () => {
 
     act(() => result.current.actions.pickWave(Wave.Square));
 
-    expect(result.current.settings.wave).toBe(Wave.Square);
+    expect(result.current.settings?.wave).toBe(Wave.Square);
   });
 
   it('pulls 9000 Hz down to the upper bound of 4000 Hz', () => {
@@ -72,7 +72,7 @@ describe('useOscillatorBox', () => {
 
     act(() => result.current.actions.setFrequency(9000));
 
-    expect(result.current.settings.frequency).toBe(4000);
+    expect(result.current.settings?.frequency).toBe(4000);
   });
 
   it('pulls 440 Hz down to an upper bound narrowed to 300 Hz', () => {
@@ -80,7 +80,7 @@ describe('useOscillatorBox', () => {
 
     act(() => result.current.actions.setUpperBound(300));
 
-    expect(result.current.settings.frequency).toBe(300);
+    expect(result.current.settings?.frequency).toBe(300);
   });
 
   it('pulls 440 Hz up to a lower bound raised to 1000 Hz', () => {
@@ -88,7 +88,7 @@ describe('useOscillatorBox', () => {
 
     act(() => result.current.actions.setLowerBound(1000));
 
-    expect(result.current.settings.frequency).toBe(1000);
+    expect(result.current.settings?.frequency).toBe(1000);
   });
 
   it('sets amplitude, phase and duty', () => {
@@ -101,9 +101,9 @@ describe('useOscillatorBox', () => {
     });
 
     expect([
-      result.current.settings.amplitude,
-      result.current.settings.phase,
-      result.current.settings.duty,
+      result.current.settings?.amplitude,
+      result.current.settings?.phase,
+      result.current.settings?.duty,
     ]).toStrictEqual([0.5, 0.25, 0.125]);
   });
 
@@ -112,6 +112,6 @@ describe('useOscillatorBox', () => {
 
     act(() => result.current.actions.setSeed(42));
 
-    expect(result.current.settings.seed).toBe(42);
+    expect(result.current.settings?.seed).toBe(42);
   });
 });

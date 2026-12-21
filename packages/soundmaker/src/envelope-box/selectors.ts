@@ -5,12 +5,13 @@ import type {RootState} from '../store/store.ts';
 import type {EnvelopeSettings} from './settings.ts';
 import {envelopeSummary} from './summary.ts';
 
-export const selectEnvelopeSettings: RowSelector<EnvelopeSettings> = (
-  state: RootState,
-  rowId: RowId,
-): EnvelopeSettings => selectRow(state, rowId).envelope;
+export const selectEnvelopeSettings: RowSelector<
+  EnvelopeSettings | undefined
+> = (state: RootState, rowId: RowId): EnvelopeSettings | undefined =>
+  selectRow(state, rowId)?.envelope;
 
 export const selectEnvelopeSummary: RowSelector<string[]> = createSelector(
   [selectEnvelopeSettings],
-  envelopeSummary,
+  (settings: EnvelopeSettings | undefined): string[] =>
+    settings === undefined ? [] : envelopeSummary(settings),
 );

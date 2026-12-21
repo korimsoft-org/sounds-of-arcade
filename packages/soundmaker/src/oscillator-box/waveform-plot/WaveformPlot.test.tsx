@@ -1,5 +1,5 @@
 import {describe, expect, it} from '@jest/globals';
-import {act, render, screen} from '@testing-library/react';
+import {type RenderResult, act, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {Wave} from 'sounds-of-arcade-synth';
 import {wavePicked} from '../oscillatorSlice.ts';
@@ -128,5 +128,15 @@ describe('WaveformPlot', () => {
     expect(
       screen.getByRole('img', {name: '32 steps of the oscillator noise'}),
     ).toBeTruthy();
+  });
+
+  it('shows nothing for a removed row', () => {
+    const {container}: RenderResult = render(
+      <Provider store={createAppStore({rows: rowsOf([openingRow('first')])})}>
+        <WaveformPlot rowId="removed" />
+      </Provider>,
+    );
+
+    expect(container.innerHTML).toBe('');
   });
 });

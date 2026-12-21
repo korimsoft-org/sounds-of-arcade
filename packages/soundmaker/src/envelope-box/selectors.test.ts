@@ -18,6 +18,10 @@ describe('selectEnvelopeSettings', () => {
   it('gives the envelope box settings of the named row', () => {
     expect(selectEnvelopeSettings(state, 'second')).toStrictEqual(changed);
   });
+
+  it('gives no settings for a removed row', () => {
+    expect(selectEnvelopeSettings(state, 'removed')).toBeUndefined();
+  });
 });
 
 describe('selectEnvelopeSummary', () => {
@@ -29,5 +33,9 @@ describe('selectEnvelopeSummary', () => {
       'R: 0.3 s (bend 1)',
       'Gate: 0.5 s',
     ]);
+  });
+
+  it('gives an empty summary for a removed row', () => {
+    expect(selectEnvelopeSummary(state, 'removed')).toStrictEqual([]);
   });
 });

@@ -5,12 +5,13 @@ import type {RootState} from '../store/store.ts';
 import type {OscillatorSettings} from './settings.ts';
 import {oscillatorSummary} from './summary.ts';
 
-export const selectOscillatorSettings: RowSelector<OscillatorSettings> = (
-  state: RootState,
-  rowId: RowId,
-): OscillatorSettings => selectRow(state, rowId).oscillator;
+export const selectOscillatorSettings: RowSelector<
+  OscillatorSettings | undefined
+> = (state: RootState, rowId: RowId): OscillatorSettings | undefined =>
+  selectRow(state, rowId)?.oscillator;
 
 export const selectOscillatorSummary: RowSelector<string[]> = createSelector(
   [selectOscillatorSettings],
-  oscillatorSummary,
+  (settings: OscillatorSettings | undefined): string[] =>
+    settings === undefined ? [] : oscillatorSummary(settings),
 );

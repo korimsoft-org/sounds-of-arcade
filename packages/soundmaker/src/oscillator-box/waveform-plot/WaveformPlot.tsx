@@ -30,9 +30,13 @@ function WaveformPlot(props: WaveformPlotProps) {
   const samples: number[] = useAppSelector((state: RootState) =>
     selectWaveformSamples(state, props.rowId),
   );
-  const wave: Wave = useAppSelector((state: RootState) =>
+  const wave: Wave | undefined = useAppSelector((state: RootState) =>
     selectWave(state, props.rowId),
   );
+
+  if (wave === undefined) {
+    return null;
+  }
 
   return (
     <PlotScreen gridRows={gridRows} className="waveform-screen">

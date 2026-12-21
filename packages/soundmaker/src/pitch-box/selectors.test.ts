@@ -32,6 +32,10 @@ describe('selectPitchSlide', () => {
       bend: 1,
     });
   });
+
+  it('gives no pitch slide for a removed row', () => {
+    expect(selectPitchSlide(state, 'removed')).toBeUndefined();
+  });
 });
 
 describe('selectPitchSlideLimits', () => {
@@ -40,6 +44,10 @@ describe('selectPitchSlideLimits', () => {
       lower: 50,
       upper: 2000,
     });
+  });
+
+  it('gives no frequency bounds for a removed row', () => {
+    expect(selectPitchSlideLimits(state, 'removed')).toBeUndefined();
   });
 });
 
@@ -50,5 +58,9 @@ describe('selectPitchSummary', () => {
       'Time: 0.08 s',
       'Bend: 1',
     ]);
+  });
+
+  it('gives an empty summary for a removed row', () => {
+    expect(selectPitchSummary(state, 'removed')).toStrictEqual([]);
   });
 });

@@ -26,6 +26,10 @@ describe('selectOscillatorSettings', () => {
   it('gives the oscillator box settings of the named row', () => {
     expect(selectOscillatorSettings(state, 'second')).toStrictEqual(changed);
   });
+
+  it('gives no settings for a removed row', () => {
+    expect(selectOscillatorSettings(state, 'removed')).toBeUndefined();
+  });
 });
 
 describe('selectOscillatorSummary', () => {
@@ -42,5 +46,9 @@ describe('selectOscillatorSummary', () => {
     const summary: string[] = selectOscillatorSummary(state, 'second');
 
     expect(selectOscillatorSummary({...state}, 'second')).toBe(summary);
+  });
+
+  it('gives an empty summary for a removed row', () => {
+    expect(selectOscillatorSummary(state, 'removed')).toStrictEqual([]);
   });
 });

@@ -22,29 +22,29 @@ type EnvelopeBoxProps = {
 
 function EnvelopeBox(props: EnvelopeBoxProps) {
   const {settings, actions}: EnvelopeBoxState = useEnvelopeBox(props.rowId);
-
-  function stageRow(stage: EnvelopeStage): ReactNode {
-    return (
-      <div className="field-row" role="group" aria-label={stageNames[stage]}>
-        <NumberField
-          label={`${stageNames[stage]} (s)`}
-          limits={secondsLimits}
-          step={fieldStep}
-          value={settings[stage].seconds}
-          onCommit={(seconds: number) =>
-            actions.setStageSeconds(stage, seconds)
-          }
-        />
-        <NumberField
-          label={`${stageNames[stage]} bend`}
-          limits={bendLimits}
-          step={bendStep}
-          value={settings[stage].bend}
-          onCommit={(bend: number) => actions.setStageBend(stage, bend)}
-        />
-      </div>
-    );
+  if (settings === undefined) {
+    return null;
   }
+
+  // An arrow function, as it keeps the narrowing of the settings above: a function declaration would not.
+  const stageRow = (stage: EnvelopeStage): ReactNode => (
+    <div className="field-row" role="group" aria-label={stageNames[stage]}>
+      <NumberField
+        label={`${stageNames[stage]} (s)`}
+        limits={secondsLimits}
+        step={fieldStep}
+        value={settings[stage].seconds}
+        onCommit={(seconds: number) => actions.setStageSeconds(stage, seconds)}
+      />
+      <NumberField
+        label={`${stageNames[stage]} bend`}
+        limits={bendLimits}
+        step={bendStep}
+        value={settings[stage].bend}
+        onCommit={(bend: number) => actions.setStageBend(stage, bend)}
+      />
+    </div>
+  );
 
   return (
     <Panel title="Envelope">

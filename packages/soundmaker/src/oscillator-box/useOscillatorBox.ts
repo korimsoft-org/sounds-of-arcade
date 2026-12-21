@@ -28,13 +28,13 @@ export type OscillatorBoxActions = {
 };
 
 export type OscillatorBoxState = {
-  settings: OscillatorSettings;
+  settings: OscillatorSettings | undefined;
   actions: OscillatorBoxActions;
 };
 
 export function useOscillatorBox(rowId: RowId): OscillatorBoxState {
-  const settings: OscillatorSettings = useAppSelector((state: RootState) =>
-    selectOscillatorSettings(state, rowId),
+  const settings: OscillatorSettings | undefined = useAppSelector(
+    (state: RootState) => selectOscillatorSettings(state, rowId),
   );
   const dispatch: AppDispatch = useAppDispatch();
 

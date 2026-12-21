@@ -59,7 +59,7 @@ describe('useEnvelopeBox', () => {
       result.current.actions.setStageBend(EnvelopeStage.Release, -0.7);
     });
 
-    expect(result.current.settings.release).toStrictEqual({
+    expect(result.current.settings?.release).toStrictEqual({
       seconds: 1.2,
       bend: -0.7,
     });
@@ -70,7 +70,7 @@ describe('useEnvelopeBox', () => {
 
     act(() => result.current.actions.setGate(6));
 
-    expect(result.current.settings.gate).toBe(5);
+    expect(result.current.settings?.gate).toBe(5);
   });
 
   it('sets the sustain', () => {
@@ -78,6 +78,6 @@ describe('useEnvelopeBox', () => {
 
     act(() => result.current.actions.setSustain(0.3));
 
-    expect(result.current.settings.sustain).toBe(0.3);
+    expect(result.current.settings?.sustain).toBe(0.3);
   });
 });

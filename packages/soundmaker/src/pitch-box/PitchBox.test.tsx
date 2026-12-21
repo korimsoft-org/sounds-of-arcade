@@ -1,5 +1,10 @@
 import {describe, expect, it} from '@jest/globals';
-import {fireEvent, render, screen} from '@testing-library/react';
+import {
+  type RenderResult,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {initialSettings} from '../oscillator-box/settings.ts';
 import {openingRow, rowsOf} from '../row/settings.ts';
@@ -123,5 +128,15 @@ describe('PitchBox', () => {
     typeInto('Slide to (Hz)', '9000');
 
     expect(input('Slide to (Hz)').value).toBe('4000');
+  });
+
+  it('shows nothing for a removed row', () => {
+    const {container}: RenderResult = render(
+      <Provider store={createAppStore({rows: rowsOf([openingRow('first')])})}>
+        <PitchBox rowId="removed" />
+      </Provider>,
+    );
+
+    expect(container.innerHTML).toBe('');
   });
 });

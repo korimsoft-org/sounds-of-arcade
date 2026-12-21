@@ -19,13 +19,13 @@ export type EnvelopeBoxActions = {
 };
 
 export type EnvelopeBoxState = {
-  settings: EnvelopeSettings;
+  settings: EnvelopeSettings | undefined;
   actions: EnvelopeBoxActions;
 };
 
 export function useEnvelopeBox(rowId: RowId): EnvelopeBoxState {
-  const settings: EnvelopeSettings = useAppSelector((state: RootState) =>
-    selectEnvelopeSettings(state, rowId),
+  const settings: EnvelopeSettings | undefined = useAppSelector(
+    (state: RootState) => selectEnvelopeSettings(state, rowId),
   );
   const dispatch: AppDispatch = useAppDispatch();
 

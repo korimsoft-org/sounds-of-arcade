@@ -24,6 +24,9 @@ type OscillatorBoxProps = {
 
 function OscillatorBox(props: OscillatorBoxProps) {
   const {settings, actions}: OscillatorBoxState = useOscillatorBox(props.rowId);
+  if (settings === undefined) {
+    return null;
+  }
 
   return (
     <Panel title="Oscillator">

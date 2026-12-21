@@ -8,7 +8,12 @@ import {
 import {openingRow, rowsOf} from '../row/settings.ts';
 import {type RootState, createAppStore} from '../store/store.ts';
 import {SampleRate} from './sampleRateSlice.ts';
-import {selectRenderedSound, selectSoundPcm16} from './selectors.ts';
+import {
+  selectHasSamples,
+  selectIsClipping,
+  selectRenderedSound,
+  selectSoundPcm16,
+} from './selectors.ts';
 
 // Duty 1 keeps the square high the whole cycle, so the sound is the envelope times the amplitude.
 const steadyHigh: OscillatorSettings = {
@@ -83,6 +88,31 @@ describe('selectRenderedSound', () => {
     expect(samples[7717]).toBeCloseTo(0.1875);
   });
 
+  it('leaves a muted row out of the mix and out of the length: a muted row of 1.5 s beside one of 1 s gives 1 s, the first row alone', () => {
+    const withMuted: RootState = createAppStore({
+      rows: rowsOf([
+        {
+          ...openingRow('first'),
+          oscillator: steadyHigh,
+          envelope: linearRiseAndFall,
+        },
+        {
+          ...openingRow('second'),
+          oscillator: steadyHigh,
+          envelope: linearRiseAndFall,
+          delay: 0.5,
+          muted: true,
+        },
+      ]),
+      masterLevel: 1,
+      sampleRate: SampleRate.Hz11025,
+    }).getState();
+
+    expect(selectRenderedSound(withMuted)).toStrictEqual(
+      selectRenderedSound(state),
+    );
+  });
+
   it('renders again for another sample rate: 1 s at 22 050 Hz is 22 050 samples', () => {
     const at22050: Float32Array = selectRenderedSound({
       ...state,
@@ -103,4 +133,55 @@ describe('selectSoundPcm16', () => {
 
     expect([pcm.length, pcm[0], pcm[2205]]).toStrictEqual([11025, 0, 8192]);
   });
+});
+
+describe('selectHasSamples', () => {
+  it.each([
+    {muted: false, hasSamples: true},
+    {muted: true, hasSamples: false},
+  ])(
+    'tells whether the sound has samples: the only row muted is $muted gives $hasSamples',
+    ({muted, hasSamples}) => {
+      const oneRow: RootState = createAppStore({
+        rows: rowsOf([{...openingRow('first'), muted}]),
+      }).getState();
+
+      expect(selectHasSamples(oneRow)).toBe(hasSamples);
+    },
+  );
+});
+
+describe('selectIsClipping', () => {
+  // Two rows of amplitude 0.5 that stay high peak together at 1 times the sum of their levels.
+  function twoRows(level: number, masterLevel: number): RootState {
+    return createAppStore({
+      rows: rowsOf([
+        {
+          ...openingRow('first'),
+          oscillator: {...steadyHigh, amplitude: 1},
+          envelope: linearRiseAndFall,
+          level,
+        },
+        {
+          ...openingRow('second'),
+          oscillator: {...steadyHigh, amplitude: 1},
+          envelope: linearRiseAndFall,
+          level,
+        },
+      ]),
+      masterLevel,
+      sampleRate: SampleRate.Hz11025,
+    }).getState();
+  }
+
+  it.each([
+    {level: 0.8, masterLevel: 1, isClipping: true},
+    {level: 0.8, masterLevel: 0.6, isClipping: false},
+    {level: 0.5, masterLevel: 1, isClipping: false},
+  ])(
+    'two rows at level $level peaking together, at master level $masterLevel: clipping is $isClipping',
+    ({level, masterLevel, isClipping}) => {
+      expect(selectIsClipping(twoRows(level, masterLevel))).toBe(isClipping);
+    },
+  );
 });

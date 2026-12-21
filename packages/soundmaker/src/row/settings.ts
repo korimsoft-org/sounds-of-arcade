@@ -18,6 +18,7 @@ export type RowSettings = {
   envelope: EnvelopeSettings;
   level: number;
   delay: number;
+  muted: boolean;
 };
 
 export type Row = RowSettings & {
@@ -28,6 +29,8 @@ export type Rows = SliceState<Row>;
 
 const maxRowCount: number = 4;
 
+const minRowCount: number = 1;
+
 export function openingRow(id: RowId): Row {
   return {
     id,
@@ -35,6 +38,7 @@ export function openingRow(id: RowId): Row {
     envelope: initialEnvelope,
     level: 1,
     delay: 0,
+    muted: false,
   };
 }
 
@@ -49,8 +53,16 @@ export function rowList(rows: Rows): Row[] {
   return rows.allIds.map((id: RowId) => rows.byId[id]);
 }
 
+export function canAddRow(rows: Rows): boolean {
+  return rows.allIds.length < maxRowCount;
+}
+
+export function canRemoveRow(rows: Rows): boolean {
+  return rows.allIds.length > minRowCount;
+}
+
 export function withRowAdded(rows: Rows, row: Row): Rows {
-  if (rows.allIds.length >= maxRowCount) {
+  if (!canAddRow(rows)) {
     return rows;
   }
 
@@ -58,7 +70,7 @@ export function withRowAdded(rows: Rows, row: Row): Rows {
 }
 
 export function withRowRemoved(rows: Rows, id: RowId): Rows {
-  if (rows.allIds.length <= 1 || !rows.allIds.includes(id)) {
+  if (!canRemoveRow(rows) || !rows.allIds.includes(id)) {
     return rows;
   }
 
@@ -71,6 +83,10 @@ export function withLevel(row: Row, level: number): Row {
 
 export function withDelay(row: Row, seconds: number): Row {
   return {...row, delay: delayWithinLimits(seconds)};
+}
+
+export function audibleRows(rows: Row[]): Row[] {
+  return rows.filter((row: Row): boolean => !row.muted);
 }
 
 export function toVoice(row: Row): Voice {

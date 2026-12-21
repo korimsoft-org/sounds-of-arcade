@@ -1,6 +1,8 @@
 import {describe, expect, it} from '@jest/globals';
 import {act, fireEvent, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
+import {muteSwitched} from '../../row/rowsSlice.ts';
+import {openingRow, rowsOf} from '../../row/settings.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import {AudioOutputContext} from '../audio-output/AudioOutputContext.ts';
 import {
@@ -26,8 +28,8 @@ function renderControls(
   );
 }
 
-function playButton(): HTMLElement {
-  return screen.getByRole('button');
+function playButton(): HTMLButtonElement {
+  return screen.getByRole<HTMLButtonElement>('button');
 }
 
 type ButtonFace = {
@@ -86,6 +88,32 @@ describe('PlayControls', () => {
     expect([playButtonFace(), output.rounds[0]?.isStopped]).toStrictEqual([
       playFace,
       true,
+    ]);
+  });
+
+  it('greys out Play while every row is muted, as the sound has no samples', () => {
+    renderControls(
+      new FakeOutput(),
+      createAppStore({rows: rowsOf([{...openingRow('first'), muted: true}])}),
+    );
+
+    expect(playButton().disabled).toBe(true);
+  });
+
+  it('keeps Stop usable when every row is muted while the sound plays', () => {
+    const store: AppStore = createAppStore({
+      rows: rowsOf([openingRow('first')]),
+    });
+    renderControls(new FakeOutput(), store);
+    fireEvent.click(playButton());
+
+    act(() => {
+      store.dispatch(muteSwitched({rowId: 'first', value: true}));
+    });
+
+    expect([playButtonFace(), playButton().disabled]).toStrictEqual([
+      stopFace,
+      false,
     ]);
   });
 

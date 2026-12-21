@@ -17,9 +17,22 @@ import './ResultPlot.css';
 // One bar for every quarter unit of the plot's width of 100.
 const maxSliceCount = 400;
 
-function toBars(band: Slice[]): string {
+// Two paths, as each has one colour: the clipped bars and the clean ones.
+function isClipped(slice: Slice): boolean {
+  return slice.isClipped;
+}
+
+function isClean(slice: Slice): boolean {
+  return !slice.isClipped;
+}
+
+function toBars(band: Slice[], isDrawn: (slice: Slice) => boolean): string {
   return band
     .map((slice: Slice, index: number): string => {
+      if (!isDrawn(slice)) {
+        return '';
+      }
+
       const left: number = toPlotX(index, band.length);
       const right: number = toPlotX(index + 1, band.length);
 
@@ -30,6 +43,7 @@ function toBars(band: Slice[]): string {
 
 function ResultPlot() {
   const samples: Float32Array = useAppSelector(selectRenderedSound);
+  const band: Slice[] = toBand(samples, maxSliceCount);
 
   return (
     <Panel title="Result">
@@ -40,9 +54,10 @@ function ResultPlot() {
           viewBox={plotViewBox}
           preserveAspectRatio="none"
         >
+          <path className="result-band" d={toBars(band, isClean)} />
           <path
-            className="result-band"
-            d={toBars(toBand(samples, maxSliceCount))}
+            className="result-band result-band-clipped"
+            d={toBars(band, isClipped)}
           />
         </svg>
       </PlotScreen>

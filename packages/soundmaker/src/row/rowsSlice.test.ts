@@ -6,6 +6,7 @@ import {frequencySet, wavePicked} from '../oscillator-box/oscillatorSlice.ts';
 import {
   delaySet,
   levelSet,
+  muteSwitched,
   rowAdded,
   rowRemoved,
   rowsSlice,
@@ -57,6 +58,17 @@ describe('rowsSlice', () => {
     expect(
       reduce(rowsOf([first, second]), delaySet({rowId: 'first', value: 9})),
     ).toStrictEqual(rowsOf([{...first, delay: 5}, second]));
+  });
+
+  it('mutes the named row only, keeping its level', () => {
+    const louder: Row = {...second, level: 0.7};
+
+    expect(
+      reduce(
+        rowsOf([first, louder]),
+        muteSwitched({rowId: 'second', value: true}),
+      ),
+    ).toStrictEqual(rowsOf([first, {...louder, muted: true}]));
   });
 
   it('applies an oscillator box action to the named row only: a frequency set in the second row leaves the first', () => {

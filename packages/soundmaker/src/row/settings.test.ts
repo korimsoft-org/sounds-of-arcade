@@ -5,6 +5,9 @@ import {initialSettings as initialOscillator} from '../oscillator-box/settings.t
 import {
   type Row,
   type Rows,
+  audibleRows,
+  canAddRow,
+  canRemoveRow,
   openingRow,
   rowList,
   rowsOf,
@@ -16,13 +19,14 @@ import {
 } from './settings.ts';
 
 describe('openingRow', () => {
-  it('gives a row with the given id, the boxes opening values, level 1 and delay 0', () => {
+  it('gives a row with the given id, the boxes opening values, level 1, delay 0 and not muted', () => {
     expect(openingRow('first')).toStrictEqual({
       id: 'first',
       oscillator: initialOscillator,
       envelope: initialEnvelope,
       level: 1,
       delay: 0,
+      muted: false,
     });
   });
 });
@@ -45,6 +49,30 @@ describe('rowList', () => {
     const second: Row = openingRow('second');
 
     expect(rowList(rowsOf([second, first]))).toStrictEqual([second, first]);
+  });
+});
+
+function rowsWithIds(ids: string[]): Rows {
+  return rowsOf(ids.map((id: string) => openingRow(id)));
+}
+
+describe('canAddRow', () => {
+  it.each([
+    {ids: ['a'], canAdd: true},
+    {ids: ['a', 'b', 'c'], canAdd: true},
+    {ids: ['a', 'b', 'c', 'd'], canAdd: false},
+  ])('gives $canAdd for $ids.length rows', ({ids, canAdd}) => {
+    expect(canAddRow(rowsWithIds(ids))).toBe(canAdd);
+  });
+});
+
+describe('canRemoveRow', () => {
+  it.each([
+    {ids: ['a'], canRemove: false},
+    {ids: ['a', 'b'], canRemove: true},
+    {ids: ['a', 'b', 'c', 'd'], canRemove: true},
+  ])('gives $canRemove for $ids.length rows', ({ids, canRemove}) => {
+    expect(canRemoveRow(rowsWithIds(ids))).toBe(canRemove);
   });
 });
 
@@ -107,6 +135,16 @@ describe('withDelay', () => {
     {seconds: -1, set: 0},
   ])('sets the delay $seconds s as $set s', ({seconds, set}) => {
     expect(withDelay(openingRow('first'), seconds).delay).toBe(set);
+  });
+});
+
+describe('audibleRows', () => {
+  it('leaves out the muted rows, keeping the order of the others', () => {
+    const first: Row = openingRow('first');
+    const second: Row = {...openingRow('second'), muted: true};
+    const third: Row = openingRow('third');
+
+    expect(audibleRows([first, second, third])).toStrictEqual([first, third]);
   });
 });
 

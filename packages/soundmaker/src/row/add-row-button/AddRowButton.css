@@ -1,0 +1,5 @@
+.add-row-button {
+  justify-self: start;
+  align-self: start;
+  font-size: var(--font-size-m);
+}

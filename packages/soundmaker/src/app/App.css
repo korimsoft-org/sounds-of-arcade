@@ -6,15 +6,9 @@
 
 .boxes {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--result-width));
   align-items: start;
   gap: var(--space-xl);
-}
-
-/* The rows of small boxes, one under another. */
-.rows {
-  display: grid;
-  gap: var(--space-l);
 }
 
 .app-title {

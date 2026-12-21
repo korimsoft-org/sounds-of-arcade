@@ -1,6 +1,7 @@
 import type {ChangeEvent} from 'react';
 import Icon, {IconName} from '../../icon/Icon.tsx';
 import NumberField from '../../number-field/NumberField.tsx';
+import {selectHasSamples} from '../../sound/selectors.ts';
 import {useAppSelector} from '../../store/hooks.ts';
 import {usePreviewPlayerActions} from '../PreviewPlayerContext.ts';
 import {type Playback, loopPauseLimits} from '../playbackSlice.ts';
@@ -31,6 +32,7 @@ type PlayControlsProps = {
 function PlayControls(props: PlayControlsProps) {
   const {isPlaying, isLooping, loopPause}: Playback =
     useAppSelector(selectPlayback);
+  const hasSamples: boolean = useAppSelector(selectHasSamples);
   const actions: PreviewPlayerActions = usePreviewPlayerActions();
   const layout: PlayControlsLayout = props.layout ?? PlayControlsLayout.Full;
   const playButtonLabel: PlayButtonLabel = isPlaying
@@ -48,6 +50,7 @@ function PlayControls(props: PlayControlsProps) {
         className="glow-button play-button"
         aria-label={playButtonLabel}
         title={playButtonLabel}
+        disabled={!isPlaying && !hasSamples}
         onClick={isPlaying ? actions.stop : actions.play}
       >
         <Icon name={isPlaying ? IconName.Stop : IconName.Play} />

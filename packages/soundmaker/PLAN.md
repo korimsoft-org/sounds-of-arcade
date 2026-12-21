@@ -121,7 +121,7 @@ Each step is one pull request. This list is updated as the steps are done.
    - The sample rate, the result box, the play preview and the export stay shared by all rows: they belong to the mixed sound, which the synth renders at one rate.
    - **Open box**: which box is open names its row as well as the box (the pitch box of the second row), so a box of one row opens and closes alone.
    - The JSON config holds the rows in their order under `"rows"`, each with its `"oscillator"` (with the pitch slide), `"envelope"`, `"level"` and `"delay"`, and `"masterLevel"` and `"sampleRate"` beside them. The rows' ids are not saved: they only tell the rows apart while the app runs. It goes to `"version": 4`.
-13. The plus button and the mixer box, with a mute for each row, in one pull request.
+13. The plus button and the mixer box, with a mute for each row, in one pull request. Done.
    - **Mixer box**: a column of its own between the rows and the result box. It stands full, like the result box, and does not open on a click. It holds a line for each row, standing level with its row like a channel strip, then the master level and the clipping warning at its bottom.
    - **A row's line**: its number in the list (**Row 1** to **Row 4**), **Level** (a number field from 0 to 1, 1 on opening), **Delay (s)** (a number field from 0 to 5 s, 0 on opening), a **Mute** switch and a **×** button. The fields are typed and stepped like the envelope box's, by 0.01, and a typed value outside their range is pulled to the nearest end.
    - **+**: a button under the last row adds a row with the boxes' opening values, level 1, delay 0 and not muted, at the end of the list. With four rows it is gone, and it comes back when a row is removed.

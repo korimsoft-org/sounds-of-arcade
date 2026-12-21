@@ -1,0 +1,24 @@
+/* Its title, a line for each row and the master level stand in the tracks of the app's grid, so each line is level with its row. */
+.mixer-box {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+}
+
+/* Without the margin the panel gives every fieldset, each line stands level with its row's boxes. */
+.mixer-box .mixer-line {
+  margin: 0;
+}
+
+.mixer-box .panel-title {
+  margin: 0;
+}
+
+/* The status keeps its height while it is empty, so the box does not jump when the warning shows. */
+.clipping-warning {
+  min-height: 1lh;
+  margin: var(--space-xs) 0 0;
+  color: var(--warning);
+  font-weight: bold;
+  text-shadow: 0 0 var(--glow-s) var(--warning);
+}

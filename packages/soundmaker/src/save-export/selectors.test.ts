@@ -19,12 +19,12 @@ const halfSecondGate: EnvelopeSettings = {
 };
 
 describe('selectSoundConfig', () => {
-  it('holds the format, the version, the name, the one row with its boxes, level and delay, the master level and the sample rate as they are on opening', () => {
+  it('holds the format, the version, the name, the one row with its boxes, level, delay and mute, the master level and the sample rate as they are on opening', () => {
     const config: SoundConfig = selectSoundConfig(createAppStore().getState());
 
     expect(config).toStrictEqual({
       format: 'sounds-of-arcade-sound',
-      version: 4,
+      version: 5,
       name: 'sound',
       rows: [
         {
@@ -47,6 +47,7 @@ describe('selectSoundConfig', () => {
           },
           level: 1,
           delay: 0,
+          muted: false,
         },
       ],
       masterLevel: 1,
@@ -54,11 +55,11 @@ describe('selectSoundConfig', () => {
     });
   });
 
-  it('holds the rows in their order, without their ids, and the master level', () => {
+  it('holds the rows in their order, muted ones too, without their ids, and the master level', () => {
     const state: RootState = createAppStore({
       rows: rowsOf([
         {...openingRow('first'), level: 0.5},
-        {...openingRow('second'), delay: 0.25},
+        {...openingRow('second'), delay: 0.25, muted: true},
       ]),
       masterLevel: 0.8,
     }).getState();
@@ -72,12 +73,14 @@ describe('selectSoundConfig', () => {
           envelope: state.rows.byId.first.envelope,
           level: 0.5,
           delay: 0,
+          muted: false,
         },
         {
           oscillator: state.rows.byId.second.oscillator,
           envelope: state.rows.byId.second.envelope,
           level: 1,
           delay: 0.25,
+          muted: true,
         },
       ],
       0.8,

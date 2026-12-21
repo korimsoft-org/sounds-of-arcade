@@ -1,0 +1,96 @@
+.compact-box .small-box {
+  height: 100%;
+  /* The small plot inside it. */
+  --plot-height: var(--plot-height-s);
+
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-s);
+  width: 100%;
+  padding: var(--space-m) var(--space-l);
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  background: var(--panel);
+  border: var(--border) solid var(--magenta);
+  border-radius: var(--radius-l);
+  cursor: pointer;
+  box-shadow:
+    0 0 var(--glow-s) var(--glow-magenta),
+    inset 0 0 var(--glow-l) var(--haze-magenta);
+}
+
+.compact-box .small-box:hover,
+.compact-box .small-box:focus-visible {
+  outline: none;
+  border-color: var(--pink);
+  box-shadow:
+    0 0 var(--glow-m) var(--glow-magenta),
+    inset 0 0 var(--glow-l) var(--haze-magenta);
+}
+
+.compact-box .small-box .panel-title {
+  margin: 0;
+}
+
+.compact-box .small-box .waveform-screen {
+  margin-top: 0;
+}
+
+.compact-box .small-box-summary {
+  display: flex;
+  flex-direction: column;
+  color: var(--pink);
+  font-size: var(--font-size-s);
+}
+
+.compact-box .open-box-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-backdrop);
+  background: var(--backdrop);
+}
+
+/* Centred in the window by its auto margins rather than a transform, so the growth's transform is its only one. */
+.compact-box .open-box {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-open-box);
+  width: fit-content;
+  height: fit-content;
+  max-width: min(var(--open-box-width), calc(100vw - 2 * var(--open-box-margin)));
+  max-height: calc(100vh - 2 * var(--open-box-margin));
+  margin: auto;
+  overflow: auto;
+  outline: none;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-m);
+}
+
+/* Above the play strip, which slides out from behind it. */
+.compact-box .open-box > .panel {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  background: var(--dusk);
+}
+
+.compact-box .open-box-play {
+  flex: none;
+  padding: var(--space-m);
+  background: var(--dusk);
+  border: var(--border) solid var(--magenta);
+  border-radius: var(--radius-l);
+  box-shadow:
+    0 0 var(--glow-m) var(--glow-magenta),
+    inset 0 0 var(--glow-l) var(--haze-magenta);
+}
+
+/* A closing box shrinks under the darkening of a box opened in its place, and over its own fading darkening, which comes before it. */
+.compact-box .open-box-backdrop.is-closing,
+.compact-box .open-box.is-closing {
+  z-index: var(--z-closing-box);
+}

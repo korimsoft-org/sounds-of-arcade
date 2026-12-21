@@ -3,16 +3,9 @@ import Panel from '../panel/Panel.tsx';
 import NumberField from '../number-field/NumberField.tsx';
 import {CommitTiming} from '../number-field/commit-timing.ts';
 import {audibleLimits, seedLimits, unitLimits} from './settings.ts';
+import {waveNames} from './wave-names.ts';
 import WaveformPlot from './waveform-plot/WaveformPlot.tsx';
 import {type OscillatorBoxState, useOscillatorBox} from './useOscillatorBox.ts';
-
-const waveNames: Record<Wave, string> = {
-  [Wave.Sine]: 'Sine',
-  [Wave.Triangle]: 'Triangle',
-  [Wave.Sawtooth]: 'Sawtooth',
-  [Wave.Square]: 'Square',
-  [Wave.Noise]: 'Noise',
-};
 
 const waves: Wave[] = Object.values(Wave);
 

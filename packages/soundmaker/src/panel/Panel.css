@@ -59,9 +59,3 @@
   align-items: center;
   gap: 0 var(--space-xl);
 }
-
-.panel .switch {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-}

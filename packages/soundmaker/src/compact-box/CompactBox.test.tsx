@@ -1,0 +1,298 @@
+import {afterEach, describe, expect, it} from '@jest/globals';
+import {act, fireEvent, render, screen} from '@testing-library/react';
+import {Provider} from 'react-redux';
+import {type AppStore, createAppStore} from '../store/store.ts';
+import PreviewPlayerProvider from '../preview-player/PreviewPlayerProvider.tsx';
+import CompactBox from './CompactBox.tsx';
+import {BoxName} from './openBoxSlice.ts';
+
+const pitchLines: string[] = ['Slide: 440 → 110 Hz', 'Time: 0.1 s'];
+
+const envelopeLines: string[] = ['A: 0.01 s'];
+
+function renderBoxes(store: AppStore): void {
+  render(
+    <Provider store={store}>
+      <PreviewPlayerProvider>
+        <CompactBox
+          box={BoxName.Pitch}
+          title="Pitch"
+          selectSummary={(): string[] => pitchLines}
+        >
+          <label>
+            <input type="radio" name="wave" />
+            Sine
+          </label>
+          <label>
+            <input type="radio" name="wave" defaultChecked />
+            Square
+          </label>
+          <p>Not a field</p>
+          <input aria-label="Slide time (s)" />
+        </CompactBox>
+        <CompactBox
+          box={BoxName.Envelope}
+          title="Envelope"
+          selectSummary={(): string[] => envelopeLines}
+        >
+          <input aria-label="Attack (s)" />
+        </CompactBox>
+      </PreviewPlayerProvider>
+    </Provider>,
+  );
+}
+
+function smallBox(name: string): HTMLElement {
+  return screen.getByRole('button', {name: new RegExp(`^${name}`)});
+}
+
+function lines(box: HTMLElement): (string | null)[] {
+  return Array.from(
+    box.querySelectorAll('.small-box-line'),
+    (line: Element) => line.textContent,
+  );
+}
+
+function backdrop(): Element {
+  return document.querySelector('.open-box-backdrop') as Element;
+}
+
+function shrinkingBox(): Element | null {
+  return document.querySelector('.open-box[inert]');
+}
+
+// jsdom has no hit testing: the test says which elements lie under a press.
+function pressBackdropOver(elements: Element[]): void {
+  document.elementsFromPoint = (): Element[] => [backdrop(), ...elements];
+  fireEvent.mouseDown(backdrop());
+}
+
+function preferReducedMotion(): void {
+  window.matchMedia = (query: string): MediaQueryList =>
+    ({matches: query === '(prefers-reduced-motion: reduce)'}) as MediaQueryList;
+}
+
+// Animations run until the returned function ends them all.
+function holdAnimations(): () => void {
+  const endings: (() => void)[] = [];
+  Element.prototype.animate = (): Animation => {
+    const animation: object = {
+      cancel: (): void => {},
+      set onfinish(onFinish: (() => void) | null) {
+        if (onFinish !== null) {
+          endings.push(onFinish);
+        }
+      },
+    };
+    return animation as Animation;
+  };
+
+  return (): void => endings.forEach((end: () => void) => end());
+}
+
+const realAnimate: typeof Element.prototype.animate = Element.prototype.animate;
+const realElementsFromPoint: typeof document.elementsFromPoint =
+  document.elementsFromPoint;
+const realMatchMedia: typeof window.matchMedia = window.matchMedia;
+
+afterEach(() => {
+  document.elementsFromPoint = realElementsFromPoint;
+  window.matchMedia = realMatchMedia;
+  Element.prototype.animate = realAnimate;
+});
+
+function openBox(): HTMLElement | null {
+  return screen.queryByRole('dialog');
+}
+
+describe('CompactBox', () => {
+  it('is a button with its title and its summary, each line on its own, the open box not shown', () => {
+    renderBoxes(createAppStore());
+
+    expect({
+      title: smallBox('Pitch').querySelector('.panel-title')?.textContent,
+      lines: lines(smallBox('Pitch')),
+      openBox: openBox(),
+    }).toStrictEqual({
+      title: 'Pitch',
+      lines: ['Slide: 440 → 110 Hz', 'Time: 0.1 s'],
+      openBox: null,
+    });
+  });
+
+  it('opens on a click, named by its title, and keeps it in the state', () => {
+    const store: AppStore = createAppStore();
+    renderBoxes(store);
+
+    fireEvent.click(smallBox('Pitch'));
+
+    expect([
+      openBox()?.getAttribute('aria-label'),
+      smallBox('Pitch').getAttribute('aria-expanded'),
+      store.getState().openBox.openBox,
+    ]).toStrictEqual(['Pitch', 'true', BoxName.Pitch]);
+  });
+
+  it('moves the focus to the first field, entering a radio group at its picked radio', () => {
+    renderBoxes(createAppStore());
+
+    fireEvent.click(smallBox('Pitch'));
+
+    expect(document.activeElement).toBe(
+      screen.getByRole('radio', {name: 'Square'}),
+    );
+  });
+
+  it('keeps only one box open: opening another closes the first', () => {
+    renderBoxes(createAppStore({openBox: {openBox: BoxName.Pitch}}));
+
+    fireEvent.click(smallBox('Envelope'));
+
+    expect(
+      screen
+        .getAllByRole('dialog')
+        .map((dialog: HTMLElement) => dialog.getAttribute('aria-label')),
+    ).toStrictEqual(['Envelope']);
+  });
+
+  it('closes on Escape and gives the focus back to its small box', () => {
+    renderBoxes(createAppStore());
+    fireEvent.click(smallBox('Pitch'));
+
+    fireEvent.keyDown(screen.getByLabelText('Slide time (s)'), {
+      key: 'Escape',
+    });
+
+    expect([openBox(), document.activeElement]).toStrictEqual([
+      null,
+      smallBox('Pitch'),
+    ]);
+  });
+
+  it('closes on a press outside it', () => {
+    renderBoxes(createAppStore());
+    fireEvent.click(smallBox('Pitch'));
+
+    fireEvent.mouseDown(backdrop());
+
+    expect(openBox()).toBeNull();
+  });
+
+  it('closes when the keyboard focus leaves it', () => {
+    renderBoxes(createAppStore());
+    fireEvent.click(smallBox('Pitch'));
+
+    act(() => smallBox('Envelope').focus());
+
+    expect(openBox()).toBeNull();
+  });
+
+  it('stays open while the focus moves inside it, to a field or to the box itself', () => {
+    renderBoxes(createAppStore());
+    fireEvent.click(smallBox('Pitch'));
+
+    act(() => screen.getByLabelText('Slide time (s)').focus());
+    act(() => openBox()?.focus());
+
+    expect(openBox()?.getAttribute('aria-label')).toBe('Pitch');
+  });
+
+  it('stays open when the focus goes to no element, as when the window is left', () => {
+    renderBoxes(createAppStore());
+    fireEvent.click(smallBox('Pitch'));
+
+    act(() => screen.getByLabelText('Slide time (s)').blur());
+
+    expect(openBox()?.getAttribute('aria-label')).toBe('Pitch');
+  });
+
+  it('stays open while a key other than Escape is pressed in it', () => {
+    renderBoxes(createAppStore());
+    fireEvent.click(smallBox('Pitch'));
+
+    fireEvent.keyDown(screen.getByLabelText('Slide time (s)'), {key: 'Enter'});
+
+    expect(openBox()?.getAttribute('aria-label')).toBe('Pitch');
+  });
+
+  it('shows the Play button and the Loop switch beside the open box, inside it', () => {
+    renderBoxes(createAppStore());
+
+    fireEvent.click(smallBox('Pitch'));
+
+    expect([
+      openBox()?.contains(screen.getByRole('button', {name: 'Play'})),
+      openBox()?.contains(screen.getByRole('switch', {name: 'Loop'})),
+    ]).toStrictEqual([true, true]);
+  });
+
+  it('stays open when the focus moves to its Play button', () => {
+    renderBoxes(createAppStore());
+    fireEvent.click(smallBox('Pitch'));
+
+    act(() => screen.getByRole('button', {name: 'Play'}).focus());
+
+    expect(openBox()?.getAttribute('aria-label')).toBe('Pitch');
+  });
+
+  it('opens another small box pressed through the darkened app, closing its own', () => {
+    const store: AppStore = createAppStore();
+    renderBoxes(store);
+    fireEvent.click(smallBox('Pitch'));
+
+    pressBackdropOver([smallBox('Envelope')]);
+
+    expect([
+      screen
+        .getAllByRole('dialog')
+        .map((dialog: HTMLElement) => dialog.getAttribute('aria-label')),
+      store.getState().openBox.openBox,
+      document.activeElement,
+    ]).toStrictEqual([
+      ['Envelope'],
+      BoxName.Envelope,
+      screen.getByLabelText('Attack (s)'),
+    ]);
+  });
+
+  it('closes on a press on its own small box through the darkened app', () => {
+    renderBoxes(createAppStore());
+    fireEvent.click(smallBox('Pitch'));
+
+    pressBackdropOver([smallBox('Pitch')]);
+
+    expect(openBox()).toBeNull();
+  });
+
+  it('shrinks back into its small box as a picture only, then is gone', () => {
+    const endAnimations: () => void = holdAnimations();
+    renderBoxes(createAppStore());
+    fireEvent.click(smallBox('Pitch'));
+    fireEvent.keyDown(screen.getByLabelText('Slide time (s)'), {
+      key: 'Escape',
+    });
+    const whileShrinking: (string | null)[] = [
+      openBox()?.getAttribute('aria-label') ?? null,
+      shrinkingBox()?.getAttribute('aria-hidden') ?? null,
+    ];
+
+    act(endAnimations);
+
+    expect([whileShrinking, shrinkingBox()]).toStrictEqual([
+      [null, 'true'],
+      null,
+    ]);
+  });
+
+  it('is gone at once when it closes with the system set to reduce motion', () => {
+    preferReducedMotion();
+    renderBoxes(createAppStore());
+    fireEvent.click(smallBox('Pitch'));
+
+    fireEvent.keyDown(screen.getByLabelText('Slide time (s)'), {
+      key: 'Escape',
+    });
+
+    expect(document.querySelector('.open-box')).toBeNull();
+  });
+});

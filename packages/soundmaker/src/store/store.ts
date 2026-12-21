@@ -1,7 +1,8 @@
 import {combineReducers, configureStore} from '@reduxjs/toolkit';
+import {openBoxSlice} from '../compact-box/openBoxSlice.ts';
 import {envelopeSlice} from '../envelope-box/envelopeSlice.ts';
 import {oscillatorSlice} from '../oscillator-box/oscillatorSlice.ts';
-import {playbackSlice} from '../play-preview/playbackSlice.ts';
+import {playbackSlice} from '../preview-player/playbackSlice.ts';
 import {exportSlice} from '../save-export/exportSlice.ts';
 import {sampleRateSlice} from '../sound/sampleRateSlice.ts';
 
@@ -11,6 +12,7 @@ const rootReducer = combineReducers({
   sampleRate: sampleRateSlice.reducer,
   playback: playbackSlice.reducer,
   export: exportSlice.reducer,
+  openBox: openBoxSlice.reducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;

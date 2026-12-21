@@ -1,4 +1,4 @@
-/* The glowing button and text field, shared by every component that has one. A button glows cyan unless its component sets the three --button-* colours. */
+/* The glowing button and text field and the switch, shared by every component that has one. A button glows cyan unless its component sets the three --button-* colours. */
 .glow-button {
   --button-tint: var(--cyan);
   --button-haze: var(--haze-cyan);
@@ -40,4 +40,14 @@
   border-color: var(--pink);
   color: var(--pink);
   box-shadow: 0 0 var(--glow-m) var(--magenta);
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.switch input[type='checkbox'] {
+  accent-color: var(--magenta);
 }

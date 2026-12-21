@@ -112,15 +112,23 @@ Each step is one pull request. This list is updated as the steps are done.
    - A sound also has a **master level**. Its samples are the voices added up, multiplied by the master level. Nothing is scaled down by itself: the levels are always what is heard. A sum beyond -1 to 1 stays as it is in the samples, and the 16-bit conversion cuts it to full scale, as it does now (two sines at level 0.8 peaking together at 1.6, at master level 1, are cut to 1 there; at master level 0.6 they peak at 0.96 and nothing is cut).
    - The levels are used as given: 0.5 halves a voice, 1.5 makes it louder, a negative level turns its wave upside down. A negative delay is pulled to 0.
    - The soundmaker renders its one oscillator and envelope as a list of one voice, at level 1 and delay 0, with master level 1, so the page looks and sounds the same.
-12. The app's state as rows, in one pull request. The oscillator (with its pitch slide) and the envelope become one row, and the state holds a list of rows, at most four. The page still shows one row and looks the same. The JSON config holds the rows and goes to `"version": 4`. Still open: whether the sample rate and the result stay shared by all rows (expected: yes).
+12. The app's state as rows, in one pull request. It prepares the mixer of step 13: the page still shows one row and looks and sounds the same.
+   - **Row**: the oscillator (with its pitch slide) and the envelope become one row, which also holds the row's **level** and **delay (s)**. The state holds a list of rows, one on opening, at the boxes' opening values with level 1 and delay 0, and a **master level**, 1 on opening.
+   - Each row has an id of its own, and every action of the oscillator, pitch and envelope boxes names the row it changes: a frequency set in the second row leaves the first row's frequency as it was.
+   - **Adding and removing rows**: the state can add a row, with the boxes' opening values, level 1 and delay 0, at the end of the list, and remove a row by its id. It holds at most four rows and at least one: a fifth add changes nothing, and so does removing the only row. Nothing on the page adds or removes a row until step 13.
+   - Level, delay and master level are pulled into their ranges as the mixer's fields will set them in step 13: level and master level 0 to 1, delay 0 to 5 s.
+   - **Sound**: the rows are the voices of the synth's sound, each at its level and delay, mixed at the master level. With the one row at level 1 and delay 0 and master level 1 the sound is what it is now.
+   - The sample rate, the result box, the play preview and the export stay shared by all rows: they belong to the mixed sound, which the synth renders at one rate.
+   - **Open box**: which box is open names its row as well as the box (the pitch box of the second row), so a box of one row opens and closes alone.
+   - The JSON config holds the rows in their order under `"rows"`, each with its `"oscillator"` (with the pitch slide), `"envelope"`, `"level"` and `"delay"`, and `"masterLevel"` and `"sampleRate"` beside them. The rows' ids are not saved: they only tell the rows apart while the app runs. It goes to `"version": 4`, which step 13 keeps.
 13. The plus button and the mixer box, in one pull request.
-   - A **+** button under the last row adds a row with the boxes' opening values, up to four rows; then it is gone. Each added row can be removed again.
+   - A **+** button under the last row adds a row with the boxes' opening values, level 1 and delay 0, up to four rows; then it is gone. Each added row can be removed again, with the state's actions of step 12.
    - The mixer box stands between the rows and the result box, with a line for each row: its **level** (0 to 1) and **delay (s)** (0 to 5 s).
    - **Master level**: a number field from 0 to 1 below the rows' lines, 1 on opening: the whole mix is multiplied by it.
    - **Clipping warning**: while any sample of the mix is beyond -1 to 1, the mixer box shows a warning that the mix clips, and the result plot marks where. The preview and the WAV cut those samples to full scale; lowering the levels or the master level makes the warning go away.
    - The result plot, the preview and the WAV are the mix.
-   - The JSON config holds each row's level and delay and the master level, and goes up a version.
-   - Still open: the mixer's opening values, whether a row can be muted, and how the result plot marks the clipping.
+   - The JSON config already holds each row's level and delay and the master level since step 12, and stays at `"version": 4`.
+   - Still open: whether a row can be muted, and how the result plot marks the clipping.
 14. The compressor, in the synth and in the mixer box, in one pull request. It turns the loud parts of the mix down, so a mix can be louder overall without clipping.
    - The synth compresses the voices' sum, then applies the master level: the clipping warning looks at the compressed mix.
    - **Compress**: a switch in the mixer box, off on opening. Its fields are greyed out while it is off, and the mix then passes as it is.

@@ -1,19 +1,24 @@
 import {describe, expect, it} from '@jest/globals';
 import {Wave} from 'sounds-of-arcade-synth';
 import {sustainSet} from '../envelope-box/envelopeSlice.ts';
-import {initialSettings as initialEnvelopeSettings} from '../envelope-box/settings.ts';
 import {wavePicked} from '../oscillator-box/oscillatorSlice.ts';
-import {
-  type OscillatorSettings,
-  initialSettings,
-} from '../oscillator-box/settings.ts';
+import {initialSettings} from '../oscillator-box/settings.ts';
+import {type Row, openingRow, rowsOf} from '../row/settings.ts';
 import {type AppStore, createAppStore} from './store.ts';
 
+const square: Row = {
+  ...openingRow('first'),
+  oscillator: {...initialSettings, wave: Wave.Square},
+};
+
 describe('createAppStore', () => {
-  it('opens with the oscillator box and the envelope box at their initial settings, at 22 050 Hz, stopped, with the loop off and a loop pause of 0.25 s and no box open', () => {
-    expect(createAppStore().getState()).toStrictEqual({
-      oscillator: initialSettings,
-      envelope: initialEnvelopeSettings,
+  it('opens with one row at the opening values, master level 1, at 22 050 Hz, stopped, with the loop off and a loop pause of 0.25 s and no box open', () => {
+    const store: AppStore = createAppStore();
+    const [rowId]: string[] = store.getState().rows.allIds;
+
+    expect(store.getState()).toStrictEqual({
+      rows: rowsOf([openingRow(rowId)]),
+      masterLevel: 1,
       sampleRate: 22050,
       playback: {isPlaying: false, isLooping: false, loopPause: 0.25},
       export: {
@@ -27,44 +32,43 @@ describe('createAppStore', () => {
   });
 
   it('starts from a given state', () => {
-    const store: AppStore = createAppStore({
-      oscillator: {...initialSettings, wave: Wave.Square},
-    });
+    const store: AppStore = createAppStore({rows: rowsOf([square])});
 
-    expect(store.getState().oscillator.wave).toBe(Wave.Square);
+    expect(store.getState().rows.byId.first.oscillator.wave).toBe(Wave.Square);
   });
 
-  it('starts the boxes left out of a given state at their initial settings', () => {
-    const store: AppStore = createAppStore({
-      oscillator: {...initialSettings, wave: Wave.Square},
-    });
+  it('starts the parts left out of a given state at their opening values', () => {
+    const store: AppStore = createAppStore({rows: rowsOf([square])});
 
-    expect(store.getState().envelope).toStrictEqual(initialEnvelopeSettings);
+    expect(store.getState().masterLevel).toBe(1);
   });
 
-  it('applies the oscillator box actions', () => {
-    const store: AppStore = createAppStore();
+  it('applies the oscillator box actions to the named row', () => {
+    const store: AppStore = createAppStore({rows: rowsOf([square])});
 
-    store.dispatch(wavePicked(Wave.Triangle));
+    store.dispatch(wavePicked({rowId: 'first', value: Wave.Triangle}));
 
-    expect(store.getState().oscillator.wave).toBe(Wave.Triangle);
+    expect(store.getState().rows.byId.first.oscillator.wave).toBe(
+      Wave.Triangle,
+    );
   });
 
-  it('applies the envelope box actions', () => {
-    const store: AppStore = createAppStore();
+  it('applies the envelope box actions to the named row', () => {
+    const store: AppStore = createAppStore({rows: rowsOf([square])});
 
-    store.dispatch(sustainSet(0.2));
+    store.dispatch(sustainSet({rowId: 'first', value: 0.2}));
 
-    expect(store.getState().envelope.sustain).toBe(0.2);
+    expect(store.getState().rows.byId.first.envelope.sustain).toBe(0.2);
   });
 
-  it('gives every store its own state: a triangle picked in one leaves the sine of the other', () => {
-    const sine: OscillatorSettings = {...initialSettings, wave: Wave.Sine};
-    const changedStore: AppStore = createAppStore({oscillator: sine});
-    const untouchedStore: AppStore = createAppStore({oscillator: sine});
+  it('gives every store its own state: a triangle picked in one leaves the square of the other', () => {
+    const changedStore: AppStore = createAppStore({rows: rowsOf([square])});
+    const untouchedStore: AppStore = createAppStore({rows: rowsOf([square])});
 
-    changedStore.dispatch(wavePicked(Wave.Triangle));
+    changedStore.dispatch(wavePicked({rowId: 'first', value: Wave.Triangle}));
 
-    expect(untouchedStore.getState().oscillator.wave).toBe(Wave.Sine);
+    expect(untouchedStore.getState().rows.byId.first.oscillator.wave).toBe(
+      Wave.Square,
+    );
   });
 });

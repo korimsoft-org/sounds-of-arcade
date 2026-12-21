@@ -13,16 +13,18 @@ import PlayControls, {
 import {useAppDispatch, useAppSelector} from '../store/hooks.ts';
 import type {AppDispatch, RootState} from '../store/store.ts';
 import {growthStart} from './growth.ts';
-import {BoxName, boxClosed, boxOpened} from './openBoxSlice.ts';
-import type {SelectorFn} from 'korimsoft-slizz';
+import {BoxName, type RowBox, boxClosed, boxOpened} from './openBoxSlice.ts';
+import type {RowId} from '../row/row-id.ts';
+import type {RowSelector} from '../row/selectors.ts';
 import {selectOpenBox} from './selectors.ts';
 import './CompactBox.css';
 
 type CompactBoxProps = {
+  rowId: RowId;
   box: BoxName;
   title: string;
   // Read by the box itself, so a changed value re-renders only its own box.
-  selectSummary: SelectorFn<RootState, string[]>;
+  selectSummary: RowSelector<string[]>;
   picture?: ReactNode;
   children: ReactNode;
 };
@@ -100,34 +102,43 @@ function animateClosing(parts: OpenBoxParts, onEnd: () => void): Animation[] {
   ];
 }
 
-function boxNameOf(element: Element): BoxName | undefined {
-  if (!(element instanceof HTMLElement)) {
+function rowBoxOf(element: Element): RowBox | undefined {
+  if (!(element instanceof HTMLElement) || element.dataset.row === undefined) {
     return undefined;
   }
-
-  return Object.values(BoxName).find(
+  const rowId: RowId = element.dataset.row;
+  const box: BoxName | undefined = Object.values(BoxName).find(
     (name: BoxName) => name === element.dataset.box,
   );
+
+  return box === undefined ? undefined : {rowId, box};
 }
 
 // The small boxes lie under the backdrop: the press is looked up among every element at its point.
-function smallBoxUnder(event: MouseEvent<HTMLElement>): BoxName | undefined {
+function smallBoxUnder(event: MouseEvent<HTMLElement>): RowBox | undefined {
   const pressed: Element | undefined = document
     .elementsFromPoint(event.clientX, event.clientY)
-    .find((element: Element) => boxNameOf(element) !== undefined);
+    .find((element: Element) => rowBoxOf(element) !== undefined);
 
-  return pressed === undefined ? undefined : boxNameOf(pressed);
+  return pressed === undefined ? undefined : rowBoxOf(pressed);
+}
+
+function isSameBox(first: RowBox, second: RowBox): boolean {
+  return first.rowId === second.rowId && first.box === second.box;
 }
 
 function CompactBox(props: CompactBoxProps) {
-  const openBox: BoxName | null = useAppSelector(selectOpenBox);
-  const summary: string[] = useAppSelector(props.selectSummary);
+  const openBox: RowBox | null = useAppSelector(selectOpenBox);
+  const summary: string[] = useAppSelector((state: RootState) =>
+    props.selectSummary(state, props.rowId),
+  );
   const dispatch: AppDispatch = useAppDispatch();
   const smallBoxRef = useRef<HTMLButtonElement>(null);
   const openBoxRef = useRef<HTMLDivElement>(null);
   const playStripRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
-  const isOpen: boolean = openBox === props.box;
+  const thisBox: RowBox = {rowId: props.rowId, box: props.box};
+  const isOpen: boolean = openBox !== null && isSameBox(openBox, thisBox);
   const closingClass: string = isOpen ? '' : ' is-closing';
   // The closing animation is this component's own: the app's state already has the box closed.
   const [wasOpen, setWasOpen] = useState<boolean>(isOpen);
@@ -190,7 +201,7 @@ function CompactBox(props: CompactBoxProps) {
   }, [isClosing]);
 
   function open(): void {
-    dispatch(boxOpened(props.box));
+    dispatch(boxOpened(thisBox));
   }
 
   function close(): void {
@@ -200,8 +211,8 @@ function CompactBox(props: CompactBoxProps) {
   // A press on another small box opens that one; a press anywhere else closes this box. Kept from moving the focus, so the box opened next keeps its own.
   function pressOutside(event: MouseEvent<HTMLDivElement>): void {
     event.preventDefault();
-    const pressedBox: BoxName | undefined = smallBoxUnder(event);
-    if (pressedBox !== undefined && pressedBox !== props.box) {
+    const pressedBox: RowBox | undefined = smallBoxUnder(event);
+    if (pressedBox !== undefined && !isSameBox(pressedBox, thisBox)) {
       dispatch(boxOpened(pressedBox));
     } else {
       close();
@@ -229,6 +240,7 @@ function CompactBox(props: CompactBoxProps) {
         ref={smallBoxRef}
         type="button"
         className="small-box"
+        data-row={props.rowId}
         data-box={props.box}
         aria-expanded={isOpen}
         aria-haspopup="dialog"

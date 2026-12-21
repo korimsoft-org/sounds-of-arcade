@@ -2,6 +2,7 @@ import {describe, expect, it} from '@jest/globals';
 import {fireEvent, render, screen, within} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {Wave} from 'sounds-of-arcade-synth';
+import {openingRow, rowsOf} from '../row/settings.ts';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import OscillatorBox from './OscillatorBox.tsx';
 import type {OscillatorSettings} from './settings.ts';
@@ -18,13 +19,13 @@ const sineAt440: OscillatorSettings = {
 };
 
 function storeWith(oscillator: OscillatorSettings): AppStore {
-  return createAppStore({oscillator});
+  return createAppStore({rows: rowsOf([{...openingRow('first'), oscillator}])});
 }
 
 function renderBox(store: AppStore): void {
   render(
     <Provider store={store}>
-      <OscillatorBox />
+      <OscillatorBox rowId="first" />
     </Provider>,
   );
 }
@@ -40,7 +41,7 @@ function typeInto(label: string, value: string): void {
 
 describe('OscillatorBox', () => {
   it('opens with a sine at 440 Hz, amplitude 1, phase 0, bounded from 20 Hz to 4000 Hz', () => {
-    renderBox(createAppStore());
+    renderBox(createAppStore({rows: rowsOf([openingRow('first')])}));
 
     expect({
       sine: input('Sine').checked,
@@ -166,7 +167,7 @@ describe('OscillatorBox', () => {
 
     fireEvent.change(input('Amplitude'), {target: {value: '0.5'}});
 
-    expect(store.getState().oscillator.amplitude).toBe(0.5);
+    expect(store.getState().rows.byId.first.oscillator.amplitude).toBe(0.5);
   });
 
   it('keeps 440 Hz while 300 is typed into the upper bound digit by digit, and pulls it to 300 Hz on Enter', () => {

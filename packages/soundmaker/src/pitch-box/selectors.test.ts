@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
 import {initialSettings} from '../oscillator-box/settings.ts';
+import {openingRow, rowsOf} from '../row/settings.ts';
 import {type RootState, createAppStore} from '../store/store.ts';
 import {
   selectPitchSlide,
@@ -7,17 +8,24 @@ import {
   selectPitchSlideLimits,
 } from './selectors.ts';
 
+// The first row keeps the opening values, so each selector reads the row it names.
 const state: RootState = createAppStore({
-  oscillator: {
-    ...initialSettings,
-    range: {lower: 50, upper: 2000},
-    slide: {active: true, frequency: 55, seconds: 0.08, bend: 1},
-  },
+  rows: rowsOf([
+    openingRow('first'),
+    {
+      ...openingRow('second'),
+      oscillator: {
+        ...initialSettings,
+        range: {lower: 50, upper: 2000},
+        slide: {active: true, frequency: 55, seconds: 0.08, bend: 1},
+      },
+    },
+  ]),
 }).getState();
 
 describe('selectPitchSlide', () => {
-  it("gives the oscillator's pitch slide", () => {
-    expect(selectPitchSlide(state)).toStrictEqual({
+  it("gives the pitch slide of the named row's oscillator", () => {
+    expect(selectPitchSlide(state, 'second')).toStrictEqual({
       active: true,
       frequency: 55,
       seconds: 0.08,
@@ -27,8 +35,8 @@ describe('selectPitchSlide', () => {
 });
 
 describe('selectPitchSlideLimits', () => {
-  it("gives the oscillator's frequency bounds, 50 Hz to 2000 Hz", () => {
-    expect(selectPitchSlideLimits(state)).toStrictEqual({
+  it("gives the frequency bounds of the named row's oscillator, 50 Hz to 2000 Hz", () => {
+    expect(selectPitchSlideLimits(state, 'second')).toStrictEqual({
       lower: 50,
       upper: 2000,
     });
@@ -36,8 +44,8 @@ describe('selectPitchSlideLimits', () => {
 });
 
 describe('selectPitchSummary', () => {
-  it('gives the summary of the pitch box', () => {
-    expect(selectPitchSummary(state)).toStrictEqual([
+  it('gives the summary of the pitch box of the named row', () => {
+    expect(selectPitchSummary(state, 'second')).toStrictEqual([
       'Slide: 440 → 55 Hz',
       'Time: 0.08 s',
       'Bend: 1',

@@ -1,12 +1,16 @@
 import {createSelector} from '@reduxjs/toolkit';
-import type {SelectorFn} from 'korimsoft-slizz';
+import type {RowId} from '../row/row-id.ts';
+import {type RowSelector, selectRow} from '../row/selectors.ts';
 import type {RootState} from '../store/store.ts';
 import type {EnvelopeSettings} from './settings.ts';
 import {envelopeSummary} from './summary.ts';
 
-export const selectEnvelopeSettings: SelectorFn<RootState, EnvelopeSettings> = (
+export const selectEnvelopeSettings: RowSelector<EnvelopeSettings> = (
   state: RootState,
-): EnvelopeSettings => state.envelope;
+  rowId: RowId,
+): EnvelopeSettings => selectRow(state, rowId).envelope;
 
-export const selectEnvelopeSummary: SelectorFn<RootState, string[]> =
-  createSelector([selectEnvelopeSettings], envelopeSummary);
+export const selectEnvelopeSummary: RowSelector<string[]> = createSelector(
+  [selectEnvelopeSettings],
+  envelopeSummary,
+);

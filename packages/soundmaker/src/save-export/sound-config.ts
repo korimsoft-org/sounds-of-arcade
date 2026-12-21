@@ -1,18 +1,18 @@
-import type {EnvelopeSettings} from '../envelope-box/settings.ts';
-import type {OscillatorSettings} from '../oscillator-box/settings.ts';
+import type {RowSettings} from '../row/settings.ts';
 import type {SampleRate} from '../sound/sampleRateSlice.ts';
 
 export const soundConfigFormat = 'sounds-of-arcade-sound';
 
 // Raised whenever the config's shape changes, so a loader can still read older files.
-export const soundConfigVersion = 3;
+export const soundConfigVersion = 4;
 
+// The rows' ids are left out: they only tell the rows apart while the app runs.
 export type SoundConfig = {
   format: typeof soundConfigFormat;
   version: typeof soundConfigVersion;
   name: string;
-  oscillator: OscillatorSettings;
-  envelope: EnvelopeSettings;
+  rows: RowSettings[];
+  masterLevel: number;
   sampleRate: SampleRate;
 };
 

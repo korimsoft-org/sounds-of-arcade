@@ -1,7 +1,7 @@
 import type {SelectorFn} from 'korimsoft-slizz';
 import type {RootState} from '../store/store.ts';
-import type {BoxName} from './openBoxSlice.ts';
+import type {RowBox} from './openBoxSlice.ts';
 
-export const selectOpenBox: SelectorFn<RootState, BoxName | null> = (
+export const selectOpenBox: SelectorFn<RootState, RowBox | null> = (
   state: RootState,
-): BoxName | null => state.openBox.openBox;
+): RowBox | null => state.openBox.openBox;

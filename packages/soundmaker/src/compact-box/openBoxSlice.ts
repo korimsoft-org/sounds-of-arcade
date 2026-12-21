@@ -1,4 +1,5 @@
 import {type PayloadAction, createSlice} from '@reduxjs/toolkit';
+import type {RowId} from '../row/row-id.ts';
 
 export const BoxName = {
   Oscillator: 'oscillator',
@@ -8,8 +9,14 @@ export const BoxName = {
 
 export type BoxName = (typeof BoxName)[keyof typeof BoxName];
 
+// A box of one row, such as the pitch box of the second row.
+export type RowBox = {
+  rowId: RowId;
+  box: BoxName;
+};
+
 export type OpenBox = {
-  openBox: BoxName | null;
+  openBox: RowBox | null;
 };
 
 const initialOpenBox: OpenBox = {openBox: null};
@@ -18,7 +25,7 @@ export const openBoxSlice = createSlice({
   name: 'openBox',
   initialState: initialOpenBox,
   reducers: {
-    boxOpened(state: OpenBox, action: PayloadAction<BoxName>): void {
+    boxOpened(state: OpenBox, action: PayloadAction<RowBox>): void {
       state.openBox = action.payload;
     },
     boxClosed(state: OpenBox): void {

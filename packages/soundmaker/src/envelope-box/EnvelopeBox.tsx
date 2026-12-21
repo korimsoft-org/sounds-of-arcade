@@ -1,6 +1,7 @@
 import type {ReactNode} from 'react';
 import {bendLimits} from 'sounds-of-arcade-synth';
 import NumberField from '../number-field/NumberField.tsx';
+import type {RowId} from '../row/row-id.ts';
 import Panel from '../panel/Panel.tsx';
 import {EnvelopeStage, secondsLimits, sustainLimits} from './settings.ts';
 import {type EnvelopeBoxState, useEnvelopeBox} from './useEnvelopeBox.ts';
@@ -15,8 +16,12 @@ const fieldStep: number = 0.01;
 
 const bendStep: number = 0.1;
 
-function EnvelopeBox() {
-  const {settings, actions}: EnvelopeBoxState = useEnvelopeBox();
+type EnvelopeBoxProps = {
+  rowId: RowId;
+};
+
+function EnvelopeBox(props: EnvelopeBoxProps) {
+  const {settings, actions}: EnvelopeBoxState = useEnvelopeBox(props.rowId);
 
   function stageRow(stage: EnvelopeStage): ReactNode {
     return (

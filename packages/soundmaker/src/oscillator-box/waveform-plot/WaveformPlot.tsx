@@ -1,4 +1,5 @@
 import type {Wave} from 'sounds-of-arcade-synth';
+import type {RowId} from '../../row/row-id.ts';
 import PlotScreen from '../../plot-screen/PlotScreen.tsx';
 import {
   gridRows,
@@ -7,6 +8,7 @@ import {
   toPlotY,
 } from '../../plot-screen/plot-scale.ts';
 import {useAppSelector} from '../../store/hooks.ts';
+import type {RootState} from '../../store/store.ts';
 import {selectWave, selectWaveformSamples} from './selectors.ts';
 import {waveformLabel} from './waveform.ts';
 import './WaveformPlot.css';
@@ -20,9 +22,17 @@ function toPolylinePoints(samples: number[]): string {
     .join(' ');
 }
 
-function WaveformPlot() {
-  const samples: number[] = useAppSelector(selectWaveformSamples);
-  const wave: Wave = useAppSelector(selectWave);
+type WaveformPlotProps = {
+  rowId: RowId;
+};
+
+function WaveformPlot(props: WaveformPlotProps) {
+  const samples: number[] = useAppSelector((state: RootState) =>
+    selectWaveformSamples(state, props.rowId),
+  );
+  const wave: Wave = useAppSelector((state: RootState) =>
+    selectWave(state, props.rowId),
+  );
 
   return (
     <PlotScreen gridRows={gridRows} className="waveform-screen">

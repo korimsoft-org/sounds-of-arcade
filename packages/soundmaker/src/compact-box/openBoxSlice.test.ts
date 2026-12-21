@@ -14,20 +14,26 @@ describe('openBoxSlice', () => {
     });
   });
 
-  it('keeps only the box opened last open', () => {
+  it('keeps only the box opened last open, naming its row', () => {
     const oscillatorOpen: OpenBox = openBoxSlice.reducer(
       {openBox: null},
-      boxOpened(BoxName.Oscillator),
+      boxOpened({rowId: 'first', box: BoxName.Oscillator}),
     );
 
     expect(
-      openBoxSlice.reducer(oscillatorOpen, boxOpened(BoxName.Envelope)),
-    ).toStrictEqual({openBox: BoxName.Envelope});
+      openBoxSlice.reducer(
+        oscillatorOpen,
+        boxOpened({rowId: 'second', box: BoxName.Envelope}),
+      ),
+    ).toStrictEqual({openBox: {rowId: 'second', box: BoxName.Envelope}});
   });
 
   it('closes the open box', () => {
     expect(
-      openBoxSlice.reducer({openBox: BoxName.Pitch}, boxClosed()),
+      openBoxSlice.reducer(
+        {openBox: {rowId: 'first', box: BoxName.Pitch}},
+        boxClosed(),
+      ),
     ).toStrictEqual({openBox: null});
   });
 });

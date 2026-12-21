@@ -1,0 +1,7 @@
+/* One row of small boxes, one voice of the sound, in the order the signal flows. */
+.compact-boxes {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(0, 3fr);
+  align-items: stretch;
+  gap: var(--space-l);
+}

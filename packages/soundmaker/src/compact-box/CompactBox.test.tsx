@@ -15,6 +15,7 @@ function renderBoxes(store: AppStore): void {
     <Provider store={store}>
       <PreviewPlayerProvider>
         <CompactBox
+          rowId="first"
           box={BoxName.Pitch}
           title="Pitch"
           selectSummary={(): string[] => pitchLines}
@@ -31,11 +32,20 @@ function renderBoxes(store: AppStore): void {
           <input aria-label="Slide time (s)" />
         </CompactBox>
         <CompactBox
+          rowId="first"
           box={BoxName.Envelope}
           title="Envelope"
           selectSummary={(): string[] => envelopeLines}
         >
           <input aria-label="Attack (s)" />
+        </CompactBox>
+        <CompactBox
+          rowId="second"
+          box={BoxName.Pitch}
+          title="Second pitch"
+          selectSummary={(): string[] => pitchLines}
+        >
+          <input aria-label="Second slide time (s)" />
         </CompactBox>
       </PreviewPlayerProvider>
     </Provider>,
@@ -130,7 +140,7 @@ describe('CompactBox', () => {
       openBox()?.getAttribute('aria-label'),
       smallBox('Pitch').getAttribute('aria-expanded'),
       store.getState().openBox.openBox,
-    ]).toStrictEqual(['Pitch', 'true', BoxName.Pitch]);
+    ]).toStrictEqual(['Pitch', 'true', {rowId: 'first', box: BoxName.Pitch}]);
   });
 
   it('moves the focus to the first field, entering a radio group at its picked radio', () => {
@@ -143,8 +153,25 @@ describe('CompactBox', () => {
     );
   });
 
+  it('opens a box of one row alone: the pitch box of the second row opens, the first row keeps its pitch box closed', () => {
+    renderBoxes(createAppStore());
+
+    fireEvent.click(smallBox('Second pitch'));
+
+    expect([
+      screen
+        .getAllByRole('dialog')
+        .map((dialog: HTMLElement) => dialog.getAttribute('aria-label')),
+      smallBox('Pitch').getAttribute('aria-expanded'),
+    ]).toStrictEqual([['Second pitch'], 'false']);
+  });
+
   it('keeps only one box open: opening another closes the first', () => {
-    renderBoxes(createAppStore({openBox: {openBox: BoxName.Pitch}}));
+    renderBoxes(
+      createAppStore({
+        openBox: {openBox: {rowId: 'first', box: BoxName.Pitch}},
+      }),
+    );
 
     fireEvent.click(smallBox('Envelope'));
 
@@ -250,9 +277,24 @@ describe('CompactBox', () => {
       document.activeElement,
     ]).toStrictEqual([
       ['Envelope'],
-      BoxName.Envelope,
+      {rowId: 'first', box: BoxName.Envelope},
       screen.getByLabelText('Attack (s)'),
     ]);
+  });
+
+  it('opens the same box of another row pressed through the darkened app: the pitch box of the second row', () => {
+    const store: AppStore = createAppStore();
+    renderBoxes(store);
+    fireEvent.click(smallBox('Pitch'));
+
+    pressBackdropOver([smallBox('Second pitch')]);
+
+    expect([
+      screen
+        .getAllByRole('dialog')
+        .map((dialog: HTMLElement) => dialog.getAttribute('aria-label')),
+      store.getState().openBox.openBox,
+    ]).toStrictEqual([['Second pitch'], {rowId: 'second', box: BoxName.Pitch}]);
   });
 
   it('closes on a press on its own small box through the darkened app', () => {

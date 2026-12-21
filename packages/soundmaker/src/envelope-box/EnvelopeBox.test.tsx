@@ -2,14 +2,17 @@ import {describe, expect, it} from '@jest/globals';
 import {fireEvent, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
 
+import {openingRow, rowsOf} from '../row/settings.ts';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import EnvelopeBox from './EnvelopeBox.tsx';
 import {initialSettings} from './settings.ts';
 
-function renderBox(store: AppStore = createAppStore()): void {
+function renderBox(
+  store: AppStore = createAppStore({rows: rowsOf([openingRow('first')])}),
+): void {
   render(
     <Provider store={store}>
-      <EnvelopeBox />
+      <EnvelopeBox rowId="first" />
     </Provider>,
   );
 }
@@ -115,31 +118,38 @@ describe('EnvelopeBox', () => {
   });
 
   it('applies a release of 1.2 s as soon as it is typed, before Enter', () => {
-    const store: AppStore = createAppStore();
+    const store: AppStore = createAppStore({
+      rows: rowsOf([openingRow('first')]),
+    });
     renderBox(store);
 
     fireEvent.change(input('Release (s)'), {target: {value: '1.2'}});
 
-    expect(store.getState().envelope.release.seconds).toBe(1.2);
+    expect(store.getState().rows.byId.first.envelope.release.seconds).toBe(1.2);
   });
 
   it('bends the attack to start slowly without changing the bends of the decay and release', () => {
     const store: AppStore = createAppStore({
-      envelope: {
-        ...initialSettings,
-        attack: {seconds: 0.01, bend: 0},
-        decay: {seconds: 0.1, bend: 1},
-        release: {seconds: 0.3, bend: 1},
-      },
+      rows: rowsOf([
+        {
+          ...openingRow('first'),
+          envelope: {
+            ...initialSettings,
+            attack: {seconds: 0.01, bend: 0},
+            decay: {seconds: 0.1, bend: 1},
+            release: {seconds: 0.3, bend: 1},
+          },
+        },
+      ]),
     });
     renderBox(store);
 
     typeInto('Attack bend', '-0.8');
 
     expect([
-      store.getState().envelope.attack.bend,
-      store.getState().envelope.decay.bend,
-      store.getState().envelope.release.bend,
+      store.getState().rows.byId.first.envelope.attack.bend,
+      store.getState().rows.byId.first.envelope.decay.bend,
+      store.getState().rows.byId.first.envelope.release.bend,
     ]).toStrictEqual([-0.8, 1, 1]);
   });
 });

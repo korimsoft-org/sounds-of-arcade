@@ -2,6 +2,7 @@ import {describe, expect, it} from '@jest/globals';
 import {fireEvent, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {initialSettings} from '../oscillator-box/settings.ts';
+import {openingRow, rowsOf} from '../row/settings.ts';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import PitchBox from './PitchBox.tsx';
 
@@ -10,18 +11,23 @@ const slideFields: string[] = ['Slide to (Hz)', 'Slide time (s)', 'Slide bend'];
 function renderBox(store: AppStore): void {
   render(
     <Provider store={store}>
-      <PitchBox />
+      <PitchBox rowId="first" />
     </Provider>,
   );
 }
 
 function slidingStore(): AppStore {
   return createAppStore({
-    oscillator: {
-      ...initialSettings,
-      range: {lower: 20, upper: 4000},
-      slide: {active: true, frequency: 110, seconds: 0.1, bend: 1},
-    },
+    rows: rowsOf([
+      {
+        ...openingRow('first'),
+        oscillator: {
+          ...initialSettings,
+          range: {lower: 20, upper: 4000},
+          slide: {active: true, frequency: 110, seconds: 0.1, bend: 1},
+        },
+      },
+    ]),
   });
 }
 
@@ -40,7 +46,7 @@ function typeInto(label: string, value: string): void {
 
 describe('PitchBox', () => {
   it('opens with the slide off, its fields greyed out at 110 Hz, 0.1 s and bend 1', () => {
-    renderBox(createAppStore());
+    renderBox(createAppStore({rows: rowsOf([openingRow('first')])}));
 
     expect({
       slide: slideSwitch().checked,
@@ -59,7 +65,7 @@ describe('PitchBox', () => {
   });
 
   it('opens the slide fields to edits once the slide is switched on', () => {
-    renderBox(createAppStore());
+    renderBox(createAppStore({rows: rowsOf([openingRow('first')])}));
 
     fireEvent.click(slideSwitch());
 
@@ -103,7 +109,7 @@ describe('PitchBox', () => {
     typeInto('Slide time (s)', '0.08');
     typeInto('Slide bend', '0.5');
 
-    expect(store.getState().oscillator.slide).toStrictEqual({
+    expect(store.getState().rows.byId.first.oscillator.slide).toStrictEqual({
       active: true,
       frequency: 55,
       seconds: 0.08,

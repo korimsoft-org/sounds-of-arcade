@@ -8,13 +8,14 @@ import {
   withStageSeconds,
   withSustain,
 } from './settings.ts';
+import type {RowTarget, RowValue} from '../row/row-id.ts';
 
-export type StageSeconds = {
+export type StageSeconds = RowTarget & {
   stage: EnvelopeStage;
   seconds: number;
 };
 
-export type StageBend = {
+export type StageBend = RowTarget & {
   stage: EnvelopeStage;
   bend: number;
 };
@@ -41,15 +42,15 @@ export const envelopeSlice = createSlice({
     },
     sustainSet(
       state: EnvelopeSettings,
-      action: PayloadAction<number>,
+      action: PayloadAction<RowValue<number>>,
     ): EnvelopeSettings {
-      return withSustain(state, action.payload);
+      return withSustain(state, action.payload.value);
     },
     gateSet(
       state: EnvelopeSettings,
-      action: PayloadAction<number>,
+      action: PayloadAction<RowValue<number>>,
     ): EnvelopeSettings {
-      return withGate(state, action.payload);
+      return withGate(state, action.payload.value);
     },
   },
 });

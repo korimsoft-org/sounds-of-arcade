@@ -1,6 +1,7 @@
 import {useMemo} from 'react';
+import type {RowId} from '../row/row-id.ts';
 import {useAppDispatch, useAppSelector} from '../store/hooks.ts';
-import type {AppDispatch} from '../store/store.ts';
+import type {AppDispatch, RootState} from '../store/store.ts';
 import {
   gateSet,
   stageBendSet,
@@ -22,26 +23,28 @@ export type EnvelopeBoxState = {
   actions: EnvelopeBoxActions;
 };
 
-export function useEnvelopeBox(): EnvelopeBoxState {
-  const settings: EnvelopeSettings = useAppSelector(selectEnvelopeSettings);
+export function useEnvelopeBox(rowId: RowId): EnvelopeBoxState {
+  const settings: EnvelopeSettings = useAppSelector((state: RootState) =>
+    selectEnvelopeSettings(state, rowId),
+  );
   const dispatch: AppDispatch = useAppDispatch();
 
   const actions: EnvelopeBoxActions = useMemo(
     (): EnvelopeBoxActions => ({
       setStageSeconds: (stage: EnvelopeStage, seconds: number): void => {
-        dispatch(stageSecondsSet({stage, seconds}));
+        dispatch(stageSecondsSet({rowId, stage, seconds}));
       },
       setStageBend: (stage: EnvelopeStage, bend: number): void => {
-        dispatch(stageBendSet({stage, bend}));
+        dispatch(stageBendSet({rowId, stage, bend}));
       },
       setSustain: (level: number): void => {
-        dispatch(sustainSet(level));
+        dispatch(sustainSet({rowId, value: level}));
       },
       setGate: (seconds: number): void => {
-        dispatch(gateSet(seconds));
+        dispatch(gateSet({rowId, value: seconds}));
       },
     }),
-    [dispatch],
+    [dispatch, rowId],
   );
 
   return {settings, actions};

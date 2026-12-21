@@ -5,6 +5,7 @@ import {
   type OscillatorSettings,
   initialSettings as initialOscillatorSettings,
 } from '../oscillator-box/settings.ts';
+import {openingRow, rowsOf} from '../row/settings.ts';
 import {type RootState, createAppStore} from '../store/store.ts';
 import {SampleRate} from './sampleRateSlice.ts';
 import {selectRenderedSound, selectSoundPcm16} from './selectors.ts';
@@ -25,14 +26,23 @@ const linearRiseAndFall: EnvelopeSettings = {
   gate: 0.4,
 };
 
+// One row at level 1 and delay 0, mixed at master level 1: the sound is that row alone.
 const state: RootState = createAppStore({
-  oscillator: steadyHigh,
-  envelope: linearRiseAndFall,
+  rows: rowsOf([
+    {
+      ...openingRow('first'),
+      oscillator: steadyHigh,
+      envelope: linearRiseAndFall,
+      level: 1,
+      delay: 0,
+    },
+  ]),
+  masterLevel: 1,
   sampleRate: SampleRate.Hz11025,
 }).getState();
 
 describe('selectRenderedSound', () => {
-  it('renders the oscillator box times the envelope box at its sample rate: 1 s at 11 025 Hz is 11 025 samples', () => {
+  it('renders the oscillator box of the row times its envelope box at the sample rate: 1 s at 11 025 Hz is 11 025 samples', () => {
     expect(selectRenderedSound(state).length).toBe(11025);
   });
 
@@ -42,6 +52,35 @@ describe('selectRenderedSound', () => {
     expect(samples[0]).toBe(0);
     expect(samples[2205]).toBeCloseTo(0.25);
     expect(samples[4410]).toBeCloseTo(0.5);
+  });
+
+  it('mixes the rows, each at its level and delay, at the master level: a second row at level 0.5 delayed by 0.5 s, at master level 0.5, gives 0.125 at 0.2 s (sample 2205) and 0.1875 at 0.7 s (sample 7717), and lasts 1.5 s', () => {
+    const mixed: RootState = createAppStore({
+      rows: rowsOf([
+        {
+          ...openingRow('first'),
+          oscillator: steadyHigh,
+          envelope: linearRiseAndFall,
+          level: 1,
+          delay: 0,
+        },
+        {
+          ...openingRow('second'),
+          oscillator: steadyHigh,
+          envelope: linearRiseAndFall,
+          level: 0.5,
+          delay: 0.5,
+        },
+      ]),
+      masterLevel: 0.5,
+      sampleRate: SampleRate.Hz11025,
+    }).getState();
+
+    const samples: Float32Array = selectRenderedSound(mixed);
+
+    expect(samples.length).toBe(16538);
+    expect(samples[2205]).toBeCloseTo(0.125);
+    expect(samples[7717]).toBeCloseTo(0.1875);
   });
 
   it('renders again for another sample rate: 1 s at 22 050 Hz is 22 050 samples', () => {

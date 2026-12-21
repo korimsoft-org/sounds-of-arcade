@@ -1,6 +1,6 @@
 # Plan
 
-Where sounds-of-arcade is heading, and the steps that get it there. Each package keeps its own detailed steps in its README; this file holds the big picture. It is updated as decisions are made and steps are done.
+Where sounds-of-arcade is heading, and the steps that get it there. Each package keeps its own detailed steps in its own PLAN.md; this file holds the big picture. It is updated as decisions are made and steps are done.
 
 ## Goal
 
@@ -56,7 +56,7 @@ Math the packages share, such as clamping a number to a range, comes from Korims
 
 Each step is one or more pull requests.
 
-1. **Sound effects.** The soundmaker designs a sound effect and exports it as a WAV. Its steps are in [the soundmaker's README](packages/soundmaker/README.md).
+1. **Sound effects.** The soundmaker designs a sound effect and exports it as a WAV. Its steps are in [the soundmaker's plan](packages/soundmaker/PLAN.md).
 2. **Looping tones.** The synth renders a tone at a given root key that loops a whole number of cycles, and works out its pitch correction.
 3. **SoundFont writer.** `toSf2` in the synth, next to `toWav`: writes samples, instruments (key ranges, envelopes, loops) and presets (bank and program numbers).
 4. **Instruments in the soundmaker.** Design a pitched instrument and export it with one sample per octave, design a drum kit with one sound per key, and export the standard set as one `.sf2`.

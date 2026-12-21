@@ -28,7 +28,7 @@ describe('AddRowButton', () => {
 
     const [, addedId]: string[] = store.getState().rows.allIds;
     expect(store.getState().rows).toStrictEqual(
-      rowsOf([openingRow('first'), openingRow(addedId!)]),
+      rowsOf([openingRow('first'), openingRow(addedId)]),
     );
   });
 

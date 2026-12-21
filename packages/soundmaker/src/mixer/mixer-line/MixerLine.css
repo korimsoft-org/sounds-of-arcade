@@ -1,6 +1,5 @@
-/* Stretched to the height of its row's boxes, with no margin of its own, so it stands level with them. */
-.panel .mixer-line {
-  margin: 0;
+/* Its content stays centred when the line is stretched to the height of its row's boxes. */
+.mixer-line {
   display: flex;
   flex-direction: column;
   justify-content: center;

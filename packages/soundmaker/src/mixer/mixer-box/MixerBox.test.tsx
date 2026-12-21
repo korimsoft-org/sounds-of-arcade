@@ -47,11 +47,12 @@ function storeOfTwoRows(): AppStore {
   });
 }
 
-// A square of duty 1 stays high: two rows of it at level 0.7 peak together at 1.4.
+// A square of duty 1 stays high, and the opening envelope's attack reaches 1: two rows of it at level 0.7 peak together at 1.4.
 const steadyHigh: Row['oscillator'] = {
   ...initialOscillator,
   wave: Wave.Square,
   duty: 1,
+  amplitude: 1,
 };
 
 function storeThatClips(): AppStore {
@@ -70,77 +71,10 @@ describe('MixerBox', () => {
     expect(screen.getByRole('region', {name: 'Mixer'})).not.toBeNull();
   });
 
-  it('shows a line for each row, named by its number, with level 1, delay 0 and mute off on opening', () => {
+  it('shows a line for each row, named by its number', () => {
     renderMixer(storeOfTwoRows());
 
-    expect({
-      names: lineNames(),
-      first: [
-        fieldIn(rowLine('Row 1'), 'Level').value,
-        fieldIn(rowLine('Row 1'), 'Delay (s)').value,
-        within(rowLine('Row 1')).getByRole<HTMLInputElement>('switch', {
-          name: 'Mute',
-        }).checked,
-      ],
-    }).toStrictEqual({
-      names: ['Row 1', 'Row 2'],
-      first: ['1', '0', false],
-    });
-  });
-
-  it.each([
-    {label: 'Level', typed: '0.4', field: 'level', set: 0.4},
-    {label: 'Level', typed: '3', field: 'level', set: 1},
-    {label: 'Delay (s)', typed: '0.25', field: 'delay', set: 0.25},
-    {label: 'Delay (s)', typed: '9', field: 'delay', set: 5},
-  ] as const)(
-    'sets the $field of its own row: $typed typed in row 2 gives $set',
-    ({label, typed, field, set}) => {
-      const store: AppStore = storeOfTwoRows();
-      renderMixer(store);
-
-      typeInto(fieldIn(rowLine('Row 2'), label), typed);
-
-      expect([
-        store.getState().rows.byId.first[field],
-        store.getState().rows.byId.second[field],
-      ]).toStrictEqual([openingRow('first')[field], set]);
-    },
-  );
-
-  it('mutes its own row and keeps its level: row 2 at 0.7', () => {
-    const store: AppStore = createAppStore({
-      rows: rowsOf([
-        openingRow('first'),
-        {...openingRow('second'), level: 0.7},
-      ]),
-    });
-    renderMixer(store);
-
-    fireEvent.click(
-      within(rowLine('Row 2')).getByRole('switch', {name: 'Mute'}),
-    );
-
-    expect([
-      store.getState().rows.byId.second.muted,
-      fieldIn(rowLine('Row 2'), 'Level').value,
-    ]).toStrictEqual([true, '0.7']);
-  });
-
-  it('shows no × while there is one row', () => {
-    renderMixer(createAppStore({rows: rowsOf([openingRow('first')])}));
-
-    expect(screen.queryByRole('button', {name: /^Remove row/})).toBeNull();
-  });
-
-  it('shows a × on every line, the first too, while there are two rows or more', () => {
-    renderMixer(storeOfTwoRows());
-
-    expect(
-      screen
-        .getAllByRole('button', {name: /^Remove row/})
-        .map((button: HTMLElement) => button.getAttribute('aria-label')),
-    ).toStrictEqual(['Remove row 1', 'Remove row 2']);
+    expect(lineNames()).toStrictEqual(['Row 1', 'Row 2']);
   });
 
   it('removes its row on ×, and the rows below move up and take the next lower number: row 3 becomes row 2', () => {

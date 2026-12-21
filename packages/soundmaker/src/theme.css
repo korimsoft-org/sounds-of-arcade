@@ -13,7 +13,6 @@
 
   --glow-magenta: color-mix(in srgb, var(--magenta) 60%, transparent);
   --glow-cyan: color-mix(in srgb, var(--cyan) 50%, transparent);
-  --haze-warning: color-mix(in srgb, var(--warning) 20%, transparent);
   --haze-magenta: color-mix(in srgb, var(--magenta) 15%, transparent);
   --backdrop: color-mix(in srgb, var(--night) 75%, transparent);
   --haze-cyan: color-mix(in srgb, var(--cyan) 15%, transparent);

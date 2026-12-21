@@ -5,6 +5,11 @@
   grid-template-rows: subgrid;
 }
 
+/* Without the margin the panel gives every fieldset, each line stands level with its row's boxes. */
+.mixer-box .mixer-line {
+  margin: 0;
+}
+
 .mixer-box .panel-title {
   margin: 0;
 }

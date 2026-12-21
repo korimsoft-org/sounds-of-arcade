@@ -24,7 +24,6 @@ type MixerLineProps = {
   rowId: RowId;
 };
 
-// A row's channel strip in the mixer box, standing level with the row's boxes.
 function MixerLine(props: MixerLineProps) {
   const row: Row | undefined = useAppSelector((state: RootState) =>
     selectRow(state, props.rowId),

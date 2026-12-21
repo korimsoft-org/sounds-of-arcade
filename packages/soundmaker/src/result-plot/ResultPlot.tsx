@@ -17,7 +17,7 @@ import './ResultPlot.css';
 // One bar for every quarter unit of the plot's width of 100.
 const maxSliceCount = 400;
 
-// The clipped and the clean bars are drawn as two paths, in two colours, each bar at its own place across the plot.
+// Two paths, as each has one colour: the clipped bars and the clean ones.
 function isClipped(slice: Slice): boolean {
   return slice.clipped;
 }

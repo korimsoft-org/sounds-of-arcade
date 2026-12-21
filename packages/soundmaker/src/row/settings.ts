@@ -85,7 +85,6 @@ export function withDelay(row: Row, seconds: number): Row {
   return {...row, delay: delayWithinLimits(seconds)};
 }
 
-// A muted row is left out of the mix, as if it were not there.
 export function audibleRows(rows: Row[]): Row[] {
   return rows.filter((row: Row): boolean => !row.muted);
 }

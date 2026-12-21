@@ -28,7 +28,7 @@ function MixerBox() {
       {rowIds.map((rowId: RowId) => (
         <MixerLine key={rowId} rowId={rowId} />
       ))}
-      <div className="mixer-master">
+      <div>
         <NumberField
           label="Master level"
           limits={levelLimits}

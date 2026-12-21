@@ -134,15 +134,16 @@ Each step is one pull request. This list is updated as the steps are done.
    - The JSON config holds each row's `"muted"` beside its `"level"` and `"delay"`, and goes to `"version": 5`.
 14. The compressor, in the synth and in the mixer box, in one pull request. It turns the loud parts of the mix down, so a mix can be louder overall without clipping.
    - The synth compresses the voices' sum, then applies the master level: the clipping warning looks at the compressed mix.
-   - **Compress**: a switch in the mixer box, off on opening. Its fields are greyed out while it is off, and the mix then passes as it is.
-   - **Threshold**: a number field from 0 to 1, the level above which the compressor turns the sound down.
-   - **Ratio**: a number field from 1 to 20, how hard it turns it down: with threshold 0.5 and ratio 4, a peak of 0.9 (0.4 above the threshold) comes out at 0.6 (0.5 + 0.4 / 4). Ratio 1 changes nothing.
-   - **Attack (s)**: how fast the compressor turns the sound down once it goes above the threshold.
-   - **Release (s)**: how fast it lets the sound back up once it falls below the threshold.
-   - **Makeup gain**: a number field that multiplies the compressed mix, to bring it back up after the peaks have been pressed down.
+   - **Level**: the compressor follows the mix's average loudness (its RMS) over the last 0.01 s, not its peaks: a square and a sine both peaking at 0.9 have levels of 0.9 and about 0.64, so the square is turned down more. The window is fixed and has no field. Short peaks pass before the level rises, so a compressed mix can still clip, and the clipping warning then still shows.
+   - **Compress**: a switch in the mixer box, below the master level, off on opening. Its fields are greyed out while it is off, and the mix then passes as it is.
+   - **Threshold**: a number field from 0 to 1, stepping by 0.01, 0.5 on opening: the level above which the compressor turns the sound down.
+   - **Ratio**: a number field from 1 to 20, stepping by 0.1, 4 on opening: how hard it turns the sound down. With threshold 0.5 and ratio 4, a level of 0.9 (0.4 above the threshold) is turned down to 0.6 (0.5 + 0.4 / 4). Ratio 1 changes nothing.
+   - **Attack (s)**: a number field from 0 to 0.1 s, stepping by 0.001, 0.005 s on opening: how fast the compressor turns the sound down once the level goes above the threshold. In the attack time it goes about two thirds of the way to the full turn-down; with 0 it turns the sound down at once.
+   - **Release (s)**: a number field from 0 to 1 s, stepping by 0.01, 0.1 s on opening: how fast it lets the sound back up once the level falls, measured like the attack; with 0 at once.
+   - **Makeup gain**: a number field from 0 to 4, stepping by 0.01, 1 on opening: it multiplies the compressed mix, to bring it back up after the loud parts have been turned down. The level of 0.9 turned down to 0.6 is 0.9 again with makeup gain 1.5, and the parts below the threshold become 1.5 times louder. 1 leaves the compressed mix as it is.
    - A typed value outside a field's range is pulled to the nearest end, as in the other fields.
-   - The JSON config holds the compressor with the mixer, and goes up a version.
-   - Still open: the ranges of attack, release and makeup gain, and every field's opening value.
+   - Switched on with its opening values, the compressor turns a level of 1.4 down to about 0.73 (0.5 + 0.9 / 4).
+   - The JSON config holds the compressor under `"compressor"`, beside `"masterLevel"`, with `"enabled"`, `"threshold"`, `"ratio"`, `"attack"`, `"release"` and `"makeupGain"`, and goes to `"version": 6`.
 
 ## Later
 

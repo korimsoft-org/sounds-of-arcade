@@ -7,7 +7,7 @@ Packages:
 - `packages/synth`: building blocks of the synthesiser (waveforms, oscillators, envelopes, seeded noise, the render of a sound into samples, 16-bit PCM, WAV). Published to npm later.
 - `packages/soundmaker`: an app for designing sound effects, laid out like a synth. A web page for now (Vite, React, its state in Redux Toolkit); its README says how to run it, its PLAN.md holds the goal and the steps towards it.
 
-From the root: `pnpm test` (Jest in every package, `*.test.ts` and `*.test.tsx` next to the code), `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm build` (each package's `dist/`, without its tests). Node runs the `.ts` files directly; imports end in `.ts` or `.tsx`.
+From the root: `pnpm test` (Jest in every package, `*.test.ts` and `*.test.tsx` next to the code), `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm build` (each package's `dist/`, without its tests). Node runs the `.ts` files directly; imports end in `.ts` or `.tsx`. `pnpm lint` runs Oxlint (`.oxlintrc.json`; its type-aware rules, such as no floating promises, run on TypeScript 7 through `oxlint-tsgolint`), then Prettier's check. Jest compiles with SWC (`@swc/jest`), which only removes types: `pnpm typecheck` (TypeScript 7) checks them.
 
 Each package has its own `jest.config.ts`, which spreads the settings all packages share from the root `jest.base.ts` and adds its own, such as its test environment.
 

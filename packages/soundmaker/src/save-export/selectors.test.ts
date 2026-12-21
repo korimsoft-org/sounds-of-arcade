@@ -4,6 +4,7 @@ import {
   type EnvelopeSettings,
   initialSettings as initialEnvelopeSettings,
 } from '../envelope-box/settings.ts';
+import {openingRow, rowsOf} from '../row/settings.ts';
 import {selectRenderedSound} from '../sound/selectors.ts';
 import {type AppStore, type RootState, createAppStore} from '../store/store.ts';
 import {jsonPicked, nameTyped, wavPicked} from './exportSlice.ts';
@@ -18,32 +19,69 @@ const halfSecondGate: EnvelopeSettings = {
 };
 
 describe('selectSoundConfig', () => {
-  it('holds the format, the version, the name and both boxes as they are on opening, as the README shows', () => {
+  it('holds the format, the version, the name, the one row with its boxes, level and delay, the master level and the sample rate as they are on opening', () => {
     const config: SoundConfig = selectSoundConfig(createAppStore().getState());
 
     expect(config).toStrictEqual({
       format: 'sounds-of-arcade-sound',
-      version: 3,
+      version: 4,
       name: 'sound',
-      oscillator: {
-        wave: 'sine',
-        frequency: 440,
-        range: {lower: 20, upper: 4000},
-        amplitude: 1,
-        phase: 0,
-        duty: 0.5,
-        seed: 1,
-        slide: {active: false, frequency: 110, seconds: 0.1, bend: 1},
-      },
-      envelope: {
-        attack: {seconds: 0.01, bend: 0},
-        decay: {seconds: 0.1, bend: 1},
-        sustain: 0.6,
-        release: {seconds: 0.3, bend: 1},
-        gate: 0.5,
-      },
+      rows: [
+        {
+          oscillator: {
+            wave: 'sine',
+            frequency: 440,
+            range: {lower: 20, upper: 4000},
+            amplitude: 1,
+            phase: 0,
+            duty: 0.5,
+            seed: 1,
+            slide: {active: false, frequency: 110, seconds: 0.1, bend: 1},
+          },
+          envelope: {
+            attack: {seconds: 0.01, bend: 0},
+            decay: {seconds: 0.1, bend: 1},
+            sustain: 0.6,
+            release: {seconds: 0.3, bend: 1},
+            gate: 0.5,
+          },
+          level: 1,
+          delay: 0,
+        },
+      ],
+      masterLevel: 1,
       sampleRate: 22050,
     });
+  });
+
+  it('holds the rows in their order, without their ids, and the master level', () => {
+    const state: RootState = createAppStore({
+      rows: rowsOf([
+        {...openingRow('first'), level: 0.5},
+        {...openingRow('second'), delay: 0.25},
+      ]),
+      masterLevel: 0.8,
+    }).getState();
+
+    const config: SoundConfig = selectSoundConfig(state);
+
+    expect([config.rows, config.masterLevel]).toStrictEqual([
+      [
+        {
+          oscillator: state.rows.byId.first.oscillator,
+          envelope: state.rows.byId.first.envelope,
+          level: 0.5,
+          delay: 0,
+        },
+        {
+          oscillator: state.rows.byId.second.oscillator,
+          envelope: state.rows.byId.second.envelope,
+          level: 1,
+          delay: 0.25,
+        },
+      ],
+      0.8,
+    ]);
   });
 
   it('keeps the name as typed: " hit/2 "', () => {
@@ -57,7 +95,7 @@ describe('selectSoundConfig', () => {
 describe('selectWav', () => {
   it('writes the rendered sound as the synth WAV of its rounded 16-bit samples at its sample rate: a 0.5 s gate and a 0.3 s release at 22 050 Hz is 44 header bytes and 17 640 samples of 2 bytes', () => {
     const state: RootState = createAppStore({
-      envelope: halfSecondGate,
+      rows: rowsOf([{...openingRow('first'), envelope: halfSecondGate}]),
     }).getState();
     const expected: Uint8Array = toWav(
       toPcm16(selectRenderedSound(state), Math.round),

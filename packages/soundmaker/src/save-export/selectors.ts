@@ -1,10 +1,9 @@
 import {createSelector} from '@reduxjs/toolkit';
 import type {SelectorFn} from 'korimsoft-slizz';
 import {toWav} from 'sounds-of-arcade-synth';
-import {selectEnvelopeSettings} from '../envelope-box/selectors.ts';
-import type {EnvelopeSettings} from '../envelope-box/settings.ts';
-import {selectOscillatorSettings} from '../oscillator-box/selectors.ts';
-import type {OscillatorSettings} from '../oscillator-box/settings.ts';
+import {selectMasterLevel} from '../mixer/selectors.ts';
+import {selectRows} from '../row/selectors.ts';
+import type {Row, RowSettings} from '../row/settings.ts';
 import type {SampleRate} from '../sound/sampleRateSlice.ts';
 import {selectSampleRate, selectSoundPcm16} from '../sound/selectors.ts';
 import type {RootState} from '../store/store.ts';
@@ -30,25 +29,29 @@ export const selectCanDownload: SelectorFn<RootState, boolean> = (
   !isBlankName(state.export.name) &&
   (state.export.isWavPicked || state.export.isJsonPicked);
 
+function toRowSettings(row: Row): RowSettings {
+  return {
+    oscillator: row.oscillator,
+    envelope: row.envelope,
+    level: row.level,
+    delay: row.delay,
+  };
+}
+
 export const selectSoundConfig: SelectorFn<RootState, SoundConfig> =
   createSelector(
-    [
-      selectName,
-      selectOscillatorSettings,
-      selectEnvelopeSettings,
-      selectSampleRate,
-    ],
+    [selectName, selectRows, selectMasterLevel, selectSampleRate],
     (
       name: string,
-      oscillator: OscillatorSettings,
-      envelope: EnvelopeSettings,
+      rows: Row[],
+      masterLevel: number,
       sampleRate: SampleRate,
     ): SoundConfig => ({
       format: soundConfigFormat,
       version: soundConfigVersion,
       name,
-      oscillator,
-      envelope,
+      rows: rows.map(toRowSettings),
+      masterLevel,
       sampleRate,
     }),
   );

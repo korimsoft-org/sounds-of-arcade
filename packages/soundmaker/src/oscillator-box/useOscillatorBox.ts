@@ -1,7 +1,8 @@
 import {useMemo} from 'react';
 import type {Wave} from 'sounds-of-arcade-synth';
+import type {RowId} from '../row/row-id.ts';
 import {useAppDispatch, useAppSelector} from '../store/hooks.ts';
-import type {AppDispatch} from '../store/store.ts';
+import type {AppDispatch, RootState} from '../store/store.ts';
 import {
   amplitudeSet,
   dutySet,
@@ -27,42 +28,44 @@ export type OscillatorBoxActions = {
 };
 
 export type OscillatorBoxState = {
-  settings: OscillatorSettings;
+  settings: OscillatorSettings | undefined;
   actions: OscillatorBoxActions;
 };
 
-export function useOscillatorBox(): OscillatorBoxState {
-  const settings: OscillatorSettings = useAppSelector(selectOscillatorSettings);
+export function useOscillatorBox(rowId: RowId): OscillatorBoxState {
+  const settings: OscillatorSettings | undefined = useAppSelector(
+    (state: RootState) => selectOscillatorSettings(state, rowId),
+  );
   const dispatch: AppDispatch = useAppDispatch();
 
   const actions: OscillatorBoxActions = useMemo(
     (): OscillatorBoxActions => ({
       pickWave: (wave: Wave): void => {
-        dispatch(wavePicked(wave));
+        dispatch(wavePicked({rowId, value: wave}));
       },
       setFrequency: (hertz: number): void => {
-        dispatch(frequencySet(hertz));
+        dispatch(frequencySet({rowId, value: hertz}));
       },
       setLowerBound: (hertz: number): void => {
-        dispatch(lowerBoundSet(hertz));
+        dispatch(lowerBoundSet({rowId, value: hertz}));
       },
       setUpperBound: (hertz: number): void => {
-        dispatch(upperBoundSet(hertz));
+        dispatch(upperBoundSet({rowId, value: hertz}));
       },
       setAmplitude: (amplitude: number): void => {
-        dispatch(amplitudeSet(amplitude));
+        dispatch(amplitudeSet({rowId, value: amplitude}));
       },
       setPhase: (phase: number): void => {
-        dispatch(phaseSet(phase));
+        dispatch(phaseSet({rowId, value: phase}));
       },
       setDuty: (duty: number): void => {
-        dispatch(dutySet(duty));
+        dispatch(dutySet({rowId, value: duty}));
       },
       setSeed: (seed: number): void => {
-        dispatch(seedSet(seed));
+        dispatch(seedSet({rowId, value: seed}));
       },
     }),
-    [dispatch],
+    [dispatch, rowId],
   );
 
   return {settings, actions};

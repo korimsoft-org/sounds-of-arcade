@@ -1,30 +1,52 @@
 import {createSelector} from '@reduxjs/toolkit';
-import type {SelectorFn} from 'korimsoft-slizz';
 import type {Wave} from 'sounds-of-arcade-synth';
+import type {RowId} from '../../row/row-id.ts';
+import type {RowSelector} from '../../row/selectors.ts';
 import type {RootState} from '../../store/store.ts';
+import {selectOscillatorSettings} from '../selectors.ts';
 import {plottedWave} from './waveform.ts';
 
-export const selectWave: SelectorFn<RootState, Wave> = (
+export const selectWave: RowSelector<Wave | undefined> = (
   state: RootState,
-): Wave => state.oscillator.wave;
-const selectAmplitude: SelectorFn<RootState, number> = (
+  rowId: RowId,
+): Wave | undefined => selectOscillatorSettings(state, rowId)?.wave;
+const selectAmplitude: RowSelector<number | undefined> = (
   state: RootState,
-): number => state.oscillator.amplitude;
-const selectPhase: SelectorFn<RootState, number> = (state: RootState): number =>
-  state.oscillator.phase;
-const selectDuty: SelectorFn<RootState, number> = (state: RootState): number =>
-  state.oscillator.duty;
-const selectSeed: SelectorFn<RootState, number> = (state: RootState): number =>
-  state.oscillator.seed;
+  rowId: RowId,
+): number | undefined => selectOscillatorSettings(state, rowId)?.amplitude;
+const selectPhase: RowSelector<number | undefined> = (
+  state: RootState,
+  rowId: RowId,
+): number | undefined => selectOscillatorSettings(state, rowId)?.phase;
+const selectDuty: RowSelector<number | undefined> = (
+  state: RootState,
+  rowId: RowId,
+): number | undefined => selectOscillatorSettings(state, rowId)?.duty;
+const selectSeed: RowSelector<number | undefined> = (
+  state: RootState,
+  rowId: RowId,
+): number | undefined => selectOscillatorSettings(state, rowId)?.seed;
 
-export const selectWaveformSamples: SelectorFn<RootState, number[]> =
-  createSelector(
-    [selectWave, selectAmplitude, selectPhase, selectDuty, selectSeed],
-    (
-      wave: Wave,
-      amplitude: number,
-      phase: number,
-      duty: number,
-      seed: number,
-    ): number[] => plottedWave({wave, amplitude, phase, duty, seed}),
-  );
+// Each field read on its own, so a changed frequency leaves the plot as it was. A removed row has none of them.
+export const selectWaveformSamples: RowSelector<number[]> = createSelector(
+  [selectWave, selectAmplitude, selectPhase, selectDuty, selectSeed],
+  (
+    wave: Wave | undefined,
+    amplitude: number | undefined,
+    phase: number | undefined,
+    duty: number | undefined,
+    seed: number | undefined,
+  ): number[] => {
+    if (
+      wave === undefined ||
+      amplitude === undefined ||
+      phase === undefined ||
+      duty === undefined ||
+      seed === undefined
+    ) {
+      return [];
+    }
+
+    return plottedWave({wave, amplitude, phase, duty, seed});
+  },
+);

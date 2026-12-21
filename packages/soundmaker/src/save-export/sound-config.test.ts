@@ -12,23 +12,30 @@ const jump: SoundConfig = {
   format: soundConfigFormat,
   version: soundConfigVersion,
   name: 'jump',
-  oscillator: {
-    wave: Wave.Square,
-    frequency: 660,
-    range: {lower: 20, upper: 4000},
-    amplitude: 0.8,
-    phase: 0,
-    duty: 0.25,
-    seed: 1,
-    slide: {active: true, frequency: 880, seconds: 0.05, bend: 0},
-  },
-  envelope: {
-    attack: {seconds: 0, bend: 0},
-    decay: {seconds: 0.1, bend: 1},
-    sustain: 0.5,
-    release: {seconds: 0.2, bend: 1},
-    gate: 0.3,
-  },
+  rows: [
+    {
+      oscillator: {
+        wave: Wave.Square,
+        frequency: 660,
+        range: {lower: 20, upper: 4000},
+        amplitude: 0.8,
+        phase: 0,
+        duty: 0.25,
+        seed: 1,
+        slide: {active: true, frequency: 880, seconds: 0.05, bend: 0},
+      },
+      envelope: {
+        attack: {seconds: 0, bend: 0},
+        decay: {seconds: 0.1, bend: 1},
+        sustain: 0.5,
+        release: {seconds: 0.2, bend: 1},
+        gate: 0.3,
+      },
+      level: 1,
+      delay: 0,
+    },
+  ],
+  masterLevel: 1,
   sampleRate: SampleRate.Hz22050,
 };
 
@@ -40,9 +47,9 @@ describe('toConfigJson', () => {
       [
         '{',
         '  "format": "sounds-of-arcade-sound",',
-        '  "version": 3,',
+        '  "version": 4,',
         '  "name": "jump",',
-        '  "oscillator": {',
+        '  "rows": [',
       ],
       true,
     ]);

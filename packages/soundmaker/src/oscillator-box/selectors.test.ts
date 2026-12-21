@@ -1,42 +1,54 @@
 import {describe, expect, it} from '@jest/globals';
-import {type Oscillator, oscillator} from 'sounds-of-arcade-synth';
+import {openingRow, rowsOf} from '../row/settings.ts';
 import {type RootState, createAppStore} from '../store/store.ts';
-import {initialSettings} from './settings.ts';
+import {type OscillatorSettings, initialSettings} from './settings.ts';
 import {
-  selectOscillator,
   selectOscillatorSettings,
   selectOscillatorSummary,
 } from './selectors.ts';
 
+const changed: OscillatorSettings = {
+  ...initialSettings,
+  frequency: 1,
+  phase: 0.25,
+  amplitude: 0.5,
+};
+
+// The first row keeps the opening values, so each selector reads the row it names.
 const state: RootState = createAppStore({
-  oscillator: {...initialSettings, frequency: 1, phase: 0.25, amplitude: 0.5},
+  rows: rowsOf([
+    openingRow('first'),
+    {...openingRow('second'), oscillator: changed},
+  ]),
 }).getState();
 
 describe('selectOscillatorSettings', () => {
-  it('gives the oscillator box settings', () => {
-    expect(selectOscillatorSettings(state)).toBe(state.oscillator);
-  });
-});
-
-describe('selectOscillator', () => {
-  it('gives a synth oscillator that plays the settings: a 1 Hz sine with phase 0.25 and amplitude 0.5 gives 0.5 at t = 0', () => {
-    expect(oscillator(selectOscillator(state))(0)).toBe(0.5);
+  it('gives the oscillator box settings of the named row', () => {
+    expect(selectOscillatorSettings(state, 'second')).toStrictEqual(changed);
   });
 
-  it('gives the same oscillator while the settings stay the same', () => {
-    const firstOscillator: Oscillator = selectOscillator(state);
-
-    expect(selectOscillator({...state})).toBe(firstOscillator);
+  it('gives no settings for a removed row', () => {
+    expect(selectOscillatorSettings(state, 'removed')).toBeUndefined();
   });
 });
 
 describe('selectOscillatorSummary', () => {
-  it('gives the summary of the oscillator box', () => {
-    expect(selectOscillatorSummary(state)).toStrictEqual([
+  it('gives the summary of the named row oscillator box', () => {
+    expect(selectOscillatorSummary(state, 'second')).toStrictEqual([
       'Wave: Sine',
       'Freq: 1 Hz',
       'Amp: 0.5',
       'Phase: 0.25',
     ]);
+  });
+
+  it('gives the same summary while the row stays the same', () => {
+    const summary: string[] = selectOscillatorSummary(state, 'second');
+
+    expect(selectOscillatorSummary({...state}, 'second')).toBe(summary);
+  });
+
+  it('gives an empty summary for a removed row', () => {
+    expect(selectOscillatorSummary(state, 'removed')).toStrictEqual([]);
   });
 });

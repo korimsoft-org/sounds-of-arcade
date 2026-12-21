@@ -6,6 +6,7 @@ import {
   type OscillatorSettings,
   initialSettings as initialOscillatorSettings,
 } from '../oscillator-box/settings.ts';
+import {openingRow, rowsOf} from '../row/settings.ts';
 import {type RootState, createAppStore} from '../store/store.ts';
 import type {PreviewSound} from './preview-player.ts';
 import {selectPlayback, selectPreviewSound} from './selectors.ts';
@@ -27,8 +28,13 @@ const heldTenthOfASecond: EnvelopeSettings = {
 
 function stateWithAmplitude(amplitude: number): RootState {
   return createAppStore({
-    oscillator: {...steadyHigh, amplitude},
-    envelope: heldTenthOfASecond,
+    rows: rowsOf([
+      {
+        ...openingRow('first'),
+        oscillator: {...steadyHigh, amplitude},
+        envelope: heldTenthOfASecond,
+      },
+    ]),
     sampleRate: SampleRate.Hz11025,
     playback: {isPlaying: true, isLooping: true, loopPause: 0.5},
   }).getState();

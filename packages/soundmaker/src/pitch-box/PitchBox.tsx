@@ -12,9 +12,10 @@ import {
   type PitchSlide,
   slideSecondsLimits,
 } from '../oscillator-box/settings.ts';
+import type {RowId} from '../row/row-id.ts';
 import Panel from '../panel/Panel.tsx';
 import {useAppDispatch, useAppSelector} from '../store/hooks.ts';
-import type {AppDispatch} from '../store/store.ts';
+import type {AppDispatch, RootState} from '../store/store.ts';
 import {selectPitchSlide, selectPitchSlideLimits} from './selectors.ts';
 
 const frequencyStep: number = 1;
@@ -23,25 +24,37 @@ const slideSecondsStep: number = 0.01;
 
 const bendStep: number = 0.1;
 
-function PitchBox() {
-  const slide: PitchSlide = useAppSelector(selectPitchSlide);
-  const slideLimits: Interval = useAppSelector(selectPitchSlideLimits);
+type PitchBoxProps = {
+  rowId: RowId;
+};
+
+function PitchBox(props: PitchBoxProps) {
+  const slide: PitchSlide | undefined = useAppSelector((state: RootState) =>
+    selectPitchSlide(state, props.rowId),
+  );
+  const slideLimits: Interval | undefined = useAppSelector((state: RootState) =>
+    selectPitchSlideLimits(state, props.rowId),
+  );
   const dispatch: AppDispatch = useAppDispatch();
 
   function switchSlide(event: ChangeEvent<HTMLInputElement>): void {
-    dispatch(slideSwitched(event.target.checked));
+    dispatch(slideSwitched({rowId: props.rowId, value: event.target.checked}));
   }
 
   function setSlideFrequency(hertz: number): void {
-    dispatch(slideFrequencySet(hertz));
+    dispatch(slideFrequencySet({rowId: props.rowId, value: hertz}));
   }
 
   function setSlideSeconds(seconds: number): void {
-    dispatch(slideSecondsSet(seconds));
+    dispatch(slideSecondsSet({rowId: props.rowId, value: seconds}));
   }
 
   function setSlideBend(bend: number): void {
-    dispatch(slideBendSet(bend));
+    dispatch(slideBendSet({rowId: props.rowId, value: bend}));
+  }
+
+  if (slide === undefined || slideLimits === undefined) {
+    return null;
   }
 
   return (

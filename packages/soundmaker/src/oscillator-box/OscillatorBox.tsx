@@ -1,4 +1,5 @@
 import {Wave} from 'sounds-of-arcade-synth';
+import type {RowId} from '../row/row-id.ts';
 import Panel from '../panel/Panel.tsx';
 import NumberField from '../number-field/NumberField.tsx';
 import {CommitTiming} from '../number-field/commit-timing.ts';
@@ -17,8 +18,15 @@ const dutyStep: number = 0.005;
 
 const seedStep: number = 1;
 
-function OscillatorBox() {
-  const {settings, actions}: OscillatorBoxState = useOscillatorBox();
+type OscillatorBoxProps = {
+  rowId: RowId;
+};
+
+function OscillatorBox(props: OscillatorBoxProps) {
+  const {settings, actions}: OscillatorBoxState = useOscillatorBox(props.rowId);
+  if (settings === undefined) {
+    return null;
+  }
 
   return (
     <Panel title="Oscillator">
@@ -100,7 +108,7 @@ function OscillatorBox() {
           onCommit={actions.setSeed}
         />
       </div>
-      <WaveformPlot />
+      <WaveformPlot rowId={props.rowId} />
     </Panel>
   );
 }

@@ -1,6 +1,7 @@
 import type {ReactNode} from 'react';
 import {bendLimits} from 'sounds-of-arcade-synth';
 import NumberField from '../number-field/NumberField.tsx';
+import type {RowId} from '../row/row-id.ts';
 import Panel from '../panel/Panel.tsx';
 import {EnvelopeStage, secondsLimits, sustainLimits} from './settings.ts';
 import {type EnvelopeBoxState, useEnvelopeBox} from './useEnvelopeBox.ts';
@@ -15,31 +16,35 @@ const fieldStep: number = 0.01;
 
 const bendStep: number = 0.1;
 
-function EnvelopeBox() {
-  const {settings, actions}: EnvelopeBoxState = useEnvelopeBox();
+type EnvelopeBoxProps = {
+  rowId: RowId;
+};
 
-  function stageRow(stage: EnvelopeStage): ReactNode {
-    return (
-      <div className="field-row" role="group" aria-label={stageNames[stage]}>
-        <NumberField
-          label={`${stageNames[stage]} (s)`}
-          limits={secondsLimits}
-          step={fieldStep}
-          value={settings[stage].seconds}
-          onCommit={(seconds: number) =>
-            actions.setStageSeconds(stage, seconds)
-          }
-        />
-        <NumberField
-          label={`${stageNames[stage]} bend`}
-          limits={bendLimits}
-          step={bendStep}
-          value={settings[stage].bend}
-          onCommit={(bend: number) => actions.setStageBend(stage, bend)}
-        />
-      </div>
-    );
+function EnvelopeBox(props: EnvelopeBoxProps) {
+  const {settings, actions}: EnvelopeBoxState = useEnvelopeBox(props.rowId);
+  if (settings === undefined) {
+    return null;
   }
+
+  // An arrow function, as it keeps the narrowing of the settings above: a function declaration would not.
+  const stageRow = (stage: EnvelopeStage): ReactNode => (
+    <div className="field-row" role="group" aria-label={stageNames[stage]}>
+      <NumberField
+        label={`${stageNames[stage]} (s)`}
+        limits={secondsLimits}
+        step={fieldStep}
+        value={settings[stage].seconds}
+        onCommit={(seconds: number) => actions.setStageSeconds(stage, seconds)}
+      />
+      <NumberField
+        label={`${stageNames[stage]} bend`}
+        limits={bendLimits}
+        step={bendStep}
+        value={settings[stage].bend}
+        onCommit={(bend: number) => actions.setStageBend(stage, bend)}
+      />
+    </div>
+  );
 
   return (
     <Panel title="Envelope">

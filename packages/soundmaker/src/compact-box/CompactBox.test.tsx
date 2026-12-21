@@ -4,17 +4,27 @@ import {Provider} from 'react-redux';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import PreviewPlayerProvider from '../preview-player/PreviewPlayerProvider.tsx';
 import CompactBox from './CompactBox.tsx';
-import {BoxName} from './openBoxSlice.ts';
+import {BoxName, type RowBox} from './openBoxSlice.ts';
+import {openingRow, rowsOf} from '../row/settings.ts';
 
 const pitchLines: string[] = ['Slide: 440 → 110 Hz', 'Time: 0.1 s'];
 
 const envelopeLines: string[] = ['A: 0.01 s'];
+
+// The rows the boxes below belong to: the box of a row the state does not hold is never open.
+function storeOfRows(openBox: RowBox | null = null): AppStore {
+  return createAppStore({
+    rows: rowsOf([openingRow('first'), openingRow('second')]),
+    openBox: {openBox},
+  });
+}
 
 function renderBoxes(store: AppStore): void {
   render(
     <Provider store={store}>
       <PreviewPlayerProvider>
         <CompactBox
+          rowId="first"
           box={BoxName.Pitch}
           title="Pitch"
           selectSummary={(): string[] => pitchLines}
@@ -31,11 +41,20 @@ function renderBoxes(store: AppStore): void {
           <input aria-label="Slide time (s)" />
         </CompactBox>
         <CompactBox
+          rowId="first"
           box={BoxName.Envelope}
           title="Envelope"
           selectSummary={(): string[] => envelopeLines}
         >
           <input aria-label="Attack (s)" />
+        </CompactBox>
+        <CompactBox
+          rowId="second"
+          box={BoxName.Pitch}
+          title="Second pitch"
+          selectSummary={(): string[] => pitchLines}
+        >
+          <input aria-label="Second slide time (s)" />
         </CompactBox>
       </PreviewPlayerProvider>
     </Provider>,
@@ -107,7 +126,7 @@ function openBox(): HTMLElement | null {
 
 describe('CompactBox', () => {
   it('is a button with its title and its summary, each line on its own, the open box not shown', () => {
-    renderBoxes(createAppStore());
+    renderBoxes(storeOfRows());
 
     expect({
       title: smallBox('Pitch').querySelector('.panel-title')?.textContent,
@@ -121,7 +140,7 @@ describe('CompactBox', () => {
   });
 
   it('opens on a click, named by its title, and keeps it in the state', () => {
-    const store: AppStore = createAppStore();
+    const store: AppStore = storeOfRows();
     renderBoxes(store);
 
     fireEvent.click(smallBox('Pitch'));
@@ -130,11 +149,11 @@ describe('CompactBox', () => {
       openBox()?.getAttribute('aria-label'),
       smallBox('Pitch').getAttribute('aria-expanded'),
       store.getState().openBox.openBox,
-    ]).toStrictEqual(['Pitch', 'true', BoxName.Pitch]);
+    ]).toStrictEqual(['Pitch', 'true', {rowId: 'first', box: BoxName.Pitch}]);
   });
 
   it('moves the focus to the first field, entering a radio group at its picked radio', () => {
-    renderBoxes(createAppStore());
+    renderBoxes(storeOfRows());
 
     fireEvent.click(smallBox('Pitch'));
 
@@ -143,8 +162,21 @@ describe('CompactBox', () => {
     );
   });
 
+  it('opens a box of one row alone: the pitch box of the second row opens, the first row keeps its pitch box closed', () => {
+    renderBoxes(storeOfRows());
+
+    fireEvent.click(smallBox('Second pitch'));
+
+    expect([
+      screen
+        .getAllByRole('dialog')
+        .map((dialog: HTMLElement) => dialog.getAttribute('aria-label')),
+      smallBox('Pitch').getAttribute('aria-expanded'),
+    ]).toStrictEqual([['Second pitch'], 'false']);
+  });
+
   it('keeps only one box open: opening another closes the first', () => {
-    renderBoxes(createAppStore({openBox: {openBox: BoxName.Pitch}}));
+    renderBoxes(storeOfRows({rowId: 'first', box: BoxName.Pitch}));
 
     fireEvent.click(smallBox('Envelope'));
 
@@ -156,7 +188,7 @@ describe('CompactBox', () => {
   });
 
   it('closes on Escape and gives the focus back to its small box', () => {
-    renderBoxes(createAppStore());
+    renderBoxes(storeOfRows());
     fireEvent.click(smallBox('Pitch'));
 
     fireEvent.keyDown(screen.getByLabelText('Slide time (s)'), {
@@ -170,7 +202,7 @@ describe('CompactBox', () => {
   });
 
   it('closes on a press outside it', () => {
-    renderBoxes(createAppStore());
+    renderBoxes(storeOfRows());
     fireEvent.click(smallBox('Pitch'));
 
     fireEvent.mouseDown(backdrop());
@@ -179,7 +211,7 @@ describe('CompactBox', () => {
   });
 
   it('closes when the keyboard focus leaves it', () => {
-    renderBoxes(createAppStore());
+    renderBoxes(storeOfRows());
     fireEvent.click(smallBox('Pitch'));
 
     act(() => smallBox('Envelope').focus());
@@ -188,7 +220,7 @@ describe('CompactBox', () => {
   });
 
   it('stays open while the focus moves inside it, to a field or to the box itself', () => {
-    renderBoxes(createAppStore());
+    renderBoxes(storeOfRows());
     fireEvent.click(smallBox('Pitch'));
 
     act(() => screen.getByLabelText('Slide time (s)').focus());
@@ -198,7 +230,7 @@ describe('CompactBox', () => {
   });
 
   it('stays open when the focus goes to no element, as when the window is left', () => {
-    renderBoxes(createAppStore());
+    renderBoxes(storeOfRows());
     fireEvent.click(smallBox('Pitch'));
 
     act(() => screen.getByLabelText('Slide time (s)').blur());
@@ -207,7 +239,7 @@ describe('CompactBox', () => {
   });
 
   it('stays open while a key other than Escape is pressed in it', () => {
-    renderBoxes(createAppStore());
+    renderBoxes(storeOfRows());
     fireEvent.click(smallBox('Pitch'));
 
     fireEvent.keyDown(screen.getByLabelText('Slide time (s)'), {key: 'Enter'});
@@ -216,7 +248,7 @@ describe('CompactBox', () => {
   });
 
   it('shows the Play button and the Loop switch beside the open box, inside it', () => {
-    renderBoxes(createAppStore());
+    renderBoxes(storeOfRows());
 
     fireEvent.click(smallBox('Pitch'));
 
@@ -227,7 +259,7 @@ describe('CompactBox', () => {
   });
 
   it('stays open when the focus moves to its Play button', () => {
-    renderBoxes(createAppStore());
+    renderBoxes(storeOfRows());
     fireEvent.click(smallBox('Pitch'));
 
     act(() => screen.getByRole('button', {name: 'Play'}).focus());
@@ -236,7 +268,7 @@ describe('CompactBox', () => {
   });
 
   it('opens another small box pressed through the darkened app, closing its own', () => {
-    const store: AppStore = createAppStore();
+    const store: AppStore = storeOfRows();
     renderBoxes(store);
     fireEvent.click(smallBox('Pitch'));
 
@@ -250,13 +282,28 @@ describe('CompactBox', () => {
       document.activeElement,
     ]).toStrictEqual([
       ['Envelope'],
-      BoxName.Envelope,
+      {rowId: 'first', box: BoxName.Envelope},
       screen.getByLabelText('Attack (s)'),
     ]);
   });
 
+  it('opens the same box of another row pressed through the darkened app: the pitch box of the second row', () => {
+    const store: AppStore = storeOfRows();
+    renderBoxes(store);
+    fireEvent.click(smallBox('Pitch'));
+
+    pressBackdropOver([smallBox('Second pitch')]);
+
+    expect([
+      screen
+        .getAllByRole('dialog')
+        .map((dialog: HTMLElement) => dialog.getAttribute('aria-label')),
+      store.getState().openBox.openBox,
+    ]).toStrictEqual([['Second pitch'], {rowId: 'second', box: BoxName.Pitch}]);
+  });
+
   it('closes on a press on its own small box through the darkened app', () => {
-    renderBoxes(createAppStore());
+    renderBoxes(storeOfRows());
     fireEvent.click(smallBox('Pitch'));
 
     pressBackdropOver([smallBox('Pitch')]);
@@ -266,7 +313,7 @@ describe('CompactBox', () => {
 
   it('shrinks back into its small box as a picture only, then is gone', () => {
     const endAnimations: () => void = holdAnimations();
-    renderBoxes(createAppStore());
+    renderBoxes(storeOfRows());
     fireEvent.click(smallBox('Pitch'));
     fireEvent.keyDown(screen.getByLabelText('Slide time (s)'), {
       key: 'Escape',
@@ -286,7 +333,7 @@ describe('CompactBox', () => {
 
   it('is gone at once when it closes with the system set to reduce motion', () => {
     preferReducedMotion();
-    renderBoxes(createAppStore());
+    renderBoxes(storeOfRows());
     fireEvent.click(smallBox('Pitch'));
 
     fireEvent.keyDown(screen.getByLabelText('Slide time (s)'), {

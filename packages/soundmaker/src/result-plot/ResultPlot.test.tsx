@@ -9,6 +9,7 @@ import {
   initialSettings as initialOscillatorSettings,
 } from '../oscillator-box/settings.ts';
 import {SampleRate} from '../sound/sampleRateSlice.ts';
+import {openingRow, rowsOf} from '../row/settings.ts';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import PreviewPlayerProvider from '../preview-player/PreviewPlayerProvider.tsx';
 import ResultPlot from './ResultPlot.tsx';
@@ -93,8 +94,13 @@ describe('ResultPlot', () => {
   it('draws 400 bars across the plot, each from the highest sample (1 at y 10) to the lowest (-1 at y 70) of its slice', () => {
     renderPlot(
       createAppStore({
-        oscillator: fastSquare,
-        envelope: heldOneSecond,
+        rows: rowsOf([
+          {
+            ...openingRow('first'),
+            oscillator: fastSquare,
+            envelope: heldOneSecond,
+          },
+        ]),
         sampleRate: SampleRate.Hz11025,
       }),
     );
@@ -115,8 +121,13 @@ describe('ResultPlot', () => {
   it('draws silence as flat bars on the centre line (y 40): amplitude 0', () => {
     renderPlot(
       createAppStore({
-        oscillator: {...fastSquare, amplitude: 0},
-        envelope: heldOneSecond,
+        rows: rowsOf([
+          {
+            ...openingRow('first'),
+            oscillator: {...fastSquare, amplitude: 0},
+            envelope: heldOneSecond,
+          },
+        ]),
         sampleRate: SampleRate.Hz11025,
       }),
     );
@@ -127,8 +138,13 @@ describe('ResultPlot', () => {
   it('draws one bar per sample for a sound of fewer than 400 samples: 0.01 s at 11 025 Hz is 110', () => {
     renderPlot(
       createAppStore({
-        oscillator: fastSquare,
-        envelope: {...heldOneSecond, gate: 0.01},
+        rows: rowsOf([
+          {
+            ...openingRow('first'),
+            oscillator: fastSquare,
+            envelope: {...heldOneSecond, gate: 0.01},
+          },
+        ]),
         sampleRate: SampleRate.Hz11025,
       }),
     );
@@ -139,8 +155,13 @@ describe('ResultPlot', () => {
   it('draws nothing for a sound with no length: gate 0 s and release 0 s', () => {
     renderPlot(
       createAppStore({
-        oscillator: fastSquare,
-        envelope: {...heldOneSecond, gate: 0},
+        rows: rowsOf([
+          {
+            ...openingRow('first'),
+            oscillator: fastSquare,
+            envelope: {...heldOneSecond, gate: 0},
+          },
+        ]),
         sampleRate: SampleRate.Hz11025,
       }),
     );
@@ -150,14 +171,19 @@ describe('ResultPlot', () => {
 
   it('redraws when the envelope changes: sustain 0.5 narrows the bars to y 25 to 55', () => {
     const store: AppStore = createAppStore({
-      oscillator: fastSquare,
-      envelope: heldOneSecond,
+      rows: rowsOf([
+        {
+          ...openingRow('first'),
+          oscillator: fastSquare,
+          envelope: heldOneSecond,
+        },
+      ]),
       sampleRate: SampleRate.Hz11025,
     });
     renderPlot(store);
 
     act(() => {
-      store.dispatch(sustainSet(0.5));
+      store.dispatch(sustainSet({rowId: 'first', value: 0.5}));
     });
 
     expect(plottedBars()[0]).toBe('M0,25H0.25V55H0Z');

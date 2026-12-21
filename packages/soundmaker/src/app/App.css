@@ -11,11 +11,9 @@
   gap: var(--space-xl);
 }
 
-/* One row of small boxes, one voice of the sound, in the order the signal flows. */
-.compact-boxes {
+/* The rows of small boxes, one under another. */
+.rows {
   display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(0, 3fr);
-  align-items: stretch;
   gap: var(--space-l);
 }
 

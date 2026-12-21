@@ -1,14 +1,14 @@
 import {combineReducers, configureStore} from '@reduxjs/toolkit';
 import {openBoxSlice} from '../compact-box/openBoxSlice.ts';
-import {envelopeSlice} from '../envelope-box/envelopeSlice.ts';
-import {oscillatorSlice} from '../oscillator-box/oscillatorSlice.ts';
+import {masterLevelSlice} from '../mixer/masterLevelSlice.ts';
 import {playbackSlice} from '../preview-player/playbackSlice.ts';
+import {rowsSlice} from '../row/rowsSlice.ts';
 import {exportSlice} from '../save-export/exportSlice.ts';
 import {sampleRateSlice} from '../sound/sampleRateSlice.ts';
 
 const rootReducer = combineReducers({
-  oscillator: oscillatorSlice.reducer,
-  envelope: envelopeSlice.reducer,
+  rows: rowsSlice.reducer,
+  masterLevel: masterLevelSlice.reducer,
   sampleRate: sampleRateSlice.reducer,
   playback: playbackSlice.reducer,
   export: exportSlice.reducer,

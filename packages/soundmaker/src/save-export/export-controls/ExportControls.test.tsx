@@ -6,6 +6,7 @@ import {
   type EnvelopeSettings,
   initialSettings as initialEnvelopeSettings,
 } from '../../envelope-box/settings.ts';
+import {openingRow, rowsOf} from '../../row/settings.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import type {DownloadedFile} from '../download/Download.ts';
 import {DownloadContext} from '../download/DownloadContext.ts';
@@ -103,7 +104,12 @@ describe('ExportControls', () => {
 
   it('writes the WAV of a 0.5 s gate and a 0.3 s release at 22 050 Hz: 44 header bytes and 17 640 samples of 2 bytes', () => {
     const downloads: DownloadedFile[] = [];
-    renderControls(downloads, createAppStore({envelope: halfSecondGate}));
+    renderControls(
+      downloads,
+      createAppStore({
+        rows: rowsOf([{...openingRow('first'), envelope: halfSecondGate}]),
+      }),
+    );
     openDialog();
 
     fireEvent.click(button('Download'));

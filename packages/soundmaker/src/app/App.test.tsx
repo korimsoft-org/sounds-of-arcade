@@ -1,6 +1,8 @@
 import {describe, expect, it} from '@jest/globals';
 import {fireEvent, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
+import {BoxName} from '../compact-box/openBoxSlice.ts';
+import {openingRow, rowsOf} from '../row/settings.ts';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import App from './App.tsx';
 
@@ -84,7 +86,12 @@ describe('App', () => {
   );
 
   it('updates the small box with a value changed in the open box', () => {
-    renderApp(createAppStore({openBox: {openBox: 'pitch'}}));
+    renderApp(
+      createAppStore({
+        rows: rowsOf([openingRow('first')]),
+        openBox: {openBox: {rowId: 'first', box: BoxName.Pitch}},
+      }),
+    );
 
     fireEvent.click(screen.getByRole('switch', {name: 'Slide'}));
 
@@ -93,5 +100,15 @@ describe('App', () => {
       'Time: 0.1 s',
       'Bend: 1',
     ]);
+  });
+
+  it('shows a row of small boxes for each row of the state: two rows give two oscillator boxes', () => {
+    renderApp(
+      createAppStore({
+        rows: rowsOf([openingRow('first'), openingRow('second')]),
+      }),
+    );
+
+    expect(screen.getAllByRole('button', {name: /^Oscillator/}).length).toBe(2);
   });
 });

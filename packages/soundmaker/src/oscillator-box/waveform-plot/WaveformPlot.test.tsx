@@ -1,16 +1,17 @@
 import {describe, expect, it} from '@jest/globals';
-import {act, render, screen} from '@testing-library/react';
+import {type RenderResult, act, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {Wave} from 'sounds-of-arcade-synth';
 import {wavePicked} from '../oscillatorSlice.ts';
 import {initialSettings} from '../settings.ts';
+import {openingRow, rowsOf} from '../../row/settings.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import WaveformPlot from './WaveformPlot.tsx';
 
 function renderPlot(store: AppStore): void {
   render(
     <Provider store={store}>
-      <WaveformPlot />
+      <WaveformPlot rowId="first" />
     </Provider>,
   );
 }
@@ -29,12 +30,17 @@ describe('WaveformPlot', () => {
   it('plots the oscillator wave: a sawtooth at amplitude 1 starts at the bottom (y 70) and is at the centre (y 40) half a cycle in (x 25)', () => {
     renderPlot(
       createAppStore({
-        oscillator: {
-          ...initialSettings,
-          wave: Wave.Sawtooth,
-          amplitude: 1,
-          phase: 0,
-        },
+        rows: rowsOf([
+          {
+            ...openingRow('first'),
+            oscillator: {
+              ...initialSettings,
+              wave: Wave.Sawtooth,
+              amplitude: 1,
+              phase: 0,
+            },
+          },
+        ]),
       }),
     );
 
@@ -44,7 +50,7 @@ describe('WaveformPlot', () => {
   });
 
   it('spreads the 401 samples across the plot, from x 0 to x 100 in steps of 0.25', () => {
-    renderPlot(createAppStore());
+    renderPlot(createAppStore({rows: rowsOf([openingRow('first')])}));
 
     const points: string[] = plottedPoints();
 
@@ -58,12 +64,17 @@ describe('WaveformPlot', () => {
   it('rounds the coordinates to two decimals: a sine at amplitude 1 is at y 39.06 in its second point', () => {
     renderPlot(
       createAppStore({
-        oscillator: {
-          ...initialSettings,
-          wave: Wave.Sine,
-          amplitude: 1,
-          phase: 0,
-        },
+        rows: rowsOf([
+          {
+            ...openingRow('first'),
+            oscillator: {
+              ...initialSettings,
+              wave: Wave.Sine,
+              amplitude: 1,
+              phase: 0,
+            },
+          },
+        ]),
       }),
     );
 
@@ -72,25 +83,30 @@ describe('WaveformPlot', () => {
 
   it('redraws when the wave is picked: a square with duty 0.5 and amplitude 1 is at the top (y 10) a quarter cycle in (x 12.5)', () => {
     const store: AppStore = createAppStore({
-      oscillator: {
-        ...initialSettings,
-        wave: Wave.Sawtooth,
-        amplitude: 1,
-        phase: 0,
-        duty: 0.5,
-      },
+      rows: rowsOf([
+        {
+          ...openingRow('first'),
+          oscillator: {
+            ...initialSettings,
+            wave: Wave.Sawtooth,
+            amplitude: 1,
+            phase: 0,
+            duty: 0.5,
+          },
+        },
+      ]),
     });
     renderPlot(store);
 
     act(() => {
-      store.dispatch(wavePicked(Wave.Square));
+      store.dispatch(wavePicked({rowId: 'first', value: Wave.Square}));
     });
 
     expect(plottedPoints()[50]).toBe('12.5,10');
   });
 
   it('hands the grid row count to the screen, which draws its 8 rows from it', () => {
-    renderPlot(createAppStore());
+    renderPlot(createAppStore({rows: rowsOf([openingRow('first')])}));
 
     const screenBox: HTMLElement | null = screen.getByRole('img', {
       name: 'Two cycles of the oscillator wave',
@@ -100,15 +116,27 @@ describe('WaveformPlot', () => {
   });
 
   it('names the plot after what it shows: 32 steps of the noise once the noise is picked', () => {
-    const store: AppStore = createAppStore();
+    const store: AppStore = createAppStore({
+      rows: rowsOf([openingRow('first')]),
+    });
     renderPlot(store);
 
     act(() => {
-      store.dispatch(wavePicked(Wave.Noise));
+      store.dispatch(wavePicked({rowId: 'first', value: Wave.Noise}));
     });
 
     expect(
       screen.getByRole('img', {name: '32 steps of the oscillator noise'}),
     ).toBeTruthy();
+  });
+
+  it('shows nothing for a removed row', () => {
+    const {container}: RenderResult = render(
+      <Provider store={createAppStore({rows: rowsOf([openingRow('first')])})}>
+        <WaveformPlot rowId="removed" />
+      </Provider>,
+    );
+
+    expect(container.innerHTML).toBe('');
   });
 });

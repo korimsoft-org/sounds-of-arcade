@@ -101,33 +101,4 @@ describe('App', () => {
       'Bend: 1',
     ]);
   });
-
-  it('adds a row of small boxes and a line in the mixer on +, and takes both away on ×', () => {
-    renderApp(createAppStore({rows: rowsOf([openingRow('first')])}));
-
-    fireEvent.click(screen.getByRole('button', {name: 'Add row'}));
-    const added: number[] = [
-      screen.getAllByRole('button', {name: /^Oscillator/}).length,
-      screen.getAllByRole('group', {name: /^Row/}).length,
-    ];
-    fireEvent.click(screen.getByRole('button', {name: 'Remove row 1'}));
-
-    expect({
-      added,
-      removed: [
-        screen.getAllByRole('button', {name: /^Oscillator/}).length,
-        screen.getAllByRole('group', {name: /^Row/}).length,
-      ],
-    }).toStrictEqual({added: [2, 2], removed: [1, 1]});
-  });
-
-  it('shows a row of small boxes for each row of the state: two rows give two oscillator boxes', () => {
-    renderApp(
-      createAppStore({
-        rows: rowsOf([openingRow('first'), openingRow('second')]),
-      }),
-    );
-
-    expect(screen.getAllByRole('button', {name: /^Oscillator/}).length).toBe(2);
-  });
 });

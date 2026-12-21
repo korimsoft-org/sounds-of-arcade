@@ -8,10 +8,8 @@ import type {AppDispatch} from '../../store/store.ts';
 import {masterLevelSet} from '../masterLevelSlice.ts';
 import MixerLine from '../mixer-line/MixerLine.tsx';
 import {selectMasterLevel} from '../selectors.ts';
-import {levelLimits} from '../settings.ts';
+import {fieldStep, levelLimits} from '../settings.ts';
 import './MixerBox.css';
-
-const fieldStep: number = 0.01;
 
 function MixerBox() {
   const rowIds: RowId[] = useAppSelector(selectRowIds);

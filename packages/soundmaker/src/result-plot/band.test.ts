@@ -6,9 +6,9 @@ describe('toBand', () => {
     const band: Slice[] = toBand([0, 0.5, -0.2, 1, -1, 0.3], 3);
 
     expect(band).toStrictEqual([
-      {lowest: 0, highest: 0.5, clipped: false},
-      {lowest: -0.2, highest: 1, clipped: false},
-      {lowest: -1, highest: 0.3, clipped: false},
+      {lowest: 0, highest: 0.5, isClipped: false},
+      {lowest: -0.2, highest: 1, isClipped: false},
+      {lowest: -1, highest: 0.3, isClipped: false},
     ]);
   });
 
@@ -16,8 +16,8 @@ describe('toBand', () => {
     const band: Slice[] = toBand([0.1, 0.2, -0.3, 0.4, -0.5], 2);
 
     expect(band).toStrictEqual([
-      {lowest: 0.1, highest: 0.2, clipped: false},
-      {lowest: -0.5, highest: 0.4, clipped: false},
+      {lowest: 0.1, highest: 0.2, isClipped: false},
+      {lowest: -0.5, highest: 0.4, isClipped: false},
     ]);
   });
 
@@ -25,8 +25,8 @@ describe('toBand', () => {
     const band: Slice[] = toBand([0.5, -0.5], 4);
 
     expect(band).toStrictEqual([
-      {lowest: 0.5, highest: 0.5, clipped: false},
-      {lowest: -0.5, highest: -0.5, clipped: false},
+      {lowest: 0.5, highest: 0.5, isClipped: false},
+      {lowest: -0.5, highest: -0.5, isClipped: false},
     ]);
   });
 
@@ -34,14 +34,14 @@ describe('toBand', () => {
     const band: Slice[] = toBand([1.4, -1.2, 0.5, -0.5], 2);
 
     expect(band).toStrictEqual([
-      {lowest: -1, highest: 1, clipped: true},
-      {lowest: -0.5, highest: 0.5, clipped: false},
+      {lowest: -1, highest: 1, isClipped: true},
+      {lowest: -0.5, highest: 0.5, isClipped: false},
     ]);
   });
 
   it('does not mark a slice that reaches full scale without going beyond it: 1 and -1', () => {
     expect(toBand([1, -1], 1)).toStrictEqual([
-      {lowest: -1, highest: 1, clipped: false},
+      {lowest: -1, highest: 1, isClipped: false},
     ]);
   });
 

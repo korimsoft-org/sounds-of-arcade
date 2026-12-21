@@ -4,7 +4,7 @@ import {clamp} from 'korimsoft-korimath';
 export type Slice = {
   lowest: number;
   highest: number;
-  clipped: boolean;
+  isClipped: boolean;
 };
 
 const fullScale: number = 1;
@@ -33,7 +33,7 @@ export function toBand(
       return {
         lowest: clamp(lowest, -fullScale, fullScale),
         highest: clamp(highest, -fullScale, fullScale),
-        clipped: lowest < -fullScale || highest > fullScale,
+        isClipped: lowest < -fullScale || highest > fullScale,
       };
     },
   );

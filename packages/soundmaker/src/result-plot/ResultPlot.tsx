@@ -19,11 +19,11 @@ const maxSliceCount = 400;
 
 // Two paths, as each has one colour: the clipped bars and the clean ones.
 function isClipped(slice: Slice): boolean {
-  return slice.clipped;
+  return slice.isClipped;
 }
 
 function isClean(slice: Slice): boolean {
-  return !slice.clipped;
+  return !slice.isClipped;
 }
 
 function toBars(band: Slice[], isDrawn: (slice: Slice) => boolean): string {

@@ -15,10 +15,8 @@ import {
 import type {Row} from '../../row/settings.ts';
 import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
 import type {AppDispatch, RootState} from '../../store/store.ts';
-import {delayLimits, levelLimits} from '../settings.ts';
+import {delayLimits, fieldStep, levelLimits} from '../settings.ts';
 import './MixerLine.css';
-
-const fieldStep: number = 0.01;
 
 type MixerLineProps = {
   rowId: RowId;

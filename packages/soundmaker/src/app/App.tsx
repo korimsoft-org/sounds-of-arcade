@@ -6,14 +6,14 @@ import {selectEnvelopeSummary} from '../envelope-box/selectors.ts';
 import OscillatorBox from '../oscillator-box/OscillatorBox.tsx';
 import {selectOscillatorSummary} from '../oscillator-box/selectors.ts';
 import WaveformPlot from '../oscillator-box/waveform-plot/WaveformPlot.tsx';
-import PlayPreviewProvider from '../play-preview/PlayPreviewProvider.tsx';
+import PreviewPlayerProvider from '../preview-player/PreviewPlayerProvider.tsx';
 import PitchBox from '../pitch-box/PitchBox.tsx';
 import {selectPitchSummary} from '../pitch-box/selectors.ts';
 import ResultPlot from '../result-plot/ResultPlot.tsx';
 
 function App() {
   return (
-    <PlayPreviewProvider>
+    <PreviewPlayerProvider>
       <main className="app">
         <h1 className="app-title">soundmaker</h1>
         <div className="boxes">
@@ -44,7 +44,7 @@ function App() {
           <ResultPlot />
         </div>
       </main>
-    </PlayPreviewProvider>
+    </PreviewPlayerProvider>
   );
 }
 

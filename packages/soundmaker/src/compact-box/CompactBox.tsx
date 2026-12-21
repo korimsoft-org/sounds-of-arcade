@@ -9,7 +9,7 @@ import {
 } from 'react';
 import PlayControls, {
   PlayControlsLayout,
-} from '../play-preview/play-controls/PlayControls.tsx';
+} from '../preview-player/play-controls/PlayControls.tsx';
 import {useAppDispatch, useAppSelector} from '../store/hooks.ts';
 import type {AppDispatch, RootState} from '../store/store.ts';
 import {growthStart} from './growth.ts';

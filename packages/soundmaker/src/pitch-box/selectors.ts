@@ -10,14 +10,14 @@ export const selectPitchSlide: SelectorFn<RootState, PitchSlide> = (
 ): PitchSlide => state.oscillator.slide;
 
 // The slide target stays within the oscillator's frequency bounds.
-export const selectSlideLimits: SelectorFn<RootState, Interval> = (
+export const selectPitchSlideLimits: SelectorFn<RootState, Interval> = (
   state: RootState,
 ): Interval => state.oscillator.range;
 
 // The slide starts at the oscillator's frequency.
-const selectSlideStart: SelectorFn<RootState, number> = (
+const selectPitchSlideStart: SelectorFn<RootState, number> = (
   state: RootState,
 ): number => state.oscillator.frequency;
 
 export const selectPitchSummary: SelectorFn<RootState, string[]> =
-  createSelector([selectSlideStart, selectPitchSlide], pitchSummary);
+  createSelector([selectPitchSlideStart, selectPitchSlide], pitchSummary);

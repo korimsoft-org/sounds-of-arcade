@@ -2,10 +2,10 @@ import type {ChangeEvent} from 'react';
 import Icon, {IconName} from '../../icon/Icon.tsx';
 import NumberField from '../../number-field/NumberField.tsx';
 import {useAppSelector} from '../../store/hooks.ts';
-import {usePlayPreviewActions} from '../PlayPreviewContext.ts';
+import {usePreviewPlayerActions} from '../PreviewPlayerContext.ts';
 import {type Playback, loopPauseLimits} from '../playbackSlice.ts';
 import {selectPlayback} from '../selectors.ts';
-import type {PlayPreviewActions} from '../usePlayPreview.ts';
+import type {PreviewPlayerActions} from '../usePreviewPlayer.ts';
 import './PlayControls.css';
 
 const PlayButtonLabel = {
@@ -31,7 +31,7 @@ type PlayControlsProps = {
 function PlayControls(props: PlayControlsProps) {
   const {isPlaying, isLooping, loopPause}: Playback =
     useAppSelector(selectPlayback);
-  const actions: PlayPreviewActions = usePlayPreviewActions();
+  const actions: PreviewPlayerActions = usePreviewPlayerActions();
   const layout: PlayControlsLayout = props.layout ?? PlayControlsLayout.Full;
   const playButtonLabel: PlayButtonLabel = isPlaying
     ? PlayButtonLabel.Stop

@@ -4,7 +4,7 @@ import type {OscillatorSettings} from './settings.ts';
 import {waveNames} from './wave-names.ts';
 
 // Only the values the picked wave uses: the phase shifts every wave but the noise, the duty shapes only the square, the seed only the noise.
-function waveValues(settings: OscillatorSettings): string[] {
+function additionalWaveParameters(settings: OscillatorSettings): string[] {
   const phase: string = `Phase: ${displayedNumber(settings.phase)}`;
 
   switch (settings.wave) {
@@ -22,6 +22,6 @@ export function oscillatorSummary(settings: OscillatorSettings): string[] {
     `Wave: ${waveNames[settings.wave]}`,
     `Freq: ${displayedNumber(settings.frequency)} Hz`,
     `Amp: ${displayedNumber(settings.amplitude)}`,
-    ...waveValues(settings),
+    ...additionalWaveParameters(settings),
   ];
 }

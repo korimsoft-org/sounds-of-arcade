@@ -10,7 +10,7 @@ import {
 } from '../oscillator-box/settings.ts';
 import {SampleRate} from '../sound/sampleRateSlice.ts';
 import {type AppStore, createAppStore} from '../store/store.ts';
-import PlayPreviewProvider from '../play-preview/PlayPreviewProvider.tsx';
+import PreviewPlayerProvider from '../preview-player/PreviewPlayerProvider.tsx';
 import ResultPlot from './ResultPlot.tsx';
 
 // At 4000 Hz a cycle is under 3 samples at 11 025 Hz, so every slice of the plot holds both 1 and -1.
@@ -34,9 +34,9 @@ const heldOneSecond: EnvelopeSettings = {
 function renderPlot(store: AppStore): void {
   render(
     <Provider store={store}>
-      <PlayPreviewProvider>
+      <PreviewPlayerProvider>
         <ResultPlot />
-      </PlayPreviewProvider>
+      </PreviewPlayerProvider>
     </Provider>,
   );
 }

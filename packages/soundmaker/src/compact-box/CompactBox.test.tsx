@@ -2,7 +2,7 @@ import {afterEach, describe, expect, it} from '@jest/globals';
 import {act, fireEvent, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {type AppStore, createAppStore} from '../store/store.ts';
-import PlayPreviewProvider from '../play-preview/PlayPreviewProvider.tsx';
+import PreviewPlayerProvider from '../preview-player/PreviewPlayerProvider.tsx';
 import CompactBox from './CompactBox.tsx';
 import {BoxName} from './openBoxSlice.ts';
 
@@ -13,7 +13,7 @@ const envelopeLines: string[] = ['A: 0.01 s'];
 function renderBoxes(store: AppStore): void {
   render(
     <Provider store={store}>
-      <PlayPreviewProvider>
+      <PreviewPlayerProvider>
         <CompactBox
           box={BoxName.Pitch}
           title="Pitch"
@@ -37,7 +37,7 @@ function renderBoxes(store: AppStore): void {
         >
           <input aria-label="Attack (s)" />
         </CompactBox>
-      </PlayPreviewProvider>
+      </PreviewPlayerProvider>
     </Provider>,
   );
 }

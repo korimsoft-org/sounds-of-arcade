@@ -13,9 +13,12 @@ import {
 } from './audio-output/fake-audio-output.ts';
 import type {AudioOutput} from './preview-player.ts';
 import {selectPlayback, selectPreviewSound} from './selectors.ts';
-import {type PlayPreviewActions, usePlayPreview} from './usePlayPreview.ts';
+import {
+  type PreviewPlayerActions,
+  usePreviewPlayer,
+} from './usePreviewPlayer.ts';
 
-type PreviewHook = RenderHookResult<PlayPreviewActions, unknown>;
+type PreviewHook = RenderHookResult<PreviewPlayerActions, unknown>;
 
 type GivenHook = {
   hook: PreviewHook;
@@ -33,7 +36,7 @@ function renderPreview(): GivenHook {
     return output;
   };
 
-  const hook: PreviewHook = renderHook(usePlayPreview, {
+  const hook: PreviewHook = renderHook(usePreviewPlayer, {
     wrapper: ({children}: {children: ReactNode}) => (
       <Provider store={store}>
         <AudioOutputContext value={createOutput}>{children}</AudioOutputContext>
@@ -44,7 +47,7 @@ function renderPreview(): GivenHook {
   return {hook, store, output, outputsCreated: (): number => created};
 }
 
-describe('usePlayPreview', () => {
+describe('usePreviewPlayer', () => {
   it('plays the sound of the boxes as it is when Play is pressed', () => {
     const {hook, store, output}: GivenHook = renderPreview();
 

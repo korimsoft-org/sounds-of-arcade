@@ -18,14 +18,14 @@ import {
 } from './preview-player.ts';
 import {selectPlayback, selectPreviewSound} from './selectors.ts';
 
-export type PlayPreviewActions = {
+export type PreviewPlayerActions = {
   play: () => void;
   stop: () => void;
   switchLoop: (isLooping: boolean) => void;
   setLoopPause: (seconds: number) => void;
 };
 
-export function usePlayPreview(): PlayPreviewActions {
+export function usePreviewPlayer(): PreviewPlayerActions {
   const store: AppStore = useAppStore();
   const createOutput: AudioOutputFactory = useContext(AudioOutputContext);
   const playerRef: RefObject<PreviewPlayer | undefined> = useRef<
@@ -34,7 +34,7 @@ export function usePlayPreview(): PlayPreviewActions {
 
   useEffect(() => () => playerRef.current?.stop(), []);
 
-  return useMemo((): PlayPreviewActions => {
+  return useMemo((): PreviewPlayerActions => {
     function player(): PreviewPlayer {
       playerRef.current ??= createPreviewPlayer(createOutput(), {
         soundNow: (): PreviewSound => selectPreviewSound(store.getState()),

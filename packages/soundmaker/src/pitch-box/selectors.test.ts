@@ -4,7 +4,7 @@ import {type RootState, createAppStore} from '../store/store.ts';
 import {
   selectPitchSlide,
   selectPitchSummary,
-  selectSlideLimits,
+  selectPitchSlideLimits,
 } from './selectors.ts';
 
 const state: RootState = createAppStore({
@@ -26,9 +26,12 @@ describe('selectPitchSlide', () => {
   });
 });
 
-describe('selectSlideLimits', () => {
+describe('selectPitchSlideLimits', () => {
   it("gives the oscillator's frequency bounds, 50 Hz to 2000 Hz", () => {
-    expect(selectSlideLimits(state)).toStrictEqual({lower: 50, upper: 2000});
+    expect(selectPitchSlideLimits(state)).toStrictEqual({
+      lower: 50,
+      upper: 2000,
+    });
   });
 });
 

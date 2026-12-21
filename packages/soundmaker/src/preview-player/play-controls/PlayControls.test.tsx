@@ -7,7 +7,7 @@ import {
   FakeOutput,
   type ScheduledRound,
 } from '../audio-output/fake-audio-output.ts';
-import PlayPreviewProvider from '../PlayPreviewProvider.tsx';
+import PreviewPlayerProvider from '../PreviewPlayerProvider.tsx';
 import PlayControls, {PlayControlsLayout} from './PlayControls.tsx';
 import type {AudioOutput} from '../preview-player.ts';
 
@@ -18,9 +18,9 @@ function renderControls(
   render(
     <Provider store={store}>
       <AudioOutputContext value={(): AudioOutput => output}>
-        <PlayPreviewProvider>
+        <PreviewPlayerProvider>
           <PlayControls />
-        </PlayPreviewProvider>
+        </PreviewPlayerProvider>
       </AudioOutputContext>
     </Provider>,
   );
@@ -145,9 +145,9 @@ describe('PlayControls', () => {
   it('shows the Play button and the Loop switch, without the pause, in the small layout', () => {
     render(
       <Provider store={createAppStore()}>
-        <PlayPreviewProvider>
+        <PreviewPlayerProvider>
           <PlayControls layout={PlayControlsLayout.Small} />
-        </PlayPreviewProvider>
+        </PreviewPlayerProvider>
       </Provider>,
     );
 
@@ -163,10 +163,10 @@ describe('PlayControls', () => {
     render(
       <Provider store={createAppStore()}>
         <AudioOutputContext value={(): AudioOutput => output}>
-          <PlayPreviewProvider>
+          <PreviewPlayerProvider>
             <PlayControls />
             <PlayControls layout={PlayControlsLayout.Small} />
-          </PlayPreviewProvider>
+          </PreviewPlayerProvider>
         </AudioOutputContext>
       </Provider>,
     );

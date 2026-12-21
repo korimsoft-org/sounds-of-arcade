@@ -15,7 +15,7 @@ import {
 import Panel from '../panel/Panel.tsx';
 import {useAppDispatch, useAppSelector} from '../store/hooks.ts';
 import type {AppDispatch} from '../store/store.ts';
-import {selectPitchSlide, selectSlideLimits} from './selectors.ts';
+import {selectPitchSlide, selectPitchSlideLimits} from './selectors.ts';
 
 const frequencyStep: number = 1;
 
@@ -25,7 +25,7 @@ const bendStep: number = 0.1;
 
 function PitchBox() {
   const slide: PitchSlide = useAppSelector(selectPitchSlide);
-  const slideLimits: Interval = useAppSelector(selectSlideLimits);
+  const slideLimits: Interval = useAppSelector(selectPitchSlideLimits);
   const dispatch: AppDispatch = useAppDispatch();
 
   function switchSlide(event: ChangeEvent<HTMLInputElement>): void {

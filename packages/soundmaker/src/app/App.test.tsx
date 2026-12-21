@@ -34,7 +34,7 @@ describe('App', () => {
     );
   });
 
-  it('shows the oscillator, pitch and envelope boxes small with their values, and the result box full', () => {
+  it('shows the oscillator, pitch and envelope boxes small with their values, and the mixer and result boxes full', () => {
     renderApp(createAppStore());
 
     expect({
@@ -54,7 +54,7 @@ describe('App', () => {
           'Gate: 0.5 s',
         ],
       ],
-      regions: ['Result'],
+      regions: ['Mixer', 'Result'],
     });
   });
 
@@ -100,6 +100,25 @@ describe('App', () => {
       'Time: 0.1 s',
       'Bend: 1',
     ]);
+  });
+
+  it('adds a row of small boxes and a line in the mixer on +, and takes both away on ×', () => {
+    renderApp(createAppStore({rows: rowsOf([openingRow('first')])}));
+
+    fireEvent.click(screen.getByRole('button', {name: 'Add row'}));
+    const added: number[] = [
+      screen.getAllByRole('button', {name: /^Oscillator/}).length,
+      screen.getAllByRole('group', {name: /^Row/}).length,
+    ];
+    fireEvent.click(screen.getByRole('button', {name: 'Remove row 1'}));
+
+    expect({
+      added,
+      removed: [
+        screen.getAllByRole('button', {name: /^Oscillator/}).length,
+        screen.getAllByRole('group', {name: /^Row/}).length,
+      ],
+    }).toStrictEqual({added: [2, 2], removed: [1, 1]});
   });
 
   it('shows a row of small boxes for each row of the state: two rows give two oscillator boxes', () => {

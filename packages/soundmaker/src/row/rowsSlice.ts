@@ -57,6 +57,12 @@ export const rowsSlice = createSlice({
         state.byId[row.id] = withDelay(row, action.payload.value);
       }
     },
+    muteSwitched(state: Rows, action: PayloadAction<RowValue<boolean>>): void {
+      const row: Row | undefined = state.byId[action.payload.rowId];
+      if (row !== undefined) {
+        row.muted = action.payload.value;
+      }
+    },
   },
   extraReducers: builder => {
     builder
@@ -81,4 +87,5 @@ export const rowsSlice = createSlice({
   },
 });
 
-export const {rowAdded, rowRemoved, levelSet, delaySet} = rowsSlice.actions;
+export const {rowAdded, rowRemoved, levelSet, delaySet, muteSwitched} =
+  rowsSlice.actions;

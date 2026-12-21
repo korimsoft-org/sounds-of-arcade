@@ -35,6 +35,7 @@ function toRowSettings(row: Row): RowSettings {
     envelope: row.envelope,
     level: row.level,
     delay: row.delay,
+    muted: row.muted,
   };
 }
 

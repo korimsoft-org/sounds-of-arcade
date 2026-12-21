@@ -33,6 +33,7 @@ const jump: SoundConfig = {
       },
       level: 1,
       delay: 0,
+      muted: false,
     },
   ],
   masterLevel: 1,
@@ -47,7 +48,7 @@ describe('toConfigJson', () => {
       [
         '{',
         '  "format": "sounds-of-arcade-sound",',
-        '  "version": 4,',
+        '  "version": 5,',
         '  "name": "jump",',
         '  "rows": [',
       ],

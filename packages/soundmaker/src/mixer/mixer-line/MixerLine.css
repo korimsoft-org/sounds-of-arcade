@@ -1,0 +1,24 @@
+/* Stretched to the height of its row's boxes, with no margin of its own, so it stands level with them. */
+.panel .mixer-line {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.mixer-line-switches {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-m);
+  margin-top: var(--space-xs);
+}
+
+.remove-row-button {
+  --button-tint: var(--magenta);
+  --button-haze: var(--haze-magenta);
+  --button-glow: var(--glow-magenta);
+
+  padding: 0 var(--space-s);
+  line-height: 1.4;
+}

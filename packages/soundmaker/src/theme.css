@@ -9,9 +9,11 @@
   --violet: #b967ff;
   --sun: #ffb86c;
   --text: #f3e9ff;
+  --warning: #ff3131;
 
   --glow-magenta: color-mix(in srgb, var(--magenta) 60%, transparent);
   --glow-cyan: color-mix(in srgb, var(--cyan) 50%, transparent);
+  --haze-warning: color-mix(in srgb, var(--warning) 20%, transparent);
   --haze-magenta: color-mix(in srgb, var(--magenta) 15%, transparent);
   --backdrop: color-mix(in srgb, var(--night) 75%, transparent);
   --haze-cyan: color-mix(in srgb, var(--cyan) 15%, transparent);
@@ -55,6 +57,7 @@
   --button-width: 4rem;
   --icon-size: 1.25rem;
   --dialog-width: 22rem;
+  --result-width: 32rem;
   --plot-height: 8rem;
   --plot-height-s: 3rem;
   --open-box-margin: 2rem;

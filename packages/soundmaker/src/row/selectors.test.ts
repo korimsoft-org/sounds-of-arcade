@@ -1,6 +1,13 @@
 import {describe, expect, it} from '@jest/globals';
 import {type RootState, createAppStore} from '../store/store.ts';
-import {selectRow, selectRowIds, selectRows} from './selectors.ts';
+import {
+  selectCanAddRow,
+  selectCanRemoveRow,
+  selectRow,
+  selectRowIds,
+  selectRowNumber,
+  selectRows,
+} from './selectors.ts';
 import {type Row, openingRow, rowsOf} from './settings.ts';
 
 const first: Row = openingRow('first');
@@ -35,5 +42,29 @@ describe('selectRows', () => {
     const rows: Row[] = selectRows(state);
 
     expect(selectRows({...state})).toBe(rows);
+  });
+});
+
+describe('selectRowNumber', () => {
+  it.each([
+    {rowId: 'first', number: 1},
+    {rowId: 'second', number: 2},
+  ])(
+    'gives the place of $rowId in the list, from 1: $number',
+    ({rowId, number}) => {
+      expect(selectRowNumber(state, rowId)).toBe(number);
+    },
+  );
+});
+
+describe('selectCanAddRow', () => {
+  it('lets a row be added to two rows', () => {
+    expect(selectCanAddRow(state)).toBe(true);
+  });
+});
+
+describe('selectCanRemoveRow', () => {
+  it('lets a row of two be removed', () => {
+    expect(selectCanRemoveRow(state)).toBe(true);
   });
 });

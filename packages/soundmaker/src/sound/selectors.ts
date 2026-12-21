@@ -3,7 +3,7 @@ import type {SelectorFn} from 'korimsoft-slizz';
 import {type Sound, renderSound, toPcm16} from 'sounds-of-arcade-synth';
 import {selectMasterLevel} from '../mixer/selectors.ts';
 import {selectRows} from '../row/selectors.ts';
-import {type Row, toVoice} from '../row/settings.ts';
+import {type Row, audibleRows, toVoice} from '../row/settings.ts';
 import type {RootState} from '../store/store.ts';
 import type {SampleRate} from './sampleRateSlice.ts';
 
@@ -11,11 +11,11 @@ export const selectSampleRate: SelectorFn<RootState, SampleRate> = (
   state: RootState,
 ): SampleRate => state.sampleRate;
 
-// The rows are the voices of the sound, mixed at the master level.
+// The rows that are not muted are the voices of the sound, mixed at the master level.
 export const selectSound: SelectorFn<RootState, Sound> = createSelector(
   [selectRows, selectMasterLevel],
   (rows: Row[], masterLevel: number): Sound => ({
-    voices: rows.map(toVoice),
+    voices: audibleRows(rows).map(toVoice),
     masterLevel,
   }),
 );
@@ -32,3 +32,14 @@ export const selectSoundPcm16: SelectorFn<RootState, Int16Array> =
   createSelector([selectRenderedSound], (samples: Float32Array): Int16Array =>
     toPcm16(samples, Math.round),
   );
+
+export const selectHasSamples: SelectorFn<RootState, boolean> = (
+  state: RootState,
+): boolean => selectRenderedSound(state).length > 0;
+
+// The 16-bit conversion cuts a sample beyond -1 to 1 to full scale.
+export const selectIsClipping: SelectorFn<RootState, boolean> = createSelector(
+  [selectRenderedSound],
+  (samples: Float32Array): boolean =>
+    samples.some((sample: number): boolean => Math.abs(sample) > 1),
+);

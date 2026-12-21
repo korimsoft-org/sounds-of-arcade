@@ -42,16 +42,25 @@ function renderPlot(store: AppStore): void {
   );
 }
 
-function plottedBars(): string[] {
+function barsOf(pathSelector: string): string[] {
   const plot: HTMLElement = screen.getByRole('img', {
     name: 'The whole sound, as it is played and exported',
   });
-  const outline: string = plot.querySelector('path')?.getAttribute('d') ?? '';
+  const outline: string =
+    plot.querySelector(pathSelector)?.getAttribute('d') ?? '';
 
   return outline
     .split('Z')
     .filter((bar: string): boolean => bar !== '')
     .map((bar: string): string => `${bar}Z`);
+}
+
+function plottedBars(): string[] {
+  return barsOf('.result-band:not(.result-band-clipped)');
+}
+
+function clippedBars(): string[] {
+  return barsOf('.result-band-clipped');
 }
 
 describe('ResultPlot', () => {
@@ -167,6 +176,55 @@ describe('ResultPlot', () => {
     );
 
     expect(plottedBars()).toStrictEqual([]);
+  });
+
+  it('draws the mix cut to full scale, the clipped bars apart from the others: two rows at level 0.7 peak at 1.4, drawn at 1 (y 10) to -1 (y 70)', () => {
+    renderPlot(
+      createAppStore({
+        rows: rowsOf([
+          {
+            ...openingRow('first'),
+            oscillator: fastSquare,
+            envelope: heldOneSecond,
+            level: 0.7,
+          },
+          {
+            ...openingRow('second'),
+            oscillator: fastSquare,
+            envelope: heldOneSecond,
+            level: 0.7,
+          },
+        ]),
+        sampleRate: SampleRate.Hz11025,
+      }),
+    );
+
+    expect({
+      clipped: clippedBars().length,
+      first: clippedBars()[0],
+      clean: plottedBars(),
+    }).toStrictEqual({
+      clipped: 400,
+      first: 'M0,10H0.25V70H0Z',
+      clean: [],
+    });
+  });
+
+  it('draws no clipped bars for a mix within -1 to 1', () => {
+    renderPlot(
+      createAppStore({
+        rows: rowsOf([
+          {
+            ...openingRow('first'),
+            oscillator: fastSquare,
+            envelope: heldOneSecond,
+          },
+        ]),
+        sampleRate: SampleRate.Hz11025,
+      }),
+    );
+
+    expect(clippedBars()).toStrictEqual([]);
   });
 
   it('redraws when the envelope changes: sustain 0.5 narrows the bars to y 25 to 55', () => {

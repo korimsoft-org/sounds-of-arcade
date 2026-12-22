@@ -171,6 +171,25 @@ describe('renderSound', () => {
     },
   );
 
+  it('compresses the sum of the voices after the master level: two voices at level 0.9 and master level 0.5, at threshold 0.5 and ratio 4, give 0.6', () => {
+    const sound: Sound = {
+      voices: [
+        {...steadyVoice, level: 0.9},
+        {...steadyVoice, level: 0.9},
+      ],
+      masterLevel: 0.5,
+      compressor: {
+        threshold: 0.5,
+        ratio: 4,
+        attack: 0,
+        release: 0,
+        makeupGain: 1,
+      },
+    };
+
+    expect(renderSound(sound, 10)[0]).toBeCloseTo(0.6);
+  });
+
   it('pulls a negative delay to 0: a voice of 0.3 s delayed by -0.5 s gives 3 samples of 1 at 10 Hz', () => {
     const sound: Sound = {
       voices: [voiceOfSeconds(0.3, -0.5)],

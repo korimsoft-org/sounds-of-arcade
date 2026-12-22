@@ -1,3 +1,4 @@
+export type {Compressor} from './compressors/compressor.ts';
 export {bendLimits} from './curves/bend.ts';
 export {
   type Adsr,

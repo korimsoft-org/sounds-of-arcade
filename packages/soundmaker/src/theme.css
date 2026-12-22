@@ -10,6 +10,7 @@
   --sun: #ffb86c;
   --text: #f3e9ff;
   --warning: #ff3131;
+  --warning-dark: color-mix(in srgb, var(--warning) 15%, var(--night));
 
   --glow-magenta: color-mix(in srgb, var(--magenta) 60%, transparent);
   --glow-cyan: color-mix(in srgb, var(--cyan) 50%, transparent);
@@ -52,11 +53,13 @@
 
   --app-width: 120rem;
   --label-width: 9rem;
+  --label-width-s: 6.5rem;
   --field-width: 6rem;
   --button-width: 4rem;
   --icon-size: 1.25rem;
+  --diode-size: 0.75rem;
   --dialog-width: 22rem;
-  --result-width: 32rem;
+  --result-width: 30rem;
   --plot-height: 8rem;
   --plot-height-s: 3rem;
   --open-box-margin: 2rem;

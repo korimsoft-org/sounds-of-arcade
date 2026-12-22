@@ -1,3 +1,4 @@
+import {type Compressor, compress} from '../compressors/compressor.ts';
 import {
   type Adsr,
   adsrEnvelope,
@@ -16,6 +17,7 @@ export type Voice = {
 export type Sound = {
   voices: Voice[];
   masterLevel: number;
+  compressor?: Compressor;
 };
 
 function voiceSignal(voice: Voice): Signal {
@@ -36,7 +38,7 @@ function voiceEnd(voice: Voice): number {
   return Math.max(voice.delay, 0) + adsrSeconds(voice.envelope);
 }
 
-export function renderSound(sound: Sound, sampleRate: number): Float32Array {
+function mixVoices(sound: Sound, sampleRate: number): Float32Array {
   const voices: Signal[] = sound.voices.map(voiceSignal);
   const seconds: number = Math.max(0, ...sound.voices.map(voiceEnd));
   // Rounded, as 0.1 s + 0.2 s at 44 100 Hz comes out a hair above 13 230.
@@ -53,4 +55,12 @@ export function renderSound(sound: Sound, sampleRate: number): Float32Array {
       return sum * sound.masterLevel;
     },
   );
+}
+
+export function renderSound(sound: Sound, sampleRate: number): Float32Array {
+  const mix: Float32Array = mixVoices(sound, sampleRate);
+
+  return sound.compressor === undefined
+    ? mix
+    : compress(mix, sound.compressor, sampleRate);
 }

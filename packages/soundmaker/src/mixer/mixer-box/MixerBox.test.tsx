@@ -1,10 +1,8 @@
 import {describe, expect, it} from '@jest/globals';
 import {act, fireEvent, render, screen, within} from '@testing-library/react';
 import {Provider} from 'react-redux';
-import {Wave} from 'sounds-of-arcade-synth';
-import {initialSettings as initialOscillator} from '../../oscillator-box/settings.ts';
 import {rowAdded} from '../../row/rowsSlice.ts';
-import {type Row, openingRow, rowsOf} from '../../row/settings.ts';
+import {openingRow, rowsOf} from '../../row/settings.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import MixerBox from './MixerBox.tsx';
 
@@ -37,30 +35,9 @@ function typeInto(field: HTMLInputElement, text: string): void {
   fireEvent.blur(field);
 }
 
-function clippingWarning(): string | null {
-  return screen.getByRole('status').textContent;
-}
-
 function storeOfTwoRows(): AppStore {
   return createAppStore({
     rows: rowsOf([openingRow('first'), openingRow('second')]),
-  });
-}
-
-// A square of duty 1 stays high, and the opening envelope's attack reaches 1: two rows of it at level 0.7 peak together at 1.4.
-const steadyHigh: Row['oscillator'] = {
-  ...initialOscillator,
-  wave: Wave.Square,
-  duty: 1,
-  amplitude: 1,
-};
-
-function storeThatClips(): AppStore {
-  return createAppStore({
-    rows: rowsOf([
-      {...openingRow('first'), oscillator: steadyHigh, level: 0.7},
-      {...openingRow('second'), oscillator: steadyHigh, level: 0.7},
-    ]),
   });
 }
 
@@ -123,43 +100,5 @@ describe('MixerBox', () => {
     typeInto(screen.getByLabelText<HTMLInputElement>('Master level'), typed);
 
     expect(store.getState().masterLevel).toBe(set);
-  });
-
-  it('warns while the mix clips: two rows at level 0.7 peak together at 1.4', () => {
-    renderMixer(storeThatClips());
-
-    expect(clippingWarning()).toBe('⚠ The mix clips');
-  });
-
-  it('shows no warning while the mix stays within -1 to 1: one row at level 1', () => {
-    renderMixer(createAppStore({rows: rowsOf([openingRow('first')])}));
-
-    expect(clippingWarning()).toBe('');
-  });
-
-  it('takes the warning away when the master level is lowered to 0.6', () => {
-    renderMixer(storeThatClips());
-
-    typeInto(screen.getByLabelText<HTMLInputElement>('Master level'), '0.6');
-
-    expect(clippingWarning()).toBe('');
-  });
-
-  it('takes the warning away when the level of row 2 is lowered to 0.3', () => {
-    renderMixer(storeThatClips());
-
-    typeInto(fieldIn(rowLine('Row 2'), 'Level'), '0.3');
-
-    expect(clippingWarning()).toBe('');
-  });
-
-  it('takes the warning away when a row is muted', () => {
-    renderMixer(storeThatClips());
-
-    fireEvent.click(
-      within(rowLine('Row 2')).getByRole('switch', {name: 'Mute'}),
-    );
-
-    expect(clippingWarning()).toBe('');
   });
 });

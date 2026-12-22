@@ -34,7 +34,7 @@ describe('App', () => {
     );
   });
 
-  it('shows the oscillator, pitch and envelope boxes small with their values, and the mixer and result boxes full', () => {
+  it('shows the oscillator, pitch and envelope boxes small with their values, and the mixer, compressor and result boxes full, in the order the signal flows', () => {
     renderApp(createAppStore());
 
     expect({
@@ -54,7 +54,7 @@ describe('App', () => {
           'Gate: 0.5 s',
         ],
       ],
-      regions: ['Mixer', 'Result'],
+      regions: ['Mixer', 'Compressor', 'Result'],
     });
   });
 

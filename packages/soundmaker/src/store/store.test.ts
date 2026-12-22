@@ -12,13 +12,21 @@ const square: Row = {
 };
 
 describe('createAppStore', () => {
-  it('opens with one row at the opening values, master level 1, at 22 050 Hz, stopped, with the loop off and a loop pause of 0.25 s and no box open', () => {
+  it('opens with one row at the opening values, master level 1, the compressor off, at 22 050 Hz, stopped, with the loop off and a loop pause of 0.25 s and no box open', () => {
     const store: AppStore = createAppStore();
     const [rowId]: string[] = store.getState().rows.allIds;
 
     expect(store.getState()).toStrictEqual({
       rows: rowsOf([openingRow(rowId)]),
       masterLevel: 1,
+      compressor: {
+        active: false,
+        threshold: 0.5,
+        ratio: 4,
+        attack: 0.005,
+        release: 0.1,
+        makeupGain: 1,
+      },
       sampleRate: 22050,
       playback: {isPlaying: false, isLooping: false, loopPause: 0.25},
       export: {

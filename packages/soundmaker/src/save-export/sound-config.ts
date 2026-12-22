@@ -1,10 +1,11 @@
+import type {CompressorSettings} from '../compressor-box/settings.ts';
 import type {RowSettings} from '../row/settings.ts';
 import type {SampleRate} from '../sound/sampleRateSlice.ts';
 
 export const soundConfigFormat = 'sounds-of-arcade-sound';
 
 // Raised whenever the config's shape changes, so a loader can still read older files.
-export const soundConfigVersion = 5;
+export const soundConfigVersion = 6;
 
 // The rows' ids are left out: they only tell the rows apart while the app runs.
 export type SoundConfig = {
@@ -13,6 +14,7 @@ export type SoundConfig = {
   name: string;
   rows: RowSettings[];
   masterLevel: number;
+  compressor: CompressorSettings;
   sampleRate: SampleRate;
 };
 

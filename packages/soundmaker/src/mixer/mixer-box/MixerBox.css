@@ -1,5 +1,8 @@
 /* Its title, a line for each row and the master level stand in the tracks of the app's grid, so each line is level with its row. */
 .mixer-box {
+  /* Its labels are short, and the rows beside it need the width. */
+  --label-width: var(--label-width-s);
+
   display: grid;
   grid-row: 1 / -1;
   grid-template-rows: subgrid;
@@ -12,13 +15,4 @@
 
 .mixer-box .panel-title {
   margin: 0;
-}
-
-/* The status keeps its height while it is empty, so the box does not jump when the warning shows. */
-.clipping-warning {
-  min-height: 1lh;
-  margin: var(--space-xs) 0 0;
-  color: var(--warning);
-  font-weight: bold;
-  text-shadow: 0 0 var(--glow-s) var(--warning);
 }

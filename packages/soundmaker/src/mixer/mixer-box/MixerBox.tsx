@@ -2,7 +2,6 @@ import NumberField from '../../number-field/NumberField.tsx';
 import Panel from '../../panel/Panel.tsx';
 import type {RowId} from '../../row/row-id.ts';
 import {selectRowIds} from '../../row/selectors.ts';
-import {selectIsClipping} from '../../sound/selectors.ts';
 import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
 import type {AppDispatch} from '../../store/store.ts';
 import {masterLevelSet} from '../masterLevelSlice.ts';
@@ -14,7 +13,6 @@ import './MixerBox.css';
 function MixerBox() {
   const rowIds: RowId[] = useAppSelector(selectRowIds);
   const masterLevel: number = useAppSelector(selectMasterLevel);
-  const isClipping: boolean = useAppSelector(selectIsClipping);
   const dispatch: AppDispatch = useAppDispatch();
 
   function setMasterLevel(level: number): void {
@@ -26,18 +24,13 @@ function MixerBox() {
       {rowIds.map((rowId: RowId) => (
         <MixerLine key={rowId} rowId={rowId} />
       ))}
-      <div>
-        <NumberField
-          label="Master level"
-          limits={levelLimits}
-          step={fieldStep}
-          value={masterLevel}
-          onCommit={setMasterLevel}
-        />
-        <p className="clipping-warning" role="status">
-          {isClipping && '⚠ The mix clips'}
-        </p>
-      </div>
+      <NumberField
+        label="Master level"
+        limits={levelLimits}
+        step={fieldStep}
+        value={masterLevel}
+        onCommit={setMasterLevel}
+      />
     </Panel>
   );
 }

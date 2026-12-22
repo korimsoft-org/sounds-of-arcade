@@ -1,0 +1,24 @@
+.clip-diode {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* Its text is for screen readers only: the indent pushes it out of the lamp. */
+.clip-diode-lamp {
+  width: var(--diode-size);
+  height: var(--diode-size);
+  overflow: hidden;
+  text-indent: 100%;
+  white-space: nowrap;
+  border: var(--border) solid var(--warning);
+  border-radius: var(--radius-round);
+  background: var(--warning-dark);
+}
+
+.clip-diode-lamp.is-lit {
+  background: var(--warning);
+  box-shadow:
+    0 0 var(--glow-s) var(--warning),
+    0 0 var(--glow-m) var(--warning);
+}

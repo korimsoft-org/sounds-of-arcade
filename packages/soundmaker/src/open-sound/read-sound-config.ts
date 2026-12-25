@@ -25,7 +25,7 @@ import {SampleRate} from '../sound/sampleRateSlice.ts';
 export type SoundConfigReading =
   {config: SoundConfig; refusal: null} | {config: null; refusal: string};
 
-const notASoundmakerFile: string = 'This is not a soundmaker file';
+export const notASoundmakerFile: string = 'This is not a soundmaker file';
 
 type JsonObject = Record<string, unknown>;
 

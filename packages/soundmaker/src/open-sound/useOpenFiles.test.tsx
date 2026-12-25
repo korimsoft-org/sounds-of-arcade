@@ -1,4 +1,4 @@
-import {describe, expect, it} from '@jest/globals';
+import {describe, expect, it, jest} from '@jest/globals';
 import {act, renderHook} from '@testing-library/react';
 import type {ReactNode} from 'react';
 import {Provider} from 'react-redux';
@@ -74,9 +74,36 @@ describe('useOpenFiles', () => {
     ]);
   });
 
+  it('refuses a file that is not JSON by its name or type, without reading it', async () => {
+    const store: AppStore = createAppStore();
+    const textFile: File = new File([toConfigJson(jump)], 'jump.txt');
+    const readText = jest.spyOn(textFile, 'text');
+
+    await openFiles(store, [textFile]);
+
+    expect([
+      store.getState().openSound.refusal,
+      readText.mock.calls.length,
+    ]).toStrictEqual(['This is not a soundmaker file', 0]);
+  });
+
+  it.each([
+    {name: 'jump.JSON', type: ''},
+    {name: 'jump', type: 'application/json'},
+  ])(
+    'opens a file named $name of type "$type" as JSON',
+    async ({name, type}: {name: string; type: string}) => {
+      const store: AppStore = createAppStore();
+
+      await openFiles(store, [new File([toConfigJson(jump)], name, {type})]);
+
+      expect(selectSoundConfig(store.getState())).toStrictEqual(jump);
+    },
+  );
+
   it('refuses what cannot be read, such as a dropped folder', async () => {
     const store: AppStore = createAppStore();
-    const folder: File = new File([], 'folder');
+    const folder: File = new File([], 'folder.json');
     folder.text = () => Promise.reject(new Error('not readable'));
 
     await openFiles(store, [folder]);

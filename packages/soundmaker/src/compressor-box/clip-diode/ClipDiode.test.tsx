@@ -9,7 +9,6 @@ import {type AppStore, createAppStore} from '../../store/store.ts';
 import type {CompressorSettings} from '../settings.ts';
 import ClipDiode from './ClipDiode.tsx';
 
-// A square of duty 1 stays high, and the opening envelope's attack reaches 1, so the row peaks at its level.
 const steadyHigh: Row = {
   ...openingRow('first'),
   oscillator: {

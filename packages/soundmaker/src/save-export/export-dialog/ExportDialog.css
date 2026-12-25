@@ -1,44 +1,20 @@
-.export-dialog {
-  min-width: var(--dialog-width);
-  color: var(--text);
-  background: var(--dusk);
-  border: var(--border) solid var(--magenta);
-  border-radius: var(--radius-l);
-  padding: var(--space-l) var(--space-xl);
-  box-shadow:
-    0 0 var(--glow-l) var(--glow-magenta),
-    inset 0 0 var(--glow-l) var(--haze-magenta);
-}
-
-.export-dialog::backdrop {
-  background: var(--backdrop);
-}
-
-.export-dialog .name-field {
-  display: flex;
-  align-items: center;
-  gap: var(--space-l);
-}
-
-.export-dialog .name-field input {
-  flex: 1;
-  font: inherit;
-}
-
-/* Every row spans the dialog's width, so the name field, the file type box and the buttons share their edges. */
-.export-dialog .export-form {
+.export-form {
   display: flex;
   flex-direction: column;
   gap: var(--space-m);
 }
 
-.export-dialog .panel-title,
-.export-dialog fieldset {
-  margin: 0;
+.export-form .name-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-l);
 }
 
-.export-dialog .dialog-buttons {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-l);
+.export-form .name-field input {
+  flex: 1;
+  font: inherit;
+}
+
+.export-form fieldset {
+  margin: 0;
 }

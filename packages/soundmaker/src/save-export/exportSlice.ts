@@ -1,4 +1,5 @@
 import {type PayloadAction, createSlice} from '@reduxjs/toolkit';
+import {type OpenedSound, soundOpened} from '../open-sound/sound-opened.ts';
 
 export type Export = {
   isDialogOpen: boolean;
@@ -33,6 +34,14 @@ export const exportSlice = createSlice({
     jsonPicked(state: Export, action: PayloadAction<boolean>): void {
       state.isJsonPicked = action.payload;
     },
+  },
+  extraReducers: builder => {
+    builder.addCase(
+      soundOpened,
+      (state: Export, action: PayloadAction<OpenedSound>): void => {
+        state.name = action.payload.config.name;
+      },
+    );
   },
 });
 

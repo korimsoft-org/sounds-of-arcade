@@ -1,10 +1,5 @@
-import {
-  type ChangeEvent,
-  type FormEvent,
-  type RefObject,
-  useEffect,
-  useRef,
-} from 'react';
+import type {ChangeEvent, FormEvent} from 'react';
+import ModalDialog from '../../modal-dialog/ModalDialog.tsx';
 import {type ExportState, useExport} from '../useExport.ts';
 import './ExportDialog.css';
 
@@ -17,17 +12,6 @@ function ExportDialog() {
     canDownload,
     actions,
   }: ExportState = useExport();
-  const dialogRef: RefObject<HTMLDialogElement | null> =
-    useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog: HTMLDialogElement | null = dialogRef.current;
-    if (isDialogOpen && dialog?.open === false) {
-      dialog.showModal();
-    } else if (!isDialogOpen && dialog?.open === true) {
-      dialog.close();
-    }
-  }, [isDialogOpen]);
 
   function downloadOnSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -35,16 +19,8 @@ function ExportDialog() {
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      className="export-dialog"
-      aria-labelledby="export-dialog-title"
-      onClose={actions.close}
-    >
+    <ModalDialog title="Export" isOpen={isDialogOpen} onClose={actions.close}>
       <form className="export-form" onSubmit={downloadOnSubmit}>
-        <h2 id="export-dialog-title" className="panel-title">
-          Export
-        </h2>
         <label className="name-field">
           Name
           <input
@@ -90,7 +66,7 @@ function ExportDialog() {
           </button>
         </div>
       </form>
-    </dialog>
+    </ModalDialog>
   );
 }
 

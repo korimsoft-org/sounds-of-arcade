@@ -1,0 +1,10 @@
+/* Lies over the whole window, and lets the drag through to the page below. */
+.file-drop-area {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-file-drop);
+  pointer-events: none;
+  background: var(--haze-cyan);
+  border: var(--border-l) dashed var(--cyan);
+  box-shadow: inset 0 0 var(--glow-l) var(--glow-cyan);
+}

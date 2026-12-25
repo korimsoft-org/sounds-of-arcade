@@ -7,13 +7,18 @@
   filter: drop-shadow(0 0 var(--glow-s) var(--magenta));
 }
 
-/* Play on the left, Export on the right of the same line. */
+/* Play on the left, Open and Export on the right of the same line. */
 .result-controls {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: var(--space-m);
   margin-top: var(--space-m);
+}
+
+.file-controls {
+  display: flex;
+  gap: var(--space-s);
 }
 
 .result-band-clipped {

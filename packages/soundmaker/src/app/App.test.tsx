@@ -1,8 +1,10 @@
 import {describe, expect, it} from '@jest/globals';
-import {fireEvent, render, screen} from '@testing-library/react';
+import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {BoxName} from '../compact-box/openBoxSlice.ts';
 import {openingRow, rowsOf} from '../row/settings.ts';
+import {selectSoundConfig} from '../save-export/selectors.ts';
+import {toConfigJson} from '../save-export/sound-config.ts';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import App from './App.tsx';
 
@@ -100,5 +102,38 @@ describe('App', () => {
       'Time: 0.1 s',
       'Bend: 1',
     ]);
+  });
+
+  it('asks before a dropped file replaces a changed design, and opens it on Replace', async () => {
+    const store: AppStore = createAppStore({masterLevel: 0.9});
+    renderApp(store);
+    const json: string = toConfigJson({
+      ...selectSoundConfig(store.getState()),
+      masterLevel: 0.3,
+    });
+
+    fireEvent.drop(document.body, {
+      dataTransfer: {types: ['Files'], files: [new File([json], 'a.json')]},
+    });
+    await waitFor(() =>
+      screen.getByRole('dialog', {name: 'Replace the current sound?'}),
+    );
+    fireEvent.click(screen.getByRole('button', {name: 'Replace'}));
+
+    expect(store.getState().masterLevel).toBe(0.3);
+  });
+
+  it('shows why a dropped file is refused', async () => {
+    renderApp(createAppStore());
+
+    fireEvent.drop(document.body, {
+      dataTransfer: {types: ['Files'], files: [new File(['RIFF'], 'a.wav')]},
+    });
+
+    expect(
+      (await screen.findByText('This is not a soundmaker file')).closest(
+        'dialog',
+      )?.open,
+    ).toBe(true);
   });
 });

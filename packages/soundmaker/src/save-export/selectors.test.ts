@@ -4,11 +4,19 @@ import {
   type EnvelopeSettings,
   initialSettings as initialEnvelopeSettings,
 } from '../envelope-box/settings.ts';
+import {masterLevelSet} from '../mixer/masterLevelSlice.ts';
+import {frequencySet} from '../oscillator-box/oscillatorSlice.ts';
+import {soundOpened} from '../open-sound/sound-opened.ts';
 import {openingRow, rowsOf} from '../row/settings.ts';
 import {selectRenderedSound} from '../sound/selectors.ts';
 import {type AppStore, type RootState, createAppStore} from '../store/store.ts';
 import {jsonPicked, nameTyped, wavPicked} from './exportSlice.ts';
-import {selectCanDownload, selectSoundConfig, selectWav} from './selectors.ts';
+import {
+  selectCanDownload,
+  selectHasUnsavedChanges,
+  selectSoundConfig,
+  selectWav,
+} from './selectors.ts';
 import type {SoundConfig} from './sound-config.ts';
 
 // Only the gate, the release and the sample rate decide the length of the sound.
@@ -100,6 +108,43 @@ describe('selectSoundConfig', () => {
     store.dispatch(nameTyped(' hit/2 '));
 
     expect(selectSoundConfig(store.getState()).name).toBe(' hit/2 ');
+  });
+});
+
+describe('selectHasUnsavedChanges', () => {
+  it('has none on an untouched page, nor after a new name alone', () => {
+    const store: AppStore = createAppStore();
+    store.dispatch(nameTyped('jump'));
+
+    expect(selectHasUnsavedChanges(store.getState())).toBe(false);
+  });
+
+  it('has some after 440 Hz is changed to 300 Hz, and none once it is changed back', () => {
+    const store: AppStore = createAppStore({
+      rows: rowsOf([openingRow('first')]),
+    });
+    store.dispatch(frequencySet({rowId: 'first', value: 300}));
+    const afterChange: boolean = selectHasUnsavedChanges(store.getState());
+    store.dispatch(frequencySet({rowId: 'first', value: 440}));
+
+    expect([
+      afterChange,
+      selectHasUnsavedChanges(store.getState()),
+    ]).toStrictEqual([true, false]);
+  });
+
+  it('compares with the opened design: none right after opening, some after a change back to the opening values', () => {
+    const store: AppStore = createAppStore();
+    store.dispatch(
+      soundOpened({...selectSoundConfig(store.getState()), masterLevel: 0.5}),
+    );
+    const afterOpening: boolean = selectHasUnsavedChanges(store.getState());
+    store.dispatch(masterLevelSet(1));
+
+    expect([
+      afterOpening,
+      selectHasUnsavedChanges(store.getState()),
+    ]).toStrictEqual([false, true]);
   });
 });
 

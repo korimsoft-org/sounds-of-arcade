@@ -8,6 +8,7 @@ import {
   toPlotY,
 } from '../plot-screen/plot-scale.ts';
 import ExportControls from '../save-export/export-controls/ExportControls.tsx';
+import OpenButton from '../open-sound/open-button/OpenButton.tsx';
 import SampleRateChoice from '../sound/sample-rate-choice/SampleRateChoice.tsx';
 import {selectRenderedSound} from '../sound/selectors.ts';
 import {useAppSelector} from '../store/hooks.ts';
@@ -64,7 +65,10 @@ function ResultPlot() {
       <SampleRateChoice />
       <div className="result-controls">
         <PlayControls />
-        <ExportControls />
+        <div className="file-controls">
+          <OpenButton />
+          <ExportControls />
+        </div>
       </div>
     </Panel>
   );

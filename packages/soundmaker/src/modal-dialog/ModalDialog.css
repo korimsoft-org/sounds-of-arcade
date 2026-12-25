@@ -1,0 +1,33 @@
+.modal-dialog {
+  min-width: var(--dialog-width);
+  color: var(--text);
+  background: var(--dusk);
+  border: var(--border) solid var(--magenta);
+  border-radius: var(--radius-l);
+  padding: var(--space-l) var(--space-xl);
+  box-shadow:
+    0 0 var(--glow-l) var(--glow-magenta),
+    inset 0 0 var(--glow-l) var(--haze-magenta);
+}
+
+.modal-dialog::backdrop {
+  background: var(--backdrop);
+}
+
+/* Every row spans the dialog's width, so its fields and buttons share their edges. */
+.modal-dialog .dialog-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.modal-dialog .panel-title {
+  margin: 0;
+}
+
+.modal-dialog .dialog-buttons {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--space-l);
+}

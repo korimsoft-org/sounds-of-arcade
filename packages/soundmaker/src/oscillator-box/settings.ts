@@ -172,6 +172,29 @@ export function withSlideBend(
   };
 }
 
+function withinAudibleLimits(hertz: number): number {
+  return clamp(hertz, audibleLimits.lower, audibleLimits.upper);
+}
+
+export function oscillatorWithinLimits(
+  settings: OscillatorSettings,
+): OscillatorSettings {
+  const {amplitude, phase, duty, seed, slide}: OscillatorSettings = settings;
+  const ranged: OscillatorSettings = withRange(settings, {
+    lower: withinAudibleLimits(settings.range.lower),
+    upper: withinAudibleLimits(settings.range.upper),
+  });
+  const shaped: OscillatorSettings = withDuty(
+    withPhase(withAmplitude(ranged, amplitude), phase),
+    duty,
+  );
+
+  return withSlideBend(
+    withSlideSeconds(withSeed(shaped, seed), slide.seconds),
+    slide.bend,
+  );
+}
+
 function toCycles(settings: OscillatorSettings): Cycles {
   if (!settings.slide.active) {
     return constantFrequency(settings.frequency);

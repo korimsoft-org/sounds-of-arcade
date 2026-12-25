@@ -45,6 +45,16 @@ export function withCompressorValue(
   return {...settings, [field]: clamp(value, limits.lower, limits.upper)};
 }
 
+export function compressorWithinLimits(
+  settings: CompressorSettings,
+): CompressorSettings {
+  return Object.values(CompressorField).reduce(
+    (limited: CompressorSettings, field: CompressorField): CompressorSettings =>
+      withCompressorValue(limited, field, settings[field]),
+    settings,
+  );
+}
+
 export function toCompressor(
   settings: CompressorSettings,
 ): Compressor | undefined {

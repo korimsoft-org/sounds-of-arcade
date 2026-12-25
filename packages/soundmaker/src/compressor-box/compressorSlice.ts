@@ -1,4 +1,5 @@
 import {type PayloadAction, createSlice} from '@reduxjs/toolkit';
+import {type OpenedSound, soundOpened} from '../open-sound/sound-opened.ts';
 import {
   type CompressorField,
   type CompressorSettings,
@@ -31,6 +32,15 @@ export const compressorSlice = createSlice({
         action.payload.value,
       );
     },
+  },
+  extraReducers: builder => {
+    builder.addCase(
+      soundOpened,
+      (
+        _state: CompressorSettings,
+        action: PayloadAction<OpenedSound>,
+      ): CompressorSettings => action.payload.config.compressor,
+    );
   },
 });
 

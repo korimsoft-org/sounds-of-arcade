@@ -8,14 +8,17 @@ export const soundConfigFormat = 'sounds-of-arcade-sound';
 export const soundConfigVersion = 6;
 
 // The rows' ids are left out: they only tell the rows apart while the app runs.
-export type SoundConfig = {
-  format: typeof soundConfigFormat;
-  version: typeof soundConfigVersion;
-  name: string;
+export type SoundDesign = {
   rows: RowSettings[];
   masterLevel: number;
   compressor: CompressorSettings;
   sampleRate: SampleRate;
+};
+
+export type SoundConfig = SoundDesign & {
+  format: typeof soundConfigFormat;
+  version: typeof soundConfigVersion;
+  name: string;
 };
 
 const indentSpaces = 2;

@@ -3,8 +3,10 @@ import {openBoxSlice} from '../compact-box/openBoxSlice.ts';
 import {compressorSlice} from '../compressor-box/compressorSlice.ts';
 import {masterLevelSlice} from '../mixer/masterLevelSlice.ts';
 import {playbackSlice} from '../preview-player/playbackSlice.ts';
+import {openSoundSlice} from '../open-sound/openSoundSlice.ts';
 import {rowsSlice} from '../row/rowsSlice.ts';
 import {exportSlice} from '../save-export/exportSlice.ts';
+import {savedDesignSlice} from '../save-export/savedDesignSlice.ts';
 import {sampleRateSlice} from '../sound/sampleRateSlice.ts';
 
 const rootReducer = combineReducers({
@@ -15,6 +17,8 @@ const rootReducer = combineReducers({
   playback: playbackSlice.reducer,
   export: exportSlice.reducer,
   openBox: openBoxSlice.reducer,
+  openSound: openSoundSlice.reducer,
+  savedDesign: savedDesignSlice.reducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;

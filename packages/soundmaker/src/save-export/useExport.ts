@@ -12,8 +12,10 @@ import {
   wavPicked,
 } from './exportSlice.ts';
 import {toFileName} from './file-name.ts';
+import {designSaved} from './savedDesignSlice.ts';
 import {
   selectCanDownload,
+  selectDesign,
   selectExport,
   selectSoundConfig,
   selectWav,
@@ -57,6 +59,7 @@ export function useExport(): ExportState {
           contents: toConfigJson(selectSoundConfig(state)),
           mimeType: 'application/json',
         });
+        dispatch(designSaved(selectDesign(state)));
       }
     }
 

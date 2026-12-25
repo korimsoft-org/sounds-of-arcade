@@ -1,7 +1,9 @@
 import {describe, expect, it} from '@jest/globals';
+import {bendLimits} from 'sounds-of-arcade-synth';
 
 import {
   EnvelopeStage,
+  envelopeWithinLimits,
   initialSettings,
   withGate,
   withStageBend,
@@ -101,4 +103,24 @@ describe('withSustain', () => {
       expect(withSustain(initialSettings, level).sustain).toBe(expectedLevel);
     },
   );
+});
+
+describe('envelopeWithinLimits', () => {
+  it('pulls every time into 0 to 5 s, every bend into its limits and the sustain into 0 to 1', () => {
+    expect(
+      envelopeWithinLimits({
+        attack: {seconds: -1, bend: -1000},
+        decay: {seconds: 6, bend: 1000},
+        sustain: 2,
+        release: {seconds: 7, bend: 0},
+        gate: 8,
+      }),
+    ).toStrictEqual({
+      attack: {seconds: 0, bend: bendLimits.lower},
+      decay: {seconds: 5, bend: bendLimits.upper},
+      sustain: 1,
+      release: {seconds: 5, bend: 0},
+      gate: 5,
+    });
+  });
 });

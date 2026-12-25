@@ -145,7 +145,7 @@ Each step is one pull request. This list is updated as the steps are done.
    - **Makeup gain**: a number field from 0 to 10, 1 on opening, that multiplies the compressed mix, to bring it back up after the peaks have been pressed down.
    - A typed value outside a field's range is pulled to the nearest end, as in the other fields.
    - The JSON config holds the compressor under `"compressor"` after `"masterLevel"`, with its `"active"`, `"threshold"`, `"ratio"`, `"attack"`, `"release"` and `"makeupGain"`, also while it is off, and goes to `"version": 6`.
-15. Opening a saved config, in one pull request: an exported JSON gives back its whole design. Not started.
+15. Opening a saved config, in one pull request: an exported JSON gives back its whole design. Done.
    - **Open**: a button beside the Export button (an open folder), which shows the browser's file picker for one JSON file. A JSON file dropped anywhere on the page opens in the same way; while a file is dragged over the page, the page is highlighted.
    - The file replaces the whole design: the rows with their mutes, the master level, the compressor and the sample rate. Its name becomes the name in the export dialog: opening jump.json, saved as "jump", offers "jump" again. The loop switch, the pause and the ticks of the export dialog stay as they are.
    - An open box closes when a file replaces the design. A sound that is playing plays to its end as it was, as with any other change; a loop takes the opened sound from its next round.

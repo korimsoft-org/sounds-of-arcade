@@ -1,4 +1,5 @@
 import {type PayloadAction, createSlice} from '@reduxjs/toolkit';
+import {type OpenedSound, soundOpened} from '../open-sound/sound-opened.ts';
 
 export const SampleRate = {
   Hz11025: 11025,
@@ -21,6 +22,13 @@ export const sampleRateSlice = createSlice({
     ): SampleRate {
       return action.payload;
     },
+  },
+  extraReducers: builder => {
+    builder.addCase(
+      soundOpened,
+      (_state: SampleRate, action: PayloadAction<OpenedSound>): SampleRate =>
+        action.payload.config.sampleRate,
+    );
   },
 });
 

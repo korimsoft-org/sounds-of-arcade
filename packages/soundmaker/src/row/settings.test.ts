@@ -4,12 +4,16 @@ import {type Voice, Wave, oscillator} from 'sounds-of-arcade-synth';
 import {initialSettings as initialOscillator} from '../oscillator-box/settings.ts';
 import {
   type Row,
+  type RowSettings,
   type Rows,
   audibleRows,
   canAddRow,
   canRemoveRow,
   openingRow,
+  openingRowSettings,
   rowList,
+  rowWithinLimits,
+  toRowSettings,
   rowsOf,
   toVoice,
   withDelay,
@@ -175,6 +179,40 @@ describe('toVoice', () => {
       level: 0.5,
       delay: 0.25,
       start: 0.5,
+    });
+  });
+});
+
+describe('toRowSettings', () => {
+  it('leaves the id of the row out', () => {
+    expect(toRowSettings({...openingRow('first'), level: 0.3})).toStrictEqual({
+      oscillator: initialOscillator,
+      envelope: initialEnvelope,
+      level: 0.3,
+      delay: 0,
+      muted: false,
+    });
+  });
+});
+
+describe('rowWithinLimits', () => {
+  it('pulls the level into 0 to 1, the delay into 0 to 5 s, and the values of the oscillator and the envelope into their ranges', () => {
+    const settings: RowSettings = openingRowSettings;
+
+    expect(
+      rowWithinLimits({
+        ...settings,
+        oscillator: {...settings.oscillator, amplitude: 2},
+        envelope: {...settings.envelope, gate: 9},
+        level: 7,
+        delay: 9,
+      }),
+    ).toStrictEqual({
+      ...settings,
+      oscillator: {...settings.oscillator, amplitude: 1},
+      envelope: {...settings.envelope, gate: 5},
+      level: 1,
+      delay: 5,
     });
   });
 });

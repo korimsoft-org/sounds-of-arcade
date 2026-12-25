@@ -3,6 +3,7 @@ import type {Compressor} from 'sounds-of-arcade-synth';
 import {
   CompressorField,
   type CompressorSettings,
+  compressorWithinLimits,
   toCompressor,
   withCompressorValue,
 } from './settings.ts';
@@ -59,5 +60,27 @@ describe('toCompressor', () => {
 
   it('gives none while it is off', () => {
     expect(toCompressor({...settings, active: false})).toBeUndefined();
+  });
+});
+
+describe('compressorWithinLimits', () => {
+  it('pulls every number into its range and keeps the switch', () => {
+    expect(
+      compressorWithinLimits({
+        active: true,
+        threshold: 2,
+        ratio: 0,
+        attack: 3,
+        release: -1,
+        makeupGain: 11,
+      }),
+    ).toStrictEqual({
+      active: true,
+      threshold: 1,
+      ratio: 1,
+      attack: 1,
+      release: 0,
+      makeupGain: 10,
+    });
   });
 });

@@ -4,6 +4,7 @@ import {sustainSet} from '../envelope-box/envelopeSlice.ts';
 import {wavePicked} from '../oscillator-box/oscillatorSlice.ts';
 import {initialSettings} from '../oscillator-box/settings.ts';
 import {type Row, openingRow, rowsOf} from '../row/settings.ts';
+import {selectDesign} from '../save-export/selectors.ts';
 import {type AppStore, createAppStore} from './store.ts';
 
 const square: Row = {
@@ -12,7 +13,7 @@ const square: Row = {
 };
 
 describe('createAppStore', () => {
-  it('opens with one row at the opening values, master level 1, the compressor off, at 22 050 Hz, stopped, with the loop off and a loop pause of 0.25 s and no box open', () => {
+  it('opens with one row at the opening values, master level 1, the compressor off, at 22 050 Hz, stopped, with the loop off and a loop pause of 0.25 s no box open, no file waiting or refused, and the opening design as the saved one', () => {
     const store: AppStore = createAppStore();
     const [rowId]: string[] = store.getState().rows.allIds;
 
@@ -36,6 +37,8 @@ describe('createAppStore', () => {
         isJsonPicked: true,
       },
       openBox: {openBox: null},
+      openSound: {waitingConfig: null, refusal: null},
+      savedDesign: selectDesign(store.getState()),
     });
   });
 

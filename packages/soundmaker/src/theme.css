@@ -41,6 +41,7 @@
   --radius-round: 999px;
 
   --border: 1px;
+  --border-l: 4px;
   --glow-s: 6px;
   --glow-m: 12px;
   --glow-l: 24px;
@@ -50,6 +51,7 @@
   --z-closing-box: 1;
   --z-backdrop: 2;
   --z-open-box: 3;
+  --z-file-drop: 4;
 
   --app-width: 120rem;
   --label-width: 9rem;

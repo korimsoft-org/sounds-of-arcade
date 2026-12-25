@@ -6,6 +6,7 @@ import {
 } from '@reduxjs/toolkit';
 import {envelopeSlice} from '../envelope-box/envelopeSlice.ts';
 import {oscillatorSlice} from '../oscillator-box/oscillatorSlice.ts';
+import {type OpenedSound, soundOpened} from '../open-sound/sound-opened.ts';
 import type {RowId, RowTarget, RowValue} from './row-id.ts';
 import {
   type Row,
@@ -66,6 +67,11 @@ export const rowsSlice = createSlice({
   },
   extraReducers: builder => {
     builder
+      .addCase(
+        soundOpened,
+        (_state: Rows, action: PayloadAction<OpenedSound>): Rows =>
+          rowsOf(action.payload.rows),
+      )
       .addMatcher(
         isActionOf(oscillatorSlice),
         (state: Rows, action: RowAction): void => {

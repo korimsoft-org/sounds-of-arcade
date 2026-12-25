@@ -1,4 +1,0 @@
-/* The same width as the Play button above it. */
-.export-controls .export-button {
-  width: var(--button-width);
-}

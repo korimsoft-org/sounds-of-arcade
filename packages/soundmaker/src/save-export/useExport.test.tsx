@@ -2,10 +2,12 @@ import {describe, expect, it} from '@jest/globals';
 import {type RenderHookResult, act, renderHook} from '@testing-library/react';
 import type {ReactNode} from 'react';
 import {Provider} from 'react-redux';
+import {masterLevelSet} from '../mixer/masterLevelSlice.ts';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import type {DownloadedFile} from './download/Download.ts';
 import {DownloadContext} from './download/DownloadContext.ts';
 import type {Export} from './exportSlice.ts';
+import {selectHasUnsavedChanges} from './selectors.ts';
 import {type ExportState, useExport} from './useExport.ts';
 
 type ExportHook = RenderHookResult<ExportState, unknown>;
@@ -13,6 +15,7 @@ type ExportHook = RenderHookResult<ExportState, unknown>;
 type GivenHook = {
   hook: ExportHook;
   downloads: DownloadedFile[];
+  store: AppStore;
 };
 
 function renderExport(exportSettings: Export): GivenHook {
@@ -33,7 +36,7 @@ function renderExport(exportSettings: Export): GivenHook {
     ),
   });
 
-  return {hook, downloads};
+  return {hook, downloads, store};
 }
 
 function fileTypes(downloads: DownloadedFile[]): string[][] {
@@ -135,4 +138,24 @@ describe('useExport', () => {
       true,
     ]);
   });
+
+  it.each([
+    {isJsonPicked: true, hasUnsavedChanges: false},
+    {isJsonPicked: false, hasUnsavedChanges: true},
+  ])(
+    'after a changed design is exported with JSON picked $isJsonPicked, it has unsaved changes: $hasUnsavedChanges',
+    ({isJsonPicked, hasUnsavedChanges}) => {
+      const {hook, store}: GivenHook = renderExport({
+        ...openJump,
+        isJsonPicked,
+      });
+      act(() => {
+        store.dispatch(masterLevelSet(0.2));
+      });
+
+      act(() => hook.result.current.actions.download());
+
+      expect(selectHasUnsavedChanges(store.getState())).toBe(hasUnsavedChanges);
+    },
+  );
 });

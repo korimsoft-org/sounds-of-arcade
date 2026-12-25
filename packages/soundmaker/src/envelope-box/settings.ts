@@ -62,3 +62,17 @@ export function withSustain(
 ): EnvelopeSettings {
   return {...settings, sustain: clampedTo(sustainLimits, level)};
 }
+
+export function envelopeWithinLimits(
+  settings: EnvelopeSettings,
+): EnvelopeSettings {
+  return Object.values(EnvelopeStage).reduce(
+    (limited: EnvelopeSettings, stage: EnvelopeStage): EnvelopeSettings =>
+      withStageBend(
+        withStageSeconds(limited, stage, settings[stage].seconds),
+        stage,
+        settings[stage].bend,
+      ),
+    withSustain(withGate(settings, settings.gate), settings.sustain),
+  );
+}

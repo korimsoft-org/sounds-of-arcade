@@ -3,12 +3,14 @@ import {
   type Oscillator,
   type Signal,
   Wave,
+  bendLimits,
   frequencySlide,
   oscillator,
 } from 'sounds-of-arcade-synth';
 import {
   type OscillatorSettings,
   initialSettings,
+  oscillatorWithinLimits,
   toOscillator,
   withAmplitude,
   withDuty,
@@ -268,5 +270,36 @@ describe('toOscillator', () => {
 
   it('stays at 440 Hz while the slide is off: a 440 Hz sine is back at 0 after 1/440 s', () => {
     expect(oscillator(toOscillator(sineAt440))(1 / 440)).toBeCloseTo(0, 9);
+  });
+});
+
+describe('oscillatorWithinLimits', () => {
+  it('pulls the bounds into 20 to 20 000 Hz, both frequencies into the bounds, and every other number into its range', () => {
+    expect(
+      oscillatorWithinLimits({
+        wave: Wave.Noise,
+        frequency: 5,
+        range: {lower: 10, upper: 30000},
+        amplitude: 2,
+        phase: -1,
+        duty: 2,
+        seed: 10000.4,
+        slide: {active: true, frequency: 25000, seconds: 6, bend: 1000},
+      }),
+    ).toStrictEqual({
+      wave: Wave.Noise,
+      frequency: 20,
+      range: {lower: 20, upper: 20000},
+      amplitude: 1,
+      phase: 0,
+      duty: 1,
+      seed: 9999,
+      slide: {
+        active: true,
+        frequency: 20000,
+        seconds: 5,
+        bend: bendLimits.upper,
+      },
+    });
   });
 });

@@ -100,6 +100,17 @@ describe('ResultPlot', () => {
     ).toStrictEqual([true, true]);
   });
 
+  it('holds the Open button beside the Export button', () => {
+    renderPlot(createAppStore());
+
+    const open: HTMLElement = screen.getByRole('button', {name: 'Open'});
+    const exportButton: HTMLElement = screen.getByRole('button', {
+      name: 'Export',
+    });
+
+    expect(open.closest('.file-controls')?.contains(exportButton)).toBe(true);
+  });
+
   it('draws 400 bars across the plot, each from the highest sample (1 at y 10) to the lowest (-1 at y 70) of its slice', () => {
     renderPlot(
       createAppStore({

@@ -3,7 +3,6 @@ import {
   type EnvelopeSettings,
   type EnvelopeStage,
   initialSettings,
-  withGate,
   withStageBend,
   withStageSeconds,
   withSustain,
@@ -46,14 +45,8 @@ export const envelopeSlice = createSlice({
     ): EnvelopeSettings {
       return withSustain(state, action.payload.value);
     },
-    gateSet(
-      state: EnvelopeSettings,
-      action: PayloadAction<RowValue<number>>,
-    ): EnvelopeSettings {
-      return withGate(state, action.payload.value);
-    },
   },
 });
 
-export const {stageSecondsSet, stageBendSet, sustainSet, gateSet} =
+export const {stageSecondsSet, stageBendSet, sustainSet} =
   envelopeSlice.actions;

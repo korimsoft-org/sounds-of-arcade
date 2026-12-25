@@ -6,12 +6,14 @@ import type {EnvelopeSettings} from './settings.ts';
 import {envelopeSummary} from './summary.ts';
 
 export const selectEnvelopeSettings: RowSelector<
-  EnvelopeSettings | undefined
-> = (state: RootState, rowId: RowId): EnvelopeSettings | undefined =>
+  EnvelopeSettings | null | undefined
+> = (state: RootState, rowId: RowId): EnvelopeSettings | null | undefined =>
   selectRow(state, rowId)?.envelope;
 
 export const selectEnvelopeSummary: RowSelector<string[]> = createSelector(
   [selectEnvelopeSettings],
-  (settings: EnvelopeSettings | undefined): string[] =>
-    settings === undefined ? [] : envelopeSummary(settings),
+  (settings: EnvelopeSettings | null | undefined): string[] =>
+    settings === undefined || settings === null
+      ? []
+      : envelopeSummary(settings),
 );

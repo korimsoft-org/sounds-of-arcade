@@ -21,15 +21,15 @@ const fastSquare: OscillatorSettings = {
   frequency: 4000,
   amplitude: 1,
   duty: 0.5,
+  length: 1,
 };
 
-// No attack, decay or release: the level is the sustain for the whole second.
-const heldOneSecond: EnvelopeSettings = {
+// No attack, decay or release: the level is the sustain for the whole tone.
+const steadyLevel: EnvelopeSettings = {
   attack: {seconds: 0, bend: 0},
   decay: {seconds: 0, bend: 0},
   sustain: 1,
   release: {seconds: 0, bend: 0},
-  gate: 1,
 };
 
 function renderPlot(store: AppStore): void {
@@ -118,7 +118,7 @@ describe('ResultPlot', () => {
           {
             ...openingRow('first'),
             oscillator: fastSquare,
-            envelope: heldOneSecond,
+            envelope: steadyLevel,
           },
         ]),
         sampleRate: SampleRate.Hz11025,
@@ -145,7 +145,7 @@ describe('ResultPlot', () => {
           {
             ...openingRow('first'),
             oscillator: {...fastSquare, amplitude: 0},
-            envelope: heldOneSecond,
+            envelope: steadyLevel,
           },
         ]),
         sampleRate: SampleRate.Hz11025,
@@ -161,8 +161,8 @@ describe('ResultPlot', () => {
         rows: rowsOf([
           {
             ...openingRow('first'),
-            oscillator: fastSquare,
-            envelope: {...heldOneSecond, gate: 0.01},
+            oscillator: {...fastSquare, length: 0.01},
+            envelope: steadyLevel,
           },
         ]),
         sampleRate: SampleRate.Hz11025,
@@ -172,14 +172,14 @@ describe('ResultPlot', () => {
     expect(plottedBars().length).toBe(110);
   });
 
-  it('draws nothing for a sound with no length: gate 0 s and release 0 s', () => {
+  it('draws nothing for a sound with no length: a tone of 0 s and a release of 0 s', () => {
     renderPlot(
       createAppStore({
         rows: rowsOf([
           {
             ...openingRow('first'),
-            oscillator: fastSquare,
-            envelope: {...heldOneSecond, gate: 0},
+            oscillator: {...fastSquare, length: 0},
+            envelope: steadyLevel,
           },
         ]),
         sampleRate: SampleRate.Hz11025,
@@ -196,13 +196,13 @@ describe('ResultPlot', () => {
           {
             ...openingRow('first'),
             oscillator: fastSquare,
-            envelope: heldOneSecond,
+            envelope: steadyLevel,
             level: 0.7,
           },
           {
             ...openingRow('second'),
             oscillator: fastSquare,
-            envelope: heldOneSecond,
+            envelope: steadyLevel,
             level: 0.7,
           },
         ]),
@@ -228,7 +228,7 @@ describe('ResultPlot', () => {
           {
             ...openingRow('first'),
             oscillator: fastSquare,
-            envelope: heldOneSecond,
+            envelope: steadyLevel,
           },
         ]),
         sampleRate: SampleRate.Hz11025,
@@ -244,7 +244,7 @@ describe('ResultPlot', () => {
         {
           ...openingRow('first'),
           oscillator: fastSquare,
-          envelope: heldOneSecond,
+          envelope: steadyLevel,
         },
       ]),
       sampleRate: SampleRate.Hz11025,

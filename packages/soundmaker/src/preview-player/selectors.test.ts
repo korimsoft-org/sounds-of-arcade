@@ -16,14 +16,14 @@ const steadyHigh: OscillatorSettings = {
   ...initialOscillatorSettings,
   wave: Wave.Square,
   duty: 1,
+  length: 0.1,
 };
 
-const heldTenthOfASecond: EnvelopeSettings = {
+const steadyLevel: EnvelopeSettings = {
   attack: {seconds: 0, bend: 0},
   decay: {seconds: 0, bend: 0},
   sustain: 1,
   release: {seconds: 0, bend: 0},
-  gate: 0.1,
 };
 
 function stateWithAmplitude(amplitude: number): RootState {
@@ -32,7 +32,7 @@ function stateWithAmplitude(amplitude: number): RootState {
       {
         ...openingRow('first'),
         oscillator: {...steadyHigh, amplitude},
-        envelope: heldTenthOfASecond,
+        envelope: steadyLevel,
       },
     ]),
     sampleRate: SampleRate.Hz11025,

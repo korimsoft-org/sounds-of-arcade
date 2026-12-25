@@ -9,7 +9,8 @@ export const EnvelopeStage = {
 
 export type EnvelopeStage = (typeof EnvelopeStage)[keyof typeof EnvelopeStage];
 
-export type EnvelopeSettings = Adsr;
+// The gate is the length of the oscillator's tone, which a row has without an envelope too.
+export type EnvelopeSettings = Omit<Adsr, 'gate'>;
 
 export const secondsLimits: Interval = {lower: 0, upper: 5};
 
@@ -20,7 +21,6 @@ export const initialSettings: EnvelopeSettings = {
   decay: {seconds: 0.1, bend: 1},
   sustain: 0.6,
   release: {seconds: 0.3, bend: 1},
-  gate: 0.5,
 };
 
 function clampedTo(limits: Interval, value: number): number {
@@ -49,13 +49,6 @@ export function withStageBend(
   };
 }
 
-export function withGate(
-  settings: EnvelopeSettings,
-  seconds: number,
-): EnvelopeSettings {
-  return {...settings, gate: clampedTo(secondsLimits, seconds)};
-}
-
 export function withSustain(
   settings: EnvelopeSettings,
   level: number,
@@ -73,6 +66,6 @@ export function envelopeWithinLimits(
         stage,
         settings[stage].bend,
       ),
-    withSustain(withGate(settings, settings.gate), settings.sustain),
+    withSustain(settings, settings.sustain),
   );
 }

@@ -7,6 +7,7 @@ import {
 import {envelopeSlice} from '../envelope-box/envelopeSlice.ts';
 import {oscillatorSlice} from '../oscillator-box/oscillatorSlice.ts';
 import {type OpenedSound, soundOpened} from '../open-sound/sound-opened.ts';
+import type {Tool} from '../toolbox/tool.ts';
 import type {RowId, RowTarget, RowValue} from './row-id.ts';
 import {
   type Row,
@@ -17,7 +18,13 @@ import {
   withLevel,
   withRowAdded,
   withRowRemoved,
+  withTool,
+  withoutTool,
 } from './settings.ts';
+
+type RowTool = RowTarget & {
+  tool: Tool;
+};
 
 type RowAction = PayloadAction<RowTarget>;
 
@@ -64,6 +71,18 @@ export const rowsSlice = createSlice({
         row.muted = action.payload.value;
       }
     },
+    toolAdded(state: Rows, action: PayloadAction<RowTool>): void {
+      const row: Row | undefined = state.byId[action.payload.rowId];
+      if (row !== undefined) {
+        state.byId[row.id] = withTool(row, action.payload.tool);
+      }
+    },
+    toolRemoved(state: Rows, action: PayloadAction<RowTool>): void {
+      const row: Row | undefined = state.byId[action.payload.rowId];
+      if (row !== undefined) {
+        state.byId[row.id] = withoutTool(row, action.payload.tool);
+      }
+    },
   },
   extraReducers: builder => {
     builder
@@ -85,7 +104,7 @@ export const rowsSlice = createSlice({
         isActionOf(envelopeSlice),
         (state: Rows, action: RowAction): void => {
           const row: Row | undefined = state.byId[action.payload.rowId];
-          if (row !== undefined) {
+          if (row !== undefined && row.envelope !== null) {
             row.envelope = envelopeSlice.reducer(row.envelope, action);
           }
         },
@@ -93,5 +112,12 @@ export const rowsSlice = createSlice({
   },
 });
 
-export const {rowAdded, rowRemoved, levelSet, delaySet, muteSwitched} =
-  rowsSlice.actions;
+export const {
+  rowAdded,
+  rowRemoved,
+  levelSet,
+  delaySet,
+  muteSwitched,
+  toolAdded,
+  toolRemoved,
+} = rowsSlice.actions;

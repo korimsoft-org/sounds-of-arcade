@@ -2,10 +2,16 @@ import {describe, expect, it} from '@jest/globals';
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {BoxName} from '../compact-box/openBoxSlice.ts';
-import {openingRow, rowsOf} from '../row/settings.ts';
+import {type Row, openingRow, rowsOf, withTool} from '../row/settings.ts';
+import {Tool} from '../toolbox/tool.ts';
 import {aSoundFile} from '../open-sound/a-sound-file.ts';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import App from './App.tsx';
+
+const fullRow: Row = withTool(
+  withTool(openingRow('first'), Tool.Pitch),
+  Tool.Envelope,
+);
 
 function renderApp(store: AppStore): void {
   render(
@@ -35,7 +41,7 @@ describe('App', () => {
     );
   });
 
-  it('shows the oscillator, pitch and envelope boxes small with their values, and the mixer, compressor and result boxes full, in the order the signal flows', () => {
+  it('shows the toolbox, one row with only the oscillator box, small with its values, and the mixer, compressor and result boxes full, in the order the signal flows', () => {
     renderApp(createAppStore());
 
     expect({
@@ -45,17 +51,9 @@ describe('App', () => {
         .map((region: HTMLElement) => region.getAttribute('aria-label')),
     }).toStrictEqual({
       smallBoxes: [
-        ['Wave: Sine', 'Freq: 440 Hz', 'Amp: 1', 'Phase: 0'],
-        ['Slide: off'],
-        [
-          'A: 0.01 s',
-          'D: 0.1 s (bend 1)',
-          'S: 0.6',
-          'R: 0.3 s (bend 1)',
-          'Gate: 0.5 s',
-        ],
+        ['Wave: Sine', 'Freq: 440 Hz', 'Amp: 1', 'Phase: 0', 'Length: 0.5 s'],
       ],
-      regions: ['Mixer', 'Compressor', 'Result'],
+      regions: ['Toolbox', 'Mixer', 'Compressor', 'Result'],
     });
   });
 
@@ -73,7 +71,7 @@ describe('App', () => {
   it.each(['Oscillator', 'Pitch', 'Envelope'])(
     'opens the full %s box on a click',
     (title: string) => {
-      renderApp(createAppStore());
+      renderApp(createAppStore({rows: rowsOf([fullRow])}));
 
       fireEvent.click(
         screen.getByRole('button', {name: new RegExp(`^${title}`)}),
@@ -89,15 +87,17 @@ describe('App', () => {
   it('updates the small box with a value changed in the open box', () => {
     renderApp(
       createAppStore({
-        rows: rowsOf([openingRow('first')]),
+        rows: rowsOf([fullRow]),
         openBox: {openBox: {rowId: 'first', box: BoxName.Pitch}},
       }),
     );
 
-    fireEvent.click(screen.getByRole('switch', {name: 'Slide'}));
+    fireEvent.change(screen.getByLabelText('Slide to (Hz)'), {
+      target: {value: '220'},
+    });
 
     expect(lines(screen.getByRole('button', {name: /^Pitch/}))).toStrictEqual([
-      'Slide: 440 → 110 Hz',
+      'Slide: 440 → 220 Hz',
       'Time: 0.1 s',
       'Bend: 1',
     ]);

@@ -5,7 +5,8 @@ import {initialSettings} from '../envelope-box/settings.ts';
 import PreviewPlayerProvider from '../preview-player/PreviewPlayerProvider.tsx';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import RowBoxes from './RowBoxes.tsx';
-import {openingRow, rowsOf} from './settings.ts';
+import {type Row, openingRow, rowsOf, withTool} from './settings.ts';
+import {Tool} from '../toolbox/tool.ts';
 
 function renderRow(store: AppStore, rowId: string): void {
   render(
@@ -23,19 +24,32 @@ function smallBoxTitles(): (string | null | undefined)[] {
     .map((box: HTMLElement) => box.querySelector('.panel-title')?.textContent);
 }
 
+const pitched: Row = withTool(openingRow('first'), Tool.Pitch);
+const full: Row = withTool(pitched, Tool.Envelope);
+
 describe('RowBoxes', () => {
-  it('shows the oscillator, pitch and envelope boxes small, in the order the signal flows', () => {
-    renderRow(createAppStore({rows: rowsOf([openingRow('first')])}), 'first');
+  it.each([
+    {row: openingRow('first'), titles: ['Oscillator']},
+    {row: pitched, titles: ['Oscillator', 'Pitch']},
+    {row: full, titles: ['Oscillator', 'Pitch', 'Envelope']},
+  ])(
+    'shows the boxes its row holds small, in the order the signal flows: $titles',
+    ({row, titles}: {row: Row; titles: string[]}) => {
+      renderRow(createAppStore({rows: rowsOf([row])}), 'first');
 
-    expect(smallBoxTitles()).toStrictEqual(['Oscillator', 'Pitch', 'Envelope']);
-  });
+      expect(smallBoxTitles()).toStrictEqual(titles);
+    },
+  );
 
-  it('shows the values of its own row: the second row with a gate of 2 s', () => {
+  it('shows the values of its own row: the second row with a sustain of 0.2', () => {
     renderRow(
       createAppStore({
         rows: rowsOf([
-          openingRow('first'),
-          {...openingRow('second'), envelope: {...initialSettings, gate: 2}},
+          full,
+          {
+            ...openingRow('second'),
+            envelope: {...initialSettings, sustain: 0.2},
+          },
         ]),
       }),
       'second',
@@ -43,21 +57,45 @@ describe('RowBoxes', () => {
 
     expect(
       screen.getByRole('button', {name: /^Envelope/}).textContent,
-    ).toContain('Gate: 2 s');
+    ).toContain('S: 0.2');
   });
 
-  it('changes its own row in the open box: a slide switched on in the second row leaves the first off', () => {
+  it('changes its own row in the open box: a slide time set in the second row leaves the first', () => {
     const store: AppStore = createAppStore({
-      rows: rowsOf([openingRow('first'), openingRow('second')]),
+      rows: rowsOf([pitched, {...pitched, id: 'second'}]),
     });
     renderRow(store, 'second');
     fireEvent.click(screen.getByRole('button', {name: /^Pitch/}));
 
-    fireEvent.click(screen.getByRole('switch', {name: 'Slide'}));
+    fireEvent.change(screen.getByLabelText('Slide time (s)'), {
+      target: {value: '2'},
+    });
 
     expect([
-      store.getState().rows.byId.first.oscillator.slide.active,
-      store.getState().rows.byId.second.oscillator.slide.active,
-    ]).toStrictEqual([false, true]);
+      store.getState().rows.byId.first,
+      store.getState().rows.byId.second.oscillator.slide?.seconds,
+    ]).toStrictEqual([pitched, 2]);
+  });
+
+  it.each([
+    {title: 'Pitch', left: ['Oscillator', 'Envelope']},
+    {title: 'Envelope', left: ['Oscillator', 'Pitch']},
+  ])(
+    'takes the $title box away on its ×',
+    ({title, left}: {title: string; left: string[]}) => {
+      renderRow(createAppStore({rows: rowsOf([full])}), 'first');
+
+      fireEvent.click(screen.getByRole('button', {name: `Remove ${title}`}));
+
+      expect(smallBoxTitles()).toStrictEqual(left);
+    },
+  );
+
+  it('has no × on the oscillator box', () => {
+    renderRow(createAppStore({rows: rowsOf([full])}), 'first');
+
+    expect(
+      screen.queryByRole('button', {name: 'Remove Oscillator'}),
+    ).toBeNull();
   });
 });

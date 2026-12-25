@@ -1,6 +1,8 @@
 import {describe, expect, it} from '@jest/globals';
 import {initialCompressor} from '../compressor-box/settings.ts';
+import {initialSettings as initialEnvelope} from '../envelope-box/settings.ts';
 import {type RowSettings, openingRow, toRowSettings} from '../row/settings.ts';
+import type {OscillatorSettings} from '../oscillator-box/settings.ts';
 import {
   type SoundConfig,
   soundConfigFormat,
@@ -10,13 +12,29 @@ import {
 import {SampleRate} from '../sound/sampleRateSlice.ts';
 import {type SoundConfigReading, readSoundConfig} from './read-sound-config.ts';
 
-const row: RowSettings = toRowSettings(openingRow('first'));
+const row: RowSettings = {
+  ...toRowSettings(openingRow('first')),
+  envelope: initialEnvelope,
+};
 
 const jump: SoundConfig = {
   format: soundConfigFormat,
   version: soundConfigVersion,
   name: 'jump',
-  rows: [row, {...row, level: 0.5, delay: 0.25, muted: true}],
+  rows: [
+    row,
+    {
+      ...row,
+      oscillator: {
+        ...row.oscillator,
+        slide: {frequency: 55, seconds: 0.08, bend: 1},
+      },
+      envelope: null,
+      level: 0.5,
+      delay: 0.25,
+      muted: true,
+    },
+  ],
   masterLevel: 0.8,
   compressor: {...initialCompressor, active: true},
   sampleRate: SampleRate.Hz44100,
@@ -60,15 +78,15 @@ describe('readSoundConfig', () => {
   it.each([
     {
       version: 3,
-      refusal: 'This file has version 3; only version 6 can be opened',
+      refusal: 'This file has version 3; only versions 6 and 7 can be opened',
     },
     {
-      version: 7,
-      refusal: 'This file has version 7; only version 6 can be opened',
+      version: 8,
+      refusal: 'This file has version 8; only versions 6 and 7 can be opened',
     },
     {
       version: '6',
-      refusal: 'This file has version "6"; only version 6 can be opened',
+      refusal: 'This file has version "6"; only versions 6 and 7 can be opened',
     },
     {version: undefined, refusal: 'The file has no version'},
   ])(
@@ -117,6 +135,15 @@ describe('readSoundConfig', () => {
 
   it.each([
     {changes: {delay: undefined}, refusal: 'Row 2 has no delay'},
+    {changes: {envelope: undefined}, refusal: 'Row 2 has no envelope'},
+    {
+      changes: {oscillator: {...row.oscillator, slide: undefined}},
+      refusal: 'Row 2 has no slide',
+    },
+    {
+      changes: {oscillator: {...row.oscillator, length: undefined}},
+      refusal: 'Row 2 has no length',
+    },
     {
       changes: {level: '1'},
       refusal: 'Row 2 has a wrong level: it is not a number',
@@ -130,7 +157,7 @@ describe('readSoundConfig', () => {
       refusal: 'Row 2 has a wrong wave: it is not one of the choices',
     },
     {
-      changes: {envelope: {...row.envelope, decay: {seconds: 1}}},
+      changes: {envelope: {...initialEnvelope, decay: {seconds: 1}}},
       refusal: 'Row 2 has no decay bend',
     },
     {
@@ -162,9 +189,10 @@ describe('readSoundConfig', () => {
             phase: -1,
             duty: 3,
             seed: 2.5,
-            slide: {active: true, frequency: 50, seconds: 9, bend: 0},
+            length: 9,
+            slide: {frequency: 50, seconds: 9, bend: 0},
           },
-          envelope: {...row.envelope, sustain: 4, gate: 9},
+          envelope: {...initialEnvelope, sustain: 4},
           level: 7,
           delay: -2,
           muted: false,
@@ -186,9 +214,10 @@ describe('readSoundConfig', () => {
             phase: 0,
             duty: 1,
             seed: 3,
-            slide: {active: true, frequency: 100, seconds: 5, bend: 0},
+            length: 5,
+            slide: {frequency: 100, seconds: 5, bend: 0},
           },
-          envelope: {...row.envelope, sustain: 1, gate: 5},
+          envelope: {...initialEnvelope, sustain: 1},
           level: 1,
           delay: 0,
           muted: false,
@@ -196,6 +225,35 @@ describe('readSoundConfig', () => {
       ],
       masterLevel: 1,
       compressor: {...initialCompressor, ratio: 20},
+    });
+  });
+
+  it('reads a version 6 file, its gate as the length and its switched-off slide as none', () => {
+    const {length, ...oscillator}: OscillatorSettings = {
+      ...row.oscillator,
+      length: 0.7,
+    };
+
+    expect(
+      readChanged({
+        version: 6,
+        rows: [
+          {
+            ...row,
+            oscillator: {
+              ...oscillator,
+              slide: {active: false, frequency: 110, seconds: 0.1, bend: 1},
+            },
+            envelope: {...initialEnvelope, gate: length},
+          },
+        ],
+      }),
+    ).toStrictEqual({
+      config: {
+        ...jump,
+        rows: [{...row, oscillator: {...oscillator, length: 0.7, slide: null}}],
+      },
+      refusal: null,
     });
   });
 

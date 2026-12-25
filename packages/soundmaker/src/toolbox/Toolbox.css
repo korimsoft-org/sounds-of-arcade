@@ -1,0 +1,14 @@
+.toolbox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-m);
+  padding: var(--space-s) var(--space-l);
+  background: var(--panel);
+  border: var(--border) solid var(--line-cyan);
+  border-radius: var(--radius-l);
+}
+
+.toolbox .panel-title {
+  margin: 0 var(--space-s) 0 0;
+}

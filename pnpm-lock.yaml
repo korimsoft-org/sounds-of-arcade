@@ -229,6 +229,9 @@ importers:
       korimsoft-slizz:
         specifier: ^1.1.0
         version: 1.1.0(@types/react@19.3.3)(react-redux@9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1))(react@19.3.1)
+      korimsoft-tyfun:
+        specifier: ^0.14.0
+        version: 0.14.0
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -1907,6 +1910,9 @@ packages:
 
   korimsoft-tyfun@0.13.0:
     resolution: {integrity: sha512-mfyUjsZtMcmXx7VwRnICRw86Rf+P5q0rdHNaRjaT87RK5ZF+xfRms1BUyuVjb2zPYPAHqkIwjpl8/5WEQKZrcA==}
+
+  korimsoft-tyfun@0.14.0:
+    resolution: {integrity: sha512-B+N/7i/xgAl5pGBY2AvaEl3WqsxN0iOMqcxNK1SB+xmB5JLDi/K9/9KptVkqGrjeYAyDxhEk75NPnsf5rvkQkA==}
 
   leven@3.1.0:
     resolution: {integrity: sha512-qsda+H8jTaUaN/x5vzW2rzc+8Rw4TAQ/4KjB46IwK5VH+IlVeeeje/EoZRpiXvIqjFgK84QffqPztGI3VBLG1A==}
@@ -4083,6 +4089,8 @@ snapshots:
       - react-redux
 
   korimsoft-tyfun@0.13.0: {}
+
+  korimsoft-tyfun@0.14.0: {}
 
   leven@3.1.0: {}
 

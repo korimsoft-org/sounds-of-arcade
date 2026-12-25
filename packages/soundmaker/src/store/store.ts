@@ -8,6 +8,7 @@ import {rowsSlice} from '../row/rowsSlice.ts';
 import {exportSlice} from '../save-export/exportSlice.ts';
 import {savedDesignSlice} from '../save-export/savedDesignSlice.ts';
 import {sampleRateSlice} from '../sound/sampleRateSlice.ts';
+import {toolboxSlice} from '../toolbox/toolboxSlice.ts';
 
 const rootReducer = combineReducers({
   rows: rowsSlice.reducer,
@@ -17,6 +18,7 @@ const rootReducer = combineReducers({
   playback: playbackSlice.reducer,
   export: exportSlice.reducer,
   openBox: openBoxSlice.reducer,
+  toolbox: toolboxSlice.reducer,
   openSound: openSoundSlice.reducer,
   savedDesign: savedDesignSlice.reducer,
 });

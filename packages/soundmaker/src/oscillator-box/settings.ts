@@ -9,7 +9,6 @@ import {
 } from 'sounds-of-arcade-synth';
 
 export type PitchSlide = {
-  active: boolean;
   frequency: number;
   seconds: number;
   bend: number;
@@ -23,7 +22,10 @@ export type OscillatorSettings = {
   phase: number;
   duty: number;
   seed: number;
-  slide: PitchSlide;
+  // Seconds the tone is held; an envelope's release rings on after it.
+  length: number;
+  // Null while the row has no pitch box.
+  slide: PitchSlide | null;
 };
 
 export const audibleLimits: Interval = {lower: 20, upper: 20000};
@@ -32,7 +34,11 @@ export const unitLimits: Interval = {lower: 0, upper: 1};
 
 export const seedLimits: Interval = {lower: 0, upper: 9999};
 
+export const lengthLimits: Interval = {lower: 0, upper: 5};
+
 export const slideSecondsLimits: Interval = {lower: 0, upper: 5};
+
+const initialSlide: PitchSlide = {frequency: 110, seconds: 0.1, bend: 1};
 
 export const initialSettings: OscillatorSettings = {
   wave: Wave.Sine,
@@ -42,7 +48,8 @@ export const initialSettings: OscillatorSettings = {
   phase: 0,
   duty: 0.5,
   seed: 1,
-  slide: {active: false, frequency: 110, seconds: 0.1, bend: 1},
+  length: 0.5,
+  slide: null,
 };
 
 export function withFrequency(
@@ -55,17 +62,22 @@ export function withFrequency(
   };
 }
 
+function withSlide(
+  settings: OscillatorSettings,
+  changes: Partial<PitchSlide>,
+): OscillatorSettings {
+  return settings.slide === null
+    ? settings
+    : {...settings, slide: {...settings.slide, ...changes}};
+}
+
 export function withSlideFrequency(
   settings: OscillatorSettings,
   hertz: number,
 ): OscillatorSettings {
-  return {
-    ...settings,
-    slide: {
-      ...settings.slide,
-      frequency: clamp(hertz, settings.range.lower, settings.range.upper),
-    },
-  };
+  return withSlide(settings, {
+    frequency: clamp(hertz, settings.range.lower, settings.range.upper),
+  });
 }
 
 function withRange(
@@ -74,10 +86,7 @@ function withRange(
 ): OscillatorSettings {
   const ranged: OscillatorSettings = {...settings, range};
 
-  return withSlideFrequency(
-    withFrequency(ranged, settings.frequency),
-    settings.slide.frequency,
-  );
+  return withSlideWithinLimits(withFrequency(ranged, settings.frequency));
 }
 
 export function withLowerBound(
@@ -135,41 +144,60 @@ export function withSeed(
   };
 }
 
-export function withSlideActive(
+export function withLength(
   settings: OscillatorSettings,
-  active: boolean,
+  seconds: number,
 ): OscillatorSettings {
-  return {...settings, slide: {...settings.slide, active}};
+  return {
+    ...settings,
+    length: clamp(seconds, lengthLimits.lower, lengthLimits.upper),
+  };
 }
 
 export function withSlideSeconds(
   settings: OscillatorSettings,
   seconds: number,
 ): OscillatorSettings {
-  return {
-    ...settings,
-    slide: {
-      ...settings.slide,
-      seconds: clamp(
-        seconds,
-        slideSecondsLimits.lower,
-        slideSecondsLimits.upper,
-      ),
-    },
-  };
+  return withSlide(settings, {
+    seconds: clamp(seconds, slideSecondsLimits.lower, slideSecondsLimits.upper),
+  });
 }
 
 export function withSlideBend(
   settings: OscillatorSettings,
   bend: number,
 ): OscillatorSettings {
-  return {
-    ...settings,
-    slide: {
-      ...settings.slide,
-      bend: clamp(bend, bendLimits.lower, bendLimits.upper),
-    },
-  };
+  return withSlide(settings, {
+    bend: clamp(bend, bendLimits.lower, bendLimits.upper),
+  });
+}
+
+function withSlideWithinLimits(
+  settings: OscillatorSettings,
+): OscillatorSettings {
+  if (settings.slide === null) {
+    return settings;
+  }
+  const {frequency, seconds, bend}: PitchSlide = settings.slide;
+
+  return withSlideBend(
+    withSlideSeconds(withSlideFrequency(settings, frequency), seconds),
+    bend,
+  );
+}
+
+export function withSlideAdded(
+  settings: OscillatorSettings,
+): OscillatorSettings {
+  return settings.slide === null
+    ? withSlideWithinLimits({...settings, slide: initialSlide})
+    : settings;
+}
+
+export function withSlideRemoved(
+  settings: OscillatorSettings,
+): OscillatorSettings {
+  return {...settings, slide: null};
 }
 
 function withinAudibleLimits(hertz: number): number {
@@ -179,7 +207,7 @@ function withinAudibleLimits(hertz: number): number {
 export function oscillatorWithinLimits(
   settings: OscillatorSettings,
 ): OscillatorSettings {
-  const {amplitude, phase, duty, seed, slide}: OscillatorSettings = settings;
+  const {amplitude, phase, duty, seed, length}: OscillatorSettings = settings;
   const ranged: OscillatorSettings = withRange(settings, {
     lower: withinAudibleLimits(settings.range.lower),
     upper: withinAudibleLimits(settings.range.upper),
@@ -189,14 +217,11 @@ export function oscillatorWithinLimits(
     duty,
   );
 
-  return withSlideBend(
-    withSlideSeconds(withSeed(shaped, seed), slide.seconds),
-    slide.bend,
-  );
+  return withLength(withSeed(shaped, seed), length);
 }
 
 function toCycles(settings: OscillatorSettings): Cycles {
-  if (!settings.slide.active) {
+  if (settings.slide === null) {
     return constantFrequency(settings.frequency);
   }
   return frequencySlide({

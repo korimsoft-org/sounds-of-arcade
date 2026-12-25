@@ -1,0 +1,20 @@
+.tool-target {
+  position: absolute;
+  inset: 0;
+  border: var(--border) dashed var(--sun);
+  border-radius: var(--radius-l);
+  background: var(--backdrop);
+  color: var(--sun);
+  font: inherit;
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-m);
+  cursor: copy;
+}
+
+.tool-target:hover,
+.tool-target:focus-visible,
+.tool-target.is-dragged-over {
+  outline: none;
+  border-style: solid;
+  box-shadow: 0 0 var(--glow-l) var(--sun);
+}

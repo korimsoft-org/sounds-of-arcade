@@ -6,10 +6,10 @@ import {type RowSelector, selectRow} from '../row/selectors.ts';
 import type {RootState} from '../store/store.ts';
 import {pitchSummary} from './summary.ts';
 
-export const selectPitchSlide: RowSelector<PitchSlide | undefined> = (
+export const selectPitchSlide: RowSelector<PitchSlide | null | undefined> = (
   state: RootState,
   rowId: RowId,
-): PitchSlide | undefined => selectRow(state, rowId)?.oscillator.slide;
+): PitchSlide | null | undefined => selectRow(state, rowId)?.oscillator.slide;
 
 // The slide target stays within the oscillator's frequency bounds.
 export const selectPitchSlideLimits: RowSelector<Interval | undefined> = (
@@ -25,8 +25,11 @@ const selectPitchSlideStart: RowSelector<number | undefined> = (
 
 export const selectPitchSummary: RowSelector<string[]> = createSelector(
   [selectPitchSlideStart, selectPitchSlide],
-  (frequency: number | undefined, slide: PitchSlide | undefined): string[] =>
-    frequency === undefined || slide === undefined
+  (
+    frequency: number | undefined,
+    slide: PitchSlide | null | undefined,
+  ): string[] =>
+    frequency === undefined || slide === undefined || slide === null
       ? []
       : pitchSummary(frequency, slide),
 );

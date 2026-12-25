@@ -6,38 +6,90 @@ import {oscillatorSummary} from './summary.ts';
 describe('oscillatorSummary', () => {
   it.each([
     {
-      settings: {...initialSettings, wave: Wave.Sine},
-      summary: ['Wave: Sine', 'Freq: 440 Hz', 'Amp: 1', 'Phase: 0'],
+      settings: {...initialSettings, length: 0.5, wave: Wave.Sine},
+      summary: [
+        'Wave: Sine',
+        'Freq: 440 Hz',
+        'Amp: 1',
+        'Phase: 0',
+        'Length: 0.5 s',
+      ],
     },
     {
-      settings: {...initialSettings, wave: Wave.Triangle, phase: 0.25},
-      summary: ['Wave: Triangle', 'Freq: 440 Hz', 'Amp: 1', 'Phase: 0.25'],
+      settings: {
+        ...initialSettings,
+        length: 0.5,
+        wave: Wave.Triangle,
+        phase: 0.25,
+      },
+      summary: [
+        'Wave: Triangle',
+        'Freq: 440 Hz',
+        'Amp: 1',
+        'Phase: 0.25',
+        'Length: 0.5 s',
+      ],
     },
     {
-      settings: {...initialSettings, wave: Wave.Sawtooth, amplitude: 0.5},
-      summary: ['Wave: Sawtooth', 'Freq: 440 Hz', 'Amp: 0.5', 'Phase: 0'],
+      settings: {
+        ...initialSettings,
+        length: 0.5,
+        wave: Wave.Sawtooth,
+        amplitude: 0.5,
+      },
+      summary: [
+        'Wave: Sawtooth',
+        'Freq: 440 Hz',
+        'Amp: 0.5',
+        'Phase: 0',
+        'Length: 0.5 s',
+      ],
     },
     {
-      settings: {...initialSettings, wave: Wave.Square, duty: 0.125},
+      settings: {
+        ...initialSettings,
+        length: 0.5,
+        wave: Wave.Square,
+        duty: 0.125,
+      },
       summary: [
         'Wave: Square',
         'Freq: 440 Hz',
         'Amp: 1',
         'Phase: 0',
         'Duty: 0.125',
+        'Length: 0.5 s',
       ],
-    },
-    {
-      settings: {...initialSettings, wave: Wave.Noise, frequency: 100},
-      summary: ['Wave: Noise', 'Freq: 100 Hz', 'Amp: 1', 'Seed: 1'],
     },
     {
       settings: {
         ...initialSettings,
+        length: 0.5,
+        wave: Wave.Noise,
+        frequency: 100,
+      },
+      summary: [
+        'Wave: Noise',
+        'Freq: 100 Hz',
+        'Amp: 1',
+        'Seed: 1',
+        'Length: 0.5 s',
+      ],
+    },
+    {
+      settings: {
+        ...initialSettings,
+        length: 0.5,
         frequency: 261.625565,
         amplitude: 0.123456,
       },
-      summary: ['Wave: Sine', 'Freq: 261.626 Hz', 'Amp: 0.123', 'Phase: 0'],
+      summary: [
+        'Wave: Sine',
+        'Freq: 261.626 Hz',
+        'Amp: 0.123',
+        'Phase: 0',
+        'Length: 0.5 s',
+      ],
     },
   ])(
     'reads $summary',

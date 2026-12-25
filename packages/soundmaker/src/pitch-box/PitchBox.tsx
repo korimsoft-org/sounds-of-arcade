@@ -1,12 +1,10 @@
 import type {Interval} from 'korimsoft-korimath';
-import type {ChangeEvent} from 'react';
 import {bendLimits} from 'sounds-of-arcade-synth';
 import NumberField from '../number-field/NumberField.tsx';
 import {
   slideBendSet,
   slideFrequencySet,
   slideSecondsSet,
-  slideSwitched,
 } from '../oscillator-box/oscillatorSlice.ts';
 import {
   type PitchSlide,
@@ -29,17 +27,13 @@ type PitchBoxProps = {
 };
 
 function PitchBox(props: PitchBoxProps) {
-  const slide: PitchSlide | undefined = useAppSelector((state: RootState) =>
-    selectPitchSlide(state, props.rowId),
+  const slide: PitchSlide | null | undefined = useAppSelector(
+    (state: RootState) => selectPitchSlide(state, props.rowId),
   );
   const slideLimits: Interval | undefined = useAppSelector((state: RootState) =>
     selectPitchSlideLimits(state, props.rowId),
   );
   const dispatch: AppDispatch = useAppDispatch();
-
-  function switchSlide(event: ChangeEvent<HTMLInputElement>): void {
-    dispatch(slideSwitched({rowId: props.rowId, value: event.target.checked}));
-  }
 
   function setSlideFrequency(hertz: number): void {
     dispatch(slideFrequencySet({rowId: props.rowId, value: hertz}));
@@ -53,24 +47,14 @@ function PitchBox(props: PitchBoxProps) {
     dispatch(slideBendSet({rowId: props.rowId, value: bend}));
   }
 
-  if (slide === undefined || slideLimits === undefined) {
+  if (slide === undefined || slide === null || slideLimits === undefined) {
     return null;
   }
 
   return (
     <Panel title="Pitch">
-      <label className="switch">
-        <input
-          type="checkbox"
-          role="switch"
-          checked={slide.active}
-          onChange={switchSlide}
-        />
-        Slide
-      </label>
       <NumberField
         label="Slide to (Hz)"
-        disabled={!slide.active}
         limits={slideLimits}
         step={frequencyStep}
         value={slide.frequency}
@@ -78,7 +62,6 @@ function PitchBox(props: PitchBoxProps) {
       />
       <NumberField
         label="Slide time (s)"
-        disabled={!slide.active}
         limits={slideSecondsLimits}
         step={slideSecondsStep}
         value={slide.seconds}
@@ -86,7 +69,6 @@ function PitchBox(props: PitchBoxProps) {
       />
       <NumberField
         label="Slide bend"
-        disabled={!slide.active}
         limits={bendLimits}
         step={bendStep}
         value={slide.bend}

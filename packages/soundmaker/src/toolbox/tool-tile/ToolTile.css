@@ -1,0 +1,21 @@
+/* A div, so the glowing button's hover and disabled looks, which need a real button, are repeated here. */
+.tool-tile {
+  cursor: grab;
+  user-select: none;
+}
+
+.tool-tile:hover,
+.tool-tile:focus-visible {
+  outline: none;
+  box-shadow: 0 0 var(--glow-m) var(--glow-cyan);
+}
+
+.tool-tile[aria-pressed='true'] {
+  border-color: var(--sun);
+  color: var(--sun);
+}
+
+.tool-tile[aria-disabled='true'] {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}

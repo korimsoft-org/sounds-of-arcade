@@ -4,6 +4,7 @@ import AddRowButton from '../row/add-row-button/AddRowButton.tsx';
 import RowBoxes from '../row/RowBoxes.tsx';
 import type {RowId} from '../row/row-id.ts';
 import {selectRowIds} from '../row/selectors.ts';
+import Toolbox from '../toolbox/Toolbox.tsx';
 import {useAppSelector} from '../store/hooks.ts';
 import './Channels.css';
 
@@ -16,6 +17,7 @@ function Channels() {
 
   return (
     <div className="channels" style={rowTracks}>
+      <Toolbox />
       <div className="rows">
         {rowIds.map((rowId: RowId) => (
           <RowBoxes key={rowId} rowId={rowId} />

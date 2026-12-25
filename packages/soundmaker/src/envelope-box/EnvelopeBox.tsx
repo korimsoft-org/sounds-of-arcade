@@ -22,7 +22,7 @@ type EnvelopeBoxProps = {
 
 function EnvelopeBox(props: EnvelopeBoxProps) {
   const {settings, actions}: EnvelopeBoxState = useEnvelopeBox(props.rowId);
-  if (settings === undefined) {
+  if (settings === undefined || settings === null) {
     return null;
   }
 
@@ -58,13 +58,6 @@ function EnvelopeBox(props: EnvelopeBoxProps) {
         onCommit={actions.setSustain}
       />
       {stageRow(EnvelopeStage.Release)}
-      <NumberField
-        label="Gate length (s)"
-        limits={secondsLimits}
-        step={fieldStep}
-        value={settings.gate}
-        onCommit={actions.setGate}
-      />
     </Panel>
   );
 }

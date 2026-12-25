@@ -23,5 +23,6 @@ export function oscillatorSummary(settings: OscillatorSettings): string[] {
     `Freq: ${displayedNumber(settings.frequency)} Hz`,
     `Amp: ${displayedNumber(settings.amplitude)}`,
     ...additionalWaveParameters(settings),
+    `Length: ${displayedNumber(settings.length)} s`,
   ];
 }

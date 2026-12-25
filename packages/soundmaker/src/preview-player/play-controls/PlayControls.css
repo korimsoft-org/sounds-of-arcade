@@ -6,10 +6,6 @@
 }
 
 .play-controls .play-button {
-  --button-tint: var(--magenta);
-  --button-haze: var(--haze-magenta);
-  --button-glow: var(--glow-magenta);
-
   width: var(--button-width);
 }
 

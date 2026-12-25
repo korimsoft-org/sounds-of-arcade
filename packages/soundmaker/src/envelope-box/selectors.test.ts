@@ -6,10 +6,10 @@ import {selectEnvelopeSettings, selectEnvelopeSummary} from './selectors.ts';
 
 const changed: EnvelopeSettings = {...initialSettings, sustain: 0.25};
 
-// The first row keeps the opening values, so each selector reads the row it names.
+// The first row has no envelope, so each selector reads the row it names.
 const state: RootState = createAppStore({
   rows: rowsOf([
-    openingRow('first'),
+    {...openingRow('first'), envelope: null},
     {...openingRow('second'), envelope: changed},
   ]),
 }).getState();
@@ -17,6 +17,10 @@ const state: RootState = createAppStore({
 describe('selectEnvelopeSettings', () => {
   it('gives the envelope box settings of the named row', () => {
     expect(selectEnvelopeSettings(state, 'second')).toStrictEqual(changed);
+  });
+
+  it('gives no settings for a row without an envelope', () => {
+    expect(selectEnvelopeSettings(state, 'first')).toBeNull();
   });
 
   it('gives no settings for a removed row', () => {
@@ -31,8 +35,11 @@ describe('selectEnvelopeSummary', () => {
       'D: 0.1 s (bend 1)',
       'S: 0.25',
       'R: 0.3 s (bend 1)',
-      'Gate: 0.5 s',
     ]);
+  });
+
+  it('gives an empty summary for a row without an envelope', () => {
+    expect(selectEnvelopeSummary(state, 'first')).toStrictEqual([]);
   });
 
   it('gives an empty summary for a removed row', () => {

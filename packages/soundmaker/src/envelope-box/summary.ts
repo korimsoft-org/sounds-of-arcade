@@ -16,6 +16,5 @@ export function envelopeSummary(settings: EnvelopeSettings): string[] {
     stageLine('D', settings.decay),
     `S: ${displayedNumber(settings.sustain)}`,
     stageLine('R', settings.release),
-    `Gate: ${displayedNumber(settings.gate)} s`,
   ];
 }

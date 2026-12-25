@@ -14,10 +14,6 @@
 }
 
 .remove-row-button {
-  --button-tint: var(--magenta);
-  --button-haze: var(--haze-magenta);
-  --button-glow: var(--glow-magenta);
-
   padding: 0 var(--space-s);
   line-height: 1.4;
 }

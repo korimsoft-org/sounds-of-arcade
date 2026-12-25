@@ -7,13 +7,18 @@ import {
 } from '@testing-library/react';
 import {Provider} from 'react-redux';
 
-import {openingRow, rowsOf} from '../row/settings.ts';
+import {type Row, openingRow, rowsOf} from '../row/settings.ts';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import EnvelopeBox from './EnvelopeBox.tsx';
 import {initialSettings} from './settings.ts';
 
+const rowWithEnvelope: Row = {
+  ...openingRow('first'),
+  envelope: initialSettings,
+};
+
 function renderBox(
-  store: AppStore = createAppStore({rows: rowsOf([openingRow('first')])}),
+  store: AppStore = createAppStore({rows: rowsOf([rowWithEnvelope])}),
 ): void {
   render(
     <Provider store={store}>
@@ -32,7 +37,7 @@ function typeInto(label: string, value: string): void {
 }
 
 describe('EnvelopeBox', () => {
-  it('opens as a plucked tone: attack 0.01 s with bend 0, decay 0.1 s with bend 1, sustain 0.6, release 0.3 s with bend 1, gate 0.5 s', () => {
+  it('opens as a plucked tone: attack 0.01 s with bend 0, decay 0.1 s with bend 1, sustain 0.6, release 0.3 s with bend 1', () => {
     renderBox();
 
     expect({
@@ -43,7 +48,6 @@ describe('EnvelopeBox', () => {
       sustain: input('Sustain level').value,
       release: input('Release (s)').value,
       releaseBend: input('Release bend').value,
-      gate: input('Gate length (s)').value,
     }).toStrictEqual({
       attack: '0.01',
       attackBend: '0',
@@ -52,7 +56,6 @@ describe('EnvelopeBox', () => {
       sustain: '0.6',
       release: '0.3',
       releaseBend: '1',
-      gate: '0.5',
     });
   });
 
@@ -65,7 +68,7 @@ describe('EnvelopeBox', () => {
   it.each([
     {field: 'Attack (s)', typed: '2', expected: '2'},
     {field: 'Attack (s)', typed: '12', expected: '5'},
-    {field: 'Gate length (s)', typed: '-3', expected: '0'},
+    {field: 'Release (s)', typed: '-3', expected: '0'},
     {field: 'Sustain level', typed: '1.4', expected: '1'},
     {field: 'Sustain level', typed: '-0.2', expected: '0'},
     {field: 'Decay bend', typed: '3', expected: '1'},
@@ -94,7 +97,6 @@ describe('EnvelopeBox', () => {
     {field: 'Decay (s)', max: '5'},
     {field: 'Sustain level', max: '1'},
     {field: 'Release (s)', max: '5'},
-    {field: 'Gate length (s)', max: '5'},
   ])(
     'lets $field step from 0 to $max by 0.01',
     ({field, max}: {field: string; max: string}) => {
@@ -124,13 +126,15 @@ describe('EnvelopeBox', () => {
 
   it('applies a release of 1.2 s as soon as it is typed, before Enter', () => {
     const store: AppStore = createAppStore({
-      rows: rowsOf([openingRow('first')]),
+      rows: rowsOf([rowWithEnvelope]),
     });
     renderBox(store);
 
     fireEvent.change(input('Release (s)'), {target: {value: '1.2'}});
 
-    expect(store.getState().rows.byId.first.envelope.release.seconds).toBe(1.2);
+    expect(store.getState().rows.byId.first.envelope?.release.seconds).toBe(
+      1.2,
+    );
   });
 
   it('bends the attack to start slowly without changing the bends of the decay and release', () => {
@@ -152,15 +156,15 @@ describe('EnvelopeBox', () => {
     typeInto('Attack bend', '-0.8');
 
     expect([
-      store.getState().rows.byId.first.envelope.attack.bend,
-      store.getState().rows.byId.first.envelope.decay.bend,
-      store.getState().rows.byId.first.envelope.release.bend,
+      store.getState().rows.byId.first.envelope?.attack.bend,
+      store.getState().rows.byId.first.envelope?.decay.bend,
+      store.getState().rows.byId.first.envelope?.release.bend,
     ]).toStrictEqual([-0.8, 1, 1]);
   });
 
   it('shows nothing for a removed row', () => {
     const {container}: RenderResult = render(
-      <Provider store={createAppStore({rows: rowsOf([openingRow('first')])})}>
+      <Provider store={createAppStore({rows: rowsOf([rowWithEnvelope])})}>
         <EnvelopeBox rowId="removed" />
       </Provider>,
     );

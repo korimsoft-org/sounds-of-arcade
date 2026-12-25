@@ -1,8 +1,12 @@
 import {describe, expect, it} from '@jest/globals';
 import {Wave} from 'sounds-of-arcade-synth';
-import {EnvelopeStage} from '../envelope-box/settings.ts';
+import {
+  EnvelopeStage,
+  initialSettings as initialEnvelope,
+} from '../envelope-box/settings.ts';
 import {stageSecondsSet, sustainSet} from '../envelope-box/envelopeSlice.ts';
 import {frequencySet, wavePicked} from '../oscillator-box/oscillatorSlice.ts';
+import {Tool} from '../toolbox/tool.ts';
 import {
   delaySet,
   levelSet,
@@ -10,6 +14,8 @@ import {
   rowAdded,
   rowRemoved,
   rowsSlice,
+  toolAdded,
+  toolRemoved,
 } from './rowsSlice.ts';
 import {type Row, type Rows, openingRow, rowsOf} from './settings.ts';
 
@@ -17,6 +23,8 @@ const reduce: typeof rowsSlice.reducer = rowsSlice.reducer;
 
 const first: Row = openingRow('first');
 const second: Row = openingRow('second');
+const firstWithEnvelope: Row = {...first, envelope: initialEnvelope};
+const secondWithEnvelope: Row = {...second, envelope: initialEnvelope};
 
 describe('rowsSlice', () => {
   it('opens with one row at the opening values', () => {
@@ -97,19 +105,19 @@ describe('rowsSlice', () => {
 
   it('applies an envelope box action to the named row only', () => {
     const rows: Rows = reduce(
-      rowsOf([first, second]),
+      rowsOf([firstWithEnvelope, secondWithEnvelope]),
       sustainSet({rowId: 'first', value: 0.2}),
     );
 
     expect([
-      rows.byId.first.envelope.sustain,
-      rows.byId.second.envelope.sustain,
-    ]).toStrictEqual([0.2, second.envelope.sustain]);
+      rows.byId.first.envelope?.sustain,
+      rows.byId.second.envelope?.sustain,
+    ]).toStrictEqual([0.2, initialEnvelope.sustain]);
   });
 
   it('applies an envelope stage action to the named row', () => {
     const rows: Rows = reduce(
-      rowsOf([first]),
+      rowsOf([firstWithEnvelope]),
       stageSecondsSet({
         rowId: 'first',
         stage: EnvelopeStage.Attack,
@@ -117,7 +125,31 @@ describe('rowsSlice', () => {
       }),
     );
 
-    expect(rows.byId.first.envelope.attack.seconds).toBe(2);
+    expect(rows.byId.first.envelope?.attack.seconds).toBe(2);
+  });
+
+  it('adds no envelope for an envelope box action when the row has none', () => {
+    const rows: Rows = rowsOf([{...first, envelope: null}]);
+
+    expect(reduce(rows, sustainSet({rowId: 'first', value: 0.2}))).toBe(rows);
+  });
+
+  it('adds a tool to the named row only', () => {
+    expect(
+      reduce(
+        rowsOf([first, second]),
+        toolAdded({rowId: 'second', tool: Tool.Envelope}),
+      ),
+    ).toStrictEqual(rowsOf([first, secondWithEnvelope]));
+  });
+
+  it('removes a tool from the named row only', () => {
+    expect(
+      reduce(
+        rowsOf([firstWithEnvelope, secondWithEnvelope]),
+        toolRemoved({rowId: 'first', tool: Tool.Envelope}),
+      ),
+    ).toStrictEqual(rowsOf([{...first, envelope: null}, secondWithEnvelope]));
   });
 
   it('changes nothing for an action naming no row', () => {

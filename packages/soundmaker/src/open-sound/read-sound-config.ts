@@ -1,4 +1,5 @@
 import type {Interval} from 'korimsoft-korimath';
+import {type JsonObject, isJsonObject} from 'korimsoft-tyfun';
 import {type Stage, Wave} from 'sounds-of-arcade-synth';
 import {
   type CompressorSettings,
@@ -21,7 +22,6 @@ import {
   soundConfigVersion,
 } from '../save-export/sound-config.ts';
 import {convertVersion6} from './convert-version-6.ts';
-import {type JsonObject, isJsonObject} from './json-object.ts';
 import {SampleRate} from '../sound/sampleRateSlice.ts';
 
 export type SoundConfigReading =

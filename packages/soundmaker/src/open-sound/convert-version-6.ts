@@ -1,4 +1,4 @@
-import {type JsonObject, isJsonObject} from './json-object.ts';
+import {type JsonObject, isJsonObject} from 'korimsoft-tyfun';
 
 // Values of the wrong kind pass through as they are: the reader refuses them with a message.
 function convertRow(row: unknown): unknown {

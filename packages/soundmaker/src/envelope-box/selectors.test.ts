@@ -20,7 +20,7 @@ describe('selectEnvelopeSettings', () => {
   });
 
   it('gives no settings for a row without an envelope', () => {
-    expect(selectEnvelopeSettings(state, 'first')).toBeUndefined();
+    expect(selectEnvelopeSettings(state, 'first')).toBeNull();
   });
 
   it('gives no settings for a removed row', () => {
@@ -36,6 +36,10 @@ describe('selectEnvelopeSummary', () => {
       'S: 0.25',
       'R: 0.3 s (bend 1)',
     ]);
+  });
+
+  it('gives an empty summary for a row without an envelope', () => {
+    expect(selectEnvelopeSummary(state, 'first')).toStrictEqual([]);
   });
 
   it('gives an empty summary for a removed row', () => {

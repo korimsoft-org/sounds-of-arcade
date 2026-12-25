@@ -46,7 +46,7 @@
 /* Set closer than a panel's title, so the longest, Oscillator, fits a third of a row. */
 .compact-box .small-box .panel-title {
   margin: 0;
-  letter-spacing: 0.1em;
+  letter-spacing: var(--letter-spacing-s);
 }
 
 .compact-box .small-box .waveform-screen {

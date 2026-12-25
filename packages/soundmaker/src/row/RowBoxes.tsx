@@ -15,7 +15,7 @@ type RowBoxesProps = {
 
 function RowBoxes(props: RowBoxesProps) {
   return (
-    <div className="compact-boxes">
+    <div className="compact-boxes-row">
       <CompactBox
         rowId={props.rowId}
         box={BoxName.Oscillator}

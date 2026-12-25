@@ -1,5 +1,4 @@
-/* One row of small boxes, one voice of the sound, in the order the signal flows. Each takes a third of the row, however many the row holds, so all are equally wide. */
-.compact-boxes {
+.compact-boxes-row {
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

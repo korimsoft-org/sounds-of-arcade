@@ -11,7 +11,7 @@
   color: var(--text);
   font: inherit;
   text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: var(--letter-spacing-m);
   cursor: pointer;
   box-shadow: 0 0 var(--glow-s) var(--button-glow);
 }

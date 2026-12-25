@@ -30,7 +30,6 @@ const boxContents: Record<Tool, BoxContent> = {
   },
 };
 
-// The box of a tool, for a row that has it.
 function OptionalBox(props: OptionalBoxProps) {
   const isInRow: boolean = useAppSelector((state: RootState): boolean => {
     const row: Row | undefined = selectRow(state, props.rowId);

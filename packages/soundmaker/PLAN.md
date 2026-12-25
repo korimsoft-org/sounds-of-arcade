@@ -72,7 +72,7 @@ Each step is one pull request. This list is updated as the steps are done.
    - **JSON**: the design as a config to open again later: the name, the oscillator box (wave, frequency with its lower and upper bounds, amplitude, phase, duty, seed) with the pitch box's slide and the envelope box (attack, decay and release with their bends, sustain, gate length) and the sample rate.
    - The loop switch and the pause are not saved: they belong to the preview, not to the sound.
    - The config holds a format name and a version number, `"format": "sounds-of-arcade-sound"` and `"version": 1`, so a later loader can tell a config from another JSON file and read older versions. It is indented to be readable and compared in a diff.
-   - Loading a config stays under "Later".
+   - Loading a config follows in step 15.
    - The Play, Stop and Export buttons show icons instead of words (▶, ■ and an arrow up out of a tray), all three of one width. Each still has its word as its name for screen readers and as its tooltip.
 8. Noise, as a fifth wave of the oscillator box, in one pull request. Done.
    - **Noise**: picked like the other waves. It jumps to a new random level once each cycle and holds it until the next, as on old arcade sound chips, so the frequency sets its pitch: 100 Hz rumbles like an explosion, 8000 Hz hisses. Amplitude scales it like any wave.
@@ -145,11 +145,20 @@ Each step is one pull request. This list is updated as the steps are done.
    - **Makeup gain**: a number field from 0 to 10, 1 on opening, that multiplies the compressed mix, to bring it back up after the peaks have been pressed down.
    - A typed value outside a field's range is pulled to the nearest end, as in the other fields.
    - The JSON config holds the compressor under `"compressor"` after `"masterLevel"`, with its `"active"`, `"threshold"`, `"ratio"`, `"attack"`, `"release"` and `"makeupGain"`, also while it is off, and goes to `"version": 6`.
+15. Opening a saved config, in one pull request: an exported JSON gives back its whole design. Not started.
+   - **Open**: a button beside the Export button (an open folder), which shows the browser's file picker for one JSON file. A JSON file dropped anywhere on the page opens in the same way; while a file is dragged over the page, the page is highlighted.
+   - The file replaces the whole design: the rows with their mutes, the master level, the compressor and the sample rate. Its name becomes the name in the export dialog: opening jump.json, saved as "jump", offers "jump" again. The loop switch, the pause and the ticks of the export dialog stay as they are.
+   - An open box closes when a file replaces the design. A sound that is playing plays to its end as it was, as with any other change; a loop takes the opened sound from its next round.
+   - **Unsaved design**: when the design differs from the one last exported as JSON or opened, a dialog asks "Replace the current sound?", with **Replace** and **Cancel**; Cancel or Escape keeps the design. Otherwise the file opens at once. Before any export or opening, the design is compared with the one the app starts with, so an untouched page never asks. Exporting the WAV alone does not count as saving, as a WAV cannot be opened again. A change that is changed back (440 Hz to 300 Hz to 440 Hz) does not count, and neither does a new name alone.
+   - The file is checked before the question is asked, so a file that cannot be opened never asks. It is refused with a message in a dialog, and the design stays as it was.
+   - **Refused files**: a file that is not JSON or does not have the format name `"sounds-of-arcade-sound"` ("This is not a soundmaker file"), one of another version than 6, with its version named ("This file has version 3; only version 6 can be opened"), and several files dropped at once ("Drop one file at a time").
+   - **Missing or wrong values**: a missing value, one of the wrong kind (a level that is a text), or one that is not among its choices (an unknown wave, a sample rate of 48 000 Hz) refuses the file, with a message naming the first such value ("Row 2 has no delay"). So do no rows, more than four rows, and a lower frequency bound above the upper one.
+   - A number outside its field's range is pulled to the nearest end, as when it is typed: a level of 7 opens as 1, a seed of 2.5 as 3, and a frequency outside its row's bounds is pulled into them. Values the app does not know are ignored.
+   - The JSON config stays at `"version": 6`. Older versions are not read. From now on, a step that changes the config's shape also adds the conversion from the version before it, so files from version 6 onwards keep opening.
 
 ## Later
 
 - Vibrato.
 - Drive: a modifier that amplifies and clips a signal. Drive 1 leaves a sine as it is, a large drive turns it into a square.
 - Low-pass filter.
-- Loading a saved config.
 - A desktop app built with Tauri, with native save and open dialogs. Until then the app is a web page, and exports are browser downloads.

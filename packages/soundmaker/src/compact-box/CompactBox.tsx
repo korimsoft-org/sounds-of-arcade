@@ -26,7 +26,6 @@ type CompactBoxProps = {
   // Read by the box itself, so a changed value re-renders only its own box.
   selectSummary: RowSelector<string[]>;
   picture?: ReactNode;
-  // Left out for a box its row cannot do without.
   onRemove?: () => void;
   children: ReactNode;
 };

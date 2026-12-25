@@ -113,6 +113,28 @@ describe('selectRenderedSound', () => {
     );
   });
 
+  it.each([
+    {active: true, sample: 0.3},
+    {active: false, sample: 0.5},
+  ])(
+    'compresses the mix only while the compressor is on: 0.5 at threshold 0.2 and ratio 3, active $active, gives $sample',
+    ({active, sample}) => {
+      const samples: Float32Array = selectRenderedSound({
+        ...state,
+        compressor: {
+          active,
+          threshold: 0.2,
+          ratio: 3,
+          attack: 0,
+          release: 0,
+          makeupGain: 1,
+        },
+      });
+
+      expect(samples[4410]).toBeCloseTo(sample);
+    },
+  );
+
   it('renders again for another sample rate: 1 s at 22 050 Hz is 22 050 samples', () => {
     const at22050: Float32Array = selectRenderedSound({
       ...state,

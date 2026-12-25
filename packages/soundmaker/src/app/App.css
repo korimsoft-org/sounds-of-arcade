@@ -6,7 +6,7 @@
 
 .boxes {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, var(--result-width));
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, var(--result-width));
   align-items: start;
   gap: var(--space-xl);
 }

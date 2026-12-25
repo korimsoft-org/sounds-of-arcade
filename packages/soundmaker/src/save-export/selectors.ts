@@ -1,6 +1,8 @@
 import {createSelector} from '@reduxjs/toolkit';
 import type {SelectorFn} from 'korimsoft-slizz';
 import {toWav} from 'sounds-of-arcade-synth';
+import type {CompressorSettings} from '../compressor-box/settings.ts';
+import {selectCompressor} from '../compressor-box/selectors.ts';
 import {selectMasterLevel} from '../mixer/selectors.ts';
 import {selectRows} from '../row/selectors.ts';
 import type {Row, RowSettings} from '../row/settings.ts';
@@ -41,11 +43,18 @@ function toRowSettings(row: Row): RowSettings {
 
 export const selectSoundConfig: SelectorFn<RootState, SoundConfig> =
   createSelector(
-    [selectName, selectRows, selectMasterLevel, selectSampleRate],
+    [
+      selectName,
+      selectRows,
+      selectMasterLevel,
+      selectCompressor,
+      selectSampleRate,
+    ],
     (
       name: string,
       rows: Row[],
       masterLevel: number,
+      compressor: CompressorSettings,
       sampleRate: SampleRate,
     ): SoundConfig => ({
       format: soundConfigFormat,
@@ -53,6 +62,7 @@ export const selectSoundConfig: SelectorFn<RootState, SoundConfig> =
       name,
       rows: rows.map(toRowSettings),
       masterLevel,
+      compressor,
       sampleRate,
     }),
   );

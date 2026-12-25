@@ -37,6 +37,14 @@ const jump: SoundConfig = {
     },
   ],
   masterLevel: 1,
+  compressor: {
+    active: false,
+    threshold: 0.5,
+    ratio: 4,
+    attack: 0.005,
+    release: 0.1,
+    makeupGain: 1,
+  },
   sampleRate: SampleRate.Hz22050,
 };
 
@@ -48,7 +56,7 @@ describe('toConfigJson', () => {
       [
         '{',
         '  "format": "sounds-of-arcade-sound",',
-        '  "version": 5,',
+        '  "version": 6,',
         '  "name": "jump",',
         '  "rows": [',
       ],

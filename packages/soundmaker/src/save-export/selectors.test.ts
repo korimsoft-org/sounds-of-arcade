@@ -19,12 +19,12 @@ const halfSecondGate: EnvelopeSettings = {
 };
 
 describe('selectSoundConfig', () => {
-  it('holds the format, the version, the name, the one row with its boxes, level, delay and mute, the master level and the sample rate as they are on opening', () => {
+  it('holds the format, the version, the name, the one row with its boxes, level, delay and mute, the master level, the compressor and the sample rate as they are on opening', () => {
     const config: SoundConfig = selectSoundConfig(createAppStore().getState());
 
     expect(config).toStrictEqual({
       format: 'sounds-of-arcade-sound',
-      version: 5,
+      version: 6,
       name: 'sound',
       rows: [
         {
@@ -51,6 +51,14 @@ describe('selectSoundConfig', () => {
         },
       ],
       masterLevel: 1,
+      compressor: {
+        active: false,
+        threshold: 0.5,
+        ratio: 4,
+        attack: 0.005,
+        release: 0.1,
+        makeupGain: 1,
+      },
       sampleRate: 22050,
     });
   });

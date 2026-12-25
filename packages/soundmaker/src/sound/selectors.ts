@@ -1,6 +1,11 @@
 import {createSelector} from '@reduxjs/toolkit';
 import type {SelectorFn} from 'korimsoft-slizz';
 import {type Sound, renderSound, toPcm16} from 'sounds-of-arcade-synth';
+import {
+  type CompressorSettings,
+  toCompressor,
+} from '../compressor-box/settings.ts';
+import {selectCompressor} from '../compressor-box/selectors.ts';
 import {selectMasterLevel} from '../mixer/selectors.ts';
 import {selectRows} from '../row/selectors.ts';
 import {type Row, audibleRows, toVoice} from '../row/settings.ts';
@@ -11,12 +16,17 @@ export const selectSampleRate: SelectorFn<RootState, SampleRate> = (
   state: RootState,
 ): SampleRate => state.sampleRate;
 
-// The rows that are not muted are the voices of the sound, mixed at the master level.
+// The rows that are not muted are the voices of the sound, mixed at the master level, then compressed while the compressor is on.
 export const selectSound: SelectorFn<RootState, Sound> = createSelector(
-  [selectRows, selectMasterLevel],
-  (rows: Row[], masterLevel: number): Sound => ({
+  [selectRows, selectMasterLevel, selectCompressor],
+  (
+    rows: Row[],
+    masterLevel: number,
+    compressor: CompressorSettings,
+  ): Sound => ({
     voices: audibleRows(rows).map(toVoice),
     masterLevel,
+    compressor: toCompressor(compressor),
   }),
 );
 

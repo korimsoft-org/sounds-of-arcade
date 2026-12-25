@@ -1,5 +1,6 @@
 import {combineReducers, configureStore} from '@reduxjs/toolkit';
 import {openBoxSlice} from '../compact-box/openBoxSlice.ts';
+import {compressorSlice} from '../compressor-box/compressorSlice.ts';
 import {masterLevelSlice} from '../mixer/masterLevelSlice.ts';
 import {playbackSlice} from '../preview-player/playbackSlice.ts';
 import {rowsSlice} from '../row/rowsSlice.ts';
@@ -9,6 +10,7 @@ import {sampleRateSlice} from '../sound/sampleRateSlice.ts';
 const rootReducer = combineReducers({
   rows: rowsSlice.reducer,
   masterLevel: masterLevelSlice.reducer,
+  compressor: compressorSlice.reducer,
   sampleRate: sampleRateSlice.reducer,
   playback: playbackSlice.reducer,
   export: exportSlice.reducer,

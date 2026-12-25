@@ -1,0 +1,10 @@
+/* Its labels are short, and the rows need the width. */
+.compressor-box {
+  --label-width: var(--label-width-s);
+}
+
+.compressor-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}

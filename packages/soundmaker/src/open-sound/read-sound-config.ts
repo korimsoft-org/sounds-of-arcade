@@ -4,15 +4,11 @@ import {
   type CompressorSettings,
   compressorWithinLimits,
 } from '../compressor-box/settings.ts';
-import {
-  type EnvelopeSettings,
-  envelopeWithinLimits,
-} from '../envelope-box/settings.ts';
+import type {EnvelopeSettings} from '../envelope-box/settings.ts';
 import {levelWithinLimits} from '../mixer/settings.ts';
-import {
-  type OscillatorSettings,
-  type PitchSlide,
-  oscillatorWithinLimits,
+import type {
+  OscillatorSettings,
+  PitchSlide,
 } from '../oscillator-box/settings.ts';
 import {
   type RowSettings,
@@ -29,7 +25,7 @@ import {SampleRate} from '../sound/sampleRateSlice.ts';
 export type SoundConfigReading =
   {config: SoundConfig; refusal: null} | {config: null; refusal: string};
 
-export const notASoundmakerFile: string = 'This is not a soundmaker file';
+const notASoundmakerFile: string = 'This is not a soundmaker file';
 
 type JsonObject = Record<string, unknown>;
 
@@ -101,19 +97,16 @@ function readChoice<T>(
   return choice;
 }
 
-function readObject(group: ValueGroup, key: string, label: string): JsonObject {
+function readGroup(group: ValueGroup, key: string, label: string): ValueGroup {
   const value: unknown = readValue(group, key, label);
   if (!isJsonObject(value)) {
     throw wrongValue(group, label, 'it is not a group of values');
   }
-  return value;
+  return {owner: group.owner, values: value};
 }
 
 function readRange(oscillator: ValueGroup): Interval {
-  const range: ValueGroup = {
-    owner: oscillator.owner,
-    values: readObject(oscillator, 'range', 'frequency range'),
-  };
+  const range: ValueGroup = readGroup(oscillator, 'range', 'frequency range');
   const lower: number = readNumber(range, 'lower', 'lower frequency bound');
   const upper: number = readNumber(range, 'upper', 'upper frequency bound');
   if (lower > upper) {
@@ -125,10 +118,7 @@ function readRange(oscillator: ValueGroup): Interval {
 }
 
 function readSlide(oscillator: ValueGroup): PitchSlide {
-  const slide: ValueGroup = {
-    owner: oscillator.owner,
-    values: readObject(oscillator, 'slide', 'slide'),
-  };
+  const slide: ValueGroup = readGroup(oscillator, 'slide', 'slide');
   return {
     active: readSwitch(slide, 'active', 'slide switch'),
     frequency: readNumber(slide, 'frequency', 'slide frequency'),
@@ -138,10 +128,7 @@ function readSlide(oscillator: ValueGroup): PitchSlide {
 }
 
 function readOscillator(row: ValueGroup): OscillatorSettings {
-  const oscillator: ValueGroup = {
-    owner: row.owner,
-    values: readObject(row, 'oscillator', 'oscillator'),
-  };
+  const oscillator: ValueGroup = readGroup(row, 'oscillator', 'oscillator');
   return {
     wave: readChoice(oscillator, 'wave', 'wave', Object.values(Wave)),
     frequency: readNumber(oscillator, 'frequency', 'frequency'),
@@ -155,10 +142,7 @@ function readOscillator(row: ValueGroup): OscillatorSettings {
 }
 
 function readStage(envelope: ValueGroup, name: string): Stage {
-  const stage: ValueGroup = {
-    owner: envelope.owner,
-    values: readObject(envelope, name, name),
-  };
+  const stage: ValueGroup = readGroup(envelope, name, name);
   return {
     seconds: readNumber(stage, 'seconds', `${name} time`),
     bend: readNumber(stage, 'bend', `${name} bend`),
@@ -166,10 +150,7 @@ function readStage(envelope: ValueGroup, name: string): Stage {
 }
 
 function readEnvelope(row: ValueGroup): EnvelopeSettings {
-  const envelope: ValueGroup = {
-    owner: row.owner,
-    values: readObject(row, 'envelope', 'envelope'),
-  };
+  const envelope: ValueGroup = readGroup(row, 'envelope', 'envelope');
   return {
     attack: readStage(envelope, 'attack'),
     decay: readStage(envelope, 'decay'),
@@ -187,8 +168,8 @@ function readRow(value: unknown, index: number): RowSettings {
 
   const row: ValueGroup = {owner, values: value};
   return rowWithinLimits({
-    oscillator: oscillatorWithinLimits(readOscillator(row)),
-    envelope: envelopeWithinLimits(readEnvelope(row)),
+    oscillator: readOscillator(row),
+    envelope: readEnvelope(row),
     level: readNumber(row, 'level', 'level'),
     delay: readNumber(row, 'delay', 'delay'),
     muted: readSwitch(row, 'muted', 'mute'),
@@ -213,8 +194,8 @@ function readRows(file: ValueGroup): RowSettings[] {
 
 function readCompressor(file: ValueGroup): CompressorSettings {
   const compressor: ValueGroup = {
+    ...readGroup(file, 'compressor', 'compressor'),
     owner: 'The compressor',
-    values: readObject(file, 'compressor', 'compressor'),
   };
   return compressorWithinLimits({
     active: readSwitch(compressor, 'active', 'switch'),

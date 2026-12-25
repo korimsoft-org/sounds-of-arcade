@@ -20,7 +20,7 @@ function ExportDialog() {
 
   return (
     <ModalDialog title="Export" isOpen={isDialogOpen} onClose={actions.close}>
-      <form className="export-form" onSubmit={downloadOnSubmit}>
+      <form className="dialog-rows export-form" onSubmit={downloadOnSubmit}>
         <label className="name-field">
           Name
           <input

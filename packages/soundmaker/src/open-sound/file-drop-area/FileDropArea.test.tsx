@@ -6,8 +6,7 @@ import {
   waitFor,
 } from '@testing-library/react';
 import {Provider} from 'react-redux';
-import {selectSoundConfig} from '../../save-export/selectors.ts';
-import {toConfigJson} from '../../save-export/sound-config.ts';
+import {aSoundFile} from '../a-sound-file.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import FileDropArea from './FileDropArea.tsx';
 
@@ -64,14 +63,10 @@ describe('FileDropArea', () => {
   it('opens a dropped file in place of the browser, and ends the highlight', async () => {
     const store: AppStore = createAppStore();
     const isHighlighted: () => boolean = renderArea(store);
-    const json: string = toConfigJson({
-      ...selectSoundConfig(store.getState()),
-      masterLevel: 0.3,
-    });
     fireEvent.dragOver(document.body, draggedFile);
 
     const isLeftToBrowser: boolean = fireEvent.drop(document.body, {
-      dataTransfer: {types: ['Files'], files: [new File([json], 'a.json')]},
+      dataTransfer: {types: ['Files'], files: [aSoundFile({masterLevel: 0.3})]},
     });
 
     await waitFor(() => expect(store.getState().masterLevel).toBe(0.3));

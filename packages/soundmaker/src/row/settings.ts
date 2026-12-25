@@ -2,12 +2,14 @@ import type {SliceState} from 'korimsoft-slizz';
 import type {Voice} from 'sounds-of-arcade-synth';
 import {
   type EnvelopeSettings,
+  envelopeWithinLimits,
   initialSettings as initialEnvelope,
 } from '../envelope-box/settings.ts';
 import {delayWithinLimits, levelWithinLimits} from '../mixer/settings.ts';
 import {
   type OscillatorSettings,
   initialSettings as initialOscillator,
+  oscillatorWithinLimits,
   toOscillator,
 } from '../oscillator-box/settings.ts';
 import type {RowId} from './row-id.ts';
@@ -31,15 +33,16 @@ export const maxRowCount: number = 4;
 
 const minRowCount: number = 1;
 
+export const openingRowSettings: RowSettings = {
+  oscillator: initialOscillator,
+  envelope: initialEnvelope,
+  level: 1,
+  delay: 0,
+  muted: false,
+};
+
 export function openingRow(id: RowId): Row {
-  return {
-    id,
-    oscillator: initialOscillator,
-    envelope: initialEnvelope,
-    level: 1,
-    delay: 0,
-    muted: false,
-  };
+  return {id, ...openingRowSettings};
 }
 
 export function toRowSettings(row: Row): RowSettings {
@@ -95,10 +98,11 @@ export function withDelay(row: Row, seconds: number): Row {
   return {...row, delay: delayWithinLimits(seconds)};
 }
 
-// The oscillator and the envelope have limits of their own.
 export function rowWithinLimits(settings: RowSettings): RowSettings {
   return {
     ...settings,
+    oscillator: oscillatorWithinLimits(settings.oscillator),
+    envelope: envelopeWithinLimits(settings.envelope),
     level: levelWithinLimits(settings.level),
     delay: delayWithinLimits(settings.delay),
   };

@@ -10,6 +10,7 @@ import {
   canAddRow,
   canRemoveRow,
   openingRow,
+  openingRowSettings,
   rowList,
   rowWithinLimits,
   toRowSettings,
@@ -195,11 +196,21 @@ describe('toRowSettings', () => {
 });
 
 describe('rowWithinLimits', () => {
-  it('pulls the level into 0 to 1 and the delay into 0 to 5 s', () => {
-    const settings: RowSettings = toRowSettings(openingRow('first'));
+  it('pulls the level into 0 to 1, the delay into 0 to 5 s, and the values of the oscillator and the envelope into their ranges', () => {
+    const settings: RowSettings = openingRowSettings;
 
-    expect(rowWithinLimits({...settings, level: 7, delay: 9})).toStrictEqual({
+    expect(
+      rowWithinLimits({
+        ...settings,
+        oscillator: {...settings.oscillator, amplitude: 2},
+        envelope: {...settings.envelope, gate: 9},
+        level: 7,
+        delay: 9,
+      }),
+    ).toStrictEqual({
       ...settings,
+      oscillator: {...settings.oscillator, amplitude: 1},
+      envelope: {...settings.envelope, gate: 5},
       level: 1,
       delay: 5,
     });

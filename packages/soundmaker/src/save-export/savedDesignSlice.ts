@@ -2,12 +2,12 @@ import {type PayloadAction, createSlice} from '@reduxjs/toolkit';
 import {initialCompressor} from '../compressor-box/settings.ts';
 import {initialMasterLevel} from '../mixer/masterLevelSlice.ts';
 import {type OpenedSound, soundOpened} from '../open-sound/sound-opened.ts';
-import {openingRow, toRowSettings} from '../row/settings.ts';
+import {openingRowSettings} from '../row/settings.ts';
 import {initialSampleRate} from '../sound/sampleRateSlice.ts';
 import type {SoundDesign} from './sound-config.ts';
 
 const openingDesign: SoundDesign = {
-  rows: [toRowSettings(openingRow('opening'))],
+  rows: [openingRowSettings],
   masterLevel: initialMasterLevel,
   compressor: initialCompressor,
   sampleRate: initialSampleRate,

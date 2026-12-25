@@ -10,7 +10,6 @@ import {type OpenedSound, soundOpened} from '../open-sound/sound-opened.ts';
 import type {RowId, RowTarget, RowValue} from './row-id.ts';
 import {
   type Row,
-  type RowSettings,
   type Rows,
   openingRow,
   rowsOf,
@@ -70,15 +69,8 @@ export const rowsSlice = createSlice({
     builder
       .addCase(
         soundOpened,
-        (_state: Rows, action: PayloadAction<OpenedSound>): Rows => {
-          const {config, rowIds}: OpenedSound = action.payload;
-          return rowsOf(
-            config.rows.map((settings: RowSettings, index: number): Row => ({
-              ...settings,
-              id: rowIds[index],
-            })),
-          );
-        },
+        (_state: Rows, action: PayloadAction<OpenedSound>): Rows =>
+          rowsOf(action.payload.rows),
       )
       .addMatcher(
         isActionOf(oscillatorSlice),

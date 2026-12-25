@@ -3,23 +3,14 @@ import {selectHasUnsavedChanges} from '../save-export/selectors.ts';
 import {useAppStore} from '../store/hooks.ts';
 import type {AppStore} from '../store/store.ts';
 import {fileRefused, replaceAsked} from './openSoundSlice.ts';
-import {
-  type SoundConfigReading,
-  notASoundmakerFile,
-  readSoundConfig,
-} from './read-sound-config.ts';
+import {type SoundConfigReading, readSoundConfig} from './read-sound-config.ts';
 import {soundOpened} from './sound-opened.ts';
 
 export type OpenFiles = (files: File[]) => Promise<void>;
 
 async function readFile(file: File): Promise<SoundConfigReading> {
-  let text: string;
-  try {
-    text = await file.text();
-  } catch {
-    // A dropped folder comes as a file that cannot be read.
-    return {config: null, refusal: notASoundmakerFile};
-  }
+  // A dropped folder comes as a file that cannot be read: it is refused like an empty one.
+  const text: string = await file.text().catch((): string => '');
   return readSoundConfig(text);
 }
 

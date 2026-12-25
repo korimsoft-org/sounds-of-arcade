@@ -7,8 +7,7 @@ import {
   waitFor,
 } from '@testing-library/react';
 import {Provider} from 'react-redux';
-import {selectSoundConfig} from '../../save-export/selectors.ts';
-import {toConfigJson} from '../../save-export/sound-config.ts';
+import {aSoundFile} from '../a-sound-file.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import OpenButton from './OpenButton.tsx';
 
@@ -45,13 +44,9 @@ describe('OpenButton', () => {
   it('opens the picked file', async () => {
     const store: AppStore = createAppStore();
     const picker: HTMLInputElement = renderButton(store);
-    const json: string = toConfigJson({
-      ...selectSoundConfig(store.getState()),
-      masterLevel: 0.3,
-    });
 
     fireEvent.change(picker, {
-      target: {files: [new File([json], 'quiet.json')]},
+      target: {files: [aSoundFile({masterLevel: 0.3})]},
     });
 
     await waitFor(() => expect(store.getState().masterLevel).toBe(0.3));

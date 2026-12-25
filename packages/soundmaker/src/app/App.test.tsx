@@ -3,8 +3,7 @@ import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {BoxName} from '../compact-box/openBoxSlice.ts';
 import {openingRow, rowsOf} from '../row/settings.ts';
-import {selectSoundConfig} from '../save-export/selectors.ts';
-import {toConfigJson} from '../save-export/sound-config.ts';
+import {aSoundFile} from '../open-sound/a-sound-file.ts';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import App from './App.tsx';
 
@@ -107,13 +106,9 @@ describe('App', () => {
   it('asks before a dropped file replaces a changed design, and opens it on Replace', async () => {
     const store: AppStore = createAppStore({masterLevel: 0.9});
     renderApp(store);
-    const json: string = toConfigJson({
-      ...selectSoundConfig(store.getState()),
-      masterLevel: 0.3,
-    });
 
     fireEvent.drop(document.body, {
-      dataTransfer: {types: ['Files'], files: [new File([json], 'a.json')]},
+      dataTransfer: {types: ['Files'], files: [aSoundFile({masterLevel: 0.3})]},
     });
     await waitFor(() =>
       screen.getByRole('dialog', {name: 'Replace the current sound?'}),

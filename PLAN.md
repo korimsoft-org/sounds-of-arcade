@@ -20,7 +20,8 @@ Standard formats wherever one exists, so that other tools can open what the proj
 |---|---|---|---|
 | Sound effect | 16-bit PCM mono WAV, one file per effect | synth, through the soundmaker | games, directly |
 | Instrument set | SoundFont 2 (`.sf2`) | synth, through the soundmaker | composer (live preview), player |
-| Song | Standard MIDI file (`.mid`) | composer | player |
+| Song, to keep working on | Versioned JSON, with the macros and their links | composer | composer |
+| Song, finished | Standard MIDI file (`.mid`), exported | composer | player |
 
 ### Instruments in the SoundFont
 
@@ -30,7 +31,7 @@ Standard formats wherever one exists, so that other tools can open what the proj
 - **Drums and effects** are one-shot samples, one per key, played at their own pitch. Their envelope is part of the sample.
 - Presets use the General MIDI numbers, so a song sounds roughly right in other programs too: drums on channel 10 (36 kick, 38 snare, 42 closed hi-hat), the bass as program 39 (Synth Bass 1), the synths as programs 81 and 82 (Square Lead, Saw Lead).
 
-### What a song file holds
+### What an exported song holds
 
 Everything is a standard MIDI event, so the `.mid` stays a plain MIDI file:
 
@@ -61,7 +62,7 @@ Each step is one or more pull requests.
 3. **SoundFont writer.** `toSf2` in the synth, next to `toWav`: writes samples, instruments (key ranges, envelopes, loops) and presets (bank and program numbers).
 4. **Instruments in the soundmaker.** Design a pitched instrument and export it with one sample per octave, design a drum kit with one sound per key, and export the standard set as one `.sf2`.
 5. **Player.** A new package that plays a `.mid` with a `.sf2` through SpessaSynth, looping between the loop markers.
-6. **Composer.** A new app: a piano-roll editor over the player, using the standard set, saving `.mid` with the key and chord markers.
+6. **Composer.** A new app, using the standard set, that saves songs as JSON and exports `.mid` with the key and chord markers. It starts with the rhythm track, ahead of steps 2 to 5, because drums are one-shot sounds and plain WAVs are enough for them; the piano-roll editor for the melodies runs over the player. Its steps are in [the composer's plan](packages/composer/PLAN.md).
 7. **Harmonic helper.** In the composer: the chord tones and the scale highlighted while placing notes, and the usual next chords suggested.
 8. **Export for games.** The song and its instrument set as files a game loads with the player.
 

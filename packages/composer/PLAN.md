@@ -1,0 +1,67 @@
+# composer plan
+
+Where the composer is heading, and the steps that get it there. It is updated as decisions are made and steps are done. The big picture is in the [root plan](../../PLAN.md).
+
+## Goal
+
+An app for writing the songs of arcade games, track by track: first the rhythm track, later bass and synth tracks with a harmonic helper. A song is saved as a JSON file and exported as a standard `.mid`.
+
+## Step 1: the rhythm track
+
+**Result:** a new web app, `packages/composer`, for building a drum beat in a grid, by clicking hits or dropping in macros, hearing it loop, saving it, and exporting it as a standard `.mid` file.
+
+Example: kick on beats 1 and 3, snare on 2 and 4, closed hi-hat on every eighth note, looping at 120 BPM in 4/4. The hi-hats on the beats are accented and the ones between them are ghost hits, so the beat does not sound mechanical.
+
+### The track
+
+- **Grid:** one line per drum, one column per sixteenth note. A click sets a hit, a second click removes it (see Dynamics). Beats and bars are marked.
+- **Drums:** kick, snare, closed hi-hat, open hi-hat, low tom, crash. A click on a drum's name plays it alone.
+- **Dynamics:** the toolbar has three choices, **Accent**, **Normal** (on opening) and **Ghost** (a very quiet hit). A click on the grid places a hit of the chosen kind.
+- Clicking a hit of another kind changes it to the chosen one; clicking one of the same kind removes it. How full a cell is shows how loud its hit is.
+- **Fine-tuning:** a placed hit can be given any MIDI velocity from 1 to 127, by dragging up or down on it or with the arrow keys. The three choices are 120, 90 and 40. A fine-tuned hit counts as the kind it was placed as.
+- Loudness changes the volume of the drum, not its tone. It works the same inside macros, so an accent in a macro is heard in all its blocks, and it is exported to the `.mid`.
+- **Time signature:** 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 or 12/8, for the whole track; 4/4 on opening. The grid redraws its bars: 16 columns in 4/4, 12 in 3/4 and 6/8.
+- Changing it keeps each hit in its bar. From 4/4 to 3/4, hits on beat 4 are hidden, and they return if you switch back.
+- **Tempo:** a number field, 40 to 240 beats per minute, 120 on opening. In 6/8, 9/8 and 12/8 a beat is three eighths; in 7/8 the tempo counts quarter notes.
+- **Length:** 1 to 128 bars, 2 on opening, so the track can hold a whole song; the grid scrolls sideways. Shortening hides later hits in the same way. Only visible hits are played and exported.
+- **Play / Stop:** loops the track with a moving playhead. A click on a bar's number sets the bar it starts from. Changed hits and tempo are heard while it plays. A closed hi-hat cuts off a ringing open one.
+
+### Macros
+
+- **What it is:** a named piece of a track: 1 or 2 beats, or 1, 2 or 4 bars long. Short ones are fills, long ones are the song's patterns, such as a verse beat and a chorus beat; there is no separate list of patterns. Every track has its own macros: here the drum track, later the bass and synth tracks in the same way.
+- **Making one:** click **New macro**, pick its length and fill in a small grid like the track's; or select a stretch of one of these lengths on the track and click **Save as macro**, which also links those beats to it.
+- **Using one:** drag it from the strip above its track. A macro counted in beats snaps to beats, one counted in bars to bars, and the place it will cover lights up. Clicking the macro and then the place does the same, also by keyboard.
+- **Linked:** every drop stays tied to its macro and shows as a coloured block with the macro's name. Editing the macro changes all its blocks at once, also while playing.
+- A click inside a block does not change single hits. Double-click opens the macro for editing; **Unlink** turns that one block into ordinary hits.
+- A drop **replaces** the ordinary hits it covers. Over part of another block it lies on top: only its own hits sound there, the rest of the block below stays linked, and deleting the top block brings the covered part back. A block dropped over a whole block replaces it.
+- The Delete key removes a selected block. A drop that would run past the end of the track is refused, and so is one counted in beats that would cross the end of a bar. **Undo** takes back the last changes.
+- A macro can be played alone and renamed; its length is fixed once made. Deleting one that is in use turns its blocks into ordinary hits, so the beat sounds the same.
+- A macro counted in bars fits only the time signature it was made in, one counted in beats fits signatures with the same beat length; the others grey it out for new drops. A 1-beat macro from 4/4 also works in 3/4, but not in 6/8. In 7/8 a beat is one eighth.
+- A new song starts with a few: basic beat, eighth hi-hats, snare fill, tom fill.
+
+Example: a song of 16 bars is built from two macros of 1 bar, "Verse" in bars 1 to 8 and "Chorus" in bars 9 to 16. The 1-beat macro "Snare fill" lies on top of beat 4 of bars 8 and 16. Moving a kick in "Verse" changes bars 1 to 8 at once, and beat 4 of bar 8 still plays the fill.
+
+### Saving
+
+- **Song file:** a versioned JSON, like the soundmaker's, with the tracks, their macros and the links. This is the file to open again to keep working.
+- **Export:** a `.mid` with the plain hits, for games and other programs. MIDI has no links, so a `.mid` alone would lose the macros.
+
+### How it is built
+
+- **Drum sounds come before the SoundFont work.** Drums are one-shot sounds, so WAVs are enough here; melodies will need the SoundFont writer and the player from the root plan.
+- The six starter drums are soundmaker files, each JSON kept beside its WAV, so they can be opened in the soundmaker and improved or replaced.
+- A hit holds its MIDI key (36 kick, 38 snare), bar, position in the bar and loudness. A macro holds the same without the bar, and a block holds only its macro and its place; the hits are worked out for playing and export.
+- Tracks and macros are built for any instrument, not only drums, so a bass track can reuse the strip, the blocks and the links.
+- Same stack as the soundmaker: Vite, React, Redux Toolkit. Hits are scheduled on the audio clock slightly ahead, so timing stays steady.
+
+### Pull requests
+
+1. **Empty app:** `packages/composer` with its README; AGENTS.md updated. Dev server on port 3000, beside the soundmaker's 5173.
+2. **Grid:** drums, hits, dynamics, time signature, length, tempo and undo, still silent.
+3. **Sound:** the six drums, dynamics, Play / Stop, playhead. The sound is judged by ear in a preview.
+4. **Macros:** the strip, making and editing, drag and drop, linked blocks, unlinking.
+5. **Save, open and export:** the JSON song file, and the `.mid` with drums on channel 10, time signature, tempo and the loop markers `loopStart` / `loopEnd`. Checked by a save-and-reopen test and an independent MIDI parser.
+
+### Not in this step
+
+Macros inside macros, signature or tempo changes in the middle of a track, swing, triplets, the harmonic helper, opening a `.mid`, and the bass and synth tracks themselves. To decide when those come: whether a block can be shifted in pitch, such as one bass macro played on A and then on F.

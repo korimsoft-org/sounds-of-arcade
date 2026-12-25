@@ -7,10 +7,10 @@ import {
   withAmplitude,
   withDuty,
   withFrequency,
+  withLength,
   withLowerBound,
   withPhase,
   withSeed,
-  withSlideActive,
   withSlideBend,
   withSlideFrequency,
   withSlideSeconds,
@@ -69,11 +69,11 @@ export const oscillatorSlice = createSlice({
     ): OscillatorSettings {
       return withSeed(state, action.payload.value);
     },
-    slideSwitched(
+    lengthSet(
       state: OscillatorSettings,
-      action: PayloadAction<RowValue<boolean>>,
+      action: PayloadAction<RowValue<number>>,
     ): OscillatorSettings {
-      return withSlideActive(state, action.payload.value);
+      return withLength(state, action.payload.value);
     },
     slideFrequencySet(
       state: OscillatorSettings,
@@ -105,7 +105,7 @@ export const {
   phaseSet,
   dutySet,
   seedSet,
-  slideSwitched,
+  lengthSet,
   slideFrequencySet,
   slideSecondsSet,
   slideBendSet,

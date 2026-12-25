@@ -21,6 +21,7 @@ const steadyHigh: OscillatorSettings = {
   wave: Wave.Square,
   duty: 1,
   amplitude: 0.5,
+  length: 0.4,
 };
 
 const linearRiseAndFall: EnvelopeSettings = {
@@ -28,7 +29,6 @@ const linearRiseAndFall: EnvelopeSettings = {
   decay: {seconds: 0, bend: 0},
   sustain: 1,
   release: {seconds: 0.6, bend: 0},
-  gate: 0.4,
 };
 
 // One row at level 1 and delay 0, mixed at master level 1: the sound is that row alone.

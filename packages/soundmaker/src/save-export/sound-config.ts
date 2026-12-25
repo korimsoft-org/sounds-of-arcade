@@ -5,7 +5,7 @@ import type {SampleRate} from '../sound/sampleRateSlice.ts';
 export const soundConfigFormat = 'sounds-of-arcade-sound';
 
 // Raised whenever the config's shape changes, so a loader can still read older files.
-export const soundConfigVersion = 6;
+export const soundConfigVersion = 7;
 
 // The rows' ids are left out: they only tell the rows apart while the app runs.
 export type SoundDesign = {

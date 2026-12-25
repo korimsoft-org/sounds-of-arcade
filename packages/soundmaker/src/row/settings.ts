@@ -1,5 +1,5 @@
 import type {SliceState} from 'korimsoft-slizz';
-import type {Voice} from 'sounds-of-arcade-synth';
+import type {Adsr, Voice} from 'sounds-of-arcade-synth';
 import {
   type EnvelopeSettings,
   envelopeWithinLimits,
@@ -11,13 +11,16 @@ import {
   initialSettings as initialOscillator,
   oscillatorWithinLimits,
   toOscillator,
+  withSlideAdded,
+  withSlideRemoved,
 } from '../oscillator-box/settings.ts';
+import {Tool} from '../toolbox/tool.ts';
 import type {RowId} from './row-id.ts';
 
-// One voice of the sound: the oscillator with its pitch slide, shaped by the envelope.
+// One voice of the sound: the oscillator with its pitch slide, shaped by the envelope, which is null while the row has no envelope box.
 export type RowSettings = {
   oscillator: OscillatorSettings;
-  envelope: EnvelopeSettings;
+  envelope: EnvelopeSettings | null;
   level: number;
   delay: number;
   muted: boolean;
@@ -35,7 +38,7 @@ const minRowCount: number = 1;
 
 export const openingRowSettings: RowSettings = {
   oscillator: initialOscillator,
-  envelope: initialEnvelope,
+  envelope: null,
   level: 1,
   delay: 0,
   muted: false,
@@ -98,11 +101,41 @@ export function withDelay(row: Row, seconds: number): Row {
   return {...row, delay: delayWithinLimits(seconds)};
 }
 
+export function hasTool(row: Row, tool: Tool): boolean {
+  switch (tool) {
+    case Tool.Pitch:
+      return row.oscillator.slide !== null;
+    case Tool.Envelope:
+      return row.envelope !== null;
+  }
+}
+
+export function withTool(row: Row, tool: Tool): Row {
+  switch (tool) {
+    case Tool.Pitch:
+      return {...row, oscillator: withSlideAdded(row.oscillator)};
+    case Tool.Envelope:
+      return {...row, envelope: row.envelope ?? initialEnvelope};
+  }
+}
+
+export function withoutTool(row: Row, tool: Tool): Row {
+  switch (tool) {
+    case Tool.Pitch:
+      return {...row, oscillator: withSlideRemoved(row.oscillator)};
+    case Tool.Envelope:
+      return {...row, envelope: null};
+  }
+}
+
 export function rowWithinLimits(settings: RowSettings): RowSettings {
   return {
     ...settings,
     oscillator: oscillatorWithinLimits(settings.oscillator),
-    envelope: envelopeWithinLimits(settings.envelope),
+    envelope:
+      settings.envelope === null
+        ? null
+        : envelopeWithinLimits(settings.envelope),
     level: levelWithinLimits(settings.level),
     delay: delayWithinLimits(settings.delay),
   };
@@ -112,10 +145,22 @@ export function audibleRows(rows: Row[]): Row[] {
   return rows.filter((row: Row): boolean => !row.muted);
 }
 
+// Without an envelope the tone stands at full level and stops at its length.
+const flatEnvelope: EnvelopeSettings = {
+  attack: {seconds: 0, bend: 0},
+  decay: {seconds: 0, bend: 0},
+  sustain: 1,
+  release: {seconds: 0, bend: 0},
+};
+
+function toAdsr(row: Row): Adsr {
+  return {...(row.envelope ?? flatEnvelope), gate: row.oscillator.length};
+}
+
 export function toVoice(row: Row): Voice {
   return {
     oscillator: toOscillator(row.oscillator),
-    envelope: row.envelope,
+    envelope: toAdsr(row),
     level: row.level,
     delay: row.delay,
   };

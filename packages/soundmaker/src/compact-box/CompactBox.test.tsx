@@ -1,4 +1,4 @@
-import {afterEach, describe, expect, it} from '@jest/globals';
+import {afterEach, describe, expect, it, jest} from '@jest/globals';
 import {act, fireEvent, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {type AppStore, createAppStore} from '../store/store.ts';
@@ -125,6 +125,37 @@ function openBox(): HTMLElement | null {
 }
 
 describe('CompactBox', () => {
+  it('has a × only when it can be removed, which reports the click and opens nothing', () => {
+    const onRemove = jest.fn();
+    render(
+      <Provider store={storeOfRows()}>
+        <PreviewPlayerProvider>
+          <CompactBox
+            rowId="first"
+            box={BoxName.Oscillator}
+            title="Oscillator"
+            selectSummary={(): string[] => []}
+          >
+            <input />
+          </CompactBox>
+          <CompactBox
+            rowId="first"
+            box={BoxName.Pitch}
+            title="Pitch"
+            selectSummary={(): string[] => pitchLines}
+            onRemove={onRemove}
+          >
+            <input />
+          </CompactBox>
+        </PreviewPlayerProvider>
+      </Provider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', {name: /^Remove/}));
+
+    expect([onRemove.mock.calls.length, openBox()]).toStrictEqual([1, null]);
+  });
+
   it('is a button with its title and its summary, each line on its own, the open box not shown', () => {
     renderBoxes(storeOfRows());
 

@@ -4,11 +4,11 @@ Where the soundmaker is heading, and the steps that get it there. It is updated 
 
 ## Goal
 
-A desktop app laid out like a hardware synth. The signal flows from left to right through these blocks. The oscillator, pitch and envelope boxes stand small, showing only their values, and open to their full controls on a click. Together they make a row, one voice of the sound; up to four rows meet in the mixer.
+A desktop app laid out like a hardware synth. The signal flows from left to right through these blocks. The oscillator, pitch and envelope boxes stand small, showing only their values, and open to their full controls on a click. Together they make a row, one voice of the sound; up to four rows meet in the mixer. A row starts with its oscillator alone; the pitch and envelope boxes are pulled into it from the toolbox, a strip above the rows, when it needs them.
 
-1. **Oscillator box**: pick the wave (sine, triangle, sawtooth, square or noise) and set its frequency, amplitude, and phase, duty cycle (for the square) or seed (for the noise). Every value is typed into a number field. Its waveform plot, at the bottom of the box, shows what it produces.
+1. **Oscillator box**: pick the wave (sine, triangle, sawtooth, square or noise) and set its frequency, amplitude, and phase, duty cycle (for the square) or seed (for the noise), and the length of its tone. Every value is typed into a number field. Its waveform plot, at the bottom of the box, shows what it produces.
 2. **Pitch box**: slide the oscillator's pitch to another frequency over a set time.
-3. **Envelope box**: attack, decay, sustain and release (ADSR) and the gate length.
+3. **Envelope box**: attack, decay, sustain and release (ADSR), over the length of the oscillator's tone.
 4. **Mixer box**: where the rows meet, with a level, a delay and a mute for each row, so a row can start later than the others, and a master level for the whole mix.
 5. **Compressor box**: turns the loud parts of the mix down, so it can be louder overall without clipping, with a lamp that lights up when the mix clips.
 6. **Result box**: the result plot, the mix of the rows, each oscillator signal shaped by its envelope, after the compressor, and the sample rate the sound is rendered at. These are exactly the samples that are played and exported.
@@ -94,67 +94,88 @@ Each step is one pull request. This list is updated as the steps are done.
    - The synth's `frequencySlide` gives an oscillator the cycles of the slide, counted from the bent frequency so the wave runs on without a jump. The envelope's stages and the slide share the synth's bend.
    - The JSON config holds the pitch slide with the oscillator it belongs to, under `"oscillator"`, and the sample rate on its own, as `"sampleRate"` beside `"envelope"`. It goes to `"version": 3`, which also covers the envelope's bends replacing its curves.
 10. Compact boxes that open on click, in one pull request. They make room for the further rows of steps 11 to 13. Done.
-   - The oscillator, pitch and envelope boxes stand small in the row. Each is a button with the box's title and its values, each value on a line of its own as its name, a colon and the value:
-     - Oscillator: the wave, frequency and amplitude, then every other value the picked wave uses: the phase for the sine, triangle, sawtooth and square, also at 0, the duty for the square and the seed for the noise (`Wave: Square`, `Freq: 440 Hz`, `Amp: 1`, `Phase: 0`, `Duty: 0.125`; `Wave: Noise`, `Freq: 100 Hz`, `Amp: 1`, `Seed: 1`), and a small waveform plot below.
-     - Pitch: `Slide: off`, or the slide (`Slide: 440 → 110 Hz`, `Time: 0.1 s`, `Bend: 1`).
-     - Envelope: the stages, sustain and gate (`A: 0.01 s`, `D: 0.1 s`, `S: 0.6`, `R: 0.3 s`, `Gate: 0.5 s`), with a stage's bend only when it is not 0 (`D: 0.1 s (bend 1)`).
-     - Each value is shown with at most three decimals, trailing zeros dropped: an attack typed as 0.123456 s shows as `A: 0.123 s`. The open box holds the exact value.
-   - A click, Enter or Space opens the full box as an overlay: it grows from its small box towards the centre of the window in a short animation, over the darkened app, as the export dialog does. With the system set to reduce motion, it appears in the centre at once. The focus moves to the box's first field.
-   - It closes on a press outside it, on Escape (the focus goes back to the small box), or when the keyboard focus leaves it. Presses and typing inside it keep it open. A press on another small box, seen through the darkened app, closes it and opens that box instead. Closing, it shrinks back into its small box, the reverse of its opening; with the system set to reduce motion it is gone at once.
-   - Values change while the box is open, and the result plot follows them behind the darkened app: the changed sound is seen once the box closes.
-   - The **Play** button and the **Loop** switch also stand beside the open box, in a narrow strip that slides out from behind it once it has grown, so the changed sound can be heard while it is edited. They play, stop and loop the same sound as those of the result box: a loop started beside the box plays on when it closes, and the result box's button then says **Stop**. The pause between rounds is set in the result box only.
-   - The result box always stays full: its plot, the sample rate, Play and Export are in sight whenever no box is open.
-   - Which box is open, if any, is kept in the app's state, so only one can be. It is not saved in the JSON config, and no box is open when the app starts.
-   - A press inside the open box on no field keeps it open, as does leaving the window: only a press on the darkened app outside it closes it.
+
+- The oscillator, pitch and envelope boxes stand small in the row. Each is a button with the box's title and its values, each value on a line of its own as its name, a colon and the value:
+  - Oscillator: the wave, frequency and amplitude, then every other value the picked wave uses: the phase for the sine, triangle, sawtooth and square, also at 0, the duty for the square and the seed for the noise (`Wave: Square`, `Freq: 440 Hz`, `Amp: 1`, `Phase: 0`, `Duty: 0.125`; `Wave: Noise`, `Freq: 100 Hz`, `Amp: 1`, `Seed: 1`), and a small waveform plot below.
+  - Pitch: `Slide: off`, or the slide (`Slide: 440 → 110 Hz`, `Time: 0.1 s`, `Bend: 1`).
+  - Envelope: the stages, sustain and gate (`A: 0.01 s`, `D: 0.1 s`, `S: 0.6`, `R: 0.3 s`, `Gate: 0.5 s`), with a stage's bend only when it is not 0 (`D: 0.1 s (bend 1)`).
+  - Each value is shown with at most three decimals, trailing zeros dropped: an attack typed as 0.123456 s shows as `A: 0.123 s`. The open box holds the exact value.
+- A click, Enter or Space opens the full box as an overlay: it grows from its small box towards the centre of the window in a short animation, over the darkened app, as the export dialog does. With the system set to reduce motion, it appears in the centre at once. The focus moves to the box's first field.
+- It closes on a press outside it, on Escape (the focus goes back to the small box), or when the keyboard focus leaves it. Presses and typing inside it keep it open. A press on another small box, seen through the darkened app, closes it and opens that box instead. Closing, it shrinks back into its small box, the reverse of its opening; with the system set to reduce motion it is gone at once.
+- Values change while the box is open, and the result plot follows them behind the darkened app: the changed sound is seen once the box closes.
+- The **Play** button and the **Loop** switch also stand beside the open box, in a narrow strip that slides out from behind it once it has grown, so the changed sound can be heard while it is edited. They play, stop and loop the same sound as those of the result box: a loop started beside the box plays on when it closes, and the result box's button then says **Stop**. The pause between rounds is set in the result box only.
+- The result box always stays full: its plot, the sample rate, Play and Export are in sight whenever no box is open.
+- Which box is open, if any, is kept in the app's state, so only one can be. It is not saved in the JSON config, and no box is open when the app starts.
+- A press inside the open box on no field keeps it open, as does leaving the window: only a press on the darkened app outside it closes it.
+
 11. Mixing in the synth, in one pull request. Done.
-   - A sound is a list of voices, each with its oscillator, its envelope, a **level** and a **delay** in seconds. `renderSound` takes this list in place of its one oscillator and envelope; there is no separate one-voice form.
-   - A voice is silent until its delay has passed, then plays from its start as it would on its own, multiplied by its level.
-   - The sound lasts until the last voice ends: its delay plus its gate length plus its release (a voice of 0.8 s delayed by 0.5 s beside one of 0.3 s: the sound lasts 1.3 s). A sound with no voices has no samples.
-   - A sound also has a **master level**. Its samples are the voices added up, multiplied by the master level. Nothing is scaled down by itself: the levels are always what is heard. A sum beyond -1 to 1 stays as it is in the samples, and the 16-bit conversion cuts it to full scale, as it does now (two sines at level 0.8 peaking together at 1.6, at master level 1, are cut to 1 there; at master level 0.6 they peak at 0.96 and nothing is cut).
-   - The levels are used as given: 0.5 halves a voice, 1.5 makes it louder, a negative level turns its wave upside down. A negative delay is pulled to 0.
-   - The soundmaker renders its one oscillator and envelope as a list of one voice, at level 1 and delay 0, with master level 1, so the page looks and sounds the same.
+
+- A sound is a list of voices, each with its oscillator, its envelope, a **level** and a **delay** in seconds. `renderSound` takes this list in place of its one oscillator and envelope; there is no separate one-voice form.
+- A voice is silent until its delay has passed, then plays from its start as it would on its own, multiplied by its level.
+- The sound lasts until the last voice ends: its delay plus its gate length plus its release (a voice of 0.8 s delayed by 0.5 s beside one of 0.3 s: the sound lasts 1.3 s). A sound with no voices has no samples.
+- A sound also has a **master level**. Its samples are the voices added up, multiplied by the master level. Nothing is scaled down by itself: the levels are always what is heard. A sum beyond -1 to 1 stays as it is in the samples, and the 16-bit conversion cuts it to full scale, as it does now (two sines at level 0.8 peaking together at 1.6, at master level 1, are cut to 1 there; at master level 0.6 they peak at 0.96 and nothing is cut).
+- The levels are used as given: 0.5 halves a voice, 1.5 makes it louder, a negative level turns its wave upside down. A negative delay is pulled to 0.
+- The soundmaker renders its one oscillator and envelope as a list of one voice, at level 1 and delay 0, with master level 1, so the page looks and sounds the same.
+
 12. The app's state as rows, in one pull request. It prepares the mixer of step 13: the page still shows one row and looks and sounds the same. Done.
-   - **Row**: the oscillator (with its pitch slide) and the envelope become one row, which also holds the row's **level** and **delay (s)**. The state holds a list of rows, one on opening, at the boxes' opening values with level 1 and delay 0, and a **master level**, 1 on opening.
-   - Each row has an id of its own, and every action of the oscillator, pitch and envelope boxes names the row it changes: a frequency set in the second row leaves the first row's frequency as it was.
-   - **Adding and removing rows**: the state can add a row, with the boxes' opening values, level 1 and delay 0, at the end of the list, and remove a row by its id. It holds at most four rows and at least one: a fifth add changes nothing, and so does removing the only row. Nothing on the page adds or removes a row until step 13.
-   - Level, delay and master level are pulled into their ranges as the mixer's fields will set them in step 13: level and master level 0 to 1, delay 0 to 5 s.
-   - **Sound**: the rows are the voices of the synth's sound, each at its level and delay, mixed at the master level. With the one row at level 1 and delay 0 and master level 1 the sound is what it is now.
-   - The sample rate, the result box, the play preview and the export stay shared by all rows: they belong to the mixed sound, which the synth renders at one rate.
-   - **Open box**: which box is open names its row as well as the box (the pitch box of the second row), so a box of one row opens and closes alone.
-   - The JSON config holds the rows in their order under `"rows"`, each with its `"oscillator"` (with the pitch slide), `"envelope"`, `"level"` and `"delay"`, and `"masterLevel"` and `"sampleRate"` beside them. The rows' ids are not saved: they only tell the rows apart while the app runs. It goes to `"version": 4`.
+
+- **Row**: the oscillator (with its pitch slide) and the envelope become one row, which also holds the row's **level** and **delay (s)**. The state holds a list of rows, one on opening, at the boxes' opening values with level 1 and delay 0, and a **master level**, 1 on opening.
+- Each row has an id of its own, and every action of the oscillator, pitch and envelope boxes names the row it changes: a frequency set in the second row leaves the first row's frequency as it was.
+- **Adding and removing rows**: the state can add a row, with the boxes' opening values, level 1 and delay 0, at the end of the list, and remove a row by its id. It holds at most four rows and at least one: a fifth add changes nothing, and so does removing the only row. Nothing on the page adds or removes a row until step 13.
+- Level, delay and master level are pulled into their ranges as the mixer's fields will set them in step 13: level and master level 0 to 1, delay 0 to 5 s.
+- **Sound**: the rows are the voices of the synth's sound, each at its level and delay, mixed at the master level. With the one row at level 1 and delay 0 and master level 1 the sound is what it is now.
+- The sample rate, the result box, the play preview and the export stay shared by all rows: they belong to the mixed sound, which the synth renders at one rate.
+- **Open box**: which box is open names its row as well as the box (the pitch box of the second row), so a box of one row opens and closes alone.
+- The JSON config holds the rows in their order under `"rows"`, each with its `"oscillator"` (with the pitch slide), `"envelope"`, `"level"` and `"delay"`, and `"masterLevel"` and `"sampleRate"` beside them. The rows' ids are not saved: they only tell the rows apart while the app runs. It goes to `"version": 4`.
+
 13. The plus button and the mixer box, with a mute for each row, in one pull request. Done.
-   - **Mixer box**: a column of its own between the rows and the result box. It stands full, like the result box, and does not open on a click. It holds a line for each row, standing level with its row like a channel strip, then the master level and the clipping warning at its bottom.
-   - **A row's line**: its number in the list (**Row 1** to **Row 4**), **Level** (a number field from 0 to 1, 1 on opening), **Delay (s)** (a number field from 0 to 5 s, 0 on opening), a **Mute** switch and a **×** button. The fields are typed and stepped like the envelope box's, by 0.01, and a typed value outside their range is pulled to the nearest end.
-   - **+**: a button under the last row adds a row with the boxes' opening values, level 1, delay 0 and not muted, at the end of the list. With four rows it is gone, and it comes back when a row is removed.
-   - **×**: removes its row, with all its settings, at once. It is shown on every row's line while there are two rows or more, the first row's too, and on none while there is one. The rows below move up and take the next lower number: removing row 2 of three makes row 3 the new row 2.
-   - **Mute**: off on opening. A muted row is left out of the mix, as if it were not there, and its level, delay and boxes keep their values: row 2 at level 0.7, muted, is silent and its level still says 0.7; unmuted, it plays at 0.7 again. A muted row does not count towards the length of the sound either (a muted row of 1.3 s beside one of 0.8 s: the sound lasts 0.8 s). With every row muted the sound has no samples: the result plot is empty and Play is greyed out.
-   - **Master level**: a number field from 0 to 1 below the rows' lines, 1 on opening, typed and stepped like the rows' levels: the whole mix is multiplied by it.
-   - **Clipping warning**: while any sample of the mix is beyond -1 to 1, the mixer box shows a warning that the mix clips. Lowering the levels or the master level, or muting a row, makes it go away.
-   - **The result plot shows the mix as it is heard**: the samples the preview plays and the WAV holds, cut to full scale where they go beyond -1 to 1 (a peak of 1.4 is drawn at 1). The bars of the band where the mix was cut are drawn in the warning colour, the rest in the band's colour: a kick and a hiss together peaking at 1.4 in their first 0.05 s show a red stretch at the start.
-   - The result plot, the preview and the WAV are the mix of the rows that are not muted.
-   - The JSON config holds each row's `"muted"` beside its `"level"` and `"delay"`, and goes to `"version": 5`.
+
+- **Mixer box**: a column of its own between the rows and the result box. It stands full, like the result box, and does not open on a click. It holds a line for each row, standing level with its row like a channel strip, then the master level and the clipping warning at its bottom.
+- **A row's line**: its number in the list (**Row 1** to **Row 4**), **Level** (a number field from 0 to 1, 1 on opening), **Delay (s)** (a number field from 0 to 5 s, 0 on opening), a **Mute** switch and a **×** button. The fields are typed and stepped like the envelope box's, by 0.01, and a typed value outside their range is pulled to the nearest end.
+- **+**: a button under the last row adds a row with the boxes' opening values, level 1, delay 0 and not muted, at the end of the list. With four rows it is gone, and it comes back when a row is removed.
+- **×**: removes its row, with all its settings, at once. It is shown on every row's line while there are two rows or more, the first row's too, and on none while there is one. The rows below move up and take the next lower number: removing row 2 of three makes row 3 the new row 2.
+- **Mute**: off on opening. A muted row is left out of the mix, as if it were not there, and its level, delay and boxes keep their values: row 2 at level 0.7, muted, is silent and its level still says 0.7; unmuted, it plays at 0.7 again. A muted row does not count towards the length of the sound either (a muted row of 1.3 s beside one of 0.8 s: the sound lasts 0.8 s). With every row muted the sound has no samples: the result plot is empty and Play is greyed out.
+- **Master level**: a number field from 0 to 1 below the rows' lines, 1 on opening, typed and stepped like the rows' levels: the whole mix is multiplied by it.
+- **Clipping warning**: while any sample of the mix is beyond -1 to 1, the mixer box shows a warning that the mix clips. Lowering the levels or the master level, or muting a row, makes it go away.
+- **The result plot shows the mix as it is heard**: the samples the preview plays and the WAV holds, cut to full scale where they go beyond -1 to 1 (a peak of 1.4 is drawn at 1). The bars of the band where the mix was cut are drawn in the warning colour, the rest in the band's colour: a kick and a hiss together peaking at 1.4 in their first 0.05 s show a red stretch at the start.
+- The result plot, the preview and the WAV are the mix of the rows that are not muted.
+- The JSON config holds each row's `"muted"` beside its `"level"` and `"delay"`, and goes to `"version": 5`.
+
 14. The compressor, in the synth and in a box of its own, in one pull request. Done. It turns the loud parts of the mix down, so a mix can be louder overall without clipping.
-   - **Compressor box**: a column of its own between the mixer and the result box. It stands full, like them, and does not open on a click.
-   - The synth adds the voices up, applies the master level, then compresses the mix, in the order of the boxes: lowering the master level also makes the compressor turn less down.
-   - **Clip**: a diode in the compressor box, beside the Compress switch, in place of the clipping warning in the mixer box. It is lit red while any sample of the compressed mix, which is what is heard, is beyond -1 to 1, and dark otherwise. It works while the compressor is off too.
-   - **Compress**: a switch in the compressor box, off on opening. Its fields are greyed out while it is off, and the mix then passes as it is.
-   - **Threshold**: a number field from 0 to 1, 0.5 on opening, the level above which the compressor turns the sound down.
-   - **Ratio**: a number field from 1 to 20, 4 on opening, how hard it turns it down: with threshold 0.5 and ratio 4, a peak of 0.9 (0.4 above the threshold) comes out at 0.6 (0.5 + 0.4 / 4). Ratio 1 changes nothing.
-   - **Attack (s)**: a number field from 0 to 1 s, 0.005 on opening, how fast the compressor turns the sound down once it goes above the threshold. After this time it is 63 % of the way there, after three times as long 95 %; at 0 it is there at once. A peak shorter than the attack is hardly turned down, so it can still clip.
-   - **Release (s)**: a number field from 0 to 1 s, 0.1 on opening, how fast it lets the sound back up once it falls below the threshold, counted like the attack.
-   - **Makeup gain**: a number field from 0 to 10, 1 on opening, that multiplies the compressed mix, to bring it back up after the peaks have been pressed down.
-   - A typed value outside a field's range is pulled to the nearest end, as in the other fields.
-   - The JSON config holds the compressor under `"compressor"` after `"masterLevel"`, with its `"active"`, `"threshold"`, `"ratio"`, `"attack"`, `"release"` and `"makeupGain"`, also while it is off, and goes to `"version": 6`.
+
+- **Compressor box**: a column of its own between the mixer and the result box. It stands full, like them, and does not open on a click.
+- The synth adds the voices up, applies the master level, then compresses the mix, in the order of the boxes: lowering the master level also makes the compressor turn less down.
+- **Clip**: a diode in the compressor box, beside the Compress switch, in place of the clipping warning in the mixer box. It is lit red while any sample of the compressed mix, which is what is heard, is beyond -1 to 1, and dark otherwise. It works while the compressor is off too.
+- **Compress**: a switch in the compressor box, off on opening. Its fields are greyed out while it is off, and the mix then passes as it is.
+- **Threshold**: a number field from 0 to 1, 0.5 on opening, the level above which the compressor turns the sound down.
+- **Ratio**: a number field from 1 to 20, 4 on opening, how hard it turns it down: with threshold 0.5 and ratio 4, a peak of 0.9 (0.4 above the threshold) comes out at 0.6 (0.5 + 0.4 / 4). Ratio 1 changes nothing.
+- **Attack (s)**: a number field from 0 to 1 s, 0.005 on opening, how fast the compressor turns the sound down once it goes above the threshold. After this time it is 63 % of the way there, after three times as long 95 %; at 0 it is there at once. A peak shorter than the attack is hardly turned down, so it can still clip.
+- **Release (s)**: a number field from 0 to 1 s, 0.1 on opening, how fast it lets the sound back up once it falls below the threshold, counted like the attack.
+- **Makeup gain**: a number field from 0 to 10, 1 on opening, that multiplies the compressed mix, to bring it back up after the peaks have been pressed down.
+- A typed value outside a field's range is pulled to the nearest end, as in the other fields.
+- The JSON config holds the compressor under `"compressor"` after `"masterLevel"`, with its `"active"`, `"threshold"`, `"ratio"`, `"attack"`, `"release"` and `"makeupGain"`, also while it is off, and goes to `"version": 6`.
+
 15. Opening a saved config, in one pull request: an exported JSON gives back its whole design. Done.
-   - **Open**: a button beside the Export button (an import icon: an arrow into a tray), which shows the browser's file picker for one JSON file. A JSON file dropped anywhere on the page opens in the same way; while a file is dragged over the page, the page is highlighted.
-   - The file replaces the whole design: the rows with their mutes, the master level, the compressor and the sample rate. Its name becomes the name in the export dialog: opening jump.json, saved as "jump", offers "jump" again. The loop switch, the pause and the ticks of the export dialog stay as they are.
-   - An open box closes when a file replaces the design. A sound that is playing plays to its end as it was, as with any other change; a loop takes the opened sound from its next round.
-   - **Unsaved design**: when the design differs from the one last exported as JSON or opened, a dialog asks "Replace the current sound?", with **Replace** and **Cancel**; Cancel or Escape keeps the design. Otherwise the file opens at once. Before any export or opening, the design is compared with the one the app starts with, so an untouched page never asks. Exporting the WAV alone does not count as saving, as a WAV cannot be opened again. A change that is changed back (440 Hz to 300 Hz to 440 Hz) does not count, and neither does a new name alone.
-   - The file is checked before the question is asked, so a file that cannot be opened never asks. It is refused with a message in a dialog, and the design stays as it was.
-   - **Refused files**: a file that is not JSON (one without a name ending in .json or the JSON file type is refused without being read) or does not have the format name `"sounds-of-arcade-sound"` ("This is not a soundmaker file"), one of another version than 6, with its version named ("This file has version 3; only version 6 can be opened"), and several files dropped at once ("Drop one file at a time").
-   - **Missing or wrong values**: a missing value, one of the wrong kind (a level that is a text), or one that is not among its choices (an unknown wave, a sample rate of 48 000 Hz) refuses the file, with a message naming the first such value ("Row 2 has no delay"). So do no rows, more than four rows, and a lower frequency bound above the upper one.
-   - A number outside its field's range is pulled to the nearest end, as when it is typed: a level of 7 opens as 1, a seed of 2.5 as 3, and a frequency outside its row's bounds is pulled into them. Values the app does not know are ignored.
-   - The JSON config stays at `"version": 6`. Older versions are not read. From now on, a step that changes the config's shape also adds the conversion from the version before it, so files from version 6 onwards keep opening.
+
+- **Open**: a button beside the Export button (an import icon: an arrow into a tray), which shows the browser's file picker for one JSON file. A JSON file dropped anywhere on the page opens in the same way; while a file is dragged over the page, the page is highlighted.
+- The file replaces the whole design: the rows with their mutes, the master level, the compressor and the sample rate. Its name becomes the name in the export dialog: opening jump.json, saved as "jump", offers "jump" again. The loop switch, the pause and the ticks of the export dialog stay as they are.
+- An open box closes when a file replaces the design. A sound that is playing plays to its end as it was, as with any other change; a loop takes the opened sound from its next round.
+- **Unsaved design**: when the design differs from the one last exported as JSON or opened, a dialog asks "Replace the current sound?", with **Replace** and **Cancel**; Cancel or Escape keeps the design. Otherwise the file opens at once. Before any export or opening, the design is compared with the one the app starts with, so an untouched page never asks. Exporting the WAV alone does not count as saving, as a WAV cannot be opened again. A change that is changed back (440 Hz to 300 Hz to 440 Hz) does not count, and neither does a new name alone.
+- The file is checked before the question is asked, so a file that cannot be opened never asks. It is refused with a message in a dialog, and the design stays as it was.
+- **Refused files**: a file that is not JSON (one without a name ending in .json or the JSON file type is refused without being read) or does not have the format name `"sounds-of-arcade-sound"` ("This is not a soundmaker file"), one of another version than 6, with its version named ("This file has version 3; only version 6 can be opened"), and several files dropped at once ("Drop one file at a time").
+- **Missing or wrong values**: a missing value, one of the wrong kind (a level that is a text), or one that is not among its choices (an unknown wave, a sample rate of 48 000 Hz) refuses the file, with a message naming the first such value ("Row 2 has no delay"). So do no rows, more than four rows, and a lower frequency bound above the upper one.
+- A number outside its field's range is pulled to the nearest end, as when it is typed: a level of 7 opens as 1, a seed of 2.5 as 3, and a frequency outside its row's bounds is pulled into them. Values the app does not know are ignored.
+- The JSON config stays at `"version": 6`. Older versions are not read. From now on, a step that changes the config's shape also adds the conversion from the version before it, so files from version 6 onwards keep opening.
+
+16. The toolbox, in one pull request: a row holds only the boxes it needs. Done.
+
+- **Toolbox**: a strip above the rows with a tile for each box a row can do without: **Pitch** and **Envelope**. A row starts with its oscillator box alone, on opening the app and on **+**.
+- **Pulling a box in**: drag its tile onto a row, or click the tile and then the row; Enter and Space work as the click. While a tile is held, every row that lacks its box is covered by a target ("Add Pitch to row 2"). Escape or a second click on the tile lets it go. The box comes in at its opening values, in the order the signal flows: oscillator, pitch, envelope.
+- A row takes each box once. A tile is greyed out once every row has its box.
+- **×**: a button in the corner of the pitch and envelope boxes takes the box out of its row, with its settings, at once. The oscillator box has none.
+- The pitch box's **Slide** switch is gone: the pitch slides while the row has the box.
+- **Length (s)**: a number field in the oscillator box from 0 to 5 s, 0.5 on opening, in place of the envelope box's gate length. Without an envelope the tone stands at full level and stops at its length; with one, the release rings on after it (a length of 0.5 s and a release of 0.3 s last 0.8 s).
+- The JSON config holds `"length"` in each row's `"oscillator"` in place of the envelope's `"gate"`, `null` for a `"slide"` or `"envelope"` the row does not have, and no `"active"` in the slide. It goes to `"version": 7`. A version 6 file still opens and sounds the same: its gate becomes the length, and a slide that was off becomes none, so its settings are not kept.
 
 ## Later
 

@@ -26,6 +26,8 @@ type CompactBoxProps = {
   // Read by the box itself, so a changed value re-renders only its own box.
   selectSummary: RowSelector<string[]>;
   picture?: ReactNode;
+  // Left out for a box its row cannot do without.
+  onRemove?: () => void;
   children: ReactNode;
 };
 
@@ -256,6 +258,17 @@ function CompactBox(props: CompactBoxProps) {
         </span>
         {props.picture}
       </button>
+      {props.onRemove !== undefined && (
+        <button
+          type="button"
+          className="glow-button remove-box-button"
+          aria-label={`Remove ${props.title}`}
+          title={`Remove ${props.title}`}
+          onClick={props.onRemove}
+        >
+          ×
+        </button>
+      )}
       {(isOpen || isClosing) && (
         <>
           <div

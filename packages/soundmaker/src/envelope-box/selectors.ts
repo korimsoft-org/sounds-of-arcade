@@ -8,7 +8,7 @@ import {envelopeSummary} from './summary.ts';
 export const selectEnvelopeSettings: RowSelector<
   EnvelopeSettings | undefined
 > = (state: RootState, rowId: RowId): EnvelopeSettings | undefined =>
-  selectRow(state, rowId)?.envelope;
+  selectRow(state, rowId)?.envelope ?? undefined;
 
 export const selectEnvelopeSummary: RowSelector<string[]> = createSelector(
   [selectEnvelopeSettings],

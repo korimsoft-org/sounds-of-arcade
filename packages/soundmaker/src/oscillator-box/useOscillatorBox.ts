@@ -7,6 +7,7 @@ import {
   amplitudeSet,
   dutySet,
   frequencySet,
+  lengthSet,
   lowerBoundSet,
   phaseSet,
   seedSet,
@@ -25,6 +26,7 @@ export type OscillatorBoxActions = {
   setPhase: (phase: number) => void;
   setDuty: (duty: number) => void;
   setSeed: (seed: number) => void;
+  setLength: (seconds: number) => void;
 };
 
 export type OscillatorBoxState = {
@@ -63,6 +65,9 @@ export function useOscillatorBox(rowId: RowId): OscillatorBoxState {
       },
       setSeed: (seed: number): void => {
         dispatch(seedSet({rowId, value: seed}));
+      },
+      setLength: (seconds: number): void => {
+        dispatch(lengthSet({rowId, value: seconds}));
       },
     }),
     [dispatch, rowId],

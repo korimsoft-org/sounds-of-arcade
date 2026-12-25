@@ -3,7 +3,12 @@ import type {RowId} from '../row/row-id.ts';
 import Panel from '../panel/Panel.tsx';
 import NumberField from '../number-field/NumberField.tsx';
 import {CommitTiming} from '../number-field/commit-timing.ts';
-import {audibleLimits, seedLimits, unitLimits} from './settings.ts';
+import {
+  audibleLimits,
+  lengthLimits,
+  seedLimits,
+  unitLimits,
+} from './settings.ts';
 import {waveNames} from './wave-names.ts';
 import WaveformPlot from './waveform-plot/WaveformPlot.tsx';
 import {type OscillatorBoxState, useOscillatorBox} from './useOscillatorBox.ts';
@@ -17,6 +22,8 @@ const unitStep: number = 0.01;
 const dutyStep: number = 0.005;
 
 const seedStep: number = 1;
+
+const lengthStep: number = 0.01;
 
 type OscillatorBoxProps = {
   rowId: RowId;
@@ -108,6 +115,13 @@ function OscillatorBox(props: OscillatorBoxProps) {
           onCommit={actions.setSeed}
         />
       </div>
+      <NumberField
+        label="Length (s)"
+        limits={lengthLimits}
+        step={lengthStep}
+        value={settings.length}
+        onCommit={actions.setLength}
+      />
       <WaveformPlot rowId={props.rowId} />
     </Panel>
   );

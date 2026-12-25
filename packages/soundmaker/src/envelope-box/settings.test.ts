@@ -5,20 +5,18 @@ import {
   EnvelopeStage,
   envelopeWithinLimits,
   initialSettings,
-  withGate,
   withStageBend,
   withStageSeconds,
   withSustain,
 } from './settings.ts';
 
 describe('initialSettings', () => {
-  it('is a plucked tone: attack 0.01 s with bend 0, decay 0.1 s with bend 1, sustain 0.6, release 0.3 s with bend 1, gate 0.5 s', () => {
+  it('is a plucked tone: attack 0.01 s with bend 0, decay 0.1 s with bend 1, sustain 0.6, release 0.3 s with bend 1', () => {
     expect(initialSettings).toStrictEqual({
       attack: {seconds: 0.01, bend: 0},
       decay: {seconds: 0.1, bend: 1},
       sustain: 0.6,
       release: {seconds: 0.3, bend: 1},
-      gate: 0.5,
     });
   });
 });
@@ -73,25 +71,6 @@ describe('withStageBend', () => {
   );
 });
 
-describe('withGate', () => {
-  it.each([
-    {seconds: 1.5, expectedSeconds: 1.5},
-    {seconds: 9, expectedSeconds: 5},
-    {seconds: -2, expectedSeconds: 0},
-  ])(
-    'sets the gate length to $expectedSeconds s when given $seconds s',
-    ({
-      seconds,
-      expectedSeconds,
-    }: {
-      seconds: number;
-      expectedSeconds: number;
-    }) => {
-      expect(withGate(initialSettings, seconds).gate).toBe(expectedSeconds);
-    },
-  );
-});
-
 describe('withSustain', () => {
   it.each([
     {level: 0.25, expectedLevel: 0.25},
@@ -113,14 +92,12 @@ describe('envelopeWithinLimits', () => {
         decay: {seconds: 6, bend: 1000},
         sustain: 2,
         release: {seconds: 7, bend: 0},
-        gate: 8,
       }),
     ).toStrictEqual({
       attack: {seconds: 0, bend: bendLimits.lower},
       decay: {seconds: 5, bend: bendLimits.upper},
       sustain: 1,
       release: {seconds: 5, bend: 0},
-      gate: 5,
     });
   });
 });

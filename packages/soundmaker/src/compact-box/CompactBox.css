@@ -1,3 +1,20 @@
+.compact-box {
+  position: relative;
+}
+
+/* Beside the small box, not inside it: a button cannot hold another. */
+.compact-box .remove-box-button {
+  --button-tint: var(--magenta);
+  --button-haze: var(--haze-magenta);
+  --button-glow: var(--glow-magenta);
+
+  position: absolute;
+  top: var(--space-2xs);
+  right: var(--space-2xs);
+  padding: 0 var(--space-2xs);
+  letter-spacing: 0;
+}
+
 .compact-box .small-box {
   height: 100%;
   /* The small plot inside it. */
@@ -8,7 +25,7 @@
   align-items: stretch;
   gap: var(--space-s);
   width: 100%;
-  padding: var(--space-m) var(--space-l);
+  padding: var(--space-m);
   font: inherit;
   text-align: left;
   color: var(--text);
@@ -30,8 +47,10 @@
     inset 0 0 var(--glow-l) var(--haze-magenta);
 }
 
+/* Set closer than a panel's title, so the longest, Oscillator, fits a third of a row. */
 .compact-box .small-box .panel-title {
   margin: 0;
+  letter-spacing: 0.1em;
 }
 
 .compact-box .small-box .waveform-screen {
@@ -59,7 +78,10 @@
   z-index: var(--z-open-box);
   width: fit-content;
   height: fit-content;
-  max-width: min(var(--open-box-width), calc(100vw - 2 * var(--open-box-margin)));
+  max-width: min(
+    var(--open-box-width),
+    calc(100vw - 2 * var(--open-box-margin))
+  );
   max-height: calc(100vh - 2 * var(--open-box-margin));
   margin: auto;
   overflow: auto;

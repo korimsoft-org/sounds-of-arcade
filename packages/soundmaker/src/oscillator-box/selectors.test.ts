@@ -39,6 +39,7 @@ describe('selectOscillatorSummary', () => {
       'Freq: 1 Hz',
       'Amp: 0.5',
       'Phase: 0.25',
+      'Length: 0.5 s',
     ]);
   });
 

@@ -1,6 +1,7 @@
 import {describe, expect, it} from '@jest/globals';
 import {Wave} from 'sounds-of-arcade-synth';
 import {sustainSet} from '../envelope-box/envelopeSlice.ts';
+import {initialSettings as initialEnvelope} from '../envelope-box/settings.ts';
 import {wavePicked} from '../oscillator-box/oscillatorSlice.ts';
 import {initialSettings} from '../oscillator-box/settings.ts';
 import {type Row, openingRow, rowsOf} from '../row/settings.ts';
@@ -13,7 +14,7 @@ const square: Row = {
 };
 
 describe('createAppStore', () => {
-  it('opens with one row at the opening values, master level 1, the compressor off, at 22 050 Hz, stopped, with the loop off and a loop pause of 0.25 s no box open, no file waiting or refused, and the opening design as the saved one', () => {
+  it('opens with one row at the opening values, master level 1, the compressor off, at 22 050 Hz, stopped, with the loop off and a loop pause of 0.25 s no box open, no tool held, no file waiting or refused, and the opening design as the saved one', () => {
     const store: AppStore = createAppStore();
     const [rowId]: string[] = store.getState().rows.allIds;
 
@@ -37,6 +38,7 @@ describe('createAppStore', () => {
         isJsonPicked: true,
       },
       openBox: {openBox: null},
+      toolbox: {heldTool: null},
       openSound: {waitingConfig: null, refusal: null},
       savedDesign: selectDesign(store.getState()),
     });
@@ -65,11 +67,13 @@ describe('createAppStore', () => {
   });
 
   it('applies the envelope box actions to the named row', () => {
-    const store: AppStore = createAppStore({rows: rowsOf([square])});
+    const store: AppStore = createAppStore({
+      rows: rowsOf([{...square, envelope: initialEnvelope}]),
+    });
 
     store.dispatch(sustainSet({rowId: 'first', value: 0.2}));
 
-    expect(store.getState().rows.byId.first.envelope.sustain).toBe(0.2);
+    expect(store.getState().rows.byId.first.envelope?.sustain).toBe(0.2);
   });
 
   it('gives every store its own state: a triangle picked in one leaves the square of the other', () => {

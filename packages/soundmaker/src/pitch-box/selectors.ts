@@ -9,7 +9,8 @@ import {pitchSummary} from './summary.ts';
 export const selectPitchSlide: RowSelector<PitchSlide | undefined> = (
   state: RootState,
   rowId: RowId,
-): PitchSlide | undefined => selectRow(state, rowId)?.oscillator.slide;
+): PitchSlide | undefined =>
+  selectRow(state, rowId)?.oscillator.slide ?? undefined;
 
 // The slide target stays within the oscillator's frequency bounds.
 export const selectPitchSlideLimits: RowSelector<Interval | undefined> = (

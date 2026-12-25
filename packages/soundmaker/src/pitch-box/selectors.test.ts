@@ -17,7 +17,7 @@ const state: RootState = createAppStore({
       oscillator: {
         ...initialSettings,
         range: {lower: 50, upper: 2000},
-        slide: {active: true, frequency: 55, seconds: 0.08, bend: 1},
+        slide: {frequency: 55, seconds: 0.08, bend: 1},
       },
     },
   ]),
@@ -26,7 +26,6 @@ const state: RootState = createAppStore({
 describe('selectPitchSlide', () => {
   it("gives the pitch slide of the named row's oscillator", () => {
     expect(selectPitchSlide(state, 'second')).toStrictEqual({
-      active: true,
       frequency: 55,
       seconds: 0.08,
       bend: 1,

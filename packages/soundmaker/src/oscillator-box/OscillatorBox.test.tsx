@@ -21,7 +21,8 @@ const sineAt440: OscillatorSettings = {
   phase: 0,
   duty: 0.5,
   seed: 1,
-  slide: {active: false, frequency: 110, seconds: 0.1, bend: 1},
+  length: 0.5,
+  slide: {frequency: 110, seconds: 0.1, bend: 1},
 };
 
 function storeWith(oscillator: OscillatorSettings): AppStore {
@@ -46,7 +47,7 @@ function typeInto(label: string, value: string): void {
 }
 
 describe('OscillatorBox', () => {
-  it('opens with a sine at 440 Hz, amplitude 1, phase 0, bounded from 20 Hz to 4000 Hz', () => {
+  it('opens with a sine at 440 Hz, amplitude 1, phase 0, length 0.5 s, bounded from 20 Hz to 4000 Hz', () => {
     renderBox(createAppStore({rows: rowsOf([openingRow('first')])}));
 
     expect({
@@ -56,6 +57,7 @@ describe('OscillatorBox', () => {
       upper: input('Upper bound (Hz)').value,
       amplitude: input('Amplitude').value,
       phase: input('Phase (cycles)').value,
+      length: input('Length (s)').value,
     }).toStrictEqual({
       sine: true,
       frequency: '440',
@@ -63,6 +65,7 @@ describe('OscillatorBox', () => {
       upper: '4000',
       amplitude: '1',
       phase: '0',
+      length: '0.5',
     });
   });
 
@@ -109,6 +112,15 @@ describe('OscillatorBox', () => {
     expect(input('Duty').disabled).toBe(true);
   });
 
+  it('sets the length of its row to 1.2 s once it is typed', () => {
+    const store: AppStore = storeWith(sineAt440);
+    renderBox(store);
+
+    typeInto('Length (s)', '1.2');
+
+    expect(store.getState().rows.byId.first.oscillator.length).toBe(1.2);
+  });
+
   it('has no sliders', () => {
     renderBox(storeWith(sineAt440));
 
@@ -121,6 +133,7 @@ describe('OscillatorBox', () => {
     {field: 'Upper bound (Hz)', min: '20', max: '20000', step: '1'},
     {field: 'Amplitude', min: '0', max: '1', step: '0.01'},
     {field: 'Phase (cycles)', min: '0', max: '1', step: '0.01'},
+    {field: 'Length (s)', min: '0', max: '5', step: '0.01'},
   ])(
     'lets $field step from $min to $max by $step',
     ({

@@ -20,14 +20,14 @@ import {
   soundConfigFormat,
   soundConfigVersion,
 } from '../save-export/sound-config.ts';
+import {convertVersion6} from './convert-version-6.ts';
+import {type JsonObject, isJsonObject} from './json-object.ts';
 import {SampleRate} from '../sound/sampleRateSlice.ts';
 
 export type SoundConfigReading =
   {config: SoundConfig; refusal: null} | {config: null; refusal: string};
 
 export const notASoundmakerFile: string = 'This is not a soundmaker file';
-
-type JsonObject = Record<string, unknown>;
 
 // The owner starts every message about one of the values, as in "Row 2 has no delay".
 type ValueGroup = {
@@ -36,10 +36,6 @@ type ValueGroup = {
 };
 
 class RefusedFile extends Error {}
-
-function isJsonObject(value: unknown): value is JsonObject {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function readValue(group: ValueGroup, key: string, label: string): unknown {
   const value: unknown = group.values[key];
@@ -117,10 +113,12 @@ function readRange(oscillator: ValueGroup): Interval {
   return {lower, upper};
 }
 
-function readSlide(oscillator: ValueGroup): PitchSlide {
+function readSlide(oscillator: ValueGroup): PitchSlide | null {
+  if (oscillator.values.slide === null) {
+    return null;
+  }
   const slide: ValueGroup = readGroup(oscillator, 'slide', 'slide');
   return {
-    active: readSwitch(slide, 'active', 'slide switch'),
     frequency: readNumber(slide, 'frequency', 'slide frequency'),
     seconds: readNumber(slide, 'seconds', 'slide time'),
     bend: readNumber(slide, 'bend', 'slide bend'),
@@ -137,6 +135,7 @@ function readOscillator(row: ValueGroup): OscillatorSettings {
     phase: readNumber(oscillator, 'phase', 'phase'),
     duty: readNumber(oscillator, 'duty', 'duty'),
     seed: readNumber(oscillator, 'seed', 'seed'),
+    length: readNumber(oscillator, 'length', 'length'),
     slide: readSlide(oscillator),
   };
 }
@@ -149,14 +148,16 @@ function readStage(envelope: ValueGroup, name: string): Stage {
   };
 }
 
-function readEnvelope(row: ValueGroup): EnvelopeSettings {
+function readEnvelope(row: ValueGroup): EnvelopeSettings | null {
+  if (row.values.envelope === null) {
+    return null;
+  }
   const envelope: ValueGroup = readGroup(row, 'envelope', 'envelope');
   return {
     attack: readStage(envelope, 'attack'),
     decay: readStage(envelope, 'decay'),
     sustain: readNumber(envelope, 'sustain', 'sustain level'),
     release: readStage(envelope, 'release'),
-    gate: readNumber(envelope, 'gate', 'gate length'),
   };
 }
 
@@ -221,14 +222,21 @@ function readConfig(text: string): SoundConfig {
     throw new RefusedFile(notASoundmakerFile);
   }
 
-  const file: ValueGroup = {owner: 'The file', values: json};
-  const version: unknown = readValue(file, 'version', 'version');
-  if (version !== soundConfigVersion) {
+  const version: unknown = readValue(
+    {owner: 'The file', values: json},
+    'version',
+    'version',
+  );
+  if (version !== soundConfigVersion && version !== 6) {
     throw new RefusedFile(
-      `This file has version ${JSON.stringify(version)}; only version ${soundConfigVersion} can be opened`,
+      `This file has version ${JSON.stringify(version)}; only versions 6 and ${soundConfigVersion} can be opened`,
     );
   }
 
+  const file: ValueGroup = {
+    owner: 'The file',
+    values: version === 6 ? convertVersion6(json) : json,
+  };
   return {
     format: soundConfigFormat,
     version: soundConfigVersion,

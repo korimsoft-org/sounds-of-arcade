@@ -17,12 +17,20 @@ import {
   selectSoundConfig,
   selectWav,
 } from './selectors.ts';
+import {
+  type OscillatorSettings,
+  initialSettings as initialOscillatorSettings,
+} from '../oscillator-box/settings.ts';
 import type {SoundConfig} from './sound-config.ts';
 
-// Only the gate, the release and the sample rate decide the length of the sound.
-const halfSecondGate: EnvelopeSettings = {
+// Only the length of the tone, the release and the sample rate decide the length of the sound.
+const halfSecondTone: OscillatorSettings = {
+  ...initialOscillatorSettings,
+  length: 0.5,
+};
+
+const shortRelease: EnvelopeSettings = {
   ...initialEnvelopeSettings,
-  gate: 0.5,
   release: {seconds: 0.3, bend: 1},
 };
 
@@ -32,7 +40,7 @@ describe('selectSoundConfig', () => {
 
     expect(config).toStrictEqual({
       format: 'sounds-of-arcade-sound',
-      version: 6,
+      version: 7,
       name: 'sound',
       rows: [
         {
@@ -44,15 +52,10 @@ describe('selectSoundConfig', () => {
             phase: 0,
             duty: 0.5,
             seed: 1,
-            slide: {active: false, frequency: 110, seconds: 0.1, bend: 1},
+            length: 0.5,
+            slide: null,
           },
-          envelope: {
-            attack: {seconds: 0.01, bend: 0},
-            decay: {seconds: 0.1, bend: 1},
-            sustain: 0.6,
-            release: {seconds: 0.3, bend: 1},
-            gate: 0.5,
-          },
+          envelope: null,
           level: 1,
           delay: 0,
           muted: false,
@@ -149,9 +152,15 @@ describe('selectHasUnsavedChanges', () => {
 });
 
 describe('selectWav', () => {
-  it('writes the rendered sound as the synth WAV of its rounded 16-bit samples at its sample rate: a 0.5 s gate and a 0.3 s release at 22 050 Hz is 44 header bytes and 17 640 samples of 2 bytes', () => {
+  it('writes the rendered sound as the synth WAV of its rounded 16-bit samples at its sample rate: a 0.5 s tone and a 0.3 s release at 22 050 Hz is 44 header bytes and 17 640 samples of 2 bytes', () => {
     const state: RootState = createAppStore({
-      rows: rowsOf([{...openingRow('first'), envelope: halfSecondGate}]),
+      rows: rowsOf([
+        {
+          ...openingRow('first'),
+          oscillator: halfSecondTone,
+          envelope: shortRelease,
+        },
+      ]),
     }).getState();
     const expected: Uint8Array = toWav(
       toPcm16(selectRenderedSound(state), Math.round),

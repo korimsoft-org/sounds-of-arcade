@@ -1,4 +1,4 @@
-/* The rows and the mixer share their tracks: the mixer's title, one for each row, then the + button beside the master level. */
+/* The rows and the mixer share their tracks: the toolbox beside the mixer's title, one for each row, then the + button beside the master level. */
 .channels {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -6,7 +6,7 @@
   gap: var(--space-l) var(--space-xl);
 }
 
-/* The rows of small boxes, one under another, below the mixer's title. */
+/* The rows of small boxes, one under another, below the toolbox. */
 .rows {
   display: grid;
   grid-row: 2 / -1;

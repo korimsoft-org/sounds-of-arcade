@@ -4,6 +4,7 @@ import {
   amplitudeSet,
   dutySet,
   frequencySet,
+  lengthSet,
   lowerBoundSet,
   oscillatorSlice,
   phaseSet,
@@ -11,7 +12,6 @@ import {
   slideBendSet,
   slideFrequencySet,
   slideSecondsSet,
-  slideSwitched,
   upperBoundSet,
   wavePicked,
 } from './oscillatorSlice.ts';
@@ -28,7 +28,8 @@ const sineAt440: OscillatorSettings = {
   phase: 0,
   duty: 0.5,
   seed: 1,
-  slide: {active: false, frequency: 110, seconds: 0.1, bend: 1},
+  length: 0.5,
+  slide: {frequency: 110, seconds: 0.1, bend: 1},
 };
 
 // The slice changes the settings it is given, whichever row the action names.
@@ -101,16 +102,18 @@ describe('oscillatorSlice', () => {
     expect(reduce(sineAt440, seedSet({rowId, value: 7.6})).seed).toBe(8);
   });
 
-  it('switches the slide on and sets where to, how long and how bent it slides', () => {
+  it('pulls a length above 5 s down to 5 s', () => {
+    expect(reduce(sineAt440, lengthSet({rowId, value: 6})).length).toBe(5);
+  });
+
+  it('sets where to, how long and how bent it slides', () => {
     const settings: OscillatorSettings = [
-      slideSwitched({rowId, value: true}),
       slideFrequencySet({rowId, value: 55}),
       slideSecondsSet({rowId, value: 0.08}),
       slideBendSet({rowId, value: 0.6}),
     ].reduce(reduce, sineAt440);
 
     expect(settings.slide).toStrictEqual({
-      active: true,
       frequency: 55,
       seconds: 0.08,
       bend: 0.6,
@@ -120,7 +123,7 @@ describe('oscillatorSlice', () => {
   it('pulls a slide to 9000 Hz down to the upper bound of 4000 Hz', () => {
     expect(
       reduce(sineAt440, slideFrequencySet({rowId, value: 9000})).slide
-        .frequency,
+        ?.frequency,
     ).toBe(4000);
   });
 });

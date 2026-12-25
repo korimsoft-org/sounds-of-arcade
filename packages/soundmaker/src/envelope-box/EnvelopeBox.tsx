@@ -58,13 +58,6 @@ function EnvelopeBox(props: EnvelopeBoxProps) {
         onCommit={actions.setSustain}
       />
       {stageRow(EnvelopeStage.Release)}
-      <NumberField
-        label="Gate length (s)"
-        limits={secondsLimits}
-        step={fieldStep}
-        value={settings.gate}
-        onCommit={actions.setGate}
-      />
     </Panel>
   );
 }

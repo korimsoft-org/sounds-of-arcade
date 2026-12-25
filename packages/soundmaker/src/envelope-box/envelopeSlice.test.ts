@@ -2,7 +2,6 @@ import {describe, expect, it} from '@jest/globals';
 
 import {
   envelopeSlice,
-  gateSet,
   stageBendSet,
   stageSecondsSet,
   sustainSet,
@@ -55,10 +54,6 @@ describe('envelopeSlice', () => {
         stageBendSet({rowId, stage: EnvelopeStage.Attack, bend: 4}),
       ).attack.bend,
     ).toBe(1);
-  });
-
-  it('pulls a gate length below 0 s up to 0 s', () => {
-    expect(reduce(initialSettings, gateSet({rowId, value: -1})).gate).toBe(0);
   });
 
   it('pulls a sustain above 1 down to 1', () => {

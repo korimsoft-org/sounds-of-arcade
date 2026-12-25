@@ -1,6 +1,10 @@
 import {describe, expect, it} from '@jest/globals';
 import {act, fireEvent, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
+import {
+  type OscillatorSettings,
+  initialSettings as initialOscillatorSettings,
+} from '../../oscillator-box/settings.ts';
 
 import {
   type EnvelopeSettings,
@@ -12,10 +16,14 @@ import type {DownloadedFile} from '../download/Download.ts';
 import {DownloadContext} from '../download/DownloadContext.ts';
 import ExportControls from './ExportControls.tsx';
 
-// Only the gate, the release and the sample rate decide the length of the sound.
-const halfSecondGate: EnvelopeSettings = {
+// Only the length of the tone, the release and the sample rate decide the length of the sound.
+const halfSecondTone: OscillatorSettings = {
+  ...initialOscillatorSettings,
+  length: 0.5,
+};
+
+const shortRelease: EnvelopeSettings = {
   ...initialEnvelopeSettings,
-  gate: 0.5,
   release: {seconds: 0.3, bend: 1},
 };
 
@@ -102,12 +110,18 @@ describe('ExportControls', () => {
     ]);
   });
 
-  it('writes the WAV of a 0.5 s gate and a 0.3 s release at 22 050 Hz: 44 header bytes and 17 640 samples of 2 bytes', () => {
+  it('writes the WAV of a 0.5 s tone and a 0.3 s release at 22 050 Hz: 44 header bytes and 17 640 samples of 2 bytes', () => {
     const downloads: DownloadedFile[] = [];
     renderControls(
       downloads,
       createAppStore({
-        rows: rowsOf([{...openingRow('first'), envelope: halfSecondGate}]),
+        rows: rowsOf([
+          {
+            ...openingRow('first'),
+            oscillator: halfSecondTone,
+            envelope: shortRelease,
+          },
+        ]),
       }),
     );
     openDialog();

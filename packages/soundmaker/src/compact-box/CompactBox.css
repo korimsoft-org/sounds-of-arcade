@@ -4,10 +4,6 @@
 
 /* Beside the small box, not inside it: a button cannot hold another. */
 .compact-box .remove-box-button {
-  --button-tint: var(--magenta);
-  --button-haze: var(--haze-magenta);
-  --button-glow: var(--glow-magenta);
-
   position: absolute;
   top: var(--space-2xs);
   right: var(--space-2xs);

@@ -47,7 +47,7 @@ function PlayControls(props: PlayControlsProps) {
     <div className={`play-controls play-controls-${layout}`}>
       <button
         type="button"
-        className="glow-button play-button"
+        className="glow-button is-magenta play-button"
         aria-label={playButtonLabel}
         title={playButtonLabel}
         disabled={!isPlaying && !hasSamples}

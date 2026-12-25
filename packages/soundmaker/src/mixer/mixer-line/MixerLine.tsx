@@ -82,7 +82,7 @@ function MixerLine(props: MixerLineProps) {
         {canRemoveRow && (
           <button
             type="button"
-            className="glow-button remove-row-button"
+            className="glow-button is-magenta remove-row-button"
             aria-label={`Remove row ${rowNumber}`}
             title={`Remove row ${rowNumber}`}
             onClick={removeRow}

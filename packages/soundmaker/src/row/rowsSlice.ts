@@ -22,7 +22,7 @@ import {
   withoutTool,
 } from './settings.ts';
 
-export type RowTool = RowTarget & {
+type RowTool = RowTarget & {
   tool: Tool;
 };
 

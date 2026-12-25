@@ -1,14 +1,7 @@
+/* A div, so the glowing button's hover and disabled looks, which need a real button, are repeated here. */
 .tool-tile {
-  padding: var(--space-xs) var(--space-l);
-  border: var(--border) solid var(--cyan);
-  border-radius: var(--radius-m);
-  background: var(--haze-cyan);
-  color: var(--text);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
   cursor: grab;
   user-select: none;
-  box-shadow: 0 0 var(--glow-s) var(--glow-cyan);
 }
 
 .tool-tile:hover,

@@ -1,4 +1,4 @@
-// The boxes a row can do without: they are pulled into it from the toolbox.
+// The boxes a row can do without: they are pulled into it from the toolbox. In the order the signal flows, which is the order a row shows them in.
 export const Tool = {
   Pitch: 'pitch',
   Envelope: 'envelope',

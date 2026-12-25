@@ -261,7 +261,7 @@ function CompactBox(props: CompactBoxProps) {
       {props.onRemove !== undefined && (
         <button
           type="button"
-          className="glow-button remove-box-button"
+          className="glow-button is-magenta remove-box-button"
           aria-label={`Remove ${props.title}`}
           title={`Remove ${props.title}`}
           onClick={props.onRemove}

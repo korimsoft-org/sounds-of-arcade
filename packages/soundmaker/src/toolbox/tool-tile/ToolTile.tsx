@@ -49,7 +49,7 @@ function ToolTile(props: ToolTileProps) {
     <div
       role="button"
       tabIndex={isUsable ? 0 : -1}
-      className="tool-tile"
+      className="glow-button tool-tile"
       aria-label={`Add ${name}`}
       aria-pressed={isHeld}
       aria-disabled={!isUsable}

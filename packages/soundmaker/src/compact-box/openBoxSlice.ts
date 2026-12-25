@@ -1,11 +1,11 @@
 import {type PayloadAction, createSlice} from '@reduxjs/toolkit';
 import {soundOpened} from '../open-sound/sound-opened.ts';
 import type {RowId} from '../row/row-id.ts';
+import {Tool} from '../toolbox/tool.ts';
 
 export const BoxName = {
   Oscillator: 'oscillator',
-  Pitch: 'pitch',
-  Envelope: 'envelope',
+  ...Tool,
 } as const;
 
 export type BoxName = (typeof BoxName)[keyof typeof BoxName];

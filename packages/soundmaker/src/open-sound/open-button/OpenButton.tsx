@@ -29,7 +29,7 @@ function OpenButton() {
         title={openButtonLabel}
         onClick={showPicker}
       >
-        <Icon name={IconName.Open} />
+        <Icon name={IconName.Import} />
       </button>
       <input
         ref={pickerRef}

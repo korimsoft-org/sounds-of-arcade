@@ -4,7 +4,6 @@ import './ModalDialog.css';
 type ModalDialogProps = {
   title: string;
   isOpen: boolean;
-  // Called on every close, also when the browser closes the dialog on Escape.
   onClose: () => void;
   children?: ReactNode;
 };

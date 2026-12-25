@@ -3,7 +3,7 @@ import {type RenderResult, render} from '@testing-library/react';
 import Icon, {IconName} from './Icon.tsx';
 
 describe('Icon', () => {
-  it.each([IconName.Play, IconName.Stop, IconName.Export, IconName.Open])(
+  it.each([IconName.Play, IconName.Stop, IconName.Export, IconName.Import])(
     'draws the %s icon, hidden from screen readers so the button names it',
     (name: IconName) => {
       const {container}: RenderResult = render(<Icon name={name} />);

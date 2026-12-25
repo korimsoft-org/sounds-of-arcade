@@ -26,7 +26,7 @@ function renderButton(store: AppStore): HTMLInputElement {
 }
 
 describe('OpenButton', () => {
-  it('shows an open folder, and the file picker for one JSON file on a click', () => {
+  it('shows the import icon, and the file picker for one JSON file on a click', () => {
     const picker: HTMLInputElement = renderButton(createAppStore());
     const showPicker = jest.spyOn(picker, 'click').mockReturnValue(undefined);
     const button: HTMLElement = screen.getByRole('button', {name: 'Open'});
@@ -38,7 +38,7 @@ describe('OpenButton', () => {
       showPicker.mock.calls.length,
       picker.accept,
       picker.multiple,
-    ]).toStrictEqual(['open', 1, '.json,application/json', false]);
+    ]).toStrictEqual(['import', 1, '.json,application/json', false]);
   });
 
   it('opens the picked file', async () => {

@@ -23,22 +23,23 @@ Example: kick on beats 1 and 3, snare on 2 and 4, closed hi-hat on every eighth 
 - **Time signature:** 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 or 12/8, for the whole track; 4/4 on opening. The grid redraws its bars: 16 columns in 4/4, 12 in 3/4 and 6/8.
 - Changing it keeps each hit in its bar. From 4/4 to 3/4, hits on beat 4 are hidden, and they return if you switch back.
 - **Tempo:** a number field, 40 to 240 beats per minute, 120 on opening. In 6/8, 9/8 and 12/8 a beat is three eighths; in 7/8 the tempo counts quarter notes.
-- **Length:** 1 to 8 bars, 2 on opening. Shortening hides later hits in the same way. Only visible hits are played and exported.
-- **Play / Stop:** loops the track with a moving playhead. Changed hits and tempo are heard while it plays. A closed hi-hat cuts off a ringing open one.
+- **Length:** 1 to 128 bars, 2 on opening, so the track can hold a whole song; the grid scrolls sideways. Shortening hides later hits in the same way. Only visible hits are played and exported.
+- **Play / Stop:** loops the track with a moving playhead. A click on a bar's number sets the bar it starts from. Changed hits and tempo are heard while it plays. A closed hi-hat cuts off a ringing open one.
 
 ### Macros
 
-- **What it is:** a named piece of a track, 1 or 2 beats long. Every track has its own macros: here the drum track, later the bass and synth tracks in the same way.
-- **Making one:** click **New macro**, pick 1 or 2 beats and fill in a small grid like the track's; or select 1 or 2 beats on the track and click **Save as macro**, which also links those beats to it.
-- **Using one:** drag it from the strip above its track. It snaps to beats, and the beats it will cover light up. Clicking the macro and then a beat does the same, also by keyboard.
+- **What it is:** a named piece of a track: 1 or 2 beats, or 1, 2 or 4 bars long. Short ones are fills, long ones are the song's patterns, such as a verse beat and a chorus beat; there is no separate list of patterns. Every track has its own macros: here the drum track, later the bass and synth tracks in the same way.
+- **Making one:** click **New macro**, pick its length and fill in a small grid like the track's; or select a stretch of one of these lengths on the track and click **Save as macro**, which also links those beats to it.
+- **Using one:** drag it from the strip above its track. A macro counted in beats snaps to beats, one counted in bars to bars, and the place it will cover lights up. Clicking the macro and then the place does the same, also by keyboard.
 - **Linked:** every drop stays tied to its macro and shows as a coloured block with the macro's name. Editing the macro changes all its blocks at once, also while playing.
 - A click inside a block does not change single hits. Double-click opens the macro for editing; **Unlink** turns that one block into ordinary hits.
-- A drop **replaces** what is in the beats it covers. If it covers half of a 2-beat block, the other half becomes ordinary hits. A drop that would cross the end of a bar is refused. **Undo** takes back the last changes.
+- A drop **replaces** the ordinary hits it covers. Over part of another block it lies on top: only its own hits sound there, the rest of the block below stays linked, and deleting the top block brings the covered part back. A block dropped over a whole block replaces it.
+- The Delete key removes a selected block. A drop that would run past the end of the track is refused, and so is one counted in beats that would cross the end of a bar. **Undo** takes back the last changes.
 - A macro can be played alone and renamed; its length is fixed once made. Deleting one that is in use turns its blocks into ordinary hits, so the beat sounds the same.
-- A macro fits signatures with the same beat length; the others grey it out for new drops. A 4/4 macro also works in 3/4, but not in 6/8. In 7/8 a beat is one eighth.
+- A macro counted in bars fits only the time signature it was made in, one counted in beats fits signatures with the same beat length; the others grey it out for new drops. A 1-beat macro from 4/4 also works in 3/4, but not in 6/8. In 7/8 a beat is one eighth.
 - A new song starts with a few: basic beat, eighth hi-hats, snare fill, tom fill.
 
-Example: "Snare fill" is dropped on beat 4 of bars 2, 4 and 8. Removing its third snare hit once changes all three fills. To make only bar 8 different, unlink that block and edit its hits.
+Example: a song of 16 bars is built from two macros of 1 bar, "Verse" in bars 1 to 8 and "Chorus" in bars 9 to 16. The 1-beat macro "Snare fill" lies on top of beat 4 of bars 8 and 16. Moving a kick in "Verse" changes bars 1 to 8 at once, and beat 4 of bar 8 still plays the fill.
 
 ### Saving
 
@@ -63,4 +64,4 @@ Example: "Snare fill" is dropped on beat 4 of bars 2, 4 and 8. Removing its thir
 
 ### Not in this step
 
-Several patterns chained into a song (such as A A B A), signature or tempo changes in the middle of a track, swing, triplets, the harmonic helper, opening a `.mid`, and the bass and synth tracks themselves. To decide when those come: whether a block can be shifted in pitch, such as one bass macro played on A and then on F.
+Macros inside macros, signature or tempo changes in the middle of a track, swing, triplets, the harmonic helper, opening a `.mid`, and the bass and synth tracks themselves. To decide when those come: whether a block can be shifted in pitch, such as one bass macro played on A and then on F.

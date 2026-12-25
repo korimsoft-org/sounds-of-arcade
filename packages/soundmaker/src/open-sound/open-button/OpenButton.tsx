@@ -1,9 +1,7 @@
 import {type ChangeEvent, type RefObject, useRef} from 'react';
-import Icon, {IconName} from '../../icon/Icon.tsx';
+import {IconName} from '../../icon/Icon.tsx';
+import IconButton from '../../icon-button/IconButton.tsx';
 import {type OpenFiles, useOpenFiles} from '../useOpenFiles.ts';
-import './OpenButton.css';
-
-const openButtonLabel: string = 'Open';
 
 function OpenButton() {
   const pickerRef: RefObject<HTMLInputElement | null> =
@@ -22,15 +20,7 @@ function OpenButton() {
 
   return (
     <>
-      <button
-        type="button"
-        className="glow-button open-button"
-        aria-label={openButtonLabel}
-        title={openButtonLabel}
-        onClick={showPicker}
-      >
-        <Icon name={IconName.Import} />
-      </button>
+      <IconButton icon={IconName.Import} label="Open" onClick={showPicker} />
       <input
         ref={pickerRef}
         type="file"

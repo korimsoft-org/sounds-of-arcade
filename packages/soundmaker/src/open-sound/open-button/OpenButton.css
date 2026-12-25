@@ -1,4 +1,0 @@
-/* The same width as the Export button beside it. */
-.open-button {
-  width: var(--button-width);
-}

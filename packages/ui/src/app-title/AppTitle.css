@@ -1,0 +1,16 @@
+.app-title {
+  margin: 0 0 var(--space-l);
+  font-size: var(--font-size-title);
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  background: linear-gradient(
+    to bottom,
+    var(--sun),
+    var(--magenta) 60%,
+    var(--violet)
+  );
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 var(--glow-s) var(--glow-magenta));
+}

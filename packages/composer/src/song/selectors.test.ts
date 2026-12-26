@@ -1,6 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
 import {Dynamic} from '../dynamics/dynamic.ts';
-import {type AppStore, type RootState, createAppStore} from '../store/store.ts';
+import {type AppStore, type AppState, createAppStore} from '../store/store.ts';
 import {type Place, emptyTrack} from '../track/track.ts';
 import {historyOf} from '../undo/undoable.ts';
 import {
@@ -17,7 +17,7 @@ import {BeatUnit} from './time-signature.ts';
 
 const kick: Place = {key: 36, bar: 0, position: 0};
 
-function stateInSixEight(): RootState {
+function stateInSixEight(): AppState {
   return createAppStore({
     song: historyOf({
       timeSignature: {numerator: 6, denominator: BeatUnit.Eighth},
@@ -30,7 +30,7 @@ function stateInSixEight(): RootState {
 
 describe('the song selectors', () => {
   it('read the settings of the song', () => {
-    const state: RootState = stateInSixEight();
+    const state: AppState = stateInSixEight();
 
     expect([
       selectTimeSignature(state),
@@ -40,7 +40,7 @@ describe('the song selectors', () => {
   });
 
   it('give a bar of 6/8 twelve columns, in beats of six', () => {
-    const state: RootState = stateInSixEight();
+    const state: AppState = stateInSixEight();
 
     expect([
       selectColumnsPerBar(state),
@@ -50,7 +50,7 @@ describe('the song selectors', () => {
 
   it('find a placed hit, which can then be undone', () => {
     const store: AppStore = createAppStore();
-    const emptyState: RootState = store.getState();
+    const emptyState: AppState = store.getState();
 
     store.dispatch(hitToggled({place: kick, dynamic: Dynamic.Ghost}));
 

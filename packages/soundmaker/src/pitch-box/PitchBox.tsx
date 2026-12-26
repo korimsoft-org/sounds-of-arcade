@@ -12,7 +12,7 @@ import {
 } from '../oscillator-box/settings.ts';
 import type {RowId} from '../row/row-id.ts';
 import {useAppDispatch, useAppSelector} from '../store/hooks.ts';
-import type {AppDispatch, RootState} from '../store/store.ts';
+import type {AppDispatch, AppState} from '../store/store.ts';
 import {selectPitchSlide, selectPitchSlideLimits} from './selectors.ts';
 
 const frequencyStep: number = 1;
@@ -27,9 +27,9 @@ type PitchBoxProps = {
 
 function PitchBox(props: PitchBoxProps) {
   const slide: PitchSlide | null | undefined = useAppSelector(
-    (state: RootState) => selectPitchSlide(state, props.rowId),
+    (state: AppState) => selectPitchSlide(state, props.rowId),
   );
-  const slideLimits: Interval | undefined = useAppSelector((state: RootState) =>
+  const slideLimits: Interval | undefined = useAppSelector((state: AppState) =>
     selectPitchSlideLimits(state, props.rowId),
   );
   const dispatch: AppDispatch = useAppDispatch();

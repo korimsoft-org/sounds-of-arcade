@@ -9,7 +9,7 @@ import {
 } from '../save-export/sound-config.ts';
 import {selectSoundConfig} from '../save-export/selectors.ts';
 import {SampleRate} from '../sound/sampleRateSlice.ts';
-import {type AppStore, type RootState, createAppStore} from '../store/store.ts';
+import {type AppStore, type AppState, createAppStore} from '../store/store.ts';
 import {soundOpened} from './sound-opened.ts';
 
 const jump: SoundConfig = {
@@ -60,7 +60,7 @@ describe('soundOpened', () => {
     const store: AppStore = storeWithEverythingSet();
 
     store.dispatch(soundOpened(jump));
-    const state: RootState = store.getState();
+    const state: AppState = store.getState();
 
     expect([
       state.openBox.openBox,

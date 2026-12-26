@@ -1,7 +1,7 @@
 import type {SelectorFn} from 'korimsoft-slizz';
-import type {RootState} from '../store/store.ts';
+import type {AppState} from '../store/store.ts';
 import type {Dynamic} from './dynamic.ts';
 
-export const selectPickedDynamic: SelectorFn<RootState, Dynamic> = (
-  state: RootState,
+export const selectPickedDynamic: SelectorFn<AppState, Dynamic> = (
+  state: AppState,
 ): Dynamic => state.dynamic;

@@ -5,7 +5,7 @@ import {selectEnvelopeSummary} from '../../envelope-box/selectors.ts';
 import PitchBox from '../../pitch-box/PitchBox.tsx';
 import {selectPitchSummary} from '../../pitch-box/selectors.ts';
 import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
-import type {AppDispatch, RootState} from '../../store/store.ts';
+import type {AppDispatch, AppState} from '../../store/store.ts';
 import {Tool, toolNames} from '../../toolbox/tool.ts';
 import type {RowId} from '../row-id.ts';
 import {toolRemoved} from '../rowsSlice.ts';
@@ -31,7 +31,7 @@ const boxContents: Record<Tool, BoxContent> = {
 };
 
 function OptionalBox(props: OptionalBoxProps) {
-  const isInRow: boolean = useAppSelector((state: RootState): boolean => {
+  const isInRow: boolean = useAppSelector((state: AppState): boolean => {
     const row: Row | undefined = selectRow(state, props.rowId);
     return row !== undefined && hasTool(row, props.tool);
   });

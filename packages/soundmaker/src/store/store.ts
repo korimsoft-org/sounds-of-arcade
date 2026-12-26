@@ -23,15 +23,15 @@ const rootReducer = combineReducers({
   savedDesign: savedDesignSlice.reducer,
 });
 
-export type RootState = ReturnType<typeof rootReducer>;
+export type AppState = ReturnType<typeof rootReducer>;
 
-function configure(preloadedState?: Partial<RootState>) {
+function configure(preloadedState?: Partial<AppState>) {
   return configureStore({reducer: rootReducer, preloadedState});
 }
 
 export type AppStore = ReturnType<typeof configure>;
 export type AppDispatch = AppStore['dispatch'];
 
-export function createAppStore(preloadedState?: Partial<RootState>): AppStore {
+export function createAppStore(preloadedState?: Partial<AppState>): AppStore {
   return configure(preloadedState);
 }

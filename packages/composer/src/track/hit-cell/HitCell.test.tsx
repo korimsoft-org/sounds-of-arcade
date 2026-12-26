@@ -36,7 +36,6 @@ function undo(): void {
   });
 }
 
-// The click is what a browser sends after every release of the button.
 function drag(...heights: number[]): void {
   fireEvent.pointerDown(cell(), {button: 0, clientY: 100});
   for (const clientY of heights) {

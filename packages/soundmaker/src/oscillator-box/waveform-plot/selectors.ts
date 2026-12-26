@@ -2,28 +2,28 @@ import {createSelector} from '@reduxjs/toolkit';
 import type {Wave} from 'sounds-of-arcade-synth';
 import type {RowId} from '../../row/row-id.ts';
 import type {RowSelector} from '../../row/selectors.ts';
-import type {RootState} from '../../store/store.ts';
+import type {AppState} from '../../store/store.ts';
 import {selectOscillatorSettings} from '../selectors.ts';
 import {plottedWave} from './waveform.ts';
 
 export const selectWave: RowSelector<Wave | undefined> = (
-  state: RootState,
+  state: AppState,
   rowId: RowId,
 ): Wave | undefined => selectOscillatorSettings(state, rowId)?.wave;
 const selectAmplitude: RowSelector<number | undefined> = (
-  state: RootState,
+  state: AppState,
   rowId: RowId,
 ): number | undefined => selectOscillatorSettings(state, rowId)?.amplitude;
 const selectPhase: RowSelector<number | undefined> = (
-  state: RootState,
+  state: AppState,
   rowId: RowId,
 ): number | undefined => selectOscillatorSettings(state, rowId)?.phase;
 const selectDuty: RowSelector<number | undefined> = (
-  state: RootState,
+  state: AppState,
   rowId: RowId,
 ): number | undefined => selectOscillatorSettings(state, rowId)?.duty;
 const selectSeed: RowSelector<number | undefined> = (
-  state: RootState,
+  state: AppState,
   rowId: RowId,
 ): number | undefined => selectOscillatorSettings(state, rowId)?.seed;
 

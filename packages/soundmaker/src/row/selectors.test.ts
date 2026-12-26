@@ -1,5 +1,5 @@
 import {describe, expect, it} from '@jest/globals';
-import {type RootState, createAppStore} from '../store/store.ts';
+import {type AppState, createAppStore} from '../store/store.ts';
 import {
   selectCanAddRow,
   selectCanRemoveRow,
@@ -13,7 +13,7 @@ import {type Row, openingRow, rowsOf} from './settings.ts';
 const first: Row = openingRow('first');
 const second: Row = {...openingRow('second'), level: 0.5};
 
-const state: RootState = createAppStore({
+const state: AppState = createAppStore({
   rows: rowsOf([first, second]),
 }).getState();
 

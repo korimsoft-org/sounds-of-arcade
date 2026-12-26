@@ -1,6 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
 import {openingRow, rowsOf, withTool, withoutTool} from '../row/settings.ts';
-import {type RootState, createAppStore} from '../store/store.ts';
+import {type AppState, createAppStore} from '../store/store.ts';
 import {
   selectHeldTool,
   selectIsToolUsable,
@@ -9,7 +9,7 @@ import {
 import {Tool} from './tool.ts';
 
 // Both rows have an envelope, only the first has a pitch.
-function stateHolding(heldTool: Tool | null): RootState {
+function stateHolding(heldTool: Tool | null): AppState {
   return createAppStore({
     rows: rowsOf([
       withTool(withTool(openingRow('first'), Tool.Pitch), Tool.Envelope),

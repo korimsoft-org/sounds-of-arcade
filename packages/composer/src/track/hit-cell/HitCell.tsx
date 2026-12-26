@@ -17,7 +17,7 @@ import {
   useAppSelector,
   useAppStore,
 } from '../../store/hooks.ts';
-import type {AppDispatch, AppStore, RootState} from '../../store/store.ts';
+import type {AppDispatch, AppStore, AppState} from '../../store/store.ts';
 import {editEnded} from '../../undo/undoable.ts';
 import type {Hit, Place, TrackLine} from '../track.ts';
 import './HitCell.css';
@@ -58,7 +58,7 @@ function HitCell(props: HitCellProps) {
     bar: props.bar,
     position: props.position,
   };
-  const hit: Hit | undefined = useAppSelector((state: RootState) =>
+  const hit: Hit | undefined = useAppSelector((state: AppState) =>
     selectHitAt(state, place),
   );
   const store: AppStore = useAppStore();

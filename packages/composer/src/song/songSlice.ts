@@ -12,7 +12,6 @@ import {barCountLimits, numeratorLimits, tempoLimits} from './settings.ts';
 import {BeatUnit, type TimeSignature} from './time-signature.ts';
 import {wholeWithin} from './whole-within.ts';
 
-// Hits beyond the last bar or the end of a shorter bar stay in the track, hidden, and return when there is room again.
 export type SongState = {
   timeSignature: TimeSignature;
   beatsPerMinute: number;

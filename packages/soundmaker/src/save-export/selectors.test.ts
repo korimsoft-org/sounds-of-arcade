@@ -9,7 +9,7 @@ import {frequencySet} from '../oscillator-box/oscillatorSlice.ts';
 import {soundOpened} from '../open-sound/sound-opened.ts';
 import {openingRow, rowsOf} from '../row/settings.ts';
 import {selectRenderedSound} from '../sound/selectors.ts';
-import {type AppStore, type RootState, createAppStore} from '../store/store.ts';
+import {type AppStore, type AppState, createAppStore} from '../store/store.ts';
 import {jsonPicked, nameTyped, wavPicked} from './exportSlice.ts';
 import {
   selectCanDownload,
@@ -75,7 +75,7 @@ describe('selectSoundConfig', () => {
   });
 
   it('holds the rows in their order, muted ones too, without their ids, and the master level', () => {
-    const state: RootState = createAppStore({
+    const state: AppState = createAppStore({
       rows: rowsOf([
         {...openingRow('first'), level: 0.5},
         {...openingRow('second'), delay: 0.25, muted: true},
@@ -153,7 +153,7 @@ describe('selectHasUnsavedChanges', () => {
 
 describe('selectWav', () => {
   it('writes the rendered sound as the synth WAV of its rounded 16-bit samples at its sample rate: a 0.5 s tone and a 0.3 s release at 22 050 Hz is 44 header bytes and 17 640 samples of 2 bytes', () => {
-    const state: RootState = createAppStore({
+    const state: AppState = createAppStore({
       rows: rowsOf([
         {
           ...openingRow('first'),

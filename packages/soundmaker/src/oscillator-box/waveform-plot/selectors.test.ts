@@ -3,7 +3,7 @@ import {Wave} from 'sounds-of-arcade-synth';
 import {openingRow, rowsOf} from '../../row/settings.ts';
 import {
   type AppStore,
-  type RootState,
+  type AppState,
   createAppStore,
 } from '../../store/store.ts';
 import {frequencySet} from '../oscillatorSlice.ts';
@@ -17,7 +17,7 @@ const sine: OscillatorSettings = {
   phase: 0,
 };
 
-function stateWith(oscillator: OscillatorSettings): RootState {
+function stateWith(oscillator: OscillatorSettings): AppState {
   return createAppStore({
     rows: rowsOf([{...openingRow('first'), oscillator}]),
   }).getState();
@@ -31,7 +31,7 @@ describe('selectWaveformSamples', () => {
   });
 
   it('samples the oscillator of the named row: the second row at amplitude 0.5 peaks at 0.5', () => {
-    const state: RootState = createAppStore({
+    const state: AppState = createAppStore({
       rows: rowsOf([
         {...openingRow('first'), oscillator: sine},
         {...openingRow('second'), oscillator: {...sine, amplitude: 0.5}},

@@ -20,5 +20,4 @@ export const dynamicVelocities: Record<Dynamic, number> = {
   [Dynamic.Ghost]: 40,
 };
 
-// MIDI reads a note with velocity 0 as the end of a note.
 export const velocityLimits: Interval = {lower: 1, upper: 127};

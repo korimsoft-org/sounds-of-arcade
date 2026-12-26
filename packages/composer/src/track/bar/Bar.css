@@ -1,9 +1,3 @@
-.bar {
-  position: absolute;
-  top: 0;
-  left: calc(var(--bar) * var(--columns) * var(--cell-size));
-}
-
 .bar .bar-number {
   box-sizing: border-box;
   height: var(--cell-size);

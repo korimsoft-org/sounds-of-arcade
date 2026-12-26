@@ -1,4 +1,4 @@
-import {type CSSProperties, memo} from 'react';
+import {memo} from 'react';
 import HitCell from '../hit-cell/HitCell.tsx';
 import type {TrackLine} from '../track.ts';
 import './Bar.css';
@@ -15,12 +15,7 @@ function Bar(props: BarProps) {
   const barNumber: number = props.bar + 1;
 
   return (
-    <div
-      className="bar"
-      role="group"
-      aria-label={`Bar ${barNumber}`}
-      style={{'--bar': props.bar} as CSSProperties}
-    >
+    <div className="bar" role="group" aria-label={`Bar ${barNumber}`}>
       <div className="bar-number">{barNumber}</div>
       {props.lines.map((line: TrackLine) => (
         <div key={line.key} className="bar-line">

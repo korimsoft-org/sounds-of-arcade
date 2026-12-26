@@ -82,8 +82,7 @@ describe('TrackGrid', () => {
       .mockReturnValue(2000);
     jest.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(150);
     store.dispatch(barCountSet(20));
-    const scroller: Element | null =
-      renderGrid().querySelector('.bars-scroller');
+    const scroller: Element | null = renderGrid().querySelector('.virtual-row');
     const barsOnOpening: (string | null)[] = barNames();
 
     if (scroller !== null) {

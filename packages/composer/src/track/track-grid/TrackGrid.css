@@ -15,16 +15,7 @@
   white-space: nowrap;
 }
 
-.track-grid .bars-scroller {
+.track-grid .track-bars {
   flex: 1;
   min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-}
-
-/* TrackGrid.tsx sets the numbers of bars, columns and lines. The line for the bars' numbers comes on top of the track's own. */
-.track-grid .bars {
-  position: relative;
-  width: calc(var(--bars) * var(--columns) * var(--cell-size));
-  height: calc((var(--lines) + 1) * var(--cell-size));
 }

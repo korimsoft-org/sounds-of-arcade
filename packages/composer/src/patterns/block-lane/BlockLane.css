@@ -1,0 +1,7 @@
+/* TrackBlock.tsx draws the names of the blocks over it. */
+.block-lane {
+  box-sizing: border-box;
+  height: var(--cell-size);
+  border: 0 solid var(--magenta);
+  border-left-width: var(--border);
+}

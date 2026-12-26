@@ -1,12 +1,14 @@
 import {describe, expect, it} from '@jest/globals';
 import {Dynamic} from '../dynamics/dynamic.ts';
 import {
+  type Hit,
   type Place,
   type Track,
   emptyTrack,
   hitAt,
   withHitToggled,
   withVelocity,
+  withoutHits,
 } from './track.ts';
 
 const place: Place = {key: 36, bar: 1, position: 4};
@@ -110,5 +112,19 @@ describe('withVelocity', () => {
 
   it('places no hit on an empty place', () => {
     expect(withVelocity(emptyTrack, place, 100)).toBe(emptyTrack);
+  });
+});
+
+describe('withoutHits', () => {
+  it('removes the hits asked for and keeps the others', () => {
+    const track: Track = withHitToggled(
+      trackWithHit(Dynamic.Normal),
+      {key: 38, bar: 0, position: 0},
+      Dynamic.Normal,
+    );
+
+    expect(
+      withoutHits(track, (hit: Hit) => hit.key === place.key).allIds,
+    ).toStrictEqual(['38-0-0']);
   });
 });

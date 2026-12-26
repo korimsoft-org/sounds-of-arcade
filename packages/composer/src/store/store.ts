@@ -1,6 +1,7 @@
 import {combineReducers, configureStore} from '@reduxjs/toolkit';
 import {dynamicSlice} from '../dynamics/dynamicSlice.ts';
 import {nameSongEdit} from '../song/name-edit.ts';
+import {placementSlice} from '../patterns/placementSlice.ts';
 import {playbackSlice} from '../playback/playbackSlice.ts';
 import {songSlice} from '../song/songSlice.ts';
 import {undoable} from '../undo/undoable.ts';
@@ -8,6 +9,7 @@ import {undoable} from '../undo/undoable.ts';
 const rootReducer = combineReducers({
   song: undoable(songSlice.reducer, nameSongEdit),
   dynamic: dynamicSlice.reducer,
+  placement: placementSlice.reducer,
   playback: playbackSlice.reducer,
 });
 

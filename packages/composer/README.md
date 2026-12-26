@@ -6,6 +6,10 @@ An app for writing the songs of arcade games. So far it holds the drum track, wh
 
 - Pick **Accent**, **Normal** or **Ghost** and click the grid to place a hit of that loudness. A click on a hit of the picked kind removes it, on another kind changes it.
 - Drag up or down on a hit, or press the up and down arrow keys on it, to set its MIDI velocity from 1 to 127. Pointing at a hit shows its velocity.
+- A **pattern** is a named piece of a beat. Click one in the strip above the grid and then the place on the grid where it goes; the place it will cover lights up, in red where it does not fit. The row of block names above the drums works as a place too. It stays picked for more places until you click it again or press Escape. With the keyboard, pick it with Enter, Tab to a cell and press Enter.
+- Or mark the bars first, by their numbers, and then click a pattern: one of whole bars fills all of them, one of beats goes to the start of the first. Escape, or placing a hit, ends this. The line beside the strip says where the next click puts a pattern.
+- A pattern on the grid is a coloured **block** with its name above it. It replaces the hits it covers. On part of another block it lies on top, and only its own hits sound there. Click a block and press Delete to remove it.
+- A pattern of whole bars fits only the time signature it was made in, one of beats every signature with beats as long. The others are greyed out. The four patterns so far are made in 4/4; making your own comes next.
 - A placed hit sounds once while the song is stopped. A click on a drum's name plays that drum alone.
 - **Play** starts at the marked bar, and changes are heard while the song plays. The grid follows the playhead page by page; once you scroll away from it, it stays put until the next Play or a click on a bar's number.
 - A click on a bar's number marks that bar, and jumps to it while the song plays. To mark several bars, drag over their numbers, or click the first and Shift-click the last.

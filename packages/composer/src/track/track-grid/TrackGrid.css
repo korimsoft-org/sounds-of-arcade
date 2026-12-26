@@ -5,7 +5,8 @@
 .track-grid .line-names {
   flex: none;
   width: var(--line-name-width);
-  padding-top: var(--cell-size);
+  /* Beside the bar numbers and the block names. */
+  padding-top: calc(2 * var(--cell-size));
 }
 
 .track-grid .track-bars {

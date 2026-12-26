@@ -1,0 +1,110 @@
+import {beforeEach, describe, expect, it} from '@jest/globals';
+import {act, fireEvent, render, screen} from '@testing-library/react';
+import {Provider} from 'react-redux';
+import {selectBlocks} from '../../song/selectors.ts';
+import {numeratorSet} from '../../song/songSlice.ts';
+import {BeatUnit} from '../../song/time-signature.ts';
+import type {AppStore} from '../../store/store.ts';
+import {aPattern} from '../a-pattern.ts';
+import {aSongStore} from '../a-song-store.ts';
+import type {Block} from '../block.ts';
+import {PatternTint, PatternUnit} from '../pattern.ts';
+import {patternPicked} from '../placementSlice.ts';
+import TrackBlock from './TrackBlock.tsx';
+
+const block: Block = {
+  id: 'chorus-block',
+  patternId: 'chorus',
+  bar: 1,
+  position: 0,
+};
+
+let store: AppStore;
+let page: HTMLElement;
+
+function pieces(): HTMLElement[] {
+  return [...page.querySelectorAll<HTMLElement>('.track-block')];
+}
+
+describe('TrackBlock', () => {
+  beforeEach(() => {
+    store = aSongStore({
+      timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
+      bars: 3,
+      drumPatterns: [
+        aPattern({
+          id: 'chorus',
+          name: 'Chorus',
+          tint: PatternTint.Sun,
+          unit: PatternUnit.Bar,
+          unitCount: 2,
+          timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
+        }),
+        aPattern({
+          id: 'bridge',
+          name: 'Bridge',
+          unit: PatternUnit.Bar,
+          unitCount: 2,
+          timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
+        }),
+      ],
+      drumBlocks: [block],
+    });
+    page = render(
+      <Provider store={store}>
+        <TrackBlock block={block} />
+      </Provider>,
+    ).container;
+  });
+
+  it("covers its bars in its pattern's colour", () => {
+    expect(
+      pieces().map((piece: HTMLElement) => [
+        piece.style.left,
+        piece.style.width,
+        piece.className,
+      ]),
+    ).toStrictEqual([
+      [
+        'calc(16 * var(--cell-size))',
+        'calc(32 * var(--cell-size))',
+        'track-block pattern-tint-sun',
+      ],
+    ]);
+  });
+
+  it('is drawn in a piece per bar once the bars are longer than its own', () => {
+    act(() => {
+      store.dispatch(numeratorSet(5));
+    });
+
+    expect(
+      pieces().map((piece: HTMLElement) => piece.style.left),
+    ).toStrictEqual([
+      'calc(20 * var(--cell-size))',
+      'calc(40 * var(--cell-size))',
+    ]);
+  });
+
+  it('is marked as selected after a click on its name', () => {
+    const name: HTMLElement = screen.getByRole('button', {
+      name: 'Chorus, bar 2',
+    });
+
+    fireEvent.click(name);
+
+    expect(name.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('gives its place to the picked pattern when its name is pressed', () => {
+    act(() => {
+      store.dispatch(patternPicked('bridge'));
+    });
+
+    fireEvent.click(screen.getByRole('button', {name: 'Chorus, bar 2'}));
+
+    expect(selectBlocks(store.getState())).toMatchObject([
+      {patternId: 'bridge', bar: 1, position: 0},
+    ]);
+  });
+});

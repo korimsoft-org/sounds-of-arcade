@@ -20,7 +20,7 @@ Standard formats wherever one exists, so that other tools can open what the proj
 |---|---|---|---|
 | Sound effect | 16-bit PCM mono WAV, one file per effect | synth, through the soundmaker | games, directly |
 | Instrument set | SoundFont 2 (`.sf2`) | synth, through the soundmaker | composer (live preview), player |
-| Song, to keep working on | Versioned JSON, with the macros and their links | composer | composer |
+| Song, to keep working on | Versioned JSON, with the patterns and their links | composer | composer |
 | Song, finished | Standard MIDI file (`.mid`), exported | composer | player |
 
 ### Instruments in the SoundFont

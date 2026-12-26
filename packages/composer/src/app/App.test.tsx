@@ -28,6 +28,17 @@ describe('App', () => {
     ).not.toBeNull();
   });
 
+  it('places a picked starter pattern as a block', () => {
+    fireEvent.click(screen.getByRole('button', {name: 'Basic beat'}));
+    fireEvent.click(
+      screen.getByRole('button', {name: 'Kick, bar 2, sixteenth 3'}),
+    );
+
+    expect(
+      screen.queryByRole('button', {name: 'Basic beat, bar 2'}),
+    ).not.toBeNull();
+  });
+
   it('places an accent and takes it back with undo', () => {
     const cell: HTMLElement = screen.getByRole('button', {
       name: 'Snare, bar 1, sixteenth 5',

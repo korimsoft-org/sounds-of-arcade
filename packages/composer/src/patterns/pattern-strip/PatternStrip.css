@@ -1,0 +1,46 @@
+.pattern-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s);
+  margin-bottom: var(--space-l);
+}
+
+.pattern-strip .strip-title {
+  color: var(--pink);
+  font-size: var(--font-size-s);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-m);
+}
+
+.pattern-strip .pattern-button {
+  padding: var(--space-2xs) var(--space-m);
+  border: var(--border) solid var(--pattern-color);
+  border-radius: var(--radius-s);
+  background: var(--pattern-haze);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.pattern-strip .pattern-button:hover:enabled,
+.pattern-strip .pattern-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 var(--glow-m) var(--pattern-color);
+}
+
+.pattern-strip .pattern-button[aria-pressed='true'] {
+  background: var(--pattern-color);
+  color: var(--night);
+  box-shadow: 0 0 var(--glow-m) var(--pattern-color);
+}
+
+.pattern-strip .pattern-button:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+.pattern-strip .placement-hint {
+  color: var(--pink);
+  font-size: var(--font-size-s);
+}

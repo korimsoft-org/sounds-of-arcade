@@ -1,0 +1,15 @@
+.placement-preview {
+  position: absolute;
+  top: var(--cell-size);
+  bottom: 0;
+  box-sizing: border-box;
+  border: var(--border) solid var(--text);
+  border-radius: var(--radius-s);
+  background: var(--haze-text);
+  pointer-events: none;
+}
+
+.placement-preview.is-refused {
+  border-color: var(--warning);
+  background: var(--haze-warning);
+}

@@ -1,0 +1,19 @@
+.pattern-tint-cyan {
+  --pattern-color: var(--cyan);
+  --pattern-haze: var(--haze-cyan);
+}
+
+.pattern-tint-violet {
+  --pattern-color: var(--violet);
+  --pattern-haze: var(--haze-violet);
+}
+
+.pattern-tint-sun {
+  --pattern-color: var(--sun);
+  --pattern-haze: var(--haze-sun);
+}
+
+.pattern-tint-pink {
+  --pattern-color: var(--pink);
+  --pattern-haze: var(--haze-pink);
+}

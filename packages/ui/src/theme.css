@@ -17,6 +17,11 @@
   --haze-magenta: color-mix(in srgb, var(--magenta) 15%, transparent);
   --backdrop: color-mix(in srgb, var(--night) 75%, transparent);
   --haze-cyan: color-mix(in srgb, var(--cyan) 15%, transparent);
+  --haze-violet: color-mix(in srgb, var(--violet) 15%, transparent);
+  --haze-sun: color-mix(in srgb, var(--sun) 15%, transparent);
+  --haze-pink: color-mix(in srgb, var(--pink) 15%, transparent);
+  --haze-text: color-mix(in srgb, var(--text) 15%, transparent);
+  --haze-warning: color-mix(in srgb, var(--warning) 15%, transparent);
   --line-cyan: color-mix(in srgb, var(--cyan) 50%, transparent);
   --grid-magenta: color-mix(in srgb, var(--magenta) 35%, transparent);
   --grid-cyan: color-mix(in srgb, var(--cyan) 15%, transparent);

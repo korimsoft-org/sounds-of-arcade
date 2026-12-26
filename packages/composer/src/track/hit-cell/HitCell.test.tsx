@@ -9,9 +9,19 @@ import type {
 } from '../../playback/audio-output/fake-audio-output.ts';
 import {playbackStarted} from '../../playback/playbackSlice.ts';
 import {velocityGain} from '../../dynamics/velocity-gain.ts';
-import {selectHitAt} from '../../song/selectors.ts';
-import {hitToggled} from '../../song/songSlice.ts';
-import {type AppStore, createAppStore} from '../../store/store.ts';
+import {aPattern} from '../../patterns/a-pattern.ts';
+import {aSongStore} from '../../patterns/a-song-store.ts';
+import {PatternUnit} from '../../patterns/pattern.ts';
+import {patternPicked} from '../../patterns/placementSlice.ts';
+import {
+  selectPickedPattern,
+  selectPointedColumn,
+  selectSelectedBlock,
+} from '../../patterns/selectors.ts';
+import {selectBlocks, selectHitAt} from '../../song/selectors.ts';
+import {blockPlaced, hitToggled} from '../../song/songSlice.ts';
+import {BeatUnit} from '../../song/time-signature.ts';
+import type {AppStore} from '../../store/store.ts';
 import {undone} from '../../undo/undoable.ts';
 import type {Place} from '../track.ts';
 import HitCell from './HitCell.tsx';
@@ -56,7 +66,21 @@ describe('HitCell', () => {
   beforeEach(() => {
     // jsdom has no pointer capture.
     Element.prototype.setPointerCapture = (): void => {};
-    store = createAppStore();
+    store = aSongStore({
+      timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
+      bars: 2,
+      drumPatterns: [
+        aPattern({
+          id: 'fill',
+          name: 'Fill',
+          unit: PatternUnit.Beat,
+          unitCount: 1,
+          timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
+          hits: [{key: 38, column: 0, dynamic: Dynamic.Accent, velocity: 120}],
+        }),
+      ],
+      drumBlocks: [],
+    });
     output = renderWithPlayer(
       <HitCell
         line={{key: 38, name: 'Snare'}}
@@ -203,5 +227,72 @@ describe('HitCell', () => {
     undo();
 
     expect(velocity()).toBe(91);
+  });
+
+  function placeFill(): void {
+    act(() => {
+      store.dispatch(
+        blockPlaced({patternId: 'fill', column: {bar: 1, position: 4}}),
+      );
+    });
+  }
+
+  function pickFill(): void {
+    act(() => {
+      store.dispatch(patternPicked('fill'));
+    });
+  }
+
+  it('places the picked pattern on a click instead of a hit, and keeps it picked', () => {
+    pickFill();
+
+    fireEvent.click(cell());
+
+    expect([
+      selectBlocks(store.getState()).length,
+      velocity(),
+      selectPickedPattern(store.getState())?.id,
+    ]).toStrictEqual([1, undefined, 'fill']);
+  });
+
+  it.each([
+    {name: 'the pointer', pointAtCell: () => fireEvent.pointerEnter(cell())},
+    {name: 'the keyboard', pointAtCell: () => fireEvent.focus(cell())},
+  ])(
+    'tells where $name is, but only while a pattern is picked',
+    ({pointAtCell}) => {
+      pointAtCell();
+      const columnBeforePicking: unknown = selectPointedColumn(
+        store.getState(),
+      );
+      pickFill();
+      pointAtCell();
+
+      expect([
+        columnBeforePicking,
+        selectPointedColumn(store.getState()),
+      ]).toStrictEqual([null, {bar: 1, position: 4}]);
+    },
+  );
+
+  it("shows the hit of the block it lies in, with the pattern's name", () => {
+    placeFill();
+
+    expect([
+      cell().getAttribute('aria-pressed'),
+      cell().getAttribute('title'),
+    ]).toStrictEqual(['true', 'Accent, velocity 120, in the pattern Fill']);
+  });
+
+  it('selects its block on a click, and changes no hit', () => {
+    placeFill();
+
+    fireEvent.click(cell());
+
+    expect([
+      selectSelectedBlock(store.getState())?.patternId,
+      velocity(),
+      cell().getAttribute('aria-pressed'),
+    ]).toStrictEqual(['fill', undefined, 'true']);
   });
 });

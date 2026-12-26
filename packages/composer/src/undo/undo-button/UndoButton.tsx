@@ -1,15 +1,9 @@
 import {useEffect} from 'react';
+import {isInNumberField} from '../../keyboard/is-in-number-field.ts';
 import {selectCanUndo} from '../../song/selectors.ts';
 import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
 import type {AppDispatch} from '../../store/store.ts';
 import {undone} from '../undoable.ts';
-
-// A number field has an undo of its own for the digits typed in it.
-function isInNumberField(event: KeyboardEvent): boolean {
-  return (
-    event.target instanceof HTMLInputElement && event.target.type === 'number'
-  );
-}
 
 function isUndoShortcut(event: KeyboardEvent): boolean {
   return (

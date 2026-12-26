@@ -1,12 +1,16 @@
 import {useRef} from 'react';
 import {VirtualRow} from 'sounds-of-arcade-ui';
+import PlacementPreview from '../../patterns/placement-preview/PlacementPreview.tsx';
+import {columnPointedAt} from '../../patterns/placementSlice.ts';
+import TrackBlocks from '../../patterns/track-blocks/TrackBlocks.tsx';
 import Playhead from '../../playback/playhead/Playhead.tsx';
 import {
   selectBarCount,
   selectColumnsPerBar,
   selectColumnsPerBeat,
 } from '../../song/selectors.ts';
-import {useAppSelector} from '../../store/hooks.ts';
+import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
+import type {AppDispatch} from '../../store/store.ts';
 import Bar from '../bar/Bar.tsx';
 import LineName from '../line-name/LineName.tsx';
 import type {TrackLine} from '../track.ts';
@@ -22,6 +26,12 @@ function TrackGrid(props: TrackGridProps) {
   const columnsPerBeat: number = useAppSelector(selectColumnsPerBeat);
   const scroller = useRef<HTMLDivElement>(null);
 
+  const dispatch: AppDispatch = useAppDispatch();
+
+  function leaveGrid(): void {
+    dispatch(columnPointedAt(null));
+  }
+
   return (
     <div className="track-grid">
       <div className="line-names">
@@ -29,7 +39,7 @@ function TrackGrid(props: TrackGridProps) {
           <LineName key={line.key} line={line} />
         ))}
       </div>
-      <div className="track-bars">
+      <div className="track-bars" onPointerLeave={leaveGrid} onBlur={leaveGrid}>
         <VirtualRow
           scroller={scroller}
           itemCount={barCount}
@@ -43,7 +53,11 @@ function TrackGrid(props: TrackGridProps) {
             />
           )}
           overlay={
-            <Playhead columnsPerBar={columnsPerBar} scroller={scroller} />
+            <>
+              <TrackBlocks />
+              <PlacementPreview />
+              <Playhead columnsPerBar={columnsPerBar} scroller={scroller} />
+            </>
           }
         />
       </div>

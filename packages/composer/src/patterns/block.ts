@@ -45,9 +45,7 @@ export type BlockPlacement = {
 
 export function snappedBlock(pattern: Pattern, column: SongColumn): Block {
   const position: number =
-    pattern.unit === PatternUnit.Bar
-      ? 0
-      : column.position - (column.position % columnsPerUnit(pattern));
+    column.position - (column.position % columnsPerUnit(pattern));
 
   return {
     // A block replaces an equal one in the same place, so the place and the pattern name it.
@@ -60,20 +58,16 @@ export function snappedBlock(pattern: Pattern, column: SongColumn): Block {
 
 export function blockSpan(block: Block, pattern: Pattern): BlockSpan {
   const {bar, position}: Block = block;
+  const barCount: number =
+    pattern.unit === PatternUnit.Bar ? pattern.unitCount : 1;
+  const unitsPerBar: number = pattern.unitCount / barCount;
 
-  return pattern.unit === PatternUnit.Bar
-    ? {
-        bar,
-        position,
-        barCount: pattern.unitCount,
-        columnCount: columnsPerUnit(pattern),
-      }
-    : {
-        bar,
-        position,
-        barCount: 1,
-        columnCount: pattern.unitCount * columnsPerUnit(pattern),
-      };
+  return {
+    bar,
+    position,
+    barCount,
+    columnCount: unitsPerBar * columnsPerUnit(pattern),
+  };
 }
 
 function fitsInSong(span: BlockSpan, size: SongSize): boolean {

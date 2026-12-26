@@ -1,9 +1,4 @@
-import {
-  type KeyboardEvent,
-  type PointerEvent,
-  type RefObject,
-  useRef,
-} from 'react';
+import type {KeyboardEvent, PointerEvent} from 'react';
 import {
   type Dynamic,
   dynamicNames,
@@ -22,6 +17,7 @@ import {
 } from '../../store/hooks.ts';
 import type {AppDispatch, AppStore, AppState} from '../../store/store.ts';
 import {editEnded} from '../../undo/undoable.ts';
+import {type DragHandlers, useDrag} from '../drag/use-drag.ts';
 import type {Hit, Place, TrackLine} from '../track.ts';
 import './HitCell.css';
 
@@ -32,10 +28,9 @@ type HitCellProps = {
   columnsPerBeat: number;
 };
 
-type Drag = {
-  startY: number;
-  startVelocity: number;
-  hasMoved: boolean;
+type DragStart = {
+  clientY: number;
+  velocity: number;
 };
 
 // A hand is never quite still while it clicks.
@@ -67,15 +62,8 @@ function HitCell(props: HitCellProps) {
   const store: AppStore = useAppStore();
   const dispatch: AppDispatch = useAppDispatch();
   const player: Player = usePlayer();
-  const drag: RefObject<Drag | null> = useRef<Drag | null>(null);
-  // The browser sends a click at the end of a drag too, which must not remove the hit.
-  const isNextClickOfDrag: RefObject<boolean> = useRef<boolean>(false);
 
   function toggleHit(): void {
-    if (isNextClickOfDrag.current) {
-      isNextClickOfDrag.current = false;
-      return;
-    }
     // Read on the click: a subscription would redraw every cell when another dynamic is picked.
     const pickedDynamic: Dynamic = selectPickedDynamic(store.getState());
     dispatch(hitToggled({place, dynamic: pickedDynamic}));
@@ -88,48 +76,27 @@ function HitCell(props: HitCellProps) {
     }
   }
 
-  function startDrag(event: PointerEvent<HTMLButtonElement>): void {
-    isNextClickOfDrag.current = false;
-    if (hit === undefined || event.button !== 0) {
-      return;
-    }
-    event.currentTarget.setPointerCapture(event.pointerId);
-    drag.current = {
-      startY: event.clientY,
-      startVelocity: hit.velocity,
-      hasMoved: false,
-    };
+  function pixelsUp(event: PointerEvent, start: DragStart): number {
+    return start.clientY - event.clientY;
   }
 
-  function dragVelocity(event: PointerEvent<HTMLButtonElement>): void {
-    if (drag.current === null) {
-      return;
-    }
-    const pixelsUp: number = drag.current.startY - event.clientY;
-    if (Math.abs(pixelsUp) >= dragThresholdInPixels) {
-      drag.current.hasMoved = true;
-    }
-    if (drag.current.hasMoved) {
+  const dragHandlers: DragHandlers = useDrag<DragStart>({
+    dragStart: event =>
+      hit === undefined
+        ? null
+        : {clientY: event.clientY, velocity: hit.velocity},
+    isDragged: (event, start) =>
+      Math.abs(pixelsUp(event, start)) >= dragThresholdInPixels,
+    onDrag: (event, start) =>
       dispatch(
         velocitySet({
           place,
-          velocity: drag.current.startVelocity + Math.round(pixelsUp),
+          velocity: start.velocity + Math.round(pixelsUp(event, start)),
         }),
-      );
-    }
-  }
-
-  function endDrag(): void {
-    if (drag.current?.hasMoved) {
-      dispatch(editEnded());
-    }
-    drag.current = null;
-  }
-
-  function dropHit(): void {
-    isNextClickOfDrag.current = drag.current?.hasMoved ?? false;
-    endDrag();
-  }
+      ),
+    onDragEnd: () => dispatch(editEnded()),
+    onClick: toggleHit,
+  });
 
   function stepVelocity(event: KeyboardEvent<HTMLButtonElement>): void {
     const step: number | undefined = arrowSteps[event.key];
@@ -152,11 +119,7 @@ function HitCell(props: HitCellProps) {
       aria-label={`${props.line.name}, bar ${props.bar + 1}, sixteenth ${props.position + 1}`}
       aria-pressed={hit !== undefined}
       title={hit && `${dynamicNames[hit.dynamic]}, velocity ${hit.velocity}`}
-      onClick={toggleHit}
-      onPointerDown={startDrag}
-      onPointerMove={dragVelocity}
-      onPointerUp={dropHit}
-      onPointerCancel={endDrag}
+      {...dragHandlers}
       onKeyDown={stepVelocity}
       onKeyUp={endStepping}
     >

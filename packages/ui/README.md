@@ -6,4 +6,4 @@ An app imports `sounds-of-arcade-ui/theme.css`, then `sounds-of-arcade-ui/root.c
 
 `haveSameValues(first, second)` tells whether two values, such as two states of an app, hold the same, in whichever order their keys stand.
 
-`VirtualRow` is a row that scrolls sideways and draws only the items in view, for rows too long to draw at once. All its items have the same width, given as a CSS length: `<VirtualRow itemCount={128} itemWidth="24px" renderItem={(index) => …} />`.
+`VirtualRow` is a row that scrolls sideways and draws only the items in view, for rows too long to draw at once. All its items have the same width, given as a CSS length: `<VirtualRow itemCount={128} itemWidth="24px" renderItem={(index) => …} scroller={scroller} />`. `scroller` is a ref that gets the scrolling element, so the page can scroll it itself.

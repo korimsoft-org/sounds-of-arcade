@@ -37,7 +37,7 @@ export function createPlayer(
   createOutput: AudioOutputFactory,
 ): Player {
   let instruments: Instruments | undefined;
-  let loading: Promise<Instruments> | undefined;
+  let loadingInstruments: Promise<Instruments> | undefined;
 
   function setUp(output: AudioOutput): Instruments {
     const drumMachine: DrumMachine = createDrumMachine(output, keysCutOffBy);
@@ -60,19 +60,23 @@ export function createPlayer(
   }
 
   // Loaded at the first sound: browsers keep audio set up before a click silent.
-  function withInstruments(use: (loaded: Instruments) => void): void {
+  function withInstruments(
+    onLoaded: (loadedInstruments: Instruments) => void,
+  ): void {
     if (instruments !== undefined) {
-      use(instruments);
+      onLoaded(instruments);
       return;
     }
 
-    loading ??= createOutput().then((output: AudioOutput): Instruments => {
-      instruments = setUp(output);
-      store.dispatch(soundsLoaded());
-      return instruments;
-    });
-    loading.then(use, () => {
-      loading = undefined;
+    loadingInstruments ??= createOutput().then(
+      (output: AudioOutput): Instruments => {
+        instruments = setUp(output);
+        store.dispatch(soundsLoaded());
+        return instruments;
+      },
+    );
+    loadingInstruments.then(onLoaded, () => {
+      loadingInstruments = undefined;
       store.dispatch(soundsFailed());
     });
   }

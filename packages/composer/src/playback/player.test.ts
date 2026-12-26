@@ -1,6 +1,13 @@
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
 import {Dynamic} from '../dynamics/dynamic.ts';
-import {hitToggled} from '../song/songSlice.ts';
+import {
+  barCountSet,
+  denominatorPicked,
+  hitToggled,
+  numeratorSet,
+  tempoSet,
+} from '../song/songSlice.ts';
+import {BeatUnit} from '../song/time-signature.ts';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import {
   FakeAudioOutput,
@@ -32,11 +39,15 @@ function playedKeys(): number[] {
   return output.notes.map((note: FakeNote) => note.key);
 }
 
-// The song has 2 bars of 4/4 at 120 beats per minute, so a bar lasts 2 s: a kick opens bar 1 and a snare bar 2.
 describe('createPlayer', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     store = createAppStore();
+    // A bar of 4/4 lasts 2 s at 120 beats per minute.
+    store.dispatch(barCountSet(2));
+    store.dispatch(numeratorSet(4));
+    store.dispatch(denominatorPicked(BeatUnit.Quarter));
+    store.dispatch(tempoSet(120));
     store.dispatch(
       hitToggled({
         place: {key: kick, bar: 0, position: 0},

@@ -56,4 +56,22 @@ describe('createDrumMachine', () => {
 
     expect(stopTimes()).toStrictEqual([null, 1.25, 1.25]);
   });
+
+  it('silences an open hi-hat at once that a closed one was to cut off later', () => {
+    machine.hit({key: openHiHat, velocity: 90, time: 1});
+    machine.hit({key: closedHiHat, velocity: 90, time: 1.1});
+    output.seconds = 1.02;
+
+    machine.silence();
+
+    expect(stopTimes()).toStrictEqual([1.02, 1.02]);
+  });
+
+  it('cuts off an open hi-hat at the first of two closed ones', () => {
+    machine.hit({key: openHiHat, velocity: 90, time: 1});
+    machine.hit({key: closedHiHat, velocity: 90, time: 1.1});
+    machine.hit({key: closedHiHat, velocity: 90, time: 1.2});
+
+    expect(stopTimes()).toStrictEqual([1.1, null, null]);
+  });
 });

@@ -1,4 +1,4 @@
-import {type MouseEvent, type PointerEvent, useRef} from 'react';
+import type {MouseEvent, PointerEvent} from 'react';
 import {clamp} from 'korimsoft-korimath';
 import type {Player} from '../../playback/player.ts';
 import {barShiftClicked, barsDragged} from '../../playback/playbackSlice.ts';
@@ -11,6 +11,7 @@ import {
   useAppStore,
 } from '../../store/hooks.ts';
 import type {AppDispatch, AppState, AppStore} from '../../store/store.ts';
+import {type DragHandlers, useDrag} from '../drag/use-drag.ts';
 import './BarNumber.css';
 
 type BarNumberProps = {
@@ -24,15 +25,6 @@ function BarNumber(props: BarNumberProps) {
   const dispatch: AppDispatch = useAppDispatch();
   const store: AppStore = useAppStore();
   const player: Player = usePlayer();
-  // The browser sends a click at the end of a drag too, which must not mark the first bar alone.
-  const hasDragged = useRef<boolean>(false);
-
-  function startDrag(event: PointerEvent<HTMLButtonElement>): void {
-    hasDragged.current = false;
-    if (event.button === 0 && !event.shiftKey) {
-      event.currentTarget.setPointerCapture(event.pointerId);
-    }
-  }
 
   // All bars are equally wide, so the distance tells the bar, also when the pointer strays off the numbers.
   function barUnderPointer(event: PointerEvent<HTMLButtonElement>): number {
@@ -41,34 +33,21 @@ function BarNumber(props: BarNumberProps) {
     return clamp(props.bar + barsAway, 0, selectBarCount(store.getState()) - 1);
   }
 
-  function dragBars(event: PointerEvent<HTMLButtonElement>): void {
-    if (!event.currentTarget.hasPointerCapture(event.pointerId)) {
-      return;
-    }
-    const barReached: number = barUnderPointer(event);
-    if (barReached !== props.bar) {
-      hasDragged.current = true;
-    }
-    if (hasDragged.current) {
-      dispatch(barsDragged({from: props.bar, to: barReached}));
-    }
-  }
-
-  function cancelDrag(): void {
-    hasDragged.current = false;
-  }
-
   function markBar(event: MouseEvent<HTMLButtonElement>): void {
-    if (hasDragged.current) {
-      hasDragged.current = false;
-      return;
-    }
     if (event.shiftKey) {
       dispatch(barShiftClicked(props.bar));
     } else {
       player.startFromBar(props.bar);
     }
   }
+
+  const dragHandlers: DragHandlers = useDrag<number>({
+    dragStart: event => (event.shiftKey ? null : props.bar),
+    isDragged: (event, startBar) => barUnderPointer(event) !== startBar,
+    onDrag: (event, startBar) =>
+      dispatch(barsDragged({from: startBar, to: barUnderPointer(event)})),
+    onClick: markBar,
+  });
 
   return (
     <button
@@ -77,10 +56,7 @@ function BarNumber(props: BarNumberProps) {
       aria-label={`Play from bar ${props.bar + 1}`}
       aria-pressed={isMarked}
       title="Click: play from this bar. Drag, or Shift-click another: mark several bars, for Loop bars"
-      onClick={markBar}
-      onPointerDown={startDrag}
-      onPointerMove={dragBars}
-      onPointerCancel={cancelDrag}
+      {...dragHandlers}
     >
       {props.bar + 1}
     </button>

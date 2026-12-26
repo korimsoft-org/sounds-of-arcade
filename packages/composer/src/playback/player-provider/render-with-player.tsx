@@ -9,18 +9,17 @@ export type RenderWithPlayerResult = RenderResult & {
   output: FakeAudioOutput;
 };
 
-// For tests of the components that play.
 export function renderWithPlayer(
   component: ReactNode,
   store: AppStore,
 ): RenderWithPlayerResult {
   const output: FakeAudioOutput = new FakeAudioOutput();
-  const rendered: RenderResult = render(
+  const renderResult: RenderResult = render(
     <Provider store={store}>
       <PlayerProvider createOutput={async () => output}>
         {component}
       </PlayerProvider>
     </Provider>,
   );
-  return {...rendered, output};
+  return {...renderResult, output};
 }

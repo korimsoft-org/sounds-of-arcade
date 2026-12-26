@@ -116,4 +116,20 @@ describe('Playhead', () => {
 
     expect([scrollAfterUser, scrollLeft()]).toStrictEqual([480, 160]);
   });
+
+  it('follows on when the song gets shorter and the browser scrolls the narrower grid back', () => {
+    const scrollWidth = jest
+      .spyOn(Element.prototype, 'scrollWidth', 'get')
+      .mockReturnValue(1280);
+    dispatch(playbackStarted());
+    drawAt({bar: 6, position: 0});
+    const scrollInLongSong: number | undefined = scrollLeft();
+    scrollWidth.mockReturnValue(480);
+    if (scroller.current !== null) {
+      scroller.current.scrollLeft = 280;
+    }
+    drawAt({bar: 0, position: 0});
+
+    expect([scrollInLongSong, scrollLeft()]).toStrictEqual([960, 0]);
+  });
 });

@@ -11,7 +11,7 @@ import {Dynamic} from '../../dynamics/dynamic.ts';
 import BarNumber from './BarNumber.tsx';
 
 let store: AppStore;
-let rendered: RenderWithPlayerResult;
+let renderResult: RenderWithPlayerResult;
 
 function markedBars(): (string | null)[] {
   return screen
@@ -34,7 +34,6 @@ function drag(barNumber: string, ...pointerLefts: number[]): void {
 describe('BarNumber', () => {
   beforeEach(() => {
     Element.prototype.setPointerCapture = (): void => {};
-    Element.prototype.hasPointerCapture = (): boolean => true;
     jest
       .spyOn(Element.prototype, 'getBoundingClientRect')
       .mockImplementation(function (this: Element): DOMRect {
@@ -42,7 +41,7 @@ describe('BarNumber', () => {
       });
     store = createAppStore();
     store.dispatch(barCountSet(3));
-    rendered = renderWithPlayer(
+    renderResult = renderWithPlayer(
       <>
         <BarNumber bar={0} />
         <BarNumber bar={1} />
@@ -70,34 +69,44 @@ describe('BarNumber', () => {
   });
 
   it.each([
-    {title: 'to the right', from: '1', pointerLefts: [120], marked: ['1', '2']},
-    {title: 'to the left', from: '3', pointerLefts: [150], marked: ['2', '3']},
+    {
+      title: 'to the right',
+      startNumber: '1',
+      pointerLefts: [120],
+      expectedNumbers: ['1', '2'],
+    },
+    {
+      title: 'to the left',
+      startNumber: '3',
+      pointerLefts: [150],
+      expectedNumbers: ['2', '3'],
+    },
     {
       title: 'past the end of the song',
-      from: '2',
+      startNumber: '2',
       pointerLefts: [900],
-      marked: ['2', '3'],
+      expectedNumbers: ['2', '3'],
     },
     {
       title: 'away and back',
-      from: '2',
+      startNumber: '2',
       pointerLefts: [250, 150],
-      marked: ['2'],
+      expectedNumbers: ['2'],
     },
   ])(
     'marks the bars of a drag $title',
     ({
-      from,
+      startNumber,
       pointerLefts,
-      marked,
+      expectedNumbers,
     }: {
-      from: string;
+      startNumber: string;
       pointerLefts: number[];
-      marked: string[];
+      expectedNumbers: string[];
     }) => {
-      drag(from, ...pointerLefts);
+      drag(startNumber, ...pointerLefts);
 
-      expect(markedBars()).toStrictEqual(marked);
+      expect(markedBars()).toStrictEqual(expectedNumbers);
     },
   );
 
@@ -128,6 +137,6 @@ describe('BarNumber', () => {
       fireEvent.click(screen.getByText('2'));
     });
 
-    expect(rendered.output.notes).toMatchObject([{key: 38}]);
+    expect(renderResult.output.notes).toMatchObject([{key: 38}]);
   });
 });

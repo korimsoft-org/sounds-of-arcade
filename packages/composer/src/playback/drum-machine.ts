@@ -15,6 +15,7 @@ export type DrumMachine = {
 type RingingHit = {
   hit: DrumHit;
   note: PlayingNote;
+  cutOffTime: number;
 };
 
 export function createDrumMachine(
@@ -23,9 +24,12 @@ export function createDrumMachine(
 ): DrumMachine {
   const ringingHits = new Set<RingingHit>();
 
-  function cutOff(ringing: RingingHit, time: number): void {
-    ringing.note.stopAt(time);
-    ringingHits.delete(ringing);
+  function cutOff(ringingHit: RingingHit, time: number): void {
+    // A later cut-off would start the fade again and let the hit ring on.
+    if (time < ringingHit.cutOffTime) {
+      ringingHit.note.stopAt(time);
+      ringingHit.cutOffTime = time;
+    }
   }
 
   return {
@@ -33,12 +37,13 @@ export function createDrumMachine(
       const cutOffKeys: number[] = keysCutOffBy.get(hit.key) ?? [];
       [...ringingHits]
         .filter(
-          (ringing: RingingHit): boolean =>
-            cutOffKeys.includes(ringing.hit.key) && ringing.hit.time < hit.time,
+          (ringingHit: RingingHit): boolean =>
+            cutOffKeys.includes(ringingHit.hit.key) &&
+            ringingHit.hit.time < hit.time,
         )
-        .forEach((ringing: RingingHit) => cutOff(ringing, hit.time));
+        .forEach((ringingHit: RingingHit) => cutOff(ringingHit, hit.time));
 
-      const ringing: RingingHit = {
+      const ringingHit: RingingHit = {
         hit,
         note: output.play(
           {
@@ -46,14 +51,16 @@ export function createDrumMachine(
             gain: velocityGain(hit.velocity),
             startTime: hit.time,
           },
-          () => ringingHits.delete(ringing),
+          () => ringingHits.delete(ringingHit),
         ),
+        cutOffTime: Infinity,
       };
-      ringingHits.add(ringing);
+      ringingHits.add(ringingHit);
     },
     silence(): void {
       const now: number = output.currentTime();
-      ringingHits.forEach((ringing: RingingHit) => cutOff(ringing, now));
+      ringingHits.forEach((ringingHit: RingingHit) => cutOff(ringingHit, now));
+      ringingHits.clear();
     },
   };
 }

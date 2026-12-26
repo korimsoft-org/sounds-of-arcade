@@ -13,7 +13,7 @@ import {
   soundsLoaded,
 } from './playbackSlice.ts';
 
-const stopped: Playback = {
+const stoppedPlayback: Playback = {
   isPlaying: false,
   loopMode: LoopMode.Off,
   clickedBar: 0,
@@ -24,11 +24,14 @@ const stopped: Playback = {
 
 describe('playbackSlice', () => {
   it('starts and ends', () => {
-    const playing: Playback = playbackSlice.reducer(stopped, playbackStarted());
+    const playingPlayback: Playback = playbackSlice.reducer(
+      stoppedPlayback,
+      playbackStarted(),
+    );
 
     expect([
-      playing.isPlaying,
-      playbackSlice.reducer(playing, playbackEnded()).isPlaying,
+      playingPlayback.isPlaying,
+      playbackSlice.reducer(playingPlayback, playbackEnded()).isPlaying,
     ]).toStrictEqual([true, false]);
   });
 
@@ -41,7 +44,7 @@ describe('playbackSlice', () => {
     ({from, pressed, to}: Record<'from' | 'pressed' | 'to', LoopMode>) => {
       expect(
         playbackSlice.reducer(
-          {...stopped, loopMode: from},
+          {...stoppedPlayback, loopMode: from},
           loopModeToggled(pressed),
         ).loopMode,
       ).toBe(to);
@@ -49,17 +52,19 @@ describe('playbackSlice', () => {
   );
 
   it('marks one bar on a click and moves the other end on a Shift-click', () => {
-    const clicked: Playback = playbackSlice.reducer(stopped, barClicked(4));
-    const shiftClicked: Playback = playbackSlice.reducer(
-      clicked,
+    const playbackAfterClick: Playback = playbackSlice.reducer(
+      stoppedPlayback,
+      barClicked(4),
+    );
+    const playbackAfterShiftClick: Playback = playbackSlice.reducer(
+      playbackAfterClick,
       barShiftClicked(5),
     );
 
     expect(
-      [clicked, shiftClicked].map((playback: Playback) => [
-        playback.clickedBar,
-        playback.shiftClickedBar,
-      ]),
+      [playbackAfterClick, playbackAfterShiftClick].map(
+        (playback: Playback) => [playback.clickedBar, playback.shiftClickedBar],
+      ),
     ).toStrictEqual([
       [4, 4],
       [4, 5],
@@ -67,23 +72,26 @@ describe('playbackSlice', () => {
   });
 
   it('marks the bars of a drag, which is no jump as a click is', () => {
-    const clicked: Playback = playbackSlice.reducer(stopped, barClicked(1));
+    const playbackAfterClick: Playback = playbackSlice.reducer(
+      stoppedPlayback,
+      barClicked(1),
+    );
 
     expect(
-      playbackSlice.reducer(clicked, barsDragged({from: 4, to: 2})),
+      playbackSlice.reducer(playbackAfterClick, barsDragged({from: 4, to: 2})),
     ).toMatchObject({clickedBar: 4, shiftClickedBar: 2, jumpCount: 1});
   });
 
   it('stops when the sounds fail to load, and forgets the failure once they load', () => {
-    const failed: Playback = playbackSlice.reducer(
-      {...stopped, isPlaying: true},
+    const failedPlayback: Playback = playbackSlice.reducer(
+      {...stoppedPlayback, isPlaying: true},
       soundsFailed(),
     );
 
     expect([
-      failed.isPlaying,
-      failed.isSoundMissing,
-      playbackSlice.reducer(failed, soundsLoaded()).isSoundMissing,
+      failedPlayback.isPlaying,
+      failedPlayback.isSoundMissing,
+      playbackSlice.reducer(failedPlayback, soundsLoaded()).isSoundMissing,
     ]).toStrictEqual([false, true, false]);
   });
 });

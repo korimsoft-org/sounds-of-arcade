@@ -14,15 +14,14 @@ import {
   selectIsPlaying,
   selectIsSoundMissing,
   selectJumpCount,
+  selectLoopMode,
   selectSongRoute,
   selectStartBar,
 } from './selectors.ts';
 import type {BarRange} from './song-column.ts';
 
 type LoopCase = {
-  loop: string;
-  // The song loops when it opens.
-  pressedLoops: LoopMode[];
+  loopMode: LoopMode;
   repeatedBars: BarRange | null;
 };
 
@@ -32,6 +31,15 @@ function markedBars(): number[] {
   return [0, 1, 2, 3, 4, 5, 6, 7].filter((bar: number) =>
     selectIsBarMarked(store.getState(), bar),
   );
+}
+
+function setLoopMode(loopMode: LoopMode): void {
+  // A press on the loop that is on turns it off.
+  const pressedLoop: LoopMode =
+    loopMode === LoopMode.Off ? selectLoopMode(store.getState()) : loopMode;
+  if (selectLoopMode(store.getState()) !== loopMode) {
+    store.dispatch(loopModeToggled(pressedLoop));
+  }
 }
 
 describe('playback selectors', () => {
@@ -52,13 +60,19 @@ describe('playback selectors', () => {
   });
 
   it.each([
-    {clicked: 4, shiftClicked: 6},
-    {clicked: 6, shiftClicked: 4},
+    {clickedBar: 4, shiftClickedBar: 6},
+    {clickedBar: 6, shiftClickedBar: 4},
   ])(
-    'mark bars 4 to 6 and start at 4 after a click on $clicked and a Shift-click on $shiftClicked',
-    ({clicked, shiftClicked}: {clicked: number; shiftClicked: number}) => {
-      store.dispatch(barClicked(clicked));
-      store.dispatch(barShiftClicked(shiftClicked));
+    'mark bars 4 to 6 and start at 4 after a click on $clickedBar and a Shift-click on $shiftClickedBar',
+    ({
+      clickedBar,
+      shiftClickedBar,
+    }: {
+      clickedBar: number;
+      shiftClickedBar: number;
+    }) => {
+      store.dispatch(barClicked(clickedBar));
+      store.dispatch(barShiftClicked(shiftClickedBar));
 
       expect([markedBars(), selectStartBar(store.getState())]).toStrictEqual([
         [4, 5, 6],
@@ -82,22 +96,19 @@ describe('playback selectors', () => {
   });
 
   it.each<LoopCase>([
-    {loop: 'off', pressedLoops: [LoopMode.Song], repeatedBars: null},
-    {loop: 'of the song', pressedLoops: [], repeatedBars: {first: 0, last: 7}},
+    {loopMode: LoopMode.Off, repeatedBars: null},
+    {loopMode: LoopMode.Song, repeatedBars: {first: 0, last: 7}},
     {
-      loop: 'of the bars',
-      pressedLoops: [LoopMode.Bars],
+      loopMode: LoopMode.Bars,
       repeatedBars: {first: 4, last: 5},
     },
   ])(
-    'route the song through its 8 bars of 3/4, with bars 4 and 5 marked and the loop $loop',
-    ({pressedLoops, repeatedBars}: LoopCase) => {
+    'route the song through its 8 bars of 3/4, with bars 4 and 5 marked and the loop mode $loopMode',
+    ({loopMode, repeatedBars}: LoopCase) => {
       store.dispatch(numeratorSet(3));
       store.dispatch(barClicked(4));
       store.dispatch(barShiftClicked(5));
-      pressedLoops.forEach((mode: LoopMode) =>
-        store.dispatch(loopModeToggled(mode)),
-      );
+      setLoopMode(loopMode);
 
       expect(selectSongRoute(store.getState())).toStrictEqual({
         columnsPerBar: 12,

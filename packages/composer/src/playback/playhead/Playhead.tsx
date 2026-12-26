@@ -50,6 +50,8 @@ function Playhead(props: PlayheadProps) {
         barLeft: column === 0 ? 0 : (playheadLeft * barColumn) / column,
         scrollLeft: scroller.current.scrollLeft,
         viewWidth: scroller.current.clientWidth,
+        farthestScrollLeft:
+          scroller.current.scrollWidth - scroller.current.clientWidth,
       });
       if (following.current.scrollLeft !== scroller.current.scrollLeft) {
         scroller.current.scrollLeft = following.current.scrollLeft ?? 0;

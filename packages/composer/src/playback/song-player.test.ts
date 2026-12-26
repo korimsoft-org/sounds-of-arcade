@@ -27,7 +27,6 @@ function playedPositions(): number[] {
   return playedColumns.map((column: PlayedColumn) => column.position);
 }
 
-// A song of one bar with 4 columns.
 describe('createSongPlayer', () => {
   beforeEach(() => {
     jest.useFakeTimers();

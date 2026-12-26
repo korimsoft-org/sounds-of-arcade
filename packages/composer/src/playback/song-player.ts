@@ -12,7 +12,6 @@ export type Score = {
 export type SongPlayer = {
   start: (column: SongColumn) => void;
   stop: () => void;
-  // Where the song sounds now, with the position a fraction between two columns, or null while nothing plays.
   placeNow: () => SongColumn | null;
 };
 
@@ -42,24 +41,26 @@ export function createSongPlayer(
   }
 
   function schedule(column: SongColumn, startTime: number): ScheduledColumn {
-    const scheduled: ScheduledColumn = {
+    const scheduledColumn: ScheduledColumn = {
       column,
       startTime,
       endTime: startTime + score.secondsPerColumn(),
     };
     score.playColumn(column, startTime);
-    scheduledColumns.push(scheduled);
-    return scheduled;
+    scheduledColumns.push(scheduledColumn);
+    return scheduledColumn;
   }
 
-  function scheduleAfter(previous: ScheduledColumn): void {
+  function scheduleAfter(previousColumn: ScheduledColumn): void {
     const now: number = currentTime();
-    let latest: ScheduledColumn = previous;
+    let latestColumn: ScheduledColumn = previousColumn;
 
-    while (latest.endTime < now + lookaheadSeconds) {
-      const next: SongColumn | null = score.columnAfter(latest.column);
-      if (next === null) {
-        if (now >= latest.endTime) {
+    while (latestColumn.endTime < now + lookaheadSeconds) {
+      const nextColumn: SongColumn | null = score.columnAfter(
+        latestColumn.column,
+      );
+      if (nextColumn === null) {
+        if (now >= latestColumn.endTime) {
           stop();
           score.onEnd();
           return;
@@ -67,14 +68,14 @@ export function createSongPlayer(
         break;
       }
       // After a long hold-up of the page the song goes on from now, instead of playing all it missed at once.
-      latest = schedule(next, Math.max(latest.endTime, now));
+      latestColumn = schedule(nextColumn, Math.max(latestColumn.endTime, now));
     }
 
     scheduledColumns = scheduledColumns.filter(
-      (scheduled: ScheduledColumn) =>
-        scheduled.endTime > now || scheduled === latest,
+      (scheduledColumn: ScheduledColumn) =>
+        scheduledColumn.endTime > now || scheduledColumn === latestColumn,
     );
-    tickTimer = setTimeout(() => scheduleAfter(latest), tickMilliseconds);
+    tickTimer = setTimeout(() => scheduleAfter(latestColumn), tickMilliseconds);
   }
 
   return {
@@ -85,14 +86,17 @@ export function createSongPlayer(
     stop,
     placeNow(): SongColumn | null {
       const now: number = currentTime();
-      const sounding: ScheduledColumn | undefined = scheduledColumns
-        .filter((scheduled: ScheduledColumn) => scheduled.startTime <= now)
+      const soundingColumn: ScheduledColumn | undefined = scheduledColumns
+        .filter(
+          (scheduledColumn: ScheduledColumn) =>
+            scheduledColumn.startTime <= now,
+        )
         .at(-1);
-      if (sounding === undefined) {
+      if (soundingColumn === undefined) {
         return null;
       }
 
-      const {column, startTime, endTime}: ScheduledColumn = sounding;
+      const {column, startTime, endTime}: ScheduledColumn = soundingColumn;
       const playedShare: number = inverseLinearInterpolation(
         {lower: startTime, upper: endTime},
         now,

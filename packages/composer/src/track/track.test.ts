@@ -1,0 +1,106 @@
+import {describe, expect, it} from '@jest/globals';
+import {Dynamic} from '../dynamics/dynamic.ts';
+import {
+  type Place,
+  type Track,
+  emptyTrack,
+  hitAt,
+  withHitToggled,
+  withVelocity,
+} from './track.ts';
+
+const place: Place = {key: 36, bar: 1, position: 4};
+
+function trackWithHit(dynamic: Dynamic): Track {
+  return withHitToggled(emptyTrack, place, dynamic);
+}
+
+describe('withHitToggled', () => {
+  it.each([
+    {dynamic: Dynamic.Accent, velocity: 120},
+    {dynamic: Dynamic.Normal, velocity: 90},
+    {dynamic: Dynamic.Ghost, velocity: 40},
+  ])(
+    'places a hit of the kind $dynamic at velocity $velocity on an empty place',
+    ({dynamic, velocity}: {dynamic: Dynamic; velocity: number}) => {
+      expect(trackWithHit(dynamic)).toStrictEqual({
+        byId: {
+          '36-1-4': {
+            id: '36-1-4',
+            key: 36,
+            bar: 1,
+            position: 4,
+            dynamic,
+            velocity,
+          },
+        },
+        allIds: ['36-1-4'],
+      });
+    },
+  );
+
+  it('changes a hit of another kind to the given one, and keeps it one hit', () => {
+    const track: Track = withHitToggled(
+      trackWithHit(Dynamic.Normal),
+      place,
+      Dynamic.Ghost,
+    );
+
+    expect([
+      hitAt(track, place)?.dynamic,
+      hitAt(track, place)?.velocity,
+      track.allIds.length,
+    ]).toStrictEqual([Dynamic.Ghost, 40, 1]);
+  });
+
+  it('removes a hit placed as the given kind, also when it was fine-tuned since', () => {
+    const fineTuned: Track = withVelocity(
+      trackWithHit(Dynamic.Normal),
+      place,
+      45,
+    );
+
+    expect(withHitToggled(fineTuned, place, Dynamic.Normal)).toStrictEqual({
+      byId: {},
+      allIds: [],
+    });
+  });
+
+  it.each<{neighbour: string; other: Place}>([
+    {neighbour: 'drum', other: {key: 38, bar: 1, position: 4}},
+    {neighbour: 'bar', other: {key: 36, bar: 2, position: 4}},
+    {neighbour: 'position', other: {key: 36, bar: 1, position: 5}},
+  ])('leaves a hit on another $neighbour alone', ({other}: {other: Place}) => {
+    const track: Track = withHitToggled(
+      trackWithHit(Dynamic.Normal),
+      other,
+      Dynamic.Normal,
+    );
+
+    expect(track.allIds.length).toBe(2);
+  });
+});
+
+describe('withVelocity', () => {
+  it.each([
+    {velocity: 100, stored: 100},
+    {velocity: 0, stored: 1},
+    {velocity: 200, stored: 127},
+    {velocity: 64.6, stored: 65},
+  ])(
+    'stores the velocity $velocity as $stored',
+    ({velocity, stored}: {velocity: number; stored: number}) => {
+      const track: Track = withVelocity(
+        trackWithHit(Dynamic.Normal),
+        place,
+        velocity,
+      );
+
+      expect(hitAt(track, place)?.velocity).toBe(stored);
+    },
+  );
+
+  it('places no hit on an empty place', () => {
+    expect(withVelocity(emptyTrack, place, 100)).toBe(emptyTrack);
+  });
+});

@@ -1,6 +1,6 @@
 import type {Interval} from 'korimsoft-korimath';
 import {bendLimits} from 'sounds-of-arcade-synth';
-import NumberField from '../number-field/NumberField.tsx';
+import {NumberField, Panel} from 'sounds-of-arcade-ui';
 import {
   slideBendSet,
   slideFrequencySet,
@@ -11,7 +11,6 @@ import {
   slideSecondsLimits,
 } from '../oscillator-box/settings.ts';
 import type {RowId} from '../row/row-id.ts';
-import Panel from '../panel/Panel.tsx';
 import {useAppDispatch, useAppSelector} from '../store/hooks.ts';
 import type {AppDispatch, RootState} from '../store/store.ts';
 import {selectPitchSlide, selectPitchSlideLimits} from './selectors.ts';

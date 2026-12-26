@@ -1,5 +1,5 @@
 import {Wave} from 'sounds-of-arcade-synth';
-import {displayedNumber} from '../number-field/displayed-number.ts';
+import {displayedNumber} from 'sounds-of-arcade-ui';
 import type {OscillatorSettings} from './settings.ts';
 import {waveNames} from './wave-names.ts';
 

@@ -3,7 +3,7 @@ import {type Root, createRoot} from 'react-dom/client';
 import {Provider} from 'react-redux';
 import 'sounds-of-arcade-ui/theme.css';
 import 'sounds-of-arcade-ui/root.css';
-import './controls.css';
+import 'sounds-of-arcade-ui/controls.css';
 import App from './app/App.tsx';
 import {type AppStore, createAppStore} from './store/store.ts';
 

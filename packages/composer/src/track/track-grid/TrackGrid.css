@@ -1,0 +1,30 @@
+.track-grid {
+  display: flex;
+}
+
+.track-grid .line-names {
+  flex: none;
+  width: var(--line-name-width);
+  padding-top: var(--cell-size);
+}
+
+.track-grid .line-name {
+  display: flex;
+  align-items: center;
+  height: var(--cell-size);
+  white-space: nowrap;
+}
+
+.track-grid .bars-scroller {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* TrackGrid.tsx sets the numbers of bars, columns and lines. The line for the bars' numbers comes on top of the track's own. */
+.track-grid .bars {
+  position: relative;
+  width: calc(var(--bars) * var(--columns) * var(--cell-size));
+  height: calc((var(--lines) + 1) * var(--cell-size));
+}

@@ -1,0 +1,16 @@
+.song-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s) var(--space-xl);
+}
+
+.song-settings .number-field {
+  grid-template-columns: auto auto;
+}
+
+.song-settings .time-signature {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+}

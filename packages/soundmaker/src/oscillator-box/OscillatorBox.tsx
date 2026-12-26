@@ -1,8 +1,6 @@
 import {Wave} from 'sounds-of-arcade-synth';
 import type {RowId} from '../row/row-id.ts';
-import Panel from '../panel/Panel.tsx';
-import NumberField from '../number-field/NumberField.tsx';
-import {CommitTiming} from '../number-field/commit-timing.ts';
+import {CommitTiming, NumberField, Panel} from 'sounds-of-arcade-ui';
 import {
   audibleLimits,
   lengthLimits,

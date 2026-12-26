@@ -57,7 +57,7 @@ Example: a song of 16 bars is built from two macros of 1 bar, "Verse" in bars 1 
 ### Pull requests
 
 1. **Empty app:** `packages/composer` with its README; AGENTS.md updated. Dev server on port 3000, beside the soundmaker's 5173. The theme and the page's title move from the soundmaker to `packages/ui`, which both apps use. Done.
-2. **Grid:** drums, hits, dynamics, time signature, length, tempo and undo, still silent.
+2. **Grid:** drums, hits, dynamics, time signature, length, tempo and undo, still silent. The number field, the panel and the shared buttons and fields move from the soundmaker to `packages/ui`. Done.
 3. **Sound:** the six drums, dynamics, Play / Stop, playhead. The sound is judged by ear in a preview.
 4. **Macros:** the strip, making and editing, drag and drop, linked blocks, unlinking.
 5. **Save, open and export:** the JSON song file, and the `.mid` with drums on channel 10, time signature, tempo and the loop markers `loopStart` / `loopEnd`. Checked by a save-and-reopen test and an independent MIDI parser.

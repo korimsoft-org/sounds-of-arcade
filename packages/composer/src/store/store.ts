@@ -1,8 +1,12 @@
 import {combineReducers, configureStore} from '@reduxjs/toolkit';
+import {dynamicSlice} from '../dynamics/dynamicSlice.ts';
+import {nameSongEdit} from '../song/name-edit.ts';
 import {songSlice} from '../song/songSlice.ts';
+import {undoable} from '../undo/undoable.ts';
 
 const rootReducer = combineReducers({
-  song: songSlice.reducer,
+  song: undoable(songSlice.reducer, nameSongEdit),
+  dynamic: dynamicSlice.reducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;

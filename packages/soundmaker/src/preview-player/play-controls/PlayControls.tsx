@@ -1,6 +1,6 @@
 import type {ChangeEvent} from 'react';
 import Icon, {IconName} from '../../icon/Icon.tsx';
-import NumberField from '../../number-field/NumberField.tsx';
+import {NumberField} from 'sounds-of-arcade-ui';
 import {selectHasSamples} from '../../sound/selectors.ts';
 import {useAppSelector} from '../../store/hooks.ts';
 import {usePreviewPlayerActions} from '../PreviewPlayerContext.ts';

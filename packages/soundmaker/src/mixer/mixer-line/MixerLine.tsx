@@ -1,5 +1,5 @@
 import type {ChangeEvent} from 'react';
-import NumberField from '../../number-field/NumberField.tsx';
+import {NumberField} from 'sounds-of-arcade-ui';
 import type {RowId} from '../../row/row-id.ts';
 import {
   delaySet,

@@ -1,5 +1,4 @@
-import NumberField from '../../number-field/NumberField.tsx';
-import Panel from '../../panel/Panel.tsx';
+import {NumberField, Panel} from 'sounds-of-arcade-ui';
 import type {RowId} from '../../row/row-id.ts';
 import {selectRowIds} from '../../row/selectors.ts';
 import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';

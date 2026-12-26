@@ -1,5 +1,5 @@
 import type {Stage} from 'sounds-of-arcade-synth';
-import {displayedNumber} from '../number-field/displayed-number.ts';
+import {displayedNumber} from 'sounds-of-arcade-ui';
 import type {EnvelopeSettings} from './settings.ts';
 
 function stageLine(letter: string, stage: Stage): string {

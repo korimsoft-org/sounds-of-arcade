@@ -1,7 +1,7 @@
 import {describe, expect, it} from '@jest/globals';
 import {initialSettings} from '../oscillator-box/settings.ts';
 import {openingRow, rowsOf} from '../row/settings.ts';
-import {type RootState, createAppStore} from '../store/store.ts';
+import {type AppState, createAppStore} from '../store/store.ts';
 import {
   selectPitchSlide,
   selectPitchSummary,
@@ -9,7 +9,7 @@ import {
 } from './selectors.ts';
 
 // The first row has no slide, so each selector reads the row it names.
-const state: RootState = createAppStore({
+const state: AppState = createAppStore({
   rows: rowsOf([
     {
       ...openingRow('first'),

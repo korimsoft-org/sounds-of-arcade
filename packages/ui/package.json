@@ -6,13 +6,15 @@
   "exports": {
     ".": "./src/index.ts",
     "./theme.css": "./src/theme.css",
-    "./root.css": "./src/root.css"
+    "./root.css": "./src/root.css",
+    "./controls.css": "./src/controls.css"
   },
   "scripts": {
     "test": "jest",
     "typecheck": "tsc"
   },
   "dependencies": {
+    "korimsoft-korimath": "^0.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

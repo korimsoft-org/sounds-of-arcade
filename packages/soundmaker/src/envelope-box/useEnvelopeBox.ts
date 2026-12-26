@@ -1,7 +1,7 @@
 import {useMemo} from 'react';
 import type {RowId} from '../row/row-id.ts';
 import {useAppDispatch, useAppSelector} from '../store/hooks.ts';
-import type {AppDispatch, RootState} from '../store/store.ts';
+import type {AppDispatch, AppState} from '../store/store.ts';
 import {stageBendSet, stageSecondsSet, sustainSet} from './envelopeSlice.ts';
 import {selectEnvelopeSettings} from './selectors.ts';
 import type {EnvelopeSettings, EnvelopeStage} from './settings.ts';
@@ -19,7 +19,7 @@ export type EnvelopeBoxState = {
 
 export function useEnvelopeBox(rowId: RowId): EnvelopeBoxState {
   const settings: EnvelopeSettings | null | undefined = useAppSelector(
-    (state: RootState) => selectEnvelopeSettings(state, rowId),
+    (state: AppState) => selectEnvelopeSettings(state, rowId),
   );
   const dispatch: AppDispatch = useAppDispatch();
 

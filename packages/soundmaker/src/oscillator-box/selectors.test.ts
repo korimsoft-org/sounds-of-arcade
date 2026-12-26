@@ -1,6 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
 import {openingRow, rowsOf} from '../row/settings.ts';
-import {type RootState, createAppStore} from '../store/store.ts';
+import {type AppState, createAppStore} from '../store/store.ts';
 import {type OscillatorSettings, initialSettings} from './settings.ts';
 import {
   selectOscillatorSettings,
@@ -15,7 +15,7 @@ const changed: OscillatorSettings = {
 };
 
 // The first row keeps the opening values, so each selector reads the row it names.
-const state: RootState = createAppStore({
+const state: AppState = createAppStore({
   rows: rowsOf([
     openingRow('first'),
     {...openingRow('second'), oscillator: changed},

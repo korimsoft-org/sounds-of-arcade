@@ -1,19 +1,23 @@
 import {combineReducers, configureStore} from '@reduxjs/toolkit';
+import {dynamicSlice} from '../dynamics/dynamicSlice.ts';
+import {nameSongEdit} from '../song/name-edit.ts';
 import {songSlice} from '../song/songSlice.ts';
+import {undoable} from '../undo/undoable.ts';
 
 const rootReducer = combineReducers({
-  song: songSlice.reducer,
+  song: undoable(songSlice.reducer, nameSongEdit),
+  dynamic: dynamicSlice.reducer,
 });
 
-export type RootState = ReturnType<typeof rootReducer>;
+export type AppState = ReturnType<typeof rootReducer>;
 
-function configure(preloadedState?: Partial<RootState>) {
+function configure(preloadedState?: Partial<AppState>) {
   return configureStore({reducer: rootReducer, preloadedState});
 }
 
 export type AppStore = ReturnType<typeof configure>;
 export type AppDispatch = AppStore['dispatch'];
 
-export function createAppStore(preloadedState?: Partial<RootState>): AppStore {
+export function createAppStore(preloadedState?: Partial<AppState>): AppStore {
   return configure(preloadedState);
 }

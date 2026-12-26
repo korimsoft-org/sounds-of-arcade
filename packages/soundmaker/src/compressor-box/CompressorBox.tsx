@@ -1,6 +1,5 @@
 import type {ChangeEvent} from 'react';
-import NumberField from '../number-field/NumberField.tsx';
-import Panel from '../panel/Panel.tsx';
+import {NumberField, Panel} from 'sounds-of-arcade-ui';
 import {useAppDispatch, useAppSelector} from '../store/hooks.ts';
 import type {AppDispatch} from '../store/store.ts';
 import {fieldStep} from '../mixer/settings.ts';

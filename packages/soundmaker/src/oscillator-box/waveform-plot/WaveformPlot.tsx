@@ -8,7 +8,7 @@ import {
   toPlotY,
 } from '../../plot-screen/plot-scale.ts';
 import {useAppSelector} from '../../store/hooks.ts';
-import type {RootState} from '../../store/store.ts';
+import type {AppState} from '../../store/store.ts';
 import {selectWave, selectWaveformSamples} from './selectors.ts';
 import {waveformLabel} from './waveform.ts';
 import './WaveformPlot.css';
@@ -27,10 +27,10 @@ type WaveformPlotProps = {
 };
 
 function WaveformPlot(props: WaveformPlotProps) {
-  const samples: number[] = useAppSelector((state: RootState) =>
+  const samples: number[] = useAppSelector((state: AppState) =>
     selectWaveformSamples(state, props.rowId),
   );
-  const wave: Wave | undefined = useAppSelector((state: RootState) =>
+  const wave: Wave | undefined = useAppSelector((state: AppState) =>
     selectWave(state, props.rowId),
   );
 

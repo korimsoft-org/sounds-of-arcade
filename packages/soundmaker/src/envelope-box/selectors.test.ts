@@ -1,13 +1,13 @@
 import {describe, expect, it} from '@jest/globals';
 import {openingRow, rowsOf} from '../row/settings.ts';
-import {type RootState, createAppStore} from '../store/store.ts';
+import {type AppState, createAppStore} from '../store/store.ts';
 import {type EnvelopeSettings, initialSettings} from './settings.ts';
 import {selectEnvelopeSettings, selectEnvelopeSummary} from './selectors.ts';
 
 const changed: EnvelopeSettings = {...initialSettings, sustain: 0.25};
 
 // The first row has no envelope, so each selector reads the row it names.
-const state: RootState = createAppStore({
+const state: AppState = createAppStore({
   rows: rowsOf([
     {...openingRow('first'), envelope: null},
     {...openingRow('second'), envelope: changed},

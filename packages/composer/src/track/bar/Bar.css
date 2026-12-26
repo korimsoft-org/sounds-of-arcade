@@ -1,0 +1,12 @@
+.bar .bar-number {
+  box-sizing: border-box;
+  height: var(--cell-size);
+  padding: var(--space-2xs);
+  border-left: var(--border) solid var(--magenta);
+  color: var(--pink);
+  font-size: var(--font-size-s);
+}
+
+.bar .bar-line {
+  display: flex;
+}

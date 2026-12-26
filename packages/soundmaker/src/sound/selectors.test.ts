@@ -6,7 +6,7 @@ import {
   initialSettings as initialOscillatorSettings,
 } from '../oscillator-box/settings.ts';
 import {openingRow, rowsOf} from '../row/settings.ts';
-import {type RootState, createAppStore} from '../store/store.ts';
+import {type AppState, createAppStore} from '../store/store.ts';
 import {SampleRate} from './sampleRateSlice.ts';
 import {
   selectHasSamples,
@@ -32,7 +32,7 @@ const linearRiseAndFall: EnvelopeSettings = {
 };
 
 // One row at level 1 and delay 0, mixed at master level 1: the sound is that row alone.
-const state: RootState = createAppStore({
+const state: AppState = createAppStore({
   rows: rowsOf([
     {
       ...openingRow('first'),
@@ -60,7 +60,7 @@ describe('selectRenderedSound', () => {
   });
 
   it('mixes the rows, each at its level and delay, at the master level: a second row at level 0.5 delayed by 0.5 s, at master level 0.5, gives 0.125 at 0.2 s (sample 2205) and 0.1875 at 0.7 s (sample 7717), and lasts 1.5 s', () => {
-    const mixed: RootState = createAppStore({
+    const mixed: AppState = createAppStore({
       rows: rowsOf([
         {
           ...openingRow('first'),
@@ -89,7 +89,7 @@ describe('selectRenderedSound', () => {
   });
 
   it('leaves a muted row out of the mix and out of the length: a muted row of 1.5 s beside one of 1 s gives 1 s, the first row alone', () => {
-    const withMuted: RootState = createAppStore({
+    const withMuted: AppState = createAppStore({
       rows: rowsOf([
         {
           ...openingRow('first'),
@@ -164,7 +164,7 @@ describe('selectHasSamples', () => {
   ])(
     'tells whether the sound has samples: the only row muted is $muted gives $hasSamples',
     ({muted, hasSamples}) => {
-      const oneRow: RootState = createAppStore({
+      const oneRow: AppState = createAppStore({
         rows: rowsOf([{...openingRow('first'), muted}]),
       }).getState();
 
@@ -175,7 +175,7 @@ describe('selectHasSamples', () => {
 
 describe('selectIsClipping', () => {
   // Two rows of amplitude 0.5 that stay high peak together at 1 times the sum of their levels.
-  function twoRows(level: number, masterLevel: number): RootState {
+  function twoRows(level: number, masterLevel: number): AppState {
     return createAppStore({
       rows: rowsOf([
         {

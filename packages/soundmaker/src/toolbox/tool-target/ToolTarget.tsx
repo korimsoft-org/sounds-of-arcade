@@ -3,7 +3,7 @@ import type {RowId} from '../../row/row-id.ts';
 import {toolAdded} from '../../row/rowsSlice.ts';
 import {selectRowNumber} from '../../row/selectors.ts';
 import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
-import type {AppDispatch, RootState} from '../../store/store.ts';
+import type {AppDispatch, AppState} from '../../store/store.ts';
 import {selectToolForRow} from '../selectors.ts';
 import {type Tool, toolNames} from '../tool.ts';
 import './ToolTarget.css';
@@ -14,10 +14,10 @@ type ToolTargetProps = {
 
 // Covers its row while a tool the row lacks is held, so a click there adds the tool instead of opening a box.
 function ToolTarget(props: ToolTargetProps) {
-  const tool: Tool | null = useAppSelector((state: RootState) =>
+  const tool: Tool | null = useAppSelector((state: AppState) =>
     selectToolForRow(state, props.rowId),
   );
-  const rowNumber: number = useAppSelector((state: RootState) =>
+  const rowNumber: number = useAppSelector((state: AppState) =>
     selectRowNumber(state, props.rowId),
   );
   const dispatch: AppDispatch = useAppDispatch();

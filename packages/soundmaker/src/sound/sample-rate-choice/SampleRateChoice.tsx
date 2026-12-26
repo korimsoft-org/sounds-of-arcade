@@ -1,3 +1,4 @@
+import {RadioChoice} from 'sounds-of-arcade-ui';
 import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
 import type {AppDispatch} from '../../store/store.ts';
 import {SampleRate, sampleRatePicked} from '../sampleRateSlice.ts';
@@ -21,21 +22,14 @@ function SampleRateChoice() {
   }
 
   return (
-    <fieldset className="choices">
-      <legend>Sample rate</legend>
-      {sampleRates.map((sampleRate: SampleRate) => (
-        <label key={sampleRate}>
-          <input
-            type="radio"
-            name="sample-rate"
-            value={sampleRate}
-            checked={pickedSampleRate === sampleRate}
-            onChange={() => pick(sampleRate)}
-          />
-          {sampleRateNames[sampleRate]}
-        </label>
-      ))}
-    </fieldset>
+    <RadioChoice
+      legend="Sample rate"
+      name="sample-rate"
+      options={sampleRates}
+      optionNames={sampleRateNames}
+      picked={pickedSampleRate}
+      onPick={pick}
+    />
   );
 }
 

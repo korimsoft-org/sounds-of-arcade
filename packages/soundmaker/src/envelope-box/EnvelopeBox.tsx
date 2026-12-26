@@ -1,8 +1,7 @@
 import type {ReactNode} from 'react';
 import {bendLimits} from 'sounds-of-arcade-synth';
-import NumberField from '../number-field/NumberField.tsx';
+import {NumberField, Panel} from 'sounds-of-arcade-ui';
 import type {RowId} from '../row/row-id.ts';
-import Panel from '../panel/Panel.tsx';
 import {EnvelopeStage, secondsLimits, sustainLimits} from './settings.ts';
 import {type EnvelopeBoxState, useEnvelopeBox} from './useEnvelopeBox.ts';
 

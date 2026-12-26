@@ -11,7 +11,7 @@ import PlayControls, {
   PlayControlsLayout,
 } from '../preview-player/play-controls/PlayControls.tsx';
 import {useAppDispatch, useAppSelector} from '../store/hooks.ts';
-import type {AppDispatch, RootState} from '../store/store.ts';
+import type {AppDispatch, AppState} from '../store/store.ts';
 import {growthStart} from './growth.ts';
 import {BoxName, type RowBox, boxClosed, boxOpened} from './openBoxSlice.ts';
 import type {RowId} from '../row/row-id.ts';
@@ -130,7 +130,7 @@ function isSameBox(first: RowBox, second: RowBox): boolean {
 
 function CompactBox(props: CompactBoxProps) {
   const openBox: RowBox | null = useAppSelector(selectOpenBox);
-  const summary: string[] = useAppSelector((state: RootState) =>
+  const summary: string[] = useAppSelector((state: AppState) =>
     props.selectSummary(state, props.rowId),
   );
   const dispatch: AppDispatch = useAppDispatch();

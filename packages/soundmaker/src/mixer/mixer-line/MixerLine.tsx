@@ -1,5 +1,5 @@
 import type {ChangeEvent} from 'react';
-import NumberField from '../../number-field/NumberField.tsx';
+import {NumberField} from 'sounds-of-arcade-ui';
 import type {RowId} from '../../row/row-id.ts';
 import {
   delaySet,
@@ -14,7 +14,7 @@ import {
 } from '../../row/selectors.ts';
 import type {Row} from '../../row/settings.ts';
 import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
-import type {AppDispatch, RootState} from '../../store/store.ts';
+import type {AppDispatch, AppState} from '../../store/store.ts';
 import {delayLimits, fieldStep, levelLimits} from '../settings.ts';
 import './MixerLine.css';
 
@@ -23,10 +23,10 @@ type MixerLineProps = {
 };
 
 function MixerLine(props: MixerLineProps) {
-  const row: Row | undefined = useAppSelector((state: RootState) =>
+  const row: Row | undefined = useAppSelector((state: AppState) =>
     selectRow(state, props.rowId),
   );
-  const rowNumber: number = useAppSelector((state: RootState) =>
+  const rowNumber: number = useAppSelector((state: AppState) =>
     selectRowNumber(state, props.rowId),
   );
   const canRemoveRow: boolean = useAppSelector(selectCanRemoveRow);

@@ -1,6 +1,6 @@
 import {useContext, useMemo} from 'react';
 import {useAppDispatch, useAppSelector, useAppStore} from '../store/hooks.ts';
-import type {AppDispatch, AppStore, RootState} from '../store/store.ts';
+import type {AppDispatch, AppStore, AppState} from '../store/store.ts';
 import type {Download} from './download/Download.ts';
 import {DownloadContext} from './download/DownloadContext.ts';
 import {
@@ -44,7 +44,7 @@ export function useExport(): ExportState {
   const download: Download = useContext(DownloadContext);
 
   const actions: ExportActions = useMemo((): ExportActions => {
-    function downloadPicked(state: RootState): void {
+    function downloadPicked(state: AppState): void {
       const {name, isWavPicked, isJsonPicked}: Export = selectExport(state);
       if (isWavPicked) {
         download({
@@ -80,7 +80,7 @@ export function useExport(): ExportState {
         dispatch(jsonPicked(isPicked));
       },
       download: (): void => {
-        const state: RootState = store.getState();
+        const state: AppState = store.getState();
         if (!selectCanDownload(state)) {
           return;
         }

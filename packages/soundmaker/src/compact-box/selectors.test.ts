@@ -1,10 +1,10 @@
 import {describe, expect, it} from '@jest/globals';
 import {openingRow, rowsOf} from '../row/settings.ts';
-import {type RootState, createAppStore} from '../store/store.ts';
+import {type AppState, createAppStore} from '../store/store.ts';
 import {BoxName} from './openBoxSlice.ts';
 import {selectOpenBox} from './selectors.ts';
 
-function stateWithOpen(rowId: string): RootState {
+function stateWithOpen(rowId: string): AppState {
   return createAppStore({
     rows: rowsOf([openingRow('first')]),
     openBox: {openBox: {rowId, box: BoxName.Pitch}},

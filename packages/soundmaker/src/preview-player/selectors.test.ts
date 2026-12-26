@@ -7,7 +7,7 @@ import {
   initialSettings as initialOscillatorSettings,
 } from '../oscillator-box/settings.ts';
 import {openingRow, rowsOf} from '../row/settings.ts';
-import {type RootState, createAppStore} from '../store/store.ts';
+import {type AppState, createAppStore} from '../store/store.ts';
 import type {PreviewSound} from './preview-player.ts';
 import {selectPlayback, selectPreviewSound} from './selectors.ts';
 
@@ -26,7 +26,7 @@ const steadyLevel: EnvelopeSettings = {
   release: {seconds: 0, bend: 0},
 };
 
-function stateWithAmplitude(amplitude: number): RootState {
+function stateWithAmplitude(amplitude: number): AppState {
   return createAppStore({
     rows: rowsOf([
       {
@@ -72,7 +72,7 @@ describe('selectPreviewSound', () => {
   );
 
   it('keeps the same sound while neither box changes', () => {
-    const state: RootState = stateWithAmplitude(1);
+    const state: AppState = stateWithAmplitude(1);
 
     expect(selectPreviewSound(state)).toBe(selectPreviewSound(state));
   });

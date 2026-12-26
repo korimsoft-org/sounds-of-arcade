@@ -1,4 +1,4 @@
-import Panel from '../panel/Panel.tsx';
+import {Panel} from 'sounds-of-arcade-ui';
 import PlayControls from '../preview-player/play-controls/PlayControls.tsx';
 import PlotScreen from '../plot-screen/PlotScreen.tsx';
 import {

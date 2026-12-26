@@ -2,7 +2,7 @@ import {useMemo} from 'react';
 import type {Wave} from 'sounds-of-arcade-synth';
 import type {RowId} from '../row/row-id.ts';
 import {useAppDispatch, useAppSelector} from '../store/hooks.ts';
-import type {AppDispatch, RootState} from '../store/store.ts';
+import type {AppDispatch, AppState} from '../store/store.ts';
 import {
   amplitudeSet,
   dutySet,
@@ -36,7 +36,7 @@ export type OscillatorBoxState = {
 
 export function useOscillatorBox(rowId: RowId): OscillatorBoxState {
   const settings: OscillatorSettings | undefined = useAppSelector(
-    (state: RootState) => selectOscillatorSettings(state, rowId),
+    (state: AppState) => selectOscillatorSettings(state, rowId),
   );
   const dispatch: AppDispatch = useAppDispatch();
 

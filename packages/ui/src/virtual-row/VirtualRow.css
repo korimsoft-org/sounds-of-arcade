@@ -1,0 +1,17 @@
+.virtual-row {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* VirtualRow.tsx sets the item variables. The padding takes the place of the items before the first one drawn. */
+.virtual-row .virtual-row-items {
+  display: flex;
+  box-sizing: border-box;
+  width: calc(var(--item-count) * var(--item-width));
+  padding-left: calc(var(--first-item) * var(--item-width));
+}
+
+.virtual-row .virtual-row-item {
+  flex: none;
+  width: var(--item-width);
+}

@@ -1,4 +1,4 @@
-import {displayedNumber} from '../number-field/displayed-number.ts';
+import {displayedNumber} from 'sounds-of-arcade-ui';
 import type {PitchSlide} from '../oscillator-box/settings.ts';
 
 export function pitchSummary(frequency: number, slide: PitchSlide): string[] {

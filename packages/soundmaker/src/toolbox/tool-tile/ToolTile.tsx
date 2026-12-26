@@ -1,6 +1,6 @@
 import type {DragEvent, KeyboardEvent} from 'react';
 import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
-import type {AppDispatch, RootState} from '../../store/store.ts';
+import type {AppDispatch, AppState} from '../../store/store.ts';
 import {selectHeldTool, selectIsToolUsable} from '../selectors.ts';
 import {type Tool, toolNames} from '../tool.ts';
 import {toolHeld, toolReleased} from '../toolboxSlice.ts';
@@ -12,9 +12,9 @@ type ToolTileProps = {
 
 function ToolTile(props: ToolTileProps) {
   const isHeld: boolean = useAppSelector(
-    (state: RootState) => selectHeldTool(state) === props.tool,
+    (state: AppState) => selectHeldTool(state) === props.tool,
   );
-  const isUsable: boolean = useAppSelector((state: RootState) =>
+  const isUsable: boolean = useAppSelector((state: AppState) =>
     selectIsToolUsable(state, props.tool),
   );
   const dispatch: AppDispatch = useAppDispatch();

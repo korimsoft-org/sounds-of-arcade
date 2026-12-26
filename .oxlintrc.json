@@ -89,6 +89,17 @@
         "object": "it",
         "property": "only"
       }
+    ],
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["**/fixtures/**"],
+            "message": "Only tests may use the code in fixtures/."
+          }
+        ]
+      }
     ]
   },
   "overrides": [
@@ -139,6 +150,12 @@
       "plugins": [
         "typescript"
       ]
+    },
+    {
+      "files": ["**/*.test.{ts,tsx}", "**/src/fixtures/**"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
     }
   ]
 }

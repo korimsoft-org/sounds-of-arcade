@@ -1,5 +1,5 @@
 import {BeatUnit} from '../song/time-signature.ts';
-import {type Pattern, PatternTint, PatternUnit} from './pattern.ts';
+import {type Pattern, PatternTint, PatternUnit} from '../patterns/pattern.ts';
 
 export function aPattern(changes: Partial<Pattern>): Pattern {
   return {

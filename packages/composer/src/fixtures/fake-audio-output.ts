@@ -1,4 +1,8 @@
-import type {AudioOutput, Note, PlayingNote} from './audio-output.ts';
+import type {
+  AudioOutput,
+  Note,
+  PlayingNote,
+} from '../playback/audio-output/audio-output.ts';
 
 export type FakeNote = Note & {
   stoppedAt: number | null;

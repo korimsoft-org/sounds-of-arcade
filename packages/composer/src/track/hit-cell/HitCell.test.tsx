@@ -1,16 +1,16 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
 import {act, fireEvent, screen} from '@testing-library/react';
-import {renderWithPlayer} from '../../playback/player-provider/render-with-player.tsx';
+import {renderWithPlayer} from '../../fixtures/render-with-player.tsx';
 import {Dynamic} from '../../dynamics/dynamic.ts';
 import {dynamicPicked} from '../../dynamics/dynamicSlice.ts';
 import type {
   FakeAudioOutput,
   FakeNote,
-} from '../../playback/audio-output/fake-audio-output.ts';
+} from '../../fixtures/fake-audio-output.ts';
 import {playbackStarted} from '../../playback/playbackSlice.ts';
 import {velocityGain} from '../../dynamics/velocity-gain.ts';
-import {aPattern} from '../../patterns/a-pattern.ts';
-import {aSongStore} from '../../song/a-song-store.ts';
+import {aPattern} from '../../fixtures/a-pattern.ts';
+import {aSongStore} from '../../fixtures/a-song-store.ts';
 import {PatternUnit} from '../../patterns/pattern.ts';
 import {patternPicked} from '../../patterns/placementSlice.ts';
 import {

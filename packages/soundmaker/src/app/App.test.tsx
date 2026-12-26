@@ -4,7 +4,7 @@ import {Provider} from 'react-redux';
 import {BoxName} from '../compact-box/openBoxSlice.ts';
 import {type Row, openingRow, rowsOf, withTool} from '../row/settings.ts';
 import {Tool} from '../toolbox/tool.ts';
-import {aSoundFile} from '../open-sound/a-sound-file.ts';
+import {aSoundFile} from '../fixtures/a-sound-file.ts';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import App from './App.tsx';
 

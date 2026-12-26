@@ -7,7 +7,7 @@ import {usePlayer} from './PlayerContext.ts';
 import {
   type RenderWithPlayerResult,
   renderWithPlayer,
-} from './render-with-player.tsx';
+} from '../../fixtures/render-with-player.tsx';
 
 function SnareButton() {
   const player: Player = usePlayer();

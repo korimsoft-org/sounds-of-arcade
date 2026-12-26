@@ -1,6 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
 import {Dynamic} from '../dynamics/dynamic.ts';
-import {aPattern} from '../patterns/a-pattern.ts';
+import {aPattern} from '../fixtures/a-pattern.ts';
 import type {Block} from '../patterns/block.ts';
 import {PatternUnit} from '../patterns/pattern.ts';
 import {type Place, emptyTrack, hitAt} from '../track/track.ts';

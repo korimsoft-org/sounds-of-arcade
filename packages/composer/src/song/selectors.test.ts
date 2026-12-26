@@ -1,7 +1,7 @@
 import {describe, expect, it} from '@jest/globals';
 import {Dynamic} from '../dynamics/dynamic.ts';
-import {aPattern} from '../patterns/a-pattern.ts';
-import {aSongStore} from './a-song-store.ts';
+import {aPattern} from '../fixtures/a-pattern.ts';
+import {aSongStore} from '../fixtures/a-song-store.ts';
 import {type PatternHit, PatternUnit} from '../patterns/pattern.ts';
 import {type AppStore, type AppState, createAppStore} from '../store/store.ts';
 import {type HitSound, type Place} from '../track/track.ts';

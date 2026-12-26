@@ -1,6 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
 import {act, fireEvent, screen} from '@testing-library/react';
-import {renderWithPlayer} from '../../playback/player-provider/render-with-player.tsx';
+import {renderWithPlayer} from '../../fixtures/render-with-player.tsx';
 import {
   barCountSet,
   denominatorPicked,

@@ -2,7 +2,7 @@ import {describe, expect, it} from '@jest/globals';
 import {Dynamic} from '../dynamics/dynamic.ts';
 import {BeatUnit, type TimeSignature} from '../song/time-signature.ts';
 import type {SongColumn} from '../track/track.ts';
-import {aPattern} from './a-pattern.ts';
+import {aPattern} from '../fixtures/a-pattern.ts';
 import {
   type Block,
   type BlockPlacement,

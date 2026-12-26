@@ -1,4 +1,8 @@
-import type {SourceNode, VolumeNode, WebAudio} from './web-audio-output.ts';
+import type {
+  SourceNode,
+  VolumeNode,
+  WebAudio,
+} from '../playback/audio-output/web-audio-output.ts';
 
 export type FakeVolume = VolumeNode & {
   connectedTo: unknown;

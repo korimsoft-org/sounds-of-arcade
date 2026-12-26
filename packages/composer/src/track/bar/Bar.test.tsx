@@ -1,6 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
 import {screen, within} from '@testing-library/react';
-import {renderWithPlayer} from '../../playback/player-provider/render-with-player.tsx';
+import {renderWithPlayer} from '../../fixtures/render-with-player.tsx';
 import {createAppStore} from '../../store/store.ts';
 import Bar from './Bar.tsx';
 

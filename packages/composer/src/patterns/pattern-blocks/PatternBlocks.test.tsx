@@ -2,10 +2,10 @@ import {beforeEach, describe, expect, it} from '@jest/globals';
 import {act, fireEvent, screen} from '@testing-library/react';
 import {barCountSet, blockPlaced} from '../../song/songSlice.ts';
 import {BeatUnit} from '../../song/time-signature.ts';
-import {renderWithStore} from '../../store/render-with-store.tsx';
+import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import type {AppStore} from '../../store/store.ts';
-import {aPattern} from '../a-pattern.ts';
-import {aSongStore} from '../../song/a-song-store.ts';
+import {aPattern} from '../../fixtures/a-pattern.ts';
+import {aSongStore} from '../../fixtures/a-song-store.ts';
 import {PatternUnit} from '../pattern.ts';
 import PatternBlocks from './PatternBlocks.tsx';
 

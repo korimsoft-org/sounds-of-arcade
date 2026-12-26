@@ -7,7 +7,7 @@ import {
   waitFor,
 } from '@testing-library/react';
 import {Provider} from 'react-redux';
-import {aSoundFile} from '../a-sound-file.ts';
+import {aSoundFile} from '../../fixtures/a-sound-file.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import OpenButton from './OpenButton.tsx';
 

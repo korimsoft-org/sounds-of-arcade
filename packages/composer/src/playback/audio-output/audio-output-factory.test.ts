@@ -1,7 +1,7 @@
 import {describe, expect, it} from '@jest/globals';
 import {audioOutputFactory} from './audio-output-factory.ts';
 import type {AudioOutput, AudioOutputFactory} from './audio-output.ts';
-import {FakeWebAudio} from './fake-web-audio.ts';
+import {FakeWebAudio} from '../../fixtures/fake-web-audio.ts';
 
 describe('audioOutputFactory', () => {
   it('opens one audio context, at the first try, and uses it again after the sounds failed to load', async () => {

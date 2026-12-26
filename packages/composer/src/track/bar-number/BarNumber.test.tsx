@@ -4,7 +4,7 @@ import {playbackStarted} from '../../playback/playbackSlice.ts';
 import {
   type RenderWithPlayerResult,
   renderWithPlayer,
-} from '../../playback/player-provider/render-with-player.tsx';
+} from '../../fixtures/render-with-player.tsx';
 import {barCountSet, hitToggled} from '../../song/songSlice.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import {Dynamic} from '../../dynamics/dynamic.ts';

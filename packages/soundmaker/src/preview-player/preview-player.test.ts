@@ -2,7 +2,7 @@ import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
 import {
   FakeOutput,
   type ScheduledRound,
-} from './audio-output/fake-audio-output.ts';
+} from '../fixtures/fake-audio-output.ts';
 import {
   type PreviewPlayer,
   type PreviewSound,

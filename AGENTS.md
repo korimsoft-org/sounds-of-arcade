@@ -6,18 +6,20 @@ Packages:
 
 - `packages/synth`: building blocks of the synthesiser (waveforms, oscillators, envelopes, seeded noise, the render of a sound into samples, the compressor, 16-bit PCM, WAV). Published to npm later.
 - `packages/soundmaker`: an app for designing sound effects, laid out like a synth. A web page for now (Vite, React, its state in Redux Toolkit); its README says how to run it, its PLAN.md holds the goal and the steps towards it.
+- `packages/composer`: an app for writing the songs, on the same stack as the soundmaker, with its own README and PLAN.md. So far an empty page.
+- `packages/ui`: what the look of the apps shares, the theme, the page's styles and React components. A style or component that both apps need goes here, not into a copy in each. The apps read its source; it has no build.
 
 From the root: `pnpm test` (Jest in every package, `*.test.ts` and `*.test.tsx` next to the code), `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm build` (each package's `dist/`, without its tests). Node runs the `.ts` files directly; imports end in `.ts` or `.tsx`. `pnpm lint` runs Oxlint (`.oxlintrc.json`; its type-aware rules, such as no floating promises, run on TypeScript 7 through `oxlint-tsgolint`), then Prettier's check. Jest compiles with SWC (`@swc/jest`), which only removes types: `pnpm typecheck` (TypeScript 7) checks them.
 
-Each package has its own `jest.config.ts`, which spreads the settings all packages share from the root `jest.base.ts` and adds its own, such as its test environment.
+Each package has its own `jest.config.ts`, which spreads the settings all packages share from the root `jest.base.ts`, or for a package with React components from `jest.react.ts` (jsdom, TSX, empty stylesheets), and adds its own.
 
-Tests import `describe`, `it` and `expect` from `@jest/globals`. The synth's tests run in Node's environment, the soundmaker's in jsdom with Testing Library (`@testing-library/react`).
+Tests import `describe`, `it` and `expect` from `@jest/globals`. The synth's tests run in Node's environment, the soundmaker's, the composer's and the ui's in jsdom with Testing Library (`@testing-library/react`).
 
 The synth's `package.json` exports `src/index.ts` under the `development` condition. The soundmaker's dev server, typecheck and tests read the synth's source through it, so a change to the synth shows without building it; `vite build` and published users get `dist/`.
 
 Math that more than one package or project needs, such as `clamp` (a number limited to a range) and interpolation, comes from Korimsoft's own library `korimsoft-korimath` (repository `korimsoft-org/korimath`): add a missing function there, not to one package or a copy in each. Korimsoft's libraries (`korimsoft-korimath`, `korimsoft-slizz`, `korimsoft-tyfun`) release every merged pull request to npm; `pnpm-workspace.yaml` exempts them from pnpm's minimum release age, so `pnpm update <name>` gets a new release at once. They are ES modules, so the root `jest.base.ts` lets `@swc/jest` turn them into CommonJS for Jest.
 
-Library code (everything in a package's `src/` except tests) runs in the browser too: no Node APIs such as `Buffer` or `fs`. The synth's build (`packages/synth/tsconfig.build.json`, no Node types) fails if they are used; nothing catches them in the soundmaker, whose `vite build` does not type check and whose `tsconfig.json` loads Node's types.
+Library code (everything in a package's `src/` except tests) runs in the browser too: no Node APIs such as `Buffer` or `fs`. The synth's build (`packages/synth/tsconfig.build.json`, no Node types) fails if they are used; nothing catches them in the apps and the ui, as `vite build` does not type check and their `tsconfig.json` loads Node's types.
 
 ## Changing main
 

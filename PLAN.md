@@ -51,7 +51,8 @@ Math the packages share, such as clamping a number to a range, comes from Korims
 - `packages/synth`: the building blocks of sound, and the writers for WAV and SoundFont files. Runs in the browser.
 - `packages/soundmaker`: the app for designing sound effects and instruments.
 - `packages/player` (to come): plays a song with an instrument set in a game, follows the loop markers, starts, stops and switches songs.
-- `packages/composer` (to come): the app for writing songs, with the harmonic helper.
+- `packages/composer`: the app for writing songs, with the harmonic helper to come.
+- `packages/ui`: the theme and the React components the apps share.
 
 ## Steps
 

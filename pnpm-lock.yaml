@@ -218,6 +218,46 @@ importers:
         specifier: ^7.1.2
         version: 7.1.2
 
+  packages/composer:
+    dependencies:
+      '@reduxjs/toolkit':
+        specifier: ^2.16.0
+        version: 2.16.0(@types/react@19.3.3)(react-redux@9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1))(react@19.3.1)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+      react-redux:
+        specifier: ^9.3.1
+        version: 9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1)
+      sounds-of-arcade-ui:
+        specifier: workspace:*
+        version: link:../ui
+    devDependencies:
+      '@testing-library/dom':
+        specifier: ^10.4.2
+        version: 10.4.2
+      '@testing-library/react':
+        specifier: ^16.3.3
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@types/react':
+        specifier: ^19.3.3
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19.3.0
+        version: 19.3.0(@types/react@19.3.3)
+      '@vitejs/plugin-react':
+        specifier: ^6.3.1
+        version: 6.3.1(vite@8.4.2(@types/node@26.6.11))
+      jest-environment-jsdom:
+        specifier: ^30.5.2
+        version: 30.5.2
+      vite:
+        specifier: ^8.4.2
+        version: 8.4.2(@types/node@26.6.11)
+
   packages/soundmaker:
     dependencies:
       '@reduxjs/toolkit':
@@ -244,6 +284,9 @@ importers:
       sounds-of-arcade-synth:
         specifier: workspace:*
         version: link:../synth
+      sounds-of-arcade-ui:
+        specifier: workspace:*
+        version: link:../ui
     devDependencies:
       '@testing-library/dom':
         specifier: ^10.4.2
@@ -272,6 +315,31 @@ importers:
       korimsoft-korimath:
         specifier: ^0.5.1
         version: 0.5.1
+
+  packages/ui:
+    dependencies:
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@testing-library/dom':
+        specifier: ^10.4.2
+        version: 10.4.2
+      '@testing-library/react':
+        specifier: ^16.3.3
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@types/react':
+        specifier: ^19.3.3
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19.3.0
+        version: 19.3.0(@types/react@19.3.3)
+      jest-environment-jsdom:
+        specifier: ^30.5.2
+        version: 30.5.2
 
 packages:
 

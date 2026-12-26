@@ -20,9 +20,9 @@ Example: kick on beats 1 and 3, snare on 2 and 4, closed hi-hat on every eighth 
 - Clicking a hit of another kind changes it to the chosen one; clicking one of the same kind removes it. How full a cell is shows how loud its hit is.
 - **Fine-tuning:** a placed hit can be given any MIDI velocity from 1 to 127, by dragging up or down on it or with the arrow keys. The three choices are 120, 90 and 40. A fine-tuned hit counts as the kind it was placed as.
 - Loudness changes the volume of the drum, not its tone. It works the same inside macros, so an accent in a macro is heard in all its blocks, and it is exported to the `.mid`.
-- **Time signature:** 2/4, 3/4, 4/4, 5/4, 6/8, 7/8, 9/8 or 12/8, for the whole track; 4/4 on opening. The grid redraws its bars: 16 columns in 4/4, 12 in 3/4 and 6/8.
+- **Time signature:** any whole top number from 2 up, over 2, 4, 8 or 16, such as 2/4, 7/8 or 15/8, for the whole track; 4/4 on opening. The grid redraws its bars: 16 columns in 4/4, 12 in 3/4 and 6/8.
 - Changing it keeps each hit in its bar. From 4/4 to 3/4, hits on beat 4 are hidden, and they return if you switch back.
-- **Tempo:** a number field, 40 to 240 beats per minute, 120 on opening. In 6/8, 9/8 and 12/8 a beat is three eighths; in 7/8 the tempo counts quarter notes.
+- **Tempo:** a number field, 40 to 240 beats per minute, 120 on opening. Over 8 or 16, a top number of 6, 9, 12, 15 and so on groups the notes in threes: a beat is three eighths in 6/8 and 15/8, three sixteenths in 6/16. In every other signature, such as 7/8, the tempo counts quarter notes.
 - **Length:** 1 to 128 bars, 2 on opening, so the track can hold a whole song; the grid scrolls sideways. Shortening hides later hits in the same way. Only visible hits are played and exported.
 - **Play / Stop:** loops the track with a moving playhead. A click on a bar's number sets the bar it starts from. Changed hits and tempo are heard while it plays. A closed hi-hat cuts off a ringing open one.
 
@@ -36,7 +36,7 @@ Example: kick on beats 1 and 3, snare on 2 and 4, closed hi-hat on every eighth 
 - A drop **replaces** the ordinary hits it covers. Over part of another block it lies on top: only its own hits sound there, the rest of the block below stays linked, and deleting the top block brings the covered part back. A block dropped over a whole block replaces it.
 - The Delete key removes a selected block. A drop that would run past the end of the track is refused, and so is one counted in beats that would cross the end of a bar. **Undo** takes back the last changes.
 - A macro can be played alone and renamed; its length is fixed once made. Deleting one that is in use turns its blocks into ordinary hits, so the beat sounds the same.
-- A macro counted in bars fits only the time signature it was made in, one counted in beats fits signatures with the same beat length; the others grey it out for new drops. A 1-beat macro from 4/4 also works in 3/4, but not in 6/8. In 7/8 a beat is one eighth.
+- A macro counted in bars fits only the time signature it was made in, one counted in beats fits signatures with the same beat length; the others grey it out for new drops. A 1-beat macro from 4/4 also works in 3/4, but not in 6/8. Where the notes are not grouped in threes, a macro's beat is one note of the bottom number: one eighth in 7/8.
 - A new song starts with a few: basic beat, eighth hi-hats, snare fill, tom fill.
 
 Example: a song of 16 bars is built from two macros of 1 bar, "Verse" in bars 1 to 8 and "Chorus" in bars 9 to 16. The 1-beat macro "Snare fill" lies on top of beat 4 of bars 8 and 16. Moving a kick in "Verse" changes bars 1 to 8 at once, and beat 4 of bar 8 still plays the fill.
@@ -56,7 +56,7 @@ Example: a song of 16 bars is built from two macros of 1 bar, "Verse" in bars 1 
 
 ### Pull requests
 
-1. **Empty app:** `packages/composer` with its README; AGENTS.md updated. Dev server on port 3000, beside the soundmaker's 5173.
+1. **Empty app:** `packages/composer` with its README; AGENTS.md updated. Dev server on port 3000, beside the soundmaker's 5173. The theme and the page's title move from the soundmaker to `packages/ui`, which both apps use. Done.
 2. **Grid:** drums, hits, dynamics, time signature, length, tempo and undo, still silent.
 3. **Sound:** the six drums, dynamics, Play / Stop, playhead. The sound is judged by ear in a preview.
 4. **Macros:** the strip, making and editing, drag and drop, linked blocks, unlinking.

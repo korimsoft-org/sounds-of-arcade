@@ -83,11 +83,7 @@ export function withVelocity(
   velocity: number,
 ): Track {
   const hit: Hit | undefined = hitAt(track, place);
-  const limitedVelocity: number = clamp(
-    velocity,
-    velocityLimits.lower,
-    velocityLimits.upper,
-  );
+  const limitedVelocity: number = clamp(velocity, velocityLimits);
 
   if (hit === undefined || hit.velocity === limitedVelocity) {
     return track;

@@ -24,7 +24,7 @@ export const initialSettings: EnvelopeSettings = {
 };
 
 function clampedTo(limits: Interval, value: number): number {
-  return clamp(value, limits.lower, limits.upper);
+  return clamp(value, limits);
 }
 
 export function withStageSeconds(

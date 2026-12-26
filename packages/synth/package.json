@@ -19,6 +19,6 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "korimsoft-korimath": "^0.5.1"
+    "korimsoft-korimath": "^0.6.0"
   }
 }

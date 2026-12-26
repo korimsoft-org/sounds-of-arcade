@@ -10,7 +10,7 @@ export const bendLimits: Interval = {lower: -1, upper: 1};
 const fullBendSteepness: number = 5;
 
 function steepness(bend: number): number {
-  return fullBendSteepness * clamp(bend, bendLimits.lower, bendLimits.upper);
+  return fullBendSteepness * clamp(bend, bendLimits);
 }
 
 // The share of the way covered at a progress from 0 to 1.

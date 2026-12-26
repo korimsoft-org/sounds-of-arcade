@@ -10,7 +10,7 @@ import {aPattern} from '../a-pattern.ts';
 import {aSongStore} from '../../song/a-song-store.ts';
 import type {Block} from '../block.ts';
 import {PatternUnit} from '../pattern.ts';
-import PatternStrip from './PatternStrip.tsx';
+import PatternPicker from './PatternPicker.tsx';
 
 let store: AppStore;
 
@@ -22,7 +22,7 @@ function isPicked(name: string): boolean {
   return patternButton(name).getAttribute('aria-pressed') === 'true';
 }
 
-describe('PatternStrip', () => {
+describe('PatternPicker', () => {
   beforeEach(() => {
     store = aSongStore({
       timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
@@ -43,7 +43,7 @@ describe('PatternStrip', () => {
         }),
       ],
     });
-    renderWithStore(<PatternStrip />, store);
+    renderWithStore(<PatternPicker />, store);
   });
 
   it('picks one pattern at a time', () => {

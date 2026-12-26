@@ -1,4 +1,4 @@
-.pattern-strip {
+.pattern-picker {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -6,14 +6,14 @@
   margin-bottom: var(--space-l);
 }
 
-.pattern-strip .strip-title {
+.pattern-picker .picker-title {
   color: var(--pink);
   font-size: var(--font-size-s);
   text-transform: uppercase;
   letter-spacing: var(--letter-spacing-m);
 }
 
-.pattern-strip .pattern-button {
+.pattern-picker .pattern-button {
   padding: var(--space-2xs) var(--space-m);
   border: var(--border) solid var(--pattern-color);
   border-radius: var(--radius-s);
@@ -23,24 +23,24 @@
   cursor: pointer;
 }
 
-.pattern-strip .pattern-button:hover:enabled,
-.pattern-strip .pattern-button:focus-visible {
+.pattern-picker .pattern-button:hover:enabled,
+.pattern-picker .pattern-button:focus-visible {
   outline: none;
   box-shadow: 0 0 var(--glow-m) var(--pattern-color);
 }
 
-.pattern-strip .pattern-button[aria-pressed='true'] {
+.pattern-picker .pattern-button[aria-pressed='true'] {
   background: var(--pattern-color);
   color: var(--night);
   box-shadow: 0 0 var(--glow-m) var(--pattern-color);
 }
 
-.pattern-strip .pattern-button:disabled {
+.pattern-picker .pattern-button:disabled {
   opacity: var(--opacity-disabled);
   cursor: not-allowed;
 }
 
-.pattern-strip .placement-hint {
+.pattern-picker .placement-hint {
   color: var(--pink);
   font-size: var(--font-size-s);
 }

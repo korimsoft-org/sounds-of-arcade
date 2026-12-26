@@ -17,7 +17,7 @@ import {
   selectPlacementHint,
 } from '../selectors.ts';
 import '../pattern-tint.css';
-import './PatternStrip.css';
+import './PatternPicker.css';
 
 function lengthText({unit, unitCount}: Pattern): string {
   const unitName: string = unit === PatternUnit.Bar ? 'bar' : 'beat';
@@ -32,7 +32,7 @@ function buttonTitle(pattern: Pattern, isFitting: boolean): string {
   return `${lengthText(pattern)}. Made in ${numerator}/${denominator}, it does not fit this time signature.`;
 }
 
-function PatternStrip() {
+function PatternPicker() {
   const patterns: Pattern[] = useAppSelector(selectPatterns);
   const timeSignature: TimeSignature = useAppSelector(selectTimeSignature);
   const pickedPattern: Pattern | undefined =
@@ -59,8 +59,8 @@ function PatternStrip() {
   }
 
   return (
-    <div className="pattern-strip" role="group" aria-label="Patterns">
-      <span className="strip-title">Patterns</span>
+    <div className="pattern-picker" role="group" aria-label="Patterns">
+      <span className="picker-title">Patterns</span>
       {patterns.map((pattern: Pattern) => {
         const isFitting: boolean = fitsTimeSignature(pattern, timeSignature);
         return (
@@ -84,4 +84,4 @@ function PatternStrip() {
   );
 }
 
-export default PatternStrip;
+export default PatternPicker;

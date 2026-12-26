@@ -1,7 +1,7 @@
 import {keysCutOffBy} from '../drums/drums.ts';
 import {selectHitsInColumn, selectSecondsPerColumn} from '../song/selectors.ts';
 import type {AppStore} from '../store/store.ts';
-import type {Hit, SongColumn} from '../track/track.ts';
+import type {HitSound, SongColumn} from '../track/track.ts';
 import type {
   AudioOutput,
   AudioOutputFactory,
@@ -48,8 +48,9 @@ export function createPlayer(
           columnAfter(column, selectSongRoute(store.getState())),
         secondsPerColumn: () => selectSecondsPerColumn(store.getState()),
         playColumn: (column: SongColumn, time: number): void =>
-          selectHitsInColumn(store.getState(), column).forEach((hit: Hit) =>
-            drumMachine.hit({key: hit.key, velocity: hit.velocity, time}),
+          selectHitsInColumn(store.getState(), column).forEach(
+            (hit: HitSound) =>
+              drumMachine.hit({key: hit.key, velocity: hit.velocity, time}),
           ),
         onEnd: (): void => {
           store.dispatch(playbackEnded());

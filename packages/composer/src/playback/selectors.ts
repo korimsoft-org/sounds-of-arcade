@@ -22,7 +22,7 @@ export const selectJumpCount: SelectorFn<AppState, number> = (
 ): number => state.playback.jumpCount;
 
 // A shortened song can have lost the marked bars: its last bar stands in for them.
-function markedBars(state: AppState): BarRange {
+export function selectMarkedBars(state: AppState): BarRange {
   const {clickedBar, shiftClickedBar}: Playback = state.playback;
   const lastBar: number = selectBarCount(state) - 1;
   return {
@@ -33,10 +33,10 @@ function markedBars(state: AppState): BarRange {
 
 export const selectStartBar: SelectorFn<AppState, number> = (
   state: AppState,
-): number => markedBars(state).first;
+): number => selectMarkedBars(state).first;
 
 export function selectIsBarMarked(state: AppState, bar: number): boolean {
-  const {first, last}: BarRange = markedBars(state);
+  const {first, last}: BarRange = selectMarkedBars(state);
   return isInInterval(bar, {lower: first, upper: last});
 }
 
@@ -47,7 +47,7 @@ function repeatedBars(state: AppState): BarRange | null {
     case LoopMode.Song:
       return {first: 0, last: selectBarCount(state) - 1};
     case LoopMode.Bars:
-      return markedBars(state);
+      return selectMarkedBars(state);
   }
 }
 

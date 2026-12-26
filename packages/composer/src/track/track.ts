@@ -21,11 +21,17 @@ export type Place = SongColumn & {
   key: number;
 };
 
-export type Hit = Place & {
-  id: string;
+// All that playing and drawing a hit needs, wherever it is stored.
+export type HitSound = {
+  key: number;
   dynamic: Dynamic;
   velocity: number;
 };
+
+export type Hit = Place &
+  HitSound & {
+    id: string;
+  };
 
 export type Track = SliceState<Hit>;
 
@@ -50,13 +56,17 @@ function withHit(track: Track, hit: Hit): Track {
   };
 }
 
-function withoutHit(track: Track, removedId: string): Track {
-  const byId: Track['byId'] = {...track.byId};
-  delete byId[removedId];
+export function withoutHits(
+  track: Track,
+  isRemoved: (hit: Hit) => boolean,
+): Track {
+  const keptHits: Hit[] = track.allIds
+    .map((id: string) => track.byId[id])
+    .filter((hit: Hit) => !isRemoved(hit));
 
   return {
-    byId,
-    allIds: track.allIds.filter((id: string) => id !== removedId),
+    byId: Object.fromEntries(keptHits.map((hit: Hit) => [hit.id, hit])),
+    allIds: keptHits.map((hit: Hit) => hit.id),
   };
 }
 
@@ -66,7 +76,7 @@ export function withHitToggled(
   dynamic: Dynamic,
 ): Track {
   if (hitAt(track, place)?.dynamic === dynamic) {
-    return withoutHit(track, hitIdAt(place));
+    return withoutHits(track, (hit: Hit) => hit.id === hitIdAt(place));
   }
 
   return withHit(track, {

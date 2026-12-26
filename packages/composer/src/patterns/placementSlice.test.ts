@@ -1,0 +1,156 @@
+import {describe, expect, it} from '@jest/globals';
+import type {UnknownAction} from '@reduxjs/toolkit';
+import {Dynamic} from '../dynamics/dynamic.ts';
+import {
+  barClicked,
+  barShiftClicked,
+  barsDragged,
+} from '../playback/playbackSlice.ts';
+import {blockRemoved, hitToggled} from '../song/songSlice.ts';
+import {undone} from '../undo/undoable.ts';
+import {
+  type Placement,
+  blockSelected,
+  columnPointedAt,
+  patternPicked,
+  placementCancelled,
+  placementSlice,
+} from './placementSlice.ts';
+
+const nothingPicked: Placement = {
+  pickedPatternId: null,
+  pointedColumn: null,
+  selectedBlockId: null,
+  areBarsChosen: false,
+};
+
+const fillPicked: Placement = {
+  pickedPatternId: 'fill',
+  pointedColumn: {bar: 0, position: 4},
+  selectedBlockId: null,
+  areBarsChosen: false,
+};
+
+const blockPicked: Placement = {...nothingPicked, selectedBlockId: 'block'};
+
+const barsChosen: Placement = {...nothingPicked, areBarsChosen: true};
+
+type PlacementCase = {
+  change: string;
+  before: Placement;
+  action: UnknownAction;
+  after: Placement;
+};
+
+describe('placementSlice', () => {
+  it.each<PlacementCase>([
+    {
+      change: 'picks a pattern and lets go of the selected block',
+      before: blockPicked,
+      action: patternPicked('fill'),
+      after: {...nothingPicked, pickedPatternId: 'fill'},
+    },
+    {
+      change: 'unpicks the picked pattern when it is picked again',
+      before: fillPicked,
+      action: patternPicked('fill'),
+      after: nothingPicked,
+    },
+    {
+      change: 'unpicks the pattern',
+      before: fillPicked,
+      action: placementCancelled(),
+      after: nothingPicked,
+    },
+    {
+      change: 'selects a block and lets go of the picked pattern',
+      before: fillPicked,
+      action: blockSelected('block'),
+      after: blockPicked,
+    },
+    {
+      change: 'stores the column pointed at',
+      before: fillPicked,
+      action: columnPointedAt({bar: 1, position: 8}),
+      after: {...fillPicked, pointedColumn: {bar: 1, position: 8}},
+    },
+    {
+      change: 'ignores the column pointed at while no pattern is picked',
+      before: nothingPicked,
+      action: columnPointedAt({bar: 1, position: 8}),
+      after: nothingPicked,
+    },
+    {
+      change: 'lets go of the selected block when it is removed',
+      before: blockPicked,
+      action: blockRemoved('block'),
+      after: nothingPicked,
+    },
+    {
+      change: 'lets go of the selected block when a hit is placed',
+      before: blockPicked,
+      action: hitToggled({
+        place: {key: 36, bar: 0, position: 0},
+        dynamic: Dynamic.Normal,
+      }),
+      after: nothingPicked,
+    },
+    {
+      change: 'lets go of the selected block on undo, which can remove it',
+      before: blockPicked,
+      action: undone(),
+      after: nothingPicked,
+    },
+    {
+      change: 'chooses the bars of a click on a bar number',
+      before: nothingPicked,
+      action: barClicked(1),
+      after: barsChosen,
+    },
+    {
+      change: 'chooses the bars of a drag over the bar numbers',
+      before: nothingPicked,
+      action: barsDragged({from: 0, to: 1}),
+      after: barsChosen,
+    },
+    {
+      change: 'chooses the bars of a Shift-click on a bar number',
+      before: nothingPicked,
+      action: barShiftClicked(1),
+      after: barsChosen,
+    },
+    {
+      change:
+        'keeps to placing on the grid when a bar number is clicked while a pattern is picked',
+      before: fillPicked,
+      action: barClicked(1),
+      after: fillPicked,
+    },
+    {
+      change: 'lets go of the chosen bars on a cancel',
+      before: barsChosen,
+      action: placementCancelled(),
+      after: nothingPicked,
+    },
+    {
+      change: 'lets go of the chosen bars when a hit is placed',
+      before: barsChosen,
+      action: hitToggled({
+        place: {key: 36, bar: 0, position: 0},
+        dynamic: Dynamic.Normal,
+      }),
+      after: nothingPicked,
+    },
+  ])('$change', ({before, action, after}: PlacementCase) => {
+    expect(placementSlice.reducer(before, action)).toStrictEqual(after);
+  });
+
+  it('keeps its state when the pointer moves within a column', () => {
+    expect(
+      placementSlice.reducer(
+        fillPicked,
+        columnPointedAt({bar: 0, position: 4}),
+      ),
+    ).toBe(fillPicked);
+  });
+});

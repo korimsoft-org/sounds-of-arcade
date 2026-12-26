@@ -1,9 +1,15 @@
 import {describe, expect, it} from '@jest/globals';
 import {Dynamic} from '../dynamics/dynamic.ts';
+import {aPattern} from '../patterns/a-pattern.ts';
+import type {Block} from '../patterns/block.ts';
+import {PatternUnit} from '../patterns/pattern.ts';
 import {type Place, emptyTrack, hitAt} from '../track/track.ts';
 import {
   type SongState,
   barCountSet,
+  barsFilled,
+  blockPlaced,
+  blockRemoved,
   denominatorPicked,
   hitToggled,
   numeratorSet,
@@ -18,11 +24,37 @@ const song: SongState = {
   beatsPerMinute: 120,
   bars: 2,
   drumTrack: emptyTrack,
+  drumPatterns: [],
+  drumBlocks: [],
 };
 
 const lastSixteenth: Place = {key: 38, bar: 1, position: 15};
 
 type LimitCase = {givenValue: number; storedValue: number};
+
+const songWithPatterns: SongState = {
+  ...song,
+  drumPatterns: [
+    aPattern({
+      id: 'verse',
+      unit: PatternUnit.Bar,
+      unitCount: 1,
+      timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
+    }),
+    aPattern({
+      id: 'long-fill',
+      unit: PatternUnit.Beat,
+      unitCount: 2,
+      timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
+    }),
+    aPattern({
+      id: 'waltz',
+      unit: PatternUnit.Bar,
+      unitCount: 1,
+      timeSignature: {numerator: 3, denominator: BeatUnit.Quarter},
+    }),
+  ],
+};
 
 describe('songSlice', () => {
   it.each<LimitCase>([
@@ -102,5 +134,101 @@ describe('songSlice', () => {
     expect(songSlice.reducer(withHit, action).drumTrack).toBe(
       withHit.drumTrack,
     );
+  });
+
+  it('places a block at the start of the bar pointed at, and removes it', () => {
+    const withBlock: SongState = songSlice.reducer(
+      songWithPatterns,
+      blockPlaced({patternId: 'verse', column: {bar: 1, position: 5}}),
+    );
+    const block: Block = withBlock.drumBlocks[0];
+
+    expect([
+      withBlock.drumBlocks.length,
+      block.bar,
+      block.position,
+      songSlice.reducer(withBlock, blockRemoved(block.id)).drumBlocks,
+    ]).toStrictEqual([1, 1, 0, []]);
+  });
+
+  it('replaces the ordinary hits a block covers, and keeps the others', () => {
+    const withHits: SongState = [
+      {key: 36, bar: 0, position: 7},
+      {key: 36, bar: 0, position: 8},
+      {key: 38, bar: 0, position: 15},
+      {key: 36, bar: 1, position: 8},
+    ].reduce(
+      (state: SongState, place: Place) =>
+        songSlice.reducer(state, hitToggled({place, dynamic: Dynamic.Normal})),
+      songWithPatterns,
+    );
+
+    expect(
+      songSlice.reducer(
+        withHits,
+        blockPlaced({patternId: 'long-fill', column: {bar: 0, position: 8}}),
+      ).drumTrack.allIds,
+    ).toStrictEqual(['36-0-7', '36-1-8']);
+  });
+
+  it.each([
+    {
+      refusal: 'a block that would cross the end of the bar',
+      action: blockPlaced({
+        patternId: 'long-fill',
+        column: {bar: 0, position: 12},
+      }),
+    },
+    {
+      refusal: 'a pattern made for another time signature',
+      action: blockPlaced({
+        patternId: 'waltz',
+        column: {bar: 0, position: 0},
+      }),
+    },
+    {
+      refusal: 'the removal of a block it does not have',
+      action: blockRemoved('unknown'),
+    },
+  ])('refuses $refusal, leaving nothing to undo', ({action}) => {
+    expect(songSlice.reducer(songWithPatterns, action)).toBe(songWithPatterns);
+  });
+
+  it.each([
+    {
+      filling: 'every bar with a pattern of 1 bar',
+      patternId: 'verse',
+      filledBars: [1, 2, 3],
+    },
+    {
+      filling: 'as many whole times as it fits with a pattern of 2 bars',
+      patternId: 'long-verse',
+      filledBars: [1],
+    },
+    {
+      filling: 'only the first bar with a pattern of beats',
+      patternId: 'long-fill',
+      filledBars: [1],
+    },
+  ])('fills bars 2 to 4, $filling', ({patternId, filledBars}) => {
+    const longSong: SongState = {
+      ...songWithPatterns,
+      bars: 8,
+      drumPatterns: [
+        ...songWithPatterns.drumPatterns,
+        aPattern({
+          id: 'long-verse',
+          unit: PatternUnit.Bar,
+          unitCount: 2,
+          timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
+        }),
+      ],
+    };
+
+    expect(
+      songSlice
+        .reducer(longSong, barsFilled({patternId, first: 1, last: 3}))
+        .drumBlocks.map((block: Block) => [block.bar, block.position]),
+    ).toStrictEqual(filledBars.map((bar: number) => [bar, 0]));
   });
 });

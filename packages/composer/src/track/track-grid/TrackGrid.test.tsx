@@ -7,6 +7,8 @@ import {
   numeratorSet,
 } from '../../song/songSlice.ts';
 import {BeatUnit} from '../../song/time-signature.ts';
+import {starterPatterns} from '../../patterns/starter-patterns.ts';
+import {patternPicked} from '../../patterns/placementSlice.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import TrackGrid from './TrackGrid.tsx';
 
@@ -70,6 +72,24 @@ describe('TrackGrid', () => {
       cellNames().includes(beatFour),
       cellNames().includes('Kick, bar 1, sixteenth 12'),
     ]).toStrictEqual([true, false, true]);
+  });
+
+  it('lights up the place of a picked pattern until the pointer leaves the grid', () => {
+    store.dispatch(patternPicked(starterPatterns[0].id));
+    const grid: HTMLElement = renderGrid();
+    const cell: HTMLElement = screen.getByRole('button', {
+      name: 'Kick, bar 1, sixteenth 1',
+    });
+
+    fireEvent.pointerEnter(cell);
+    const litPlaceCount: number =
+      grid.querySelectorAll('.placement-preview').length;
+    fireEvent.pointerLeave(grid.querySelector('.track-bars') ?? grid);
+
+    expect([
+      litPlaceCount,
+      grid.querySelectorAll('.placement-preview').length,
+    ]).toStrictEqual([1, 0]);
   });
 
   it('follows the length of the song', () => {

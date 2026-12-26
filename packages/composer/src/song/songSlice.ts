@@ -10,7 +10,6 @@ import {
 } from '../track/track.ts';
 import {barCountLimits, numeratorLimits, tempoLimits} from './settings.ts';
 import {BeatUnit, type TimeSignature} from './time-signature.ts';
-import {wholeWithin} from './whole-within.ts';
 
 export type SongState = {
   timeSignature: TimeSignature;
@@ -41,9 +40,10 @@ export const songSlice = createSlice({
   initialState,
   reducers: {
     numeratorSet(state: SongState, action: PayloadAction<number>): void {
-      state.timeSignature.numerator = wholeWithin(
-        action.payload,
-        numeratorLimits,
+      state.timeSignature.numerator = clamp(
+        Math.round(action.payload),
+        numeratorLimits.lower,
+        numeratorLimits.upper,
       );
     },
     denominatorPicked(state: SongState, action: PayloadAction<BeatUnit>): void {
@@ -57,7 +57,11 @@ export const songSlice = createSlice({
       );
     },
     barCountSet(state: SongState, action: PayloadAction<number>): void {
-      state.bars = wholeWithin(action.payload, barCountLimits);
+      state.bars = clamp(
+        Math.round(action.payload),
+        barCountLimits.lower,
+        barCountLimits.upper,
+      );
     },
     hitToggled(state: SongState, action: PayloadAction<ToggledHit>): void {
       state.drumTrack = withHitToggled(

@@ -80,7 +80,7 @@ export function withVelocity(
 ): Track {
   const hit: Hit | undefined = hitAt(track, place);
   const limitedVelocity: number = clamp(
-    Math.round(velocity),
+    velocity,
     velocityLimits.lower,
     velocityLimits.upper,
   );

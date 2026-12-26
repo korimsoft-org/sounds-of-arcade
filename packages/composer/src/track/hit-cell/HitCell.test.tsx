@@ -104,6 +104,14 @@ describe('HitCell', () => {
     },
   );
 
+  it('changes the velocity by whole steps when dragged by a fraction of a pixel', () => {
+    placeNormalHit();
+
+    drag(89.6);
+
+    expect(velocity()).toBe(100);
+  });
+
   it('takes a move of 2 pixels as a click, which removes the hit', () => {
     placeNormalHit();
 

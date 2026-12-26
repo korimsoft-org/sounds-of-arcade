@@ -86,7 +86,6 @@ describe('withVelocity', () => {
     {velocity: 100, stored: 100},
     {velocity: 0, stored: 1},
     {velocity: 200, stored: 127},
-    {velocity: 64.6, stored: 65},
   ])(
     'stores the velocity $velocity as $stored',
     ({velocity, stored}: {velocity: number; stored: number}) => {

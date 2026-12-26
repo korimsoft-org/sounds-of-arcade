@@ -100,7 +100,10 @@ function HitCell(props: HitCellProps) {
     }
     if (drag.current.hasMoved) {
       dispatch(
-        velocitySet({place, velocity: drag.current.startVelocity + pixelsUp}),
+        velocitySet({
+          place,
+          velocity: drag.current.startVelocity + Math.round(pixelsUp),
+        }),
       );
     }
   }

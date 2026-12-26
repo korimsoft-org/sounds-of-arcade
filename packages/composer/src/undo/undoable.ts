@@ -1,4 +1,5 @@
 import {type Reducer, type UnknownAction, createAction} from '@reduxjs/toolkit';
+import {haveSameValues} from 'sounds-of-arcade-ui';
 
 export type History<T> = {
   past: T[];
@@ -7,7 +8,6 @@ export type History<T> = {
   openEdit: string | null;
 };
 
-// Names the edit an action belongs to, or null for an action that is a whole edit by itself.
 export type EditNamer = (action: UnknownAction) => string | null;
 
 export const undone = createAction('undo/undone');
@@ -25,13 +25,28 @@ export function canUndo<T>(history: History<T>): boolean {
 }
 
 function withLastChangeUndone<T>(history: History<T>): History<T> {
-  const previous: T | undefined = history.past.at(-1);
+  const previousState: T | undefined = history.past.at(-1);
 
-  if (previous === undefined) {
+  if (previousState === undefined) {
     return history;
   }
 
-  return {past: history.past.slice(0, -1), present: previous, openEdit: null};
+  return {
+    past: history.past.slice(0, -1),
+    present: previousState,
+    openEdit: null,
+  };
+}
+
+function withEditEnded<T>(history: History<T>): History<T> {
+  if (history.openEdit === null) {
+    return history;
+  }
+
+  // A drag back to where it began has changed nothing, so it leaves nothing to undo.
+  return haveSameValues(history.present, history.past.at(-1))
+    ? withLastChangeUndone(history)
+    : {...history, openEdit: null};
 }
 
 export function undoable<T>(
@@ -49,7 +64,7 @@ export function undoable<T>(
       return withLastChangeUndone(history);
     }
     if (editEnded.match(action)) {
-      return history.openEdit === null ? history : {...history, openEdit: null};
+      return withEditEnded(history);
     }
 
     const present: T = reducer(history.present, action);

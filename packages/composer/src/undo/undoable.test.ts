@@ -29,6 +29,26 @@ function historyAfter(...actions: UnknownAction[]): History<number> {
   return actions.reduce(reducer, historyOf(0));
 }
 
+type Loudness = {velocity: number};
+
+const loudnessDragged = createAction<Loudness>('loudnessDragged');
+
+function dragBack(
+  start: Loudness,
+  ...draggedLoudnesses: Loudness[]
+): History<Loudness> {
+  const loudnessReducer: Reducer<History<Loudness>> = undoable(
+    (state: Loudness = start, action: UnknownAction): Loudness =>
+      loudnessDragged.match(action) ? action.payload : state,
+    (): string => 'drag',
+  );
+  const actions: UnknownAction[] = [
+    ...draggedLoudnesses.map((loudness: Loudness) => loudnessDragged(loudness)),
+    editEnded(),
+  ];
+  return actions.reduce(loudnessReducer, historyOf(start));
+}
+
 describe('undoable', () => {
   it('starts with the state its reducer starts with, and nothing to undo', () => {
     expect(reducer(undefined, {type: 'start'})).toStrictEqual({
@@ -70,6 +90,12 @@ describe('undoable', () => {
         undone(),
       ).present,
     ).toBe(2);
+  });
+
+  it('leaves nothing to undo of a drag that ends at the value it started from', () => {
+    expect(
+      dragBack({velocity: 90}, {velocity: 100}, {velocity: 90}),
+    ).toStrictEqual(historyOf({velocity: 90}));
   });
 
   it('forgets the oldest changes beyond its limit', () => {

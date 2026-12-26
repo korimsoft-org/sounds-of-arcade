@@ -1,7 +1,12 @@
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
 import {act, fireEvent, screen} from '@testing-library/react';
 import {renderWithPlayer} from '../../playback/player-provider/render-with-player.tsx';
-import {barCountSet, numeratorSet} from '../../song/songSlice.ts';
+import {
+  barCountSet,
+  denominatorPicked,
+  numeratorSet,
+} from '../../song/songSlice.ts';
+import {BeatUnit} from '../../song/time-signature.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import TrackGrid from './TrackGrid.tsx';
 
@@ -49,17 +54,19 @@ describe('TrackGrid', () => {
     ]).not.toContain(null);
   });
 
-  it('redraws its bars for another time signature: 12 columns in 3/4, so a hit on beat 4 has no cell', () => {
+  it('redraws its bars for another time signature: beat 4 has a cell in 4/4 and none in 3/4, which has 12 columns', () => {
+    store.dispatch(numeratorSet(4));
+    store.dispatch(denominatorPicked(BeatUnit.Quarter));
     renderGrid();
     const beatFour: string = 'Kick, bar 1, sixteenth 13';
-    const hasBeatFourOnOpening: boolean = cellNames().includes(beatFour);
+    const hasBeatFourInFourFour: boolean = cellNames().includes(beatFour);
 
     act(() => {
       store.dispatch(numeratorSet(3));
     });
 
     expect([
-      hasBeatFourOnOpening,
+      hasBeatFourInFourFour,
       cellNames().includes(beatFour),
       cellNames().includes('Kick, bar 1, sixteenth 12'),
     ]).toStrictEqual([true, false, true]);

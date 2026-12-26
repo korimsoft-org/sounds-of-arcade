@@ -74,16 +74,16 @@ describe('HitCell', () => {
     });
 
     fireEvent.click(cell());
-    const placed: (string | null)[] = [
+    const attributesAfterPlacing: (string | null)[] = [
       cell().getAttribute('aria-pressed'),
       cell().getAttribute('title'),
     ];
     fireEvent.click(cell());
 
-    expect([placed, cell().getAttribute('aria-pressed')]).toStrictEqual([
-      ['true', 'Ghost, velocity 40'],
-      'false',
-    ]);
+    expect([
+      attributesAfterPlacing,
+      cell().getAttribute('aria-pressed'),
+    ]).toStrictEqual([['true', 'Ghost, velocity 40'], 'false']);
   });
 
   it('plays its drum when a hit is placed, as loud as the hit, but not when it is removed', async () => {
@@ -121,16 +121,16 @@ describe('HitCell', () => {
   });
 
   it.each([
-    {direction: 'up', clientY: 80, dragged: 110},
-    {direction: 'down', clientY: 120, dragged: 70},
+    {direction: 'up', clientY: 80, draggedVelocity: 110},
+    {direction: 'down', clientY: 120, draggedVelocity: 70},
   ])(
     'changes the velocity by one per pixel dragged $direction, and keeps the hit',
-    ({clientY, dragged}) => {
+    ({clientY, draggedVelocity}) => {
       placeNormalHit();
 
       drag(clientY);
 
-      expect(velocity()).toBe(dragged);
+      expect(velocity()).toBe(draggedVelocity);
     },
   );
 
@@ -179,15 +179,18 @@ describe('HitCell', () => {
   });
 
   it.each([
-    {key: 'ArrowUp', stepped: 91},
-    {key: 'ArrowDown', stepped: 89},
-  ])('steps the velocity to $stepped on $key', ({key, stepped}) => {
-    placeNormalHit();
+    {key: 'ArrowUp', steppedVelocity: 91},
+    {key: 'ArrowDown', steppedVelocity: 89},
+  ])(
+    'steps the velocity to $steppedVelocity on $key',
+    ({key, steppedVelocity}) => {
+      placeNormalHit();
 
-    fireEvent.keyDown(cell(), {key});
+      fireEvent.keyDown(cell(), {key});
 
-    expect(velocity()).toBe(stepped);
-  });
+      expect(velocity()).toBe(steppedVelocity);
+    },
+  );
 
   it('makes one change to undo of an arrow key held down', () => {
     placeNormalHit();

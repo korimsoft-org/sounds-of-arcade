@@ -2,12 +2,13 @@ import {beforeEach, describe, expect, it} from '@jest/globals';
 import {act, fireEvent, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
 import {type AppStore, createAppStore} from '../../store/store.ts';
-import {undone} from '../../undo/undoable.ts';
+import {editEnded, undone} from '../../undo/undoable.ts';
 import {
   selectBarCount,
   selectBeatsPerMinute,
   selectTimeSignature,
 } from '../selectors.ts';
+import {barCountSet} from '../songSlice.ts';
 import SongSettings from './SongSettings.tsx';
 
 let store: AppStore;
@@ -59,6 +60,10 @@ describe('SongSettings', () => {
   });
 
   it('makes one change to undo of a number typed digit by digit, and another after leaving the field', () => {
+    act(() => {
+      store.dispatch(barCountSet(4));
+      store.dispatch(editEnded());
+    });
     type('Length (bars)', '1');
     type('Length (bars)', '16');
     fireEvent.blur(field('Length (bars)'));
@@ -75,6 +80,6 @@ describe('SongSettings', () => {
     expect([
       barCountAfterOneUndo,
       selectBarCount(store.getState()),
-    ]).toStrictEqual([16, 2]);
+    ]).toStrictEqual([16, 4]);
   });
 });

@@ -51,7 +51,7 @@ export const songSlice = createSlice({
     },
     tempoSet(state: SongState, action: PayloadAction<number>): void {
       state.beatsPerMinute = clamp(
-        action.payload,
+        Math.round(action.payload),
         tempoLimits.lower,
         tempoLimits.upper,
       );

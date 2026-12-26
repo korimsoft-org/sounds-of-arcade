@@ -6,7 +6,6 @@ import {
   velocityLimits,
 } from '../dynamics/dynamic.ts';
 
-// One line of a track's grid: a drum, or later a note of the bass.
 export type TrackLine = {
   key: number;
   name: string;
@@ -52,7 +51,9 @@ function withHit(track: Track, hit: Hit): Track {
 }
 
 function withoutHit(track: Track, removedId: string): Track {
-  const {[removedId]: _removedHit, ...byId} = track.byId;
+  const byId: Track['byId'] = {...track.byId};
+  delete byId[removedId];
+
   return {
     byId,
     allIds: track.allIds.filter((id: string) => id !== removedId),

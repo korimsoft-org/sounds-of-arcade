@@ -66,36 +66,45 @@ describe('withHitToggled', () => {
     });
   });
 
-  it.each<{neighbour: string; other: Place}>([
-    {neighbour: 'drum', other: {key: 38, bar: 1, position: 4}},
-    {neighbour: 'bar', other: {key: 36, bar: 2, position: 4}},
-    {neighbour: 'position', other: {key: 36, bar: 1, position: 5}},
-  ])('leaves a hit on another $neighbour alone', ({other}: {other: Place}) => {
-    const track: Track = withHitToggled(
-      trackWithHit(Dynamic.Normal),
-      other,
-      Dynamic.Normal,
-    );
+  it.each<{neighbour: string; otherPlace: Place}>([
+    {neighbour: 'drum', otherPlace: {key: 38, bar: 1, position: 4}},
+    {neighbour: 'bar', otherPlace: {key: 36, bar: 2, position: 4}},
+    {neighbour: 'position', otherPlace: {key: 36, bar: 1, position: 5}},
+  ])(
+    'leaves a hit on another $neighbour alone',
+    ({otherPlace}: {otherPlace: Place}) => {
+      const track: Track = withHitToggled(
+        trackWithHit(Dynamic.Normal),
+        otherPlace,
+        Dynamic.Normal,
+      );
 
-    expect(track.allIds.length).toBe(2);
-  });
+      expect(track.allIds.length).toBe(2);
+    },
+  );
 });
 
 describe('withVelocity', () => {
   it.each([
-    {velocity: 100, stored: 100},
-    {velocity: 0, stored: 1},
-    {velocity: 200, stored: 127},
+    {velocity: 100, storedVelocity: 100},
+    {velocity: 0, storedVelocity: 1},
+    {velocity: 200, storedVelocity: 127},
   ])(
-    'stores the velocity $velocity as $stored',
-    ({velocity, stored}: {velocity: number; stored: number}) => {
+    'stores the velocity $velocity as $storedVelocity',
+    ({
+      velocity,
+      storedVelocity,
+    }: {
+      velocity: number;
+      storedVelocity: number;
+    }) => {
       const track: Track = withVelocity(
         trackWithHit(Dynamic.Normal),
         place,
         velocity,
       );
 
-      expect(hitAt(track, place)?.velocity).toBe(stored);
+      expect(hitAt(track, place)?.velocity).toBe(storedVelocity);
     },
   );
 

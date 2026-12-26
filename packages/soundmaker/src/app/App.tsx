@@ -1,4 +1,4 @@
-import {AppTitle} from 'sounds-of-arcade-ui';
+import {Page} from 'sounds-of-arcade-ui';
 import './App.css';
 import Channels from '../channels/Channels.tsx';
 import CompressorBox from '../compressor-box/CompressorBox.tsx';
@@ -11,14 +11,13 @@ import ResultPlot from '../result-plot/ResultPlot.tsx';
 function App() {
   return (
     <PreviewPlayerProvider>
-      <main className="app">
-        <AppTitle title="soundmaker" />
+      <Page title="soundmaker">
         <div className="boxes">
           <Channels />
           <CompressorBox />
           <ResultPlot />
         </div>
-      </main>
+      </Page>
       <FileDropArea />
       <ReplaceDialog />
       <RefusalDialog />

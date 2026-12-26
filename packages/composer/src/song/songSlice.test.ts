@@ -22,41 +22,51 @@ const song: SongState = {
 
 const lastSixteenth: Place = {key: 38, bar: 1, position: 15};
 
-type LimitCase = {given: number; stored: number};
+type LimitCase = {givenValue: number; storedValue: number};
 
 describe('songSlice', () => {
   it.each<LimitCase>([
-    {given: 7, stored: 7},
-    {given: 1, stored: 2},
-    {given: 300, stored: 255},
-    {given: 4.6, stored: 5},
+    {givenValue: 7, storedValue: 7},
+    {givenValue: 1, storedValue: 2},
+    {givenValue: 300, storedValue: 255},
+    {givenValue: 4.6, storedValue: 5},
   ])(
-    'stores the top number $given as $stored',
-    ({given, stored}: LimitCase) => {
+    'stores the top number $givenValue as $storedValue',
+    ({givenValue, storedValue}: LimitCase) => {
       expect(
-        songSlice.reducer(song, numeratorSet(given)).timeSignature.numerator,
-      ).toBe(stored);
+        songSlice.reducer(song, numeratorSet(givenValue)).timeSignature
+          .numerator,
+      ).toBe(storedValue);
     },
   );
 
   it.each<LimitCase>([
-    {given: 90, stored: 90},
-    {given: 39, stored: 40},
-    {given: 241, stored: 240},
-  ])('stores the tempo $given as $stored', ({given, stored}: LimitCase) => {
-    expect(songSlice.reducer(song, tempoSet(given)).beatsPerMinute).toBe(
-      stored,
-    );
-  });
+    {givenValue: 90, storedValue: 90},
+    {givenValue: 39, storedValue: 40},
+    {givenValue: 241, storedValue: 240},
+    {givenValue: 90.5, storedValue: 91},
+  ])(
+    'stores the tempo $givenValue as $storedValue',
+    ({givenValue, storedValue}: LimitCase) => {
+      expect(songSlice.reducer(song, tempoSet(givenValue)).beatsPerMinute).toBe(
+        storedValue,
+      );
+    },
+  );
 
   it.each<LimitCase>([
-    {given: 16, stored: 16},
-    {given: 0, stored: 1},
-    {given: 129, stored: 128},
-    {given: 2.6, stored: 3},
-  ])('stores a length of $given bars as $stored', ({given, stored}) => {
-    expect(songSlice.reducer(song, barCountSet(given)).bars).toBe(stored);
-  });
+    {givenValue: 16, storedValue: 16},
+    {givenValue: 0, storedValue: 1},
+    {givenValue: 129, storedValue: 128},
+    {givenValue: 2.6, storedValue: 3},
+  ])(
+    'stores a length of $givenValue bars as $storedValue',
+    ({givenValue, storedValue}) => {
+      expect(songSlice.reducer(song, barCountSet(givenValue)).bars).toBe(
+        storedValue,
+      );
+    },
+  );
 
   it('stores the picked bottom number', () => {
     expect(

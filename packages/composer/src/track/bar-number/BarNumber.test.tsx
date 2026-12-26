@@ -34,6 +34,7 @@ function drag(barNumber: string, ...pointerLefts: number[]): void {
 describe('BarNumber', () => {
   beforeEach(() => {
     Element.prototype.setPointerCapture = (): void => {};
+    Element.prototype.hasPointerCapture = (): boolean => true;
     jest
       .spyOn(Element.prototype, 'getBoundingClientRect')
       .mockImplementation(function (this: Element): DOMRect {

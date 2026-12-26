@@ -21,7 +21,7 @@ export function createDrumMachine(
   output: AudioOutput,
   keysCutOffBy: ReadonlyMap<number, number[]>,
 ): DrumMachine {
-  const ringingHits: Set<RingingHit> = new Set<RingingHit>();
+  const ringingHits = new Set<RingingHit>();
 
   function cutOff(ringing: RingingHit, time: number): void {
     ringing.note.stopAt(time);

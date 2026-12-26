@@ -13,10 +13,13 @@ export type TrackLine = {
 };
 
 // The bar counts from 0, and so does the position, in sixteenth notes from the start of the bar.
-export type Place = {
-  key: number;
+export type SongColumn = {
   bar: number;
   position: number;
+};
+
+export type Place = SongColumn & {
+  key: number;
 };
 
 export type Hit = Place & {

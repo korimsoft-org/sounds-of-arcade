@@ -1,7 +1,7 @@
 import {keysCutOffBy} from '../drums/drums.ts';
 import {selectHitsInColumn, selectSecondsPerColumn} from '../song/selectors.ts';
 import type {AppStore} from '../store/store.ts';
-import type {Hit} from '../track/track.ts';
+import type {Hit, SongColumn} from '../track/track.ts';
 import type {
   AudioOutput,
   AudioOutputFactory,
@@ -15,7 +15,7 @@ import {
   soundsLoaded,
 } from './playbackSlice.ts';
 import {selectIsPlaying, selectSongRoute, selectStartBar} from './selectors.ts';
-import {type SongColumn, columnAfter} from './song-column.ts';
+import {columnAfter} from './song-column.ts';
 import {type SongPlayer, createSongPlayer} from './song-player.ts';
 
 export type Player = {

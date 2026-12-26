@@ -23,8 +23,12 @@ if (container === null) {
 const store: AppStore = createAppStore();
 const root: Root = createRoot(container);
 
+let audioContext: AudioContext | undefined;
+
+// A retry after the sounds failed to load uses the same context: each one holds on to the audio device.
 function createOutput(): Promise<AudioOutput> {
-  return webAudioOutput(new AudioContext(), drumSoundUrls, loadFile);
+  audioContext ??= new AudioContext();
+  return webAudioOutput(audioContext, drumSoundUrls, loadFile);
 }
 
 root.render(

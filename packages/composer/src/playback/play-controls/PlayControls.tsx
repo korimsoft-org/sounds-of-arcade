@@ -50,7 +50,7 @@ function PlayControls() {
         <button
           key={mode}
           type="button"
-          className="glow-button loop-button"
+          className="glow-button is-toggle"
           title={title}
           aria-pressed={loopMode === mode}
           onClick={() => dispatch(loopModeToggled(mode))}

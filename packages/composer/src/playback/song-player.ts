@@ -1,4 +1,5 @@
-import type {SongColumn} from './song-column.ts';
+import {inverseLinearInterpolation} from 'korimsoft-korimath';
+import type {SongColumn} from '../track/track.ts';
 
 // Asked anew for every column, so a change to the song is heard while it plays.
 export type Score = {
@@ -92,7 +93,10 @@ export function createSongPlayer(
       }
 
       const {column, startTime, endTime}: ScheduledColumn = sounding;
-      const playedShare: number = (now - startTime) / (endTime - startTime);
+      const playedShare: number = inverseLinearInterpolation(
+        {lower: startTime, upper: endTime},
+        now,
+      );
       return {
         bar: column.bar,
         position: column.position + Math.min(playedShare, 1),

@@ -1,5 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
-import {type SongColumn, columnAfter} from './song-column.ts';
+import type {SongColumn} from '../track/track.ts';
+import {columnAfter} from './song-column.ts';
 import {type SongPlayer, createSongPlayer} from './song-player.ts';
 
 type PlayedColumn = SongColumn & {time: number};

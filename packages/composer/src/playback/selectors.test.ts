@@ -14,11 +14,17 @@ import {
   selectIsPlaying,
   selectIsSoundMissing,
   selectJumpCount,
-  selectLoopMode,
   selectSongRoute,
   selectStartBar,
 } from './selectors.ts';
 import type {BarRange} from './song-column.ts';
+
+type LoopCase = {
+  loop: string;
+  // The song loops when it opens.
+  pressedLoops: LoopMode[];
+  repeatedBars: BarRange | null;
+};
 
 let store: AppStore;
 
@@ -75,27 +81,23 @@ describe('playback selectors', () => {
     expect(markedBars()).toStrictEqual([2]);
   });
 
-  it.each<{loopMode: LoopMode; repeatedBars: BarRange | null}>([
-    {loopMode: LoopMode.Off, repeatedBars: null},
-    {loopMode: LoopMode.Song, repeatedBars: {first: 0, last: 7}},
-    {loopMode: LoopMode.Bars, repeatedBars: {first: 4, last: 5}},
+  it.each<LoopCase>([
+    {loop: 'off', pressedLoops: [LoopMode.Song], repeatedBars: null},
+    {loop: 'of the song', pressedLoops: [], repeatedBars: {first: 0, last: 7}},
+    {
+      loop: 'of the bars',
+      pressedLoops: [LoopMode.Bars],
+      repeatedBars: {first: 4, last: 5},
+    },
   ])(
-    'route the song through its 8 bars of 3/4, with bars 4 and 5 marked and the loop $loopMode',
-    ({
-      loopMode,
-      repeatedBars,
-    }: {
-      loopMode: LoopMode;
-      repeatedBars: BarRange | null;
-    }) => {
+    'route the song through its 8 bars of 3/4, with bars 4 and 5 marked and the loop $loop',
+    ({pressedLoops, repeatedBars}: LoopCase) => {
       store.dispatch(numeratorSet(3));
       store.dispatch(barClicked(4));
       store.dispatch(barShiftClicked(5));
-      if (selectLoopMode(store.getState()) !== loopMode) {
-        store.dispatch(
-          loopModeToggled(loopMode === LoopMode.Off ? LoopMode.Song : loopMode),
-        );
-      }
+      pressedLoops.forEach((mode: LoopMode) =>
+        store.dispatch(loopModeToggled(mode)),
+      );
 
       expect(selectSongRoute(store.getState())).toStrictEqual({
         columnsPerBar: 12,

@@ -1,3 +1,4 @@
+import {isInInterval} from 'korimsoft-korimath';
 import type {SelectorFn} from 'korimsoft-slizz';
 import {selectBarCount, selectColumnsPerBar} from '../song/selectors.ts';
 import type {AppState} from '../store/store.ts';
@@ -36,7 +37,7 @@ export const selectStartBar: SelectorFn<AppState, number> = (
 
 export function selectIsBarMarked(state: AppState, bar: number): boolean {
   const {first, last}: BarRange = markedBars(state);
-  return bar >= first && bar <= last;
+  return isInInterval(bar, {lower: first, upper: last});
 }
 
 function repeatedBars(state: AppState): BarRange | null {

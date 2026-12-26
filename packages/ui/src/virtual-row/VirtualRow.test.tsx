@@ -5,6 +5,7 @@ import VirtualRow from './VirtualRow.tsx';
 
 let rowWidth: number;
 let viewWidth: number;
+let scroller: RefObject<HTMLDivElement | null>;
 
 function aRow(itemCount: number, itemWidth: string) {
   return (
@@ -12,6 +13,7 @@ function aRow(itemCount: number, itemWidth: string) {
       itemCount={itemCount}
       itemWidth={itemWidth}
       renderItem={(index: number) => <p>{`Item ${index}`}</p>}
+      scroller={scroller}
     />
   );
 }
@@ -24,6 +26,7 @@ function drawnItems(): (string | null)[] {
 
 describe('VirtualRow', () => {
   beforeEach(() => {
+    scroller = createRef<HTMLDivElement>();
     jest
       .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
       .mockImplementation(() => rowWidth);
@@ -55,8 +58,6 @@ describe('VirtualRow', () => {
   it('draws its overlay among the items and gives the page its scrolling element', () => {
     rowWidth = 2000;
     viewWidth = 150;
-    const scroller: RefObject<HTMLDivElement | null> =
-      createRef<HTMLDivElement>();
     const {container} = render(
       <VirtualRow
         itemCount={20}

@@ -1,8 +1,4 @@
-// The bar and the position, in sixteenth notes from the start of the bar, count from 0.
-export type SongColumn = {
-  bar: number;
-  position: number;
-};
+import type {SongColumn} from '../track/track.ts';
 
 export type BarRange = {
   first: number;

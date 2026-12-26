@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {type SongColumn, type SongRoute, columnAfter} from './song-column.ts';
+import type {SongColumn} from '../track/track.ts';
+import {type SongRoute, columnAfter} from './song-column.ts';
 
 type RouteCase = {
   title: string;

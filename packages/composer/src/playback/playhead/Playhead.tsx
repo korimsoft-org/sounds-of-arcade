@@ -3,7 +3,7 @@ import {useAppSelector} from '../../store/hooks.ts';
 import type {Player} from '../player.ts';
 import {usePlayer} from '../player-provider/PlayerContext.ts';
 import {selectIsPlaying, selectJumpCount} from '../selectors.ts';
-import type {SongColumn} from '../song-column.ts';
+import type {SongColumn} from '../../track/track.ts';
 import {
   type Following,
   followPlayhead,
@@ -21,8 +21,8 @@ function Playhead(props: PlayheadProps) {
   const isPlaying: boolean = useAppSelector(selectIsPlaying);
   const jumpCount: number = useAppSelector(selectJumpCount);
   const player: Player = usePlayer();
-  const line: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null);
-  const following: RefObject<Following> = useRef<Following>(followingFromStart);
+  const line = useRef<HTMLDivElement>(null);
+  const following = useRef<Following>(followingFromStart);
 
   // A jump to another bar follows the playhead again, as Play does.
   useEffect(() => {

@@ -1,8 +1,13 @@
 import type {SelectorFn} from 'korimsoft-slizz';
 import {drums} from '../drums/drums.ts';
-import type {SongColumn} from '../playback/song-column.ts';
 import type {AppState} from '../store/store.ts';
-import {type Hit, type Place, type TrackLine, hitAt} from '../track/track.ts';
+import {
+  type Hit,
+  type Place,
+  type SongColumn,
+  type TrackLine,
+  hitAt,
+} from '../track/track.ts';
 import {canUndo} from '../undo/undoable.ts';
 import type {SongState} from './songSlice.ts';
 import {

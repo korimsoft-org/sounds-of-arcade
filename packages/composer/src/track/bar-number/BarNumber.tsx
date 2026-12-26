@@ -1,9 +1,4 @@
-import {
-  type MouseEvent,
-  type PointerEvent,
-  type RefObject,
-  useRef,
-} from 'react';
+import {type MouseEvent, type PointerEvent, useRef} from 'react';
 import {clamp} from 'korimsoft-korimath';
 import type {Player} from '../../playback/player.ts';
 import {barShiftClicked, barsDragged} from '../../playback/playbackSlice.ts';
@@ -22,14 +17,6 @@ type BarNumberProps = {
   bar: number;
 };
 
-const DragPhase = {
-  None: 'none',
-  Pressed: 'pressed',
-  Dragging: 'dragging',
-} as const;
-
-type DragPhase = (typeof DragPhase)[keyof typeof DragPhase];
-
 function BarNumber(props: BarNumberProps) {
   const isMarked: boolean = useAppSelector((state: AppState) =>
     selectIsBarMarked(state, props.bar),
@@ -37,15 +24,13 @@ function BarNumber(props: BarNumberProps) {
   const dispatch: AppDispatch = useAppDispatch();
   const store: AppStore = useAppStore();
   const player: Player = usePlayer();
-  const dragPhase: RefObject<DragPhase> = useRef<DragPhase>(DragPhase.None);
   // The browser sends a click at the end of a drag too, which must not mark the first bar alone.
-  const isNextClickOfDrag: RefObject<boolean> = useRef<boolean>(false);
+  const hasDragged = useRef<boolean>(false);
 
   function startDrag(event: PointerEvent<HTMLButtonElement>): void {
-    isNextClickOfDrag.current = false;
+    hasDragged.current = false;
     if (event.button === 0 && !event.shiftKey) {
       event.currentTarget.setPointerCapture(event.pointerId);
-      dragPhase.current = DragPhase.Pressed;
     }
   }
 
@@ -57,30 +42,25 @@ function BarNumber(props: BarNumberProps) {
   }
 
   function dragBars(event: PointerEvent<HTMLButtonElement>): void {
-    if (dragPhase.current === DragPhase.None) {
+    if (!event.currentTarget.hasPointerCapture(event.pointerId)) {
       return;
     }
     const barReached: number = barUnderPointer(event);
     if (barReached !== props.bar) {
-      dragPhase.current = DragPhase.Dragging;
+      hasDragged.current = true;
     }
-    if (dragPhase.current === DragPhase.Dragging) {
+    if (hasDragged.current) {
       dispatch(barsDragged({from: props.bar, to: barReached}));
     }
   }
 
-  function endDrag(): void {
-    dragPhase.current = DragPhase.None;
-  }
-
-  function dropBars(): void {
-    isNextClickOfDrag.current = dragPhase.current === DragPhase.Dragging;
-    endDrag();
+  function cancelDrag(): void {
+    hasDragged.current = false;
   }
 
   function markBar(event: MouseEvent<HTMLButtonElement>): void {
-    if (isNextClickOfDrag.current) {
-      isNextClickOfDrag.current = false;
+    if (hasDragged.current) {
+      hasDragged.current = false;
       return;
     }
     if (event.shiftKey) {
@@ -100,8 +80,7 @@ function BarNumber(props: BarNumberProps) {
       onClick={markBar}
       onPointerDown={startDrag}
       onPointerMove={dragBars}
-      onPointerUp={dropBars}
-      onPointerCancel={endDrag}
+      onPointerCancel={cancelDrag}
     >
       {props.bar + 1}
     </button>

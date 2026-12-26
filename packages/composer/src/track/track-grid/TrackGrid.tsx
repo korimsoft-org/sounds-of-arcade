@@ -1,4 +1,4 @@
-import {type RefObject, useRef} from 'react';
+import {useRef} from 'react';
 import {VirtualRow} from 'sounds-of-arcade-ui';
 import Playhead from '../../playback/playhead/Playhead.tsx';
 import {
@@ -20,8 +20,7 @@ function TrackGrid(props: TrackGridProps) {
   const barCount: number = useAppSelector(selectBarCount);
   const columnsPerBar: number = useAppSelector(selectColumnsPerBar);
   const columnsPerBeat: number = useAppSelector(selectColumnsPerBeat);
-  const scroller: RefObject<HTMLDivElement | null> =
-    useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
 
   return (
     <div className="track-grid">

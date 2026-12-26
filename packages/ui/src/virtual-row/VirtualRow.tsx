@@ -17,17 +17,13 @@ type VirtualRowProps = {
   // Lies over the items and scrolls with them, such as a playhead.
   overlay?: ReactNode;
   // Gives the page the scrolling element, to scroll it itself.
-  scroller?: RefObject<HTMLDivElement | null>;
+  scroller: RefObject<HTMLDivElement | null>;
 };
 
 const noItems: ItemRange = {first: 0, last: -1};
 
 function VirtualRow(props: VirtualRowProps) {
-  const {itemCount, itemWidth}: VirtualRowProps = props;
-  const ownScroller: RefObject<HTMLDivElement | null> =
-    useRef<HTMLDivElement>(null);
-  const scroller: RefObject<HTMLDivElement | null> =
-    props.scroller ?? ownScroller;
+  const {itemCount, itemWidth, scroller}: VirtualRowProps = props;
   const row: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null);
   const [drawnItems, setDrawnItems] = useState<ItemRange>(noItems);
 

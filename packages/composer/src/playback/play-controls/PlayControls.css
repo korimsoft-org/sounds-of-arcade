@@ -10,12 +10,6 @@
   min-width: var(--play-button-width);
 }
 
-.play-controls .loop-button[aria-pressed='false'] {
-  border-color: var(--line-cyan);
-  background: transparent;
-  box-shadow: none;
-}
-
 .play-controls .missing-sound {
   color: var(--warning);
 }

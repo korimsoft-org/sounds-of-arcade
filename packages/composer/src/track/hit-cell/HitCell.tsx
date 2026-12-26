@@ -12,8 +12,12 @@ import {
 import {selectPickedDynamic} from '../../dynamics/selectors.ts';
 import {selectHitAt} from '../../song/selectors.ts';
 import {hitToggled, velocitySet} from '../../song/songSlice.ts';
-import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
-import type {AppDispatch, RootState} from '../../store/store.ts';
+import {
+  useAppDispatch,
+  useAppSelector,
+  useAppStore,
+} from '../../store/hooks.ts';
+import type {AppDispatch, AppStore, RootState} from '../../store/store.ts';
 import {editEnded} from '../../undo/undoable.ts';
 import type {Hit, Place, TrackLine} from '../track.ts';
 import './HitCell.css';
@@ -57,7 +61,7 @@ function HitCell(props: HitCellProps) {
   const hit: Hit | undefined = useAppSelector((state: RootState) =>
     selectHitAt(state, place),
   );
-  const pickedDynamic: Dynamic = useAppSelector(selectPickedDynamic);
+  const store: AppStore = useAppStore();
   const dispatch: AppDispatch = useAppDispatch();
   const drag: RefObject<Drag | null> = useRef<Drag | null>(null);
   // The browser sends a click at the end of a drag too, which must not remove the hit.
@@ -68,6 +72,8 @@ function HitCell(props: HitCellProps) {
       isNextClickOfDrag.current = false;
       return;
     }
+    // Read on the click: a subscription would redraw every cell when another dynamic is picked.
+    const pickedDynamic: Dynamic = selectPickedDynamic(store.getState());
     dispatch(hitToggled({place, dynamic: pickedDynamic}));
   }
 

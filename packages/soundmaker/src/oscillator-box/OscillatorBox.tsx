@@ -1,6 +1,11 @@
 import {Wave} from 'sounds-of-arcade-synth';
 import type {RowId} from '../row/row-id.ts';
-import {CommitTiming, NumberField, Panel} from 'sounds-of-arcade-ui';
+import {
+  CommitTiming,
+  NumberField,
+  Panel,
+  RadioChoice,
+} from 'sounds-of-arcade-ui';
 import {
   audibleLimits,
   lengthLimits,
@@ -35,21 +40,14 @@ function OscillatorBox(props: OscillatorBoxProps) {
 
   return (
     <Panel title="Oscillator">
-      <fieldset className="choices">
-        <legend>Wave</legend>
-        {waves.map((wave: Wave) => (
-          <label key={wave}>
-            <input
-              type="radio"
-              name="wave"
-              value={wave}
-              checked={settings.wave === wave}
-              onChange={() => actions.pickWave(wave)}
-            />
-            {waveNames[wave]}
-          </label>
-        ))}
-      </fieldset>
+      <RadioChoice
+        legend="Wave"
+        name="wave"
+        options={waves}
+        optionNames={waveNames}
+        picked={settings.wave}
+        onPick={actions.pickWave}
+      />
 
       <fieldset>
         <legend>Frequency</legend>

@@ -1,5 +1,5 @@
 import {type PayloadAction, createSlice} from '@reduxjs/toolkit';
-import {type Interval, clamp} from 'korimsoft-korimath';
+import {clamp} from 'korimsoft-korimath';
 import type {Dynamic} from '../dynamics/dynamic.ts';
 import {
   type Place,
@@ -10,6 +10,7 @@ import {
 } from '../track/track.ts';
 import {barCountLimits, numeratorLimits, tempoLimits} from './settings.ts';
 import {BeatUnit, type TimeSignature} from './time-signature.ts';
+import {wholeWithin} from './whole-within.ts';
 
 // Hits beyond the last bar or the end of a shorter bar stay in the track, hidden, and return when there is room again.
 export type SongState = {
@@ -35,10 +36,6 @@ const initialState: SongState = {
   bars: 2,
   drumTrack: emptyTrack,
 };
-
-function wholeWithin(value: number, limits: Interval): number {
-  return clamp(Math.round(value), limits.lower, limits.upper);
-}
 
 export const songSlice = createSlice({
   name: 'song',

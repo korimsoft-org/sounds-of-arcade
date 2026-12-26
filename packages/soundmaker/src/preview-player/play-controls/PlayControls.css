@@ -1,4 +1,7 @@
 .play-controls {
+  /* In this row the label needs no column of its own, as no other field lines up with it. */
+  --label-width: auto;
+
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -9,9 +12,7 @@
   width: var(--button-width);
 }
 
-/* In this row the label needs no column of its own, as no other field lines up with it. */
 .play-controls .number-field {
-  grid-template-columns: auto auto;
   margin: 0;
 }
 

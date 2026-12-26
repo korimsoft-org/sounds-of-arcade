@@ -1,6 +1,7 @@
 import type {SelectorFn} from 'korimsoft-slizz';
 import type {RootState} from '../store/store.ts';
 import {type Hit, type Place, hitAt} from '../track/track.ts';
+import {canUndo} from '../undo/undoable.ts';
 import type {SongState} from './songSlice.ts';
 import {
   type TimeSignature,
@@ -38,4 +39,4 @@ export function selectHitAt(state: RootState, place: Place): Hit | undefined {
 
 export const selectCanUndo: SelectorFn<RootState, boolean> = (
   state: RootState,
-): boolean => state.song.past.length > 0;
+): boolean => canUndo(state.song);

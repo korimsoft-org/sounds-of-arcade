@@ -20,6 +20,10 @@ export function historyOf<T>(present: T): History<T> {
   return {past: [], present, openEdit: null};
 }
 
+export function canUndo<T>(history: History<T>): boolean {
+  return history.past.length > 0;
+}
+
 function withLastChangeUndone<T>(history: History<T>): History<T> {
   const previous: T | undefined = history.past.at(-1);
 

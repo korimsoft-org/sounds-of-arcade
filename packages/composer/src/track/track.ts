@@ -1,10 +1,10 @@
-import {clamp} from 'korimsoft-korimath';
 import type {SliceState} from 'korimsoft-slizz';
 import {
   type Dynamic,
   dynamicVelocities,
   velocityLimits,
 } from '../dynamics/dynamic.ts';
+import {wholeWithin} from '../song/whole-within.ts';
 
 // One line of a track's grid: a drum, or later a note of the bass.
 export type TrackLine = {
@@ -66,10 +66,8 @@ export function withHitToggled(
   }
 
   return withHit(track, {
+    ...place,
     id: hitIdAt(place),
-    key: place.key,
-    bar: place.bar,
-    position: place.position,
     dynamic,
     velocity: dynamicVelocities[dynamic],
   });
@@ -81,11 +79,7 @@ export function withVelocity(
   velocity: number,
 ): Track {
   const hit: Hit | undefined = hitAt(track, place);
-  const limitedVelocity: number = clamp(
-    Math.round(velocity),
-    velocityLimits.lower,
-    velocityLimits.upper,
-  );
+  const limitedVelocity: number = wholeWithin(velocity, velocityLimits);
 
   if (hit === undefined || hit.velocity === limitedVelocity) {
     return track;

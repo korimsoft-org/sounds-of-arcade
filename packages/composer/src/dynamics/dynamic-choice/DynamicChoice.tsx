@@ -1,3 +1,4 @@
+import {RadioChoice} from 'sounds-of-arcade-ui';
 import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
 import type {AppDispatch} from '../../store/store.ts';
 import {Dynamic, dynamicNames} from '../dynamic.ts';
@@ -15,21 +16,14 @@ function DynamicChoice() {
   }
 
   return (
-    <fieldset className="choices">
-      <legend>New hits</legend>
-      {dynamics.map((dynamic: Dynamic) => (
-        <label key={dynamic}>
-          <input
-            type="radio"
-            name="dynamic"
-            value={dynamic}
-            checked={pickedDynamic === dynamic}
-            onChange={() => pick(dynamic)}
-          />
-          {dynamicNames[dynamic]}
-        </label>
-      ))}
-    </fieldset>
+    <RadioChoice
+      legend="New hits"
+      name="dynamic"
+      options={dynamics}
+      optionNames={dynamicNames}
+      picked={pickedDynamic}
+      onPick={pick}
+    />
   );
 }
 

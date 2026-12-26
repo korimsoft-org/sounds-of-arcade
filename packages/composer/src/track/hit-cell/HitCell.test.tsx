@@ -82,9 +82,7 @@ describe('HitCell', () => {
   });
 
   it('is filled as high as its hit is loud', () => {
-    act(() => {
-      store.dispatch(hitToggled({place, dynamic: Dynamic.Normal}));
-    });
+    placeNormalHit();
 
     expect(
       Number.parseFloat(

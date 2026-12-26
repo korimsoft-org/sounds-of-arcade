@@ -25,10 +25,12 @@ type LoopCase = {
   repeatedBars: BarRange | null;
 };
 
+const barCount: number = 8;
+
 let store: AppStore;
 
 function markedBars(): number[] {
-  return [0, 1, 2, 3, 4, 5, 6, 7].filter((bar: number) =>
+  return [...Array(barCount).keys()].filter((bar: number) =>
     selectIsBarMarked(store.getState(), bar),
   );
 }
@@ -45,7 +47,7 @@ function setLoopMode(loopMode: LoopMode): void {
 describe('playback selectors', () => {
   beforeEach(() => {
     store = createAppStore();
-    store.dispatch(barCountSet(8));
+    store.dispatch(barCountSet(barCount));
   });
 
   it('tell whether the song plays and its sounds are missing', () => {
@@ -97,13 +99,13 @@ describe('playback selectors', () => {
 
   it.each<LoopCase>([
     {loopMode: LoopMode.Off, repeatedBars: null},
-    {loopMode: LoopMode.Song, repeatedBars: {first: 0, last: 7}},
+    {loopMode: LoopMode.Song, repeatedBars: {first: 0, last: barCount - 1}},
     {
       loopMode: LoopMode.Bars,
       repeatedBars: {first: 4, last: 5},
     },
   ])(
-    'route the song through its 8 bars of 3/4, with bars 4 and 5 marked and the loop mode $loopMode',
+    'route the song through all its bars of 3/4, with bars 4 and 5 marked and the loop mode $loopMode',
     ({loopMode, repeatedBars}: LoopCase) => {
       store.dispatch(numeratorSet(3));
       store.dispatch(barClicked(4));
@@ -112,7 +114,7 @@ describe('playback selectors', () => {
 
       expect(selectSongRoute(store.getState())).toStrictEqual({
         columnsPerBar: 12,
-        barCount: 8,
+        barCount,
         repeatedBars,
       });
     },

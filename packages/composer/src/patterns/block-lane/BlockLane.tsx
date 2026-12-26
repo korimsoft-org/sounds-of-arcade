@@ -1,5 +1,5 @@
 import type {MouseEvent} from 'react';
-import {clamp} from 'korimsoft-korimath';
+import {clamp, inverseLinearInterpolation} from 'korimsoft-korimath';
 import {blockPlaced} from '../../song/songSlice.ts';
 import {useAppDispatch, useAppStore} from '../../store/hooks.ts';
 import type {AppDispatch, AppStore} from '../../store/store.ts';
@@ -21,9 +21,11 @@ function BlockLane(props: BlockLaneProps) {
 
   function columnUnderPointer(event: MouseEvent<HTMLDivElement>): SongColumn {
     const {left, width}: DOMRect = event.currentTarget.getBoundingClientRect();
-    const position: number = Math.floor(
-      ((event.clientX - left) / width) * columnsPerBar,
+    const shareOfBar: number = inverseLinearInterpolation(
+      {lower: left, upper: left + width},
+      event.clientX,
     );
+    const position: number = Math.floor(shareOfBar * columnsPerBar);
     return {bar, position: clamp(position, 0, columnsPerBar - 1)};
   }
 

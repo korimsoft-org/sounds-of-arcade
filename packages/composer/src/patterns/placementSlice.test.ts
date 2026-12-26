@@ -21,19 +21,19 @@ const nothingPicked: Placement = {
   pickedPatternId: null,
   pointedColumn: null,
   selectedBlockId: null,
-  areBarsChosen: false,
+  areBarsMarkedByHand: false,
 };
 
 const fillPicked: Placement = {
   pickedPatternId: 'fill',
   pointedColumn: {bar: 0, position: 4},
   selectedBlockId: null,
-  areBarsChosen: false,
+  areBarsMarkedByHand: false,
 };
 
 const blockPicked: Placement = {...nothingPicked, selectedBlockId: 'block'};
 
-const barsChosen: Placement = {...nothingPicked, areBarsChosen: true};
+const barsMarked: Placement = {...nothingPicked, areBarsMarkedByHand: true};
 
 type PlacementCase = {
   change: string;
@@ -102,39 +102,38 @@ describe('placementSlice', () => {
       after: nothingPicked,
     },
     {
-      change: 'chooses the bars of a click on a bar number',
+      change: 'remembers the bars of a click on a bar number',
       before: nothingPicked,
       action: barClicked(1),
-      after: barsChosen,
+      after: barsMarked,
     },
     {
-      change: 'chooses the bars of a drag over the bar numbers',
+      change: 'remembers the bars of a drag over the bar numbers',
       before: nothingPicked,
       action: barsDragged({from: 0, to: 1}),
-      after: barsChosen,
+      after: barsMarked,
     },
     {
-      change: 'chooses the bars of a Shift-click on a bar number',
+      change: 'remembers the bars of a Shift-click on a bar number',
       before: nothingPicked,
       action: barShiftClicked(1),
-      after: barsChosen,
+      after: barsMarked,
     },
     {
-      change:
-        'keeps to placing on the grid when a bar number is clicked while a pattern is picked',
+      change: 'keeps the picked pattern when a bar number is clicked',
       before: fillPicked,
       action: barClicked(1),
-      after: fillPicked,
+      after: {...fillPicked, areBarsMarkedByHand: true},
     },
     {
-      change: 'lets go of the chosen bars on a cancel',
-      before: barsChosen,
+      change: 'lets go of the marked bars on a cancel',
+      before: barsMarked,
       action: placementCancelled(),
       after: nothingPicked,
     },
     {
-      change: 'lets go of the chosen bars when a hit is placed',
-      before: barsChosen,
+      change: 'lets go of the marked bars when a hit is placed',
+      before: barsMarked,
       action: hitToggled({
         place: {key: 36, bar: 0, position: 0},
         dynamic: Dynamic.Normal,

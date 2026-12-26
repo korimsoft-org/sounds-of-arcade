@@ -1,9 +1,12 @@
 import {describe, expect, it} from '@jest/globals';
 import {starterPatterns} from '../patterns/starter-patterns.ts';
+import type {Block} from '../patterns/block.ts';
+import type {Pattern} from '../patterns/pattern.ts';
 import type {SongState} from '../song/songSlice.ts';
 import {BeatUnit} from '../song/time-signature.ts';
 import {emptyTrack} from '../track/track.ts';
 import {historyOf} from '../undo/undoable.ts';
+import {sliceStateOf} from './slice-state.ts';
 import {type AppStore, createAppStore} from './store.ts';
 
 describe('createAppStore', () => {
@@ -18,8 +21,8 @@ describe('createAppStore', () => {
           beatsPerMinute: 120,
           bars: 2,
           drumTrack: {byId: {}, allIds: []},
-          drumPatterns: starterPatterns,
-          drumBlocks: [],
+          drumPatterns: sliceStateOf(starterPatterns),
+          drumBlocks: {byId: {}, allIds: []},
         },
         openEdit: null,
       },
@@ -28,7 +31,7 @@ describe('createAppStore', () => {
         pickedPatternId: null,
         pointedColumn: null,
         selectedBlockId: null,
-        areBarsChosen: false,
+        areBarsMarkedByHand: false,
       },
       playback: {
         isPlaying: false,
@@ -47,8 +50,8 @@ describe('createAppStore', () => {
       beatsPerMinute: 90,
       bars: 8,
       drumTrack: emptyTrack,
-      drumPatterns: [],
-      drumBlocks: [],
+      drumPatterns: sliceStateOf<Pattern>([]),
+      drumBlocks: sliceStateOf<Block>([]),
     };
     const store: AppStore = createAppStore({song: historyOf(waltz)});
 

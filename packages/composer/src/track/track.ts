@@ -1,5 +1,6 @@
 import {clamp} from 'korimsoft-korimath';
 import type {SliceState} from 'korimsoft-slizz';
+import {itemsOf, sliceStateOf} from '../store/slice-state.ts';
 import {
   type Dynamic,
   dynamicVelocities,
@@ -21,7 +22,6 @@ export type Place = SongColumn & {
   key: number;
 };
 
-// All that playing and drawing a hit needs, wherever it is stored.
 export type HitSound = {
   key: number;
   dynamic: Dynamic;
@@ -60,14 +60,7 @@ export function withoutHits(
   track: Track,
   isRemoved: (hit: Hit) => boolean,
 ): Track {
-  const keptHits: Hit[] = track.allIds
-    .map((id: string) => track.byId[id])
-    .filter((hit: Hit) => !isRemoved(hit));
-
-  return {
-    byId: Object.fromEntries(keptHits.map((hit: Hit) => [hit.id, hit])),
-    allIds: keptHits.map((hit: Hit) => hit.id),
-  };
+  return sliceStateOf(itemsOf(track).filter((hit: Hit) => !isRemoved(hit)));
 }
 
 export function withHitToggled(

@@ -6,6 +6,7 @@ import type {AppDispatch, AppState} from '../../store/store.ts';
 import type {SongColumn} from '../../track/track.ts';
 import type {Block, BlockPiece} from '../block.ts';
 import type {Pattern} from '../pattern.ts';
+import {patternTintClass} from '../pattern-tint.ts';
 import {blockPieceStyle} from '../block-piece-style.ts';
 import {blockSelected, columnPointedAt} from '../placementSlice.ts';
 import {selectPickedPattern, selectSelectedBlock} from '../selectors.ts';
@@ -40,7 +41,7 @@ function PatternBlock(props: PatternBlockProps) {
   const start: SongColumn = {bar: block.bar, position: block.position};
   const className: string = [
     'pattern-block',
-    `pattern-tint-${pattern.tint}`,
+    patternTintClass(pattern),
     ...(isSelected ? ['is-selected'] : []),
     ...(isPlacing ? ['is-placing'] : []),
   ].join(' ');

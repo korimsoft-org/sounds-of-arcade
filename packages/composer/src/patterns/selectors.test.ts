@@ -1,12 +1,19 @@
 import {describe, expect, it} from '@jest/globals';
+import {barClicked} from '../playback/playbackSlice.ts';
 import {barCountSet, blockPlaced, numeratorSet} from '../song/songSlice.ts';
 import {BeatUnit} from '../song/time-signature.ts';
+import {sliceStateOf} from '../store/slice-state.ts';
 import type {AppStore} from '../store/store.ts';
 import {aPattern} from '../fixtures/a-pattern.ts';
 import {aSongStore} from '../fixtures/a-song-store.ts';
+import type {Block} from './block.ts';
 import {type Pattern, PatternUnit} from './pattern.ts';
 import {blockSelected, patternPicked} from './placementSlice.ts';
-import {selectPickedPattern, selectSelectedBlock} from './selectors.ts';
+import {
+  selectAreBarsChosen,
+  selectPickedPattern,
+  selectSelectedBlock,
+} from './selectors.ts';
 
 const verse: Pattern = aPattern({
   id: 'verse',
@@ -19,8 +26,8 @@ function aFourFourStore(): AppStore {
   return aSongStore({
     timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
     bars: 2,
-    drumPatterns: [verse],
-    drumBlocks: [],
+    drumPatterns: sliceStateOf([verse]),
+    drumBlocks: sliceStateOf<Block>([]),
   });
 }
 
@@ -40,13 +47,33 @@ describe('selectPickedPattern', () => {
   });
 });
 
+describe('selectAreBarsChosen', () => {
+  it('counts bars marked by hand, but not while a pattern that fits is picked', () => {
+    const store: AppStore = aFourFourStore();
+    const areChosenOnOpening: boolean = selectAreBarsChosen(store.getState());
+    store.dispatch(barClicked(1));
+    const areChosenAfterClick: boolean = selectAreBarsChosen(store.getState());
+    store.dispatch(patternPicked('verse'));
+    store.dispatch(barClicked(1));
+    const areChosenWhilePicked: boolean = selectAreBarsChosen(store.getState());
+    store.dispatch(numeratorSet(3));
+
+    expect([
+      areChosenOnOpening,
+      areChosenAfterClick,
+      areChosenWhilePicked,
+      selectAreBarsChosen(store.getState()),
+    ]).toStrictEqual([false, true, false, true]);
+  });
+});
+
 describe('selectSelectedBlock', () => {
   it('gives the selected block, but not while a shorter song hides it', () => {
     const store: AppStore = aFourFourStore();
     store.dispatch(
       blockPlaced({patternId: 'verse', column: {bar: 1, position: 0}}),
     );
-    const blockId: string = store.getState().song.present.drumBlocks[0].id;
+    const blockId: string = store.getState().song.present.drumBlocks.allIds[0];
     store.dispatch(blockSelected(blockId));
     const selectedId: string | undefined = selectSelectedBlock(
       store.getState(),

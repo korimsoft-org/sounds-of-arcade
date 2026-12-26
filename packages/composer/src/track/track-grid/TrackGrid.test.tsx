@@ -6,8 +6,11 @@ import {
   denominatorPicked,
   numeratorSet,
 } from '../../song/songSlice.ts';
-import {BeatUnit} from '../../song/time-signature.ts';
-import {starterPatterns} from '../../patterns/starter-patterns.ts';
+import {BeatUnit, type TimeSignature} from '../../song/time-signature.ts';
+import {aPattern} from '../../fixtures/a-pattern.ts';
+import {aSongStore} from '../../fixtures/a-song-store.ts';
+import {PatternUnit} from '../../patterns/pattern.ts';
+import {sliceStateOf} from '../../store/slice-state.ts';
 import {patternPicked} from '../../patterns/placementSlice.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import TrackGrid from './TrackGrid.tsx';
@@ -75,7 +78,23 @@ describe('TrackGrid', () => {
   });
 
   it('lights up the place of a picked pattern until the pointer leaves the grid', () => {
-    store.dispatch(patternPicked(starterPatterns[0].id));
+    const fourFour: TimeSignature = {
+      numerator: 4,
+      denominator: BeatUnit.Quarter,
+    };
+    store = aSongStore({
+      timeSignature: fourFour,
+      bars: 2,
+      drumPatterns: sliceStateOf([
+        aPattern({
+          id: 'verse',
+          unit: PatternUnit.Bar,
+          unitCount: 1,
+          timeSignature: fourFour,
+        }),
+      ]),
+    });
+    store.dispatch(patternPicked('verse'));
     const grid: HTMLElement = renderGrid();
     const cell: HTMLElement = screen.getByRole('button', {
       name: 'Kick, bar 1, sixteenth 1',

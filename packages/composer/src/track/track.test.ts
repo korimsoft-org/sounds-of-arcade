@@ -56,16 +56,18 @@ describe('withHitToggled', () => {
   });
 
   it('removes a hit placed as the given kind, also when it was fine-tuned since', () => {
-    const fineTuned: Track = withVelocity(
+    const fineTunedTrack: Track = withVelocity(
       trackWithHit(Dynamic.Normal),
       place,
       45,
     );
 
-    expect(withHitToggled(fineTuned, place, Dynamic.Normal)).toStrictEqual({
-      byId: {},
-      allIds: [],
-    });
+    expect(withHitToggled(fineTunedTrack, place, Dynamic.Normal)).toStrictEqual(
+      {
+        byId: {},
+        allIds: [],
+      },
+    );
   });
 
   it.each<{neighbour: string; otherPlace: Place}>([

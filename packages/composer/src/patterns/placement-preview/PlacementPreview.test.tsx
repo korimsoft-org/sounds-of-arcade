@@ -1,14 +1,24 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
 import {act} from '@testing-library/react';
-import {BeatUnit} from '../../song/time-signature.ts';
+import {BeatUnit, type TimeSignature} from '../../song/time-signature.ts';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
+import {sliceStateOf} from '../../store/slice-state.ts';
 import type {AppStore} from '../../store/store.ts';
 import type {SongColumn} from '../../track/track.ts';
 import {aPattern} from '../../fixtures/a-pattern.ts';
 import {aSongStore} from '../../fixtures/a-song-store.ts';
-import {PatternUnit} from '../pattern.ts';
+import {type Pattern, PatternUnit} from '../pattern.ts';
 import {columnPointedAt, patternPicked} from '../placementSlice.ts';
 import PlacementPreview from './PlacementPreview.tsx';
+
+const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
+
+const twoBeatFill: Pattern = aPattern({
+  id: 'long-fill',
+  unit: PatternUnit.Beat,
+  unitCount: 2,
+  timeSignature: fourFour,
+});
 
 let store: AppStore;
 let page: HTMLElement;
@@ -26,16 +36,9 @@ function preview(): HTMLElement | null {
 describe('PlacementPreview', () => {
   beforeEach(() => {
     store = aSongStore({
-      timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
+      timeSignature: fourFour,
       bars: 2,
-      drumPatterns: [
-        aPattern({
-          id: 'long-fill',
-          unit: PatternUnit.Beat,
-          unitCount: 2,
-          timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
-        }),
-      ],
+      drumPatterns: sliceStateOf([twoBeatFill]),
     });
     page = renderWithStore(<PlacementPreview />, store).container;
   });
@@ -47,7 +50,7 @@ describe('PlacementPreview', () => {
   });
 
   it('covers the beats the picked pattern would take', () => {
-    store.dispatch(patternPicked('long-fill'));
+    store.dispatch(patternPicked(twoBeatFill.id));
     pointAt({bar: 1, position: 6});
 
     expect([
@@ -62,7 +65,7 @@ describe('PlacementPreview', () => {
   });
 
   it('marks a place where the pattern would cross the end of the bar as refused', () => {
-    store.dispatch(patternPicked('long-fill'));
+    store.dispatch(patternPicked(twoBeatFill.id));
     pointAt({bar: 0, position: 12});
 
     expect(preview()?.className).toBe('placement-preview is-refused');

@@ -1,16 +1,12 @@
 import {describe, expect, it} from '@jest/globals';
-import {fireEvent, render, screen} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {fireEvent, screen} from '@testing-library/react';
+import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import {Dynamic} from '../dynamic.ts';
 import DynamicChoice from './DynamicChoice.tsx';
 
 function renderChoice(store: AppStore): void {
-  render(
-    <Provider store={store}>
-      <DynamicChoice />
-    </Provider>,
-  );
+  renderWithStore(<DynamicChoice />, store);
 }
 
 describe('DynamicChoice', () => {

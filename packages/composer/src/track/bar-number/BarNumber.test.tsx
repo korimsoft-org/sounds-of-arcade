@@ -5,10 +5,14 @@ import {
   type RenderWithPlayerResult,
   renderWithPlayer,
 } from '../../fixtures/render-with-player.tsx';
+import {fakePointerCapture} from '../../fixtures/fake-pointer-capture.ts';
 import {barCountSet, hitToggled} from '../../song/songSlice.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import {Dynamic} from '../../dynamics/dynamic.ts';
 import BarNumber from './BarNumber.tsx';
+
+const barWidth: number = 100;
+const barCount: number = 3;
 
 let store: AppStore;
 let renderResult: RenderWithPlayerResult;
@@ -30,22 +34,28 @@ function drag(barNumber: string, ...pointerLefts: number[]): void {
   fireEvent.click(button);
 }
 
-// jsdom lays nothing out and has no pointer capture: each bar is 100 pixels wide here.
+// jsdom lays nothing out: each bar has the width above.
 describe('BarNumber', () => {
+  fakePointerCapture();
+
   beforeEach(() => {
-    Element.prototype.setPointerCapture = (): void => {};
     jest
       .spyOn(Element.prototype, 'getBoundingClientRect')
       .mockImplementation(function (this: Element): DOMRect {
-        return new DOMRect((Number(this.textContent) - 1) * 100, 0, 100, 24);
+        return new DOMRect(
+          (Number(this.textContent) - 1) * barWidth,
+          0,
+          barWidth,
+          24,
+        );
       });
     store = createAppStore();
-    store.dispatch(barCountSet(3));
+    store.dispatch(barCountSet(barCount));
     renderResult = renderWithPlayer(
       <>
-        <BarNumber bar={0} />
-        <BarNumber bar={1} />
-        <BarNumber bar={2} />
+        {[...Array(barCount).keys()].map((bar: number) => (
+          <BarNumber key={bar} bar={bar} />
+        ))}
       </>,
       store,
     );
@@ -72,25 +82,25 @@ describe('BarNumber', () => {
     {
       title: 'to the right',
       startNumber: '1',
-      pointerLefts: [120],
+      pointerLefts: [1.2 * barWidth],
       expectedNumbers: ['1', '2'],
     },
     {
       title: 'to the left',
       startNumber: '3',
-      pointerLefts: [150],
+      pointerLefts: [1.5 * barWidth],
       expectedNumbers: ['2', '3'],
     },
     {
       title: 'past the end of the song',
       startNumber: '2',
-      pointerLefts: [900],
+      pointerLefts: [(barCount + 6) * barWidth],
       expectedNumbers: ['2', '3'],
     },
     {
       title: 'away and back',
       startNumber: '2',
-      pointerLefts: [250, 150],
+      pointerLefts: [2.5 * barWidth, 1.5 * barWidth],
       expectedNumbers: ['2'],
     },
   ])(
@@ -112,9 +122,9 @@ describe('BarNumber', () => {
 
   it('counts a press that stays in its bar as a jump, and a drag over bars not', () => {
     const jumpsBefore: number = store.getState().playback.jumpCount;
-    drag('1', 120);
+    drag('1', 1.2 * barWidth);
     const jumpsAfterDrag: number = store.getState().playback.jumpCount;
-    drag('2', 160);
+    drag('2', 1.6 * barWidth);
 
     expect([
       jumpsAfterDrag - jumpsBefore,

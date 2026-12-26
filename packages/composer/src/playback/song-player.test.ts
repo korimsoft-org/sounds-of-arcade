@@ -5,6 +5,8 @@ import {type SongPlayer, createSongPlayer} from './song-player.ts';
 
 type PlayedColumn = SongColumn & {time: number};
 
+const columnsPerBar: number = 4;
+
 const startDelay: number = 0.03;
 
 let seconds: number;
@@ -38,7 +40,7 @@ describe('createSongPlayer', () => {
     player = createSongPlayer(() => seconds, {
       columnAfter: (column: SongColumn) =>
         columnAfter(column, {
-          columnsPerBar: 4,
+          columnsPerBar,
           barCount: 1,
           repeatedBars: isRepeating ? {first: 0, last: 0} : null,
         }),
@@ -96,8 +98,11 @@ describe('createSongPlayer', () => {
     secondsPerColumn = 0.3;
     letPass(0.6);
 
-    const [, second, third]: PlayedColumn[] = playedColumns;
-    expect((third?.time ?? 0) - (second?.time ?? 0)).toBeCloseTo(0.3, 6);
+    const [, secondColumn, thirdColumn]: PlayedColumn[] = playedColumns;
+    expect((thirdColumn?.time ?? 0) - (secondColumn?.time ?? 0)).toBeCloseTo(
+      0.3,
+      6,
+    );
   });
 
   it('plays nothing more once it is stopped', () => {

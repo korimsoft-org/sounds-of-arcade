@@ -1,3 +1,4 @@
+import type {SliceState} from 'korimsoft-slizz';
 import {haveSameValues} from 'sounds-of-arcade-ui';
 import {
   type TimeSignature,
@@ -39,10 +40,10 @@ export type Pattern = {
 };
 
 export function patternById(
-  patterns: Pattern[],
+  patterns: SliceState<Pattern>,
   patternId: string,
 ): Pattern | undefined {
-  return patterns.find(({id}: Pattern) => id === patternId);
+  return patterns.byId[patternId];
 }
 
 export function columnsPerUnit(pattern: Pattern): number {
@@ -58,4 +59,15 @@ export function fitsTimeSignature(
   return pattern.unit === PatternUnit.Bar
     ? haveSameValues(pattern.timeSignature, timeSignature)
     : columnsPerUnit(pattern) === sixteenthsPerBeat(timeSignature);
+}
+
+export function fittingPattern(
+  patterns: SliceState<Pattern>,
+  patternId: string,
+  timeSignature: TimeSignature,
+): Pattern | undefined {
+  const pattern: Pattern | undefined = patternById(patterns, patternId);
+  return pattern && fitsTimeSignature(pattern, timeSignature)
+    ? pattern
+    : undefined;
 }

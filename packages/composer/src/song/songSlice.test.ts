@@ -2,7 +2,8 @@ import {describe, expect, it} from '@jest/globals';
 import {Dynamic} from '../dynamics/dynamic.ts';
 import {aPattern} from '../fixtures/a-pattern.ts';
 import type {Block} from '../patterns/block.ts';
-import {PatternUnit} from '../patterns/pattern.ts';
+import {type Pattern, PatternUnit} from '../patterns/pattern.ts';
+import {itemsOf, sliceStateOf} from '../store/slice-state.ts';
 import {type Place, emptyTrack, hitAt} from '../track/track.ts';
 import {
   type SongState,
@@ -24,8 +25,8 @@ const song: SongState = {
   beatsPerMinute: 120,
   bars: 2,
   drumTrack: emptyTrack,
-  drumPatterns: [],
-  drumBlocks: [],
+  drumPatterns: sliceStateOf<Pattern>([]),
+  drumBlocks: sliceStateOf<Block>([]),
 };
 
 const lastSixteenth: Place = {key: 38, bar: 1, position: 15};
@@ -34,7 +35,7 @@ type LimitCase = {givenValue: number; storedValue: number};
 
 const songWithPatterns: SongState = {
   ...song,
-  drumPatterns: [
+  drumPatterns: sliceStateOf([
     aPattern({
       id: 'verse',
       unit: PatternUnit.Bar,
@@ -53,7 +54,7 @@ const songWithPatterns: SongState = {
       unitCount: 1,
       timeSignature: {numerator: 3, denominator: BeatUnit.Quarter},
     }),
-  ],
+  ]),
 };
 
 describe('songSlice', () => {
@@ -111,14 +112,14 @@ describe('songSlice', () => {
       song,
       hitToggled({place: lastSixteenth, dynamic: Dynamic.Accent}),
     );
-    const fineTuned: SongState = songSlice.reducer(
+    const fineTunedSong: SongState = songSlice.reducer(
       withHit,
       velocitySet({place: lastSixteenth, velocity: 101}),
     );
 
     expect([
       hitAt(withHit.drumTrack, lastSixteenth)?.velocity,
-      hitAt(fineTuned.drumTrack, lastSixteenth)?.velocity,
+      hitAt(fineTunedSong.drumTrack, lastSixteenth)?.velocity,
     ]).toStrictEqual([120, 101]);
   });
 
@@ -141,14 +142,12 @@ describe('songSlice', () => {
       songWithPatterns,
       blockPlaced({patternId: 'verse', column: {bar: 1, position: 5}}),
     );
-    const block: Block = withBlock.drumBlocks[0];
+    const blocks: Block[] = itemsOf(withBlock.drumBlocks);
 
     expect([
-      withBlock.drumBlocks.length,
-      block.bar,
-      block.position,
-      songSlice.reducer(withBlock, blockRemoved(block.id)).drumBlocks,
-    ]).toStrictEqual([1, 1, 0, []]);
+      blocks.map((block: Block) => [block.bar, block.position]),
+      songSlice.reducer(withBlock, blockRemoved(blocks[0].id)).drumBlocks,
+    ]).toStrictEqual([[[1, 0]], {byId: {}, allIds: []}]);
   });
 
   it('replaces the ordinary hits a block covers, and keeps the others', () => {
@@ -214,21 +213,27 @@ describe('songSlice', () => {
     const longSong: SongState = {
       ...songWithPatterns,
       bars: 8,
-      drumPatterns: [
-        ...songWithPatterns.drumPatterns,
+      drumPatterns: sliceStateOf([
+        ...itemsOf(songWithPatterns.drumPatterns),
         aPattern({
           id: 'long-verse',
           unit: PatternUnit.Bar,
           unitCount: 2,
           timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
         }),
-      ],
+      ]),
     };
 
+    const filledSong: SongState = songSlice.reducer(
+      longSong,
+      barsFilled({patternId, first: 1, last: 3}),
+    );
+
     expect(
-      songSlice
-        .reducer(longSong, barsFilled({patternId, first: 1, last: 3}))
-        .drumBlocks.map((block: Block) => [block.bar, block.position]),
+      itemsOf(filledSong.drumBlocks).map((block: Block) => [
+        block.bar,
+        block.position,
+      ]),
     ).toStrictEqual(filledBars.map((bar: number) => [bar, 0]));
   });
 });

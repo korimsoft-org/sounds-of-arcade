@@ -1,0 +1,29 @@
+.bar-number {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--cell-size);
+  padding: var(--space-2xs);
+  border: 0 solid var(--magenta);
+  border-left-width: var(--border);
+  background: transparent;
+  color: var(--pink);
+  font: inherit;
+  font-size: var(--font-size-s);
+  line-height: 1;
+  text-align: left;
+  cursor: pointer;
+  /* A finger dragged over the numbers marks bars; the grid below them scrolls. */
+  touch-action: none;
+}
+
+.bar-number[aria-pressed='true'] {
+  background: var(--grid-magenta);
+  color: var(--text);
+}
+
+.bar-number:hover,
+.bar-number:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 var(--border) var(--pink);
+}

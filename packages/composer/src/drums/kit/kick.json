@@ -1,0 +1,89 @@
+{
+  "format": "sounds-of-arcade-sound",
+  "version": 7,
+  "name": "kick",
+  "rows": [
+    {
+      "oscillator": {
+        "wave": "sine",
+        "frequency": 170,
+        "range": {
+          "lower": 20,
+          "upper": 20000
+        },
+        "amplitude": 1,
+        "phase": 0,
+        "duty": 0.5,
+        "seed": 1,
+        "length": 0.32,
+        "slide": {
+          "frequency": 48,
+          "seconds": 0.09,
+          "bend": 1
+        }
+      },
+      "envelope": {
+        "attack": {
+          "seconds": 0,
+          "bend": 0
+        },
+        "decay": {
+          "seconds": 0.32,
+          "bend": 0.5
+        },
+        "sustain": 0,
+        "release": {
+          "seconds": 0,
+          "bend": 0
+        }
+      },
+      "level": 0.9,
+      "delay": 0,
+      "muted": false
+    },
+    {
+      "oscillator": {
+        "wave": "noise",
+        "frequency": 6000,
+        "range": {
+          "lower": 20,
+          "upper": 20000
+        },
+        "amplitude": 1,
+        "phase": 0,
+        "duty": 0.5,
+        "seed": 1,
+        "length": 0.012,
+        "slide": null
+      },
+      "envelope": {
+        "attack": {
+          "seconds": 0,
+          "bend": 0
+        },
+        "decay": {
+          "seconds": 0.012,
+          "bend": 0.8
+        },
+        "sustain": 0,
+        "release": {
+          "seconds": 0,
+          "bend": 0
+        }
+      },
+      "level": 0.18,
+      "delay": 0,
+      "muted": false
+    }
+  ],
+  "masterLevel": 1,
+  "compressor": {
+    "active": false,
+    "threshold": 0.5,
+    "ratio": 4,
+    "attack": 0.005,
+    "release": 0.1,
+    "makeupGain": 1
+  },
+  "sampleRate": 44100
+}

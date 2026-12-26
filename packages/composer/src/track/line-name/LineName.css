@@ -1,0 +1,19 @@
+.line-name {
+  display: block;
+  width: 100%;
+  height: var(--cell-size);
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.line-name:hover,
+.line-name:focus-visible {
+  outline: none;
+  color: var(--cyan);
+}

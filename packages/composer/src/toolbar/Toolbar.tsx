@@ -1,4 +1,5 @@
 import DynamicChoice from '../dynamics/dynamic-choice/DynamicChoice.tsx';
+import PlayControls from '../playback/play-controls/PlayControls.tsx';
 import SongSettings from '../song/song-settings/SongSettings.tsx';
 import UndoButton from '../undo/undo-button/UndoButton.tsx';
 import './Toolbar.css';
@@ -6,6 +7,7 @@ import './Toolbar.css';
 function Toolbar() {
   return (
     <div className="toolbar">
+      <PlayControls />
       <SongSettings />
       <DynamicChoice />
       <UndoButton />

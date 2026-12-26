@@ -10,6 +10,9 @@ import {
   velocityLimits,
 } from '../../dynamics/dynamic.ts';
 import {selectPickedDynamic} from '../../dynamics/selectors.ts';
+import type {Player} from '../../playback/player.ts';
+import {usePlayer} from '../../playback/player-provider/PlayerContext.ts';
+import {selectIsPlaying} from '../../playback/selectors.ts';
 import {selectHitAt} from '../../song/selectors.ts';
 import {hitToggled, velocitySet} from '../../song/songSlice.ts';
 import {
@@ -63,6 +66,7 @@ function HitCell(props: HitCellProps) {
   );
   const store: AppStore = useAppStore();
   const dispatch: AppDispatch = useAppDispatch();
+  const player: Player = usePlayer();
   const drag: RefObject<Drag | null> = useRef<Drag | null>(null);
   // The browser sends a click at the end of a drag too, which must not remove the hit.
   const isNextClickOfDrag: RefObject<boolean> = useRef<boolean>(false);
@@ -75,6 +79,13 @@ function HitCell(props: HitCellProps) {
     // Read on the click: a subscription would redraw every cell when another dynamic is picked.
     const pickedDynamic: Dynamic = selectPickedDynamic(store.getState());
     dispatch(hitToggled({place, dynamic: pickedDynamic}));
+
+    const stateAfterClick: AppState = store.getState();
+    const placedHit: Hit | undefined = selectHitAt(stateAfterClick, place);
+    // While the song plays, the loop brings the hit in time.
+    if (placedHit !== undefined && !selectIsPlaying(stateAfterClick)) {
+      player.playDrum(placedHit.key, placedHit.velocity);
+    }
   }
 
   function startDrag(event: PointerEvent<HTMLButtonElement>): void {

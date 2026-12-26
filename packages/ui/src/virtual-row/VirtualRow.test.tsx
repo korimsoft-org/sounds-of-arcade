@@ -1,5 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
 import {fireEvent, render, screen} from '@testing-library/react';
+import {type RefObject, createRef} from 'react';
 import VirtualRow from './VirtualRow.tsx';
 
 let rowWidth: number;
@@ -49,6 +50,27 @@ describe('VirtualRow', () => {
       ['Item 0', 'Item 1', 'Item 2'],
       ['Item 9', 'Item 10', 'Item 11', 'Item 12'],
     ]);
+  });
+
+  it('draws its overlay among the items and gives the page its scrolling element', () => {
+    rowWidth = 2000;
+    viewWidth = 150;
+    const scroller: RefObject<HTMLDivElement | null> =
+      createRef<HTMLDivElement>();
+    const {container} = render(
+      <VirtualRow
+        itemCount={20}
+        itemWidth="100px"
+        renderItem={(index: number) => index}
+        overlay={<p>Playhead</p>}
+        scroller={scroller}
+      />,
+    );
+
+    expect([
+      screen.getByText('Playhead').parentElement?.className,
+      scroller.current === container.firstElementChild,
+    ]).toStrictEqual(['virtual-row-items', true]);
   });
 
   it('draws more items when the window grows', () => {

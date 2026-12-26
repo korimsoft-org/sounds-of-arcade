@@ -3,6 +3,7 @@ import {
   type TimeSignature,
   sixteenthsPerBar,
   sixteenthsPerBeat,
+  sixteenthsPerTempoBeat,
 } from './time-signature.ts';
 
 type SignatureCase = TimeSignature & {sixteenths: number};
@@ -36,6 +37,21 @@ describe('sixteenthsPerBeat', () => {
     'is $sixteenths in $numerator/$denominator',
     ({numerator, denominator, sixteenths}: SignatureCase) => {
       expect(sixteenthsPerBeat({numerator, denominator})).toBe(sixteenths);
+    },
+  );
+});
+
+describe('sixteenthsPerTempoBeat', () => {
+  it.each<SignatureCase>([
+    {numerator: 4, denominator: 4, sixteenths: 4},
+    {numerator: 7, denominator: 8, sixteenths: 4},
+    {numerator: 2, denominator: 2, sixteenths: 4},
+    {numerator: 6, denominator: 8, sixteenths: 6},
+    {numerator: 6, denominator: 16, sixteenths: 3},
+  ])(
+    'is $sixteenths in $numerator/$denominator',
+    ({numerator, denominator, sixteenths}: SignatureCase) => {
+      expect(sixteenthsPerTempoBeat({numerator, denominator})).toBe(sixteenths);
     },
   );
 });

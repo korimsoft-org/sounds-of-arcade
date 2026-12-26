@@ -1,6 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
-import {act, fireEvent, render, screen} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {act, fireEvent, screen} from '@testing-library/react';
+import {renderWithPlayer} from '../../playback/player-provider/render-with-player.tsx';
 import {barCountSet, numeratorSet} from '../../song/songSlice.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import TrackGrid from './TrackGrid.tsx';
@@ -8,15 +8,14 @@ import TrackGrid from './TrackGrid.tsx';
 let store: AppStore;
 
 function renderGrid(): HTMLElement {
-  return render(
-    <Provider store={store}>
-      <TrackGrid
-        lines={[
-          {key: 36, name: 'Kick'},
-          {key: 38, name: 'Snare'},
-        ]}
-      />
-    </Provider>,
+  return renderWithPlayer(
+    <TrackGrid
+      lines={[
+        {key: 36, name: 'Kick'},
+        {key: 38, name: 'Snare'},
+      ]}
+    />,
+    store,
   ).container;
 }
 

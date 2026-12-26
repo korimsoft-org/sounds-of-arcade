@@ -1,7 +1,7 @@
 import {describe, expect, it} from '@jest/globals';
 import {Dynamic} from '../dynamics/dynamic.ts';
 import {type AppStore, type AppState, createAppStore} from '../store/store.ts';
-import {type Place, emptyTrack} from '../track/track.ts';
+import {type Hit, type Place, emptyTrack} from '../track/track.ts';
 import {historyOf} from '../undo/undoable.ts';
 import {
   selectBarCount,
@@ -10,6 +10,8 @@ import {
   selectColumnsPerBar,
   selectColumnsPerBeat,
   selectHitAt,
+  selectHitsInColumn,
+  selectSecondsPerColumn,
   selectTimeSignature,
 } from './selectors.ts';
 import {hitToggled} from './songSlice.ts';
@@ -46,6 +48,29 @@ describe('the song selectors', () => {
       selectColumnsPerBar(state),
       selectColumnsPerBeat(state),
     ]).toStrictEqual([12, 6]);
+  });
+
+  it('give a sixteenth of 6/8 at 80 dotted quarters per minute an eighth of a second', () => {
+    expect(selectSecondsPerColumn(stateInSixEight())).toBeCloseTo(0.125, 10);
+  });
+
+  it('find the hits of all drums in one column', () => {
+    const store: AppStore = createAppStore();
+    const places: Place[] = [
+      {key: 36, bar: 1, position: 4},
+      {key: 38, bar: 1, position: 4},
+      {key: 38, bar: 1, position: 5},
+      {key: 38, bar: 0, position: 4},
+    ];
+    places.forEach((place: Place) =>
+      store.dispatch(hitToggled({place, dynamic: Dynamic.Normal})),
+    );
+
+    expect(
+      selectHitsInColumn(store.getState(), {bar: 1, position: 4}).map(
+        (hit: Hit) => hit.key,
+      ),
+    ).toStrictEqual([36, 38]);
   });
 
   it('find a placed hit, which can then be undone', () => {

@@ -26,6 +26,13 @@ function isGroupedInThrees(timeSignature: TimeSignature): boolean {
   );
 }
 
+// In every signature not grouped in threes the tempo counts quarter notes, also in 7/8, whose beat is an eighth.
+export function sixteenthsPerTempoBeat(timeSignature: TimeSignature): number {
+  return isGroupedInThrees(timeSignature)
+    ? sixteenthsPerBeat(timeSignature)
+    : sixteenthsPerWhole / BeatUnit.Quarter;
+}
+
 export function sixteenthsPerBar(timeSignature: TimeSignature): number {
   return timeSignature.numerator * sixteenthsPerUnit(timeSignature);
 }

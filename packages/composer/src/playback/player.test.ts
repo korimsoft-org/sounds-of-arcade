@@ -1,0 +1,176 @@
+import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
+import {Dynamic} from '../dynamics/dynamic.ts';
+import {hitToggled} from '../song/songSlice.ts';
+import {type AppStore, createAppStore} from '../store/store.ts';
+import {
+  FakeAudioOutput,
+  type FakeNote,
+} from './audio-output/fake-audio-output.ts';
+import {LoopMode, barClicked, loopModeToggled} from './playbackSlice.ts';
+import {type Player, createPlayer} from './player.ts';
+import {selectIsPlaying, selectIsSoundMissing} from './selectors.ts';
+
+const kick: number = 36;
+const snare: number = 38;
+
+let store: AppStore;
+let output: FakeAudioOutput;
+let player: Player;
+
+async function letSoundsLoad(): Promise<void> {
+  await jest.advanceTimersByTimeAsync(0);
+}
+
+function letPass(milliseconds: number): void {
+  for (let passed = 0; passed < milliseconds; passed += 5) {
+    output.seconds += 0.005;
+    jest.advanceTimersByTime(5);
+  }
+}
+
+function playedKeys(): number[] {
+  return output.notes.map((note: FakeNote) => note.key);
+}
+
+// The song has 2 bars of 4/4 at 120 beats per minute, so a bar lasts 2 s: a kick opens bar 1 and a snare bar 2.
+describe('createPlayer', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    store = createAppStore();
+    store.dispatch(
+      hitToggled({
+        place: {key: kick, bar: 0, position: 0},
+        dynamic: Dynamic.Normal,
+      }),
+    );
+    store.dispatch(
+      hitToggled({
+        place: {key: snare, bar: 1, position: 0},
+        dynamic: Dynamic.Normal,
+      }),
+    );
+    output = new FakeAudioOutput();
+    player = createPlayer(store, async () => output);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('loops the song on opening', async () => {
+    player.play();
+    await letSoundsLoad();
+    letPass(4200);
+
+    expect(playedKeys()).toStrictEqual([kick, snare, kick]);
+  });
+
+  it('plays once from the clicked bar and ends when no loop is on', async () => {
+    store.dispatch(loopModeToggled(LoopMode.Song));
+    store.dispatch(barClicked(1));
+    player.play();
+    await letSoundsLoad();
+    letPass(2200);
+
+    expect([playedKeys(), selectIsPlaying(store.getState())]).toStrictEqual([
+      [snare],
+      false,
+    ]);
+  });
+
+  it('plays a hit placed while the song plays', async () => {
+    player.play();
+    await letSoundsLoad();
+    letPass(500);
+    store.dispatch(
+      hitToggled({
+        place: {key: snare, bar: 0, position: 8},
+        dynamic: Dynamic.Ghost,
+      }),
+    );
+    letPass(1000);
+
+    expect(playedKeys()).toStrictEqual([kick, snare]);
+  });
+
+  it('silences what sounds on stop, and plays nothing more', async () => {
+    player.play();
+    await letSoundsLoad();
+    letPass(100);
+    const stopTime: number = output.seconds;
+    player.stop();
+    letPass(3000);
+
+    expect([
+      output.notes.map((note: FakeNote) => note.stoppedAt),
+      selectIsPlaying(store.getState()),
+      player.placeNow(),
+    ]).toStrictEqual([[stopTime], false, null]);
+  });
+
+  it('stays silent when stop is pressed before the sounds are loaded', async () => {
+    player.play();
+    player.stop();
+    await letSoundsLoad();
+    letPass(1000);
+
+    expect(playedKeys()).toStrictEqual([]);
+  });
+
+  it('jumps to a clicked bar while the song plays', async () => {
+    player.play();
+    await letSoundsLoad();
+    letPass(500);
+    player.startFromBar(1);
+    letPass(50);
+
+    expect([playedKeys(), player.placeNow()?.bar]).toStrictEqual([
+      [kick, snare],
+      1,
+    ]);
+  });
+
+  it('only marks a clicked bar while the song is stopped', async () => {
+    player.startFromBar(1);
+    await letSoundsLoad();
+    letPass(500);
+
+    expect([playedKeys(), store.getState().playback.clickedBar]).toStrictEqual([
+      [],
+      1,
+    ]);
+  });
+
+  it('plays a drum alone, at full gain for velocity 127', async () => {
+    player.playDrum(snare, 127);
+    await letSoundsLoad();
+
+    expect(output.notes).toMatchObject([{key: snare, gain: 1}]);
+  });
+
+  it('reports sounds that fail to load, and loads them again at the next try', async () => {
+    let tryCount: number = 0;
+    const flakyPlayer: Player = createPlayer(store, async () => {
+      tryCount += 1;
+      if (tryCount === 1) {
+        throw new Error('offline');
+      }
+      return output;
+    });
+    flakyPlayer.play();
+    await letSoundsLoad();
+    const isMissingAfterFailure: boolean = selectIsSoundMissing(
+      store.getState(),
+    );
+    const isPlayingAfterFailure: boolean = selectIsPlaying(store.getState());
+    flakyPlayer.play();
+    await letSoundsLoad();
+
+    expect([
+      isMissingAfterFailure,
+      isPlayingAfterFailure,
+      selectIsSoundMissing(store.getState()),
+      playedKeys(),
+    ]).toStrictEqual([true, false, false, [kick]]);
+  });
+});

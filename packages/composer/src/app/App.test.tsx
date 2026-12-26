@@ -1,16 +1,12 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
-import {fireEvent, render, screen} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {fireEvent, screen} from '@testing-library/react';
+import {renderWithPlayer} from '../playback/player-provider/render-with-player.tsx';
 import {createAppStore} from '../store/store.ts';
 import App from './App.tsx';
 
 describe('App', () => {
   beforeEach(() => {
-    render(
-      <Provider store={createAppStore()}>
-        <App />
-      </Provider>,
-    );
+    renderWithPlayer(<App />, createAppStore());
   });
 
   it('shows the title composer as its heading', () => {

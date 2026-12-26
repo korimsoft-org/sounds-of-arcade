@@ -1,0 +1,9 @@
+.playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--playhead-width);
+  background: var(--sun);
+  box-shadow: 0 0 var(--glow-s) var(--sun);
+  pointer-events: none;
+}

@@ -5,6 +5,7 @@
 
 /* VirtualRow.tsx sets the item variables. The padding takes the place of the items before the first one drawn. */
 .virtual-row .virtual-row-items {
+  position: relative;
   display: flex;
   box-sizing: border-box;
   width: calc(var(--item-count) * var(--item-width));

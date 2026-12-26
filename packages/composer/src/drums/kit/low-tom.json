@@ -1,0 +1,127 @@
+{
+  "format": "sounds-of-arcade-sound",
+  "version": 7,
+  "name": "low-tom",
+  "rows": [
+    {
+      "oscillator": {
+        "wave": "sine",
+        "frequency": 165,
+        "range": {
+          "lower": 20,
+          "upper": 20000
+        },
+        "amplitude": 1,
+        "phase": 0,
+        "duty": 0.5,
+        "seed": 1,
+        "length": 0.38,
+        "slide": {
+          "frequency": 88,
+          "seconds": 0.14,
+          "bend": 1
+        }
+      },
+      "envelope": {
+        "attack": {
+          "seconds": 0,
+          "bend": 0
+        },
+        "decay": {
+          "seconds": 0.38,
+          "bend": 0.6
+        },
+        "sustain": 0,
+        "release": {
+          "seconds": 0,
+          "bend": 0
+        }
+      },
+      "level": 0.75,
+      "delay": 0,
+      "muted": false
+    },
+    {
+      "oscillator": {
+        "wave": "triangle",
+        "frequency": 250,
+        "range": {
+          "lower": 20,
+          "upper": 20000
+        },
+        "amplitude": 1,
+        "phase": 0,
+        "duty": 0.5,
+        "seed": 1,
+        "length": 0.12,
+        "slide": {
+          "frequency": 140,
+          "seconds": 0.08,
+          "bend": 1
+        }
+      },
+      "envelope": {
+        "attack": {
+          "seconds": 0,
+          "bend": 0
+        },
+        "decay": {
+          "seconds": 0.12,
+          "bend": 0.8
+        },
+        "sustain": 0,
+        "release": {
+          "seconds": 0,
+          "bend": 0
+        }
+      },
+      "level": 0.12,
+      "delay": 0,
+      "muted": false
+    },
+    {
+      "oscillator": {
+        "wave": "noise",
+        "frequency": 4000,
+        "range": {
+          "lower": 20,
+          "upper": 20000
+        },
+        "amplitude": 1,
+        "phase": 0,
+        "duty": 0.5,
+        "seed": 1,
+        "length": 0.02,
+        "slide": null
+      },
+      "envelope": {
+        "attack": {
+          "seconds": 0,
+          "bend": 0
+        },
+        "decay": {
+          "seconds": 0.02,
+          "bend": 0.8
+        },
+        "sustain": 0,
+        "release": {
+          "seconds": 0,
+          "bend": 0
+        }
+      },
+      "level": 0.12,
+      "delay": 0,
+      "muted": false
+    }
+  ],
+  "masterLevel": 1,
+  "compressor": {
+    "active": false,
+    "threshold": 0.5,
+    "ratio": 4,
+    "attack": 0.005,
+    "release": 0.1,
+    "makeupGain": 1
+  },
+  "sampleRate": 44100
+}

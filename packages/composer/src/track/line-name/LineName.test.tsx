@@ -4,7 +4,7 @@ import {velocityGain} from '../../dynamics/velocity-gain.ts';
 import {
   type RenderWithPlayerResult,
   renderWithPlayer,
-} from '../../playback/player-provider/render-with-player.tsx';
+} from '../../fixtures/render-with-player.tsx';
 import {createAppStore} from '../../store/store.ts';
 import LineName from './LineName.tsx';
 

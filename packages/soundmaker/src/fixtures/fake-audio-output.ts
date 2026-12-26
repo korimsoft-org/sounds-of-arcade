@@ -2,7 +2,7 @@ import type {
   AudioOutput,
   PlayingSound,
   PreviewSound,
-} from '../preview-player.ts';
+} from '../preview-player/preview-player.ts';
 
 export type ScheduledRound = {
   sound: PreviewSound;

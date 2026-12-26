@@ -10,7 +10,7 @@ import {
 import {
   FakeOutput,
   type ScheduledRound,
-} from './audio-output/fake-audio-output.ts';
+} from '../fixtures/fake-audio-output.ts';
 import type {AudioOutput} from './preview-player.ts';
 import {selectPlayback, selectPreviewSound} from './selectors.ts';
 import {

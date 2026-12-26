@@ -1,6 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
 import {BeatUnit, type TimeSignature} from '../song/time-signature.ts';
-import {aPattern} from './a-pattern.ts';
+import {aPattern} from '../fixtures/a-pattern.ts';
 import {PatternUnit, fitsTimeSignature} from './pattern.ts';
 
 const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};

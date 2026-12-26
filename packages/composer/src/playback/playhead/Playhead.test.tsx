@@ -5,7 +5,7 @@ import {type AppStore, createAppStore} from '../../store/store.ts';
 import {barClicked, playbackEnded, playbackStarted} from '../playbackSlice.ts';
 import type {Player} from '../player.ts';
 import {PlayerContext} from '../player-provider/PlayerContext.ts';
-import {renderWithPlayer} from '../player-provider/render-with-player.tsx';
+import {renderWithPlayer} from '../../fixtures/render-with-player.tsx';
 import type {SongColumn} from '../../track/track.ts';
 import Playhead from './Playhead.tsx';
 

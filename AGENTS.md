@@ -15,6 +15,8 @@ Each package has its own `jest.config.ts`, which spreads the settings all packag
 
 Tests import `describe`, `it` and `expect` from `@jest/globals`. The synth's tests run in Node's environment, the soundmaker's, the composer's and the ui's in jsdom with Testing Library (`@testing-library/react`).
 
+Code that only tests use, such as `aPattern` (a pattern to test with) or a fake audio output, goes in the package's `src/fixtures/`; `pnpm lint` fails if other code imports it.
+
 The synth's `package.json` exports `src/index.ts` under the `development` condition. The soundmaker's dev server, typecheck and tests read the synth's source through it, so a change to the synth shows without building it; `vite build` and published users get `dist/`.
 
 Math that more than one package or project needs, such as `clamp` (a number limited to a range) and interpolation, comes from Korimsoft's own library `korimsoft-korimath` (repository `korimsoft-org/korimath`): add a missing function there, not to one package or a copy in each. Korimsoft's libraries (`korimsoft-korimath`, `korimsoft-slizz`, `korimsoft-tyfun`) release every merged pull request to npm; `pnpm-workspace.yaml` exempts them from pnpm's minimum release age, so `pnpm update <name>` gets a new release at once. They are ES modules, so the root `jest.base.ts` lets `@swc/jest` turn them into CommonJS for Jest.

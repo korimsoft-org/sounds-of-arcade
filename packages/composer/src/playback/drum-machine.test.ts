@@ -1,8 +1,5 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
-import {
-  FakeAudioOutput,
-  type FakeNote,
-} from './audio-output/fake-audio-output.ts';
+import {FakeAudioOutput, type FakeNote} from '../fixtures/fake-audio-output.ts';
 import {type DrumMachine, createDrumMachine} from './drum-machine.ts';
 
 const kick: number = 36;

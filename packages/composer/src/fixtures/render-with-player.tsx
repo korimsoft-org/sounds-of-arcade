@@ -1,9 +1,9 @@
 import {type RenderResult, render} from '@testing-library/react';
 import type {ReactNode} from 'react';
 import {Provider} from 'react-redux';
-import type {AppStore} from '../../store/store.ts';
-import {FakeAudioOutput} from '../audio-output/fake-audio-output.ts';
-import PlayerProvider from './PlayerProvider.tsx';
+import type {AppStore} from '../store/store.ts';
+import {FakeAudioOutput} from './fake-audio-output.ts';
+import PlayerProvider from '../playback/player-provider/PlayerProvider.tsx';
 
 export type RenderWithPlayerResult = RenderResult & {
   output: FakeAudioOutput;

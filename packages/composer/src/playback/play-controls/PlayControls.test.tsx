@@ -2,7 +2,7 @@ import {beforeEach, describe, expect, it} from '@jest/globals';
 import {act, fireEvent, screen} from '@testing-library/react';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import {soundsFailed} from '../playbackSlice.ts';
-import {renderWithPlayer} from '../player-provider/render-with-player.tsx';
+import {renderWithPlayer} from '../../fixtures/render-with-player.tsx';
 import {selectIsPlaying} from '../selectors.ts';
 import PlayControls from './PlayControls.tsx';
 

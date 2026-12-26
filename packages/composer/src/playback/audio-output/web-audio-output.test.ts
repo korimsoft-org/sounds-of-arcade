@@ -4,7 +4,7 @@ import {
   type FakeSource,
   type FakeVolume,
   FakeWebAudio,
-} from './fake-web-audio.ts';
+} from '../../fixtures/fake-web-audio.ts';
 import {webAudioOutput} from './web-audio-output.ts';
 
 const fileSizes: Record<string, number> = {'kick.wav': 10, 'snare.wav': 20};

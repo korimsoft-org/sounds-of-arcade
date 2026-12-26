@@ -9,10 +9,7 @@ import {
 } from '../song/songSlice.ts';
 import {BeatUnit} from '../song/time-signature.ts';
 import {type AppStore, createAppStore} from '../store/store.ts';
-import {
-  FakeAudioOutput,
-  type FakeNote,
-} from './audio-output/fake-audio-output.ts';
+import {FakeAudioOutput, type FakeNote} from '../fixtures/fake-audio-output.ts';
 import {LoopMode, barClicked, loopModeToggled} from './playbackSlice.ts';
 import {type Player, createPlayer} from './player.ts';
 import {selectIsPlaying, selectIsSoundMissing} from './selectors.ts';

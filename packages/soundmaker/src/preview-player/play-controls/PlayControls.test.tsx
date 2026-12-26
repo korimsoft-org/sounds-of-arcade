@@ -8,7 +8,7 @@ import {AudioOutputContext} from '../audio-output/AudioOutputContext.ts';
 import {
   FakeOutput,
   type ScheduledRound,
-} from '../audio-output/fake-audio-output.ts';
+} from '../../fixtures/fake-audio-output.ts';
 import PreviewPlayerProvider from '../PreviewPlayerProvider.tsx';
 import PlayControls, {PlayControlsLayout} from './PlayControls.tsx';
 import type {AudioOutput} from '../preview-player.ts';

@@ -29,10 +29,10 @@ function storeWith(oscillator: OscillatorSettings): AppStore {
   return createAppStore({rows: rowsOf([{...openingRow('first'), oscillator}])});
 }
 
-function renderBox(store: AppStore): void {
+function renderBox(store: AppStore, rowId: string = 'first'): void {
   render(
     <Provider store={store}>
-      <OscillatorBox rowId="first" />
+      <OscillatorBox rowId={rowId} />
     </Provider>,
   );
 }
@@ -313,6 +313,31 @@ describe('OscillatorBox', () => {
       expect(input('Seed').value).toBe(expected);
     },
   );
+
+  it('changes its own row only: a frequency set in the second row leaves the first at 440 Hz', () => {
+    const store: AppStore = createAppStore({
+      rows: rowsOf([
+        {...openingRow('first'), oscillator: sineAt440},
+        {...openingRow('second'), oscillator: sineAt440},
+      ]),
+    });
+    renderBox(store, 'second');
+
+    typeInto('Frequency (Hz)', '220');
+
+    expect([
+      store.getState().rows.byId.first.oscillator.frequency,
+      store.getState().rows.byId.second.oscillator.frequency,
+    ]).toStrictEqual([440, 220]);
+  });
+
+  it('pulls 440 Hz up to a lower bound raised to 1000 Hz', () => {
+    renderBox(storeWith(sineAt440));
+
+    typeInto('Lower bound (Hz)', '1000');
+
+    expect(input('Frequency (Hz)').value).toBe('1000');
+  });
 
   it('shows nothing for a removed row', () => {
     const {container}: RenderResult = render(

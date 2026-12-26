@@ -2,8 +2,16 @@ import type {ReactNode} from 'react';
 import {bendLimits} from 'sounds-of-arcade-synth';
 import {NumberField, Panel} from 'sounds-of-arcade-ui';
 import type {RowId} from '../row/row-id.ts';
-import {EnvelopeStage, secondsLimits, sustainLimits} from './settings.ts';
-import {type EnvelopeBoxState, useEnvelopeBox} from './useEnvelopeBox.ts';
+import {useAppDispatch, useAppSelector} from '../store/hooks.ts';
+import type {AppDispatch, AppState} from '../store/store.ts';
+import {stageBendSet, stageSecondsSet, sustainSet} from './envelopeSlice.ts';
+import {selectEnvelopeSettings} from './selectors.ts';
+import {
+  type EnvelopeSettings,
+  EnvelopeStage,
+  secondsLimits,
+  sustainLimits,
+} from './settings.ts';
 
 const stageNames: Record<EnvelopeStage, string> = {
   [EnvelopeStage.Attack]: 'Attack',
@@ -20,7 +28,23 @@ type EnvelopeBoxProps = {
 };
 
 function EnvelopeBox(props: EnvelopeBoxProps) {
-  const {settings, actions}: EnvelopeBoxState = useEnvelopeBox(props.rowId);
+  const settings: EnvelopeSettings | null | undefined = useAppSelector(
+    (state: AppState) => selectEnvelopeSettings(state, props.rowId),
+  );
+  const dispatch: AppDispatch = useAppDispatch();
+
+  function setStageSeconds(stage: EnvelopeStage, seconds: number): void {
+    dispatch(stageSecondsSet({rowId: props.rowId, stage, seconds}));
+  }
+
+  function setStageBend(stage: EnvelopeStage, bend: number): void {
+    dispatch(stageBendSet({rowId: props.rowId, stage, bend}));
+  }
+
+  function setSustain(level: number): void {
+    dispatch(sustainSet({rowId: props.rowId, value: level}));
+  }
+
   if (settings === undefined || settings === null) {
     return null;
   }
@@ -33,14 +57,14 @@ function EnvelopeBox(props: EnvelopeBoxProps) {
         limits={secondsLimits}
         step={fieldStep}
         value={settings[stage].seconds}
-        onCommit={(seconds: number) => actions.setStageSeconds(stage, seconds)}
+        onCommit={(seconds: number) => setStageSeconds(stage, seconds)}
       />
       <NumberField
         label={`${stageNames[stage]} bend`}
         limits={bendLimits}
         step={bendStep}
         value={settings[stage].bend}
-        onCommit={(bend: number) => actions.setStageBend(stage, bend)}
+        onCommit={(bend: number) => setStageBend(stage, bend)}
       />
     </div>
   );
@@ -54,7 +78,7 @@ function EnvelopeBox(props: EnvelopeBoxProps) {
         limits={sustainLimits}
         step={fieldStep}
         value={settings.sustain}
-        onCommit={actions.setSustain}
+        onCommit={setSustain}
       />
       {stageRow(EnvelopeStage.Release)}
     </Panel>

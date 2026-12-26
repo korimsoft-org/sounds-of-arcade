@@ -224,8 +224,8 @@ importers:
         specifier: ^2.16.0
         version: 2.16.0(@types/react@19.3.3)(react-redux@9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1))(react@19.3.1)
       korimsoft-korimath:
-        specifier: ^0.5.1
-        version: 0.5.1
+        specifier: ^0.6.0
+        version: 0.6.0
       korimsoft-slizz:
         specifier: ^1.1.0
         version: 1.1.0(@types/react@19.3.3)(react-redux@9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1))(react@19.3.1)
@@ -270,8 +270,8 @@ importers:
         specifier: ^2.16.0
         version: 2.16.0(@types/react@19.3.3)(react-redux@9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1))(react@19.3.1)
       korimsoft-korimath:
-        specifier: ^0.5.1
-        version: 0.5.1
+        specifier: ^0.6.0
+        version: 0.6.0
       korimsoft-slizz:
         specifier: ^1.1.0
         version: 1.1.0(@types/react@19.3.3)(react-redux@9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1))(react@19.3.1)
@@ -319,14 +319,14 @@ importers:
   packages/synth:
     dependencies:
       korimsoft-korimath:
-        specifier: ^0.5.1
-        version: 0.5.1
+        specifier: ^0.6.0
+        version: 0.6.0
 
   packages/ui:
     dependencies:
       korimsoft-korimath:
-        specifier: ^0.5.1
-        version: 0.5.1
+        specifier: ^0.6.0
+        version: 0.6.0
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -1979,8 +1979,8 @@ packages:
   jsonc-parser@3.3.1:
     resolution: {integrity: sha512-HUgH65KyejrUFPvHFPbqOY0rsFip3Bo5wb4ngvdi1EpCYWUQDC5V+Y7mZws+DLkr4M//zQJoanu1SP+87Dv1oQ==}
 
-  korimsoft-korimath@0.5.1:
-    resolution: {integrity: sha512-BtkaREzDM0sYMJnPViw+/RBWjYZFcVeKb77eBjWqUXrBynDP9l/XocVEw5rtAPBihaukU8ojSVXrNwDeqD++jg==}
+  korimsoft-korimath@0.6.0:
+    resolution: {integrity: sha512-tFaLVt+GJgcaDzChBFlouFZmRJz+uTYTFf5vffUoS6AN/Tv0gTUoIsJafzw6vdOZcGXJSPC/3wF3HBQDOk0Mdw==}
 
   korimsoft-slizz@1.1.0:
     resolution: {integrity: sha512-GoUYqwzDBurk/We5StmPfwcWZV5UYdwQqW3DUw4NUIQ2bnbS9zpLyw2m86hmMXbFVTZyrN1F/gEQywdNb9I8Pw==}
@@ -4154,7 +4154,7 @@ snapshots:
 
   jsonc-parser@3.3.1: {}
 
-  korimsoft-korimath@0.5.1: {}
+  korimsoft-korimath@0.6.0: {}
 
   korimsoft-slizz@1.1.0(@types/react@19.3.3)(react-redux@9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1))(react@19.3.1):
     dependencies:

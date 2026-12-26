@@ -58,7 +58,7 @@ export function withFrequency(
 ): OscillatorSettings {
   return {
     ...settings,
-    frequency: clamp(hertz, settings.range.lower, settings.range.upper),
+    frequency: clamp(hertz, settings.range),
   };
 }
 
@@ -76,7 +76,7 @@ export function withSlideFrequency(
   hertz: number,
 ): OscillatorSettings {
   return withSlide(settings, {
-    frequency: clamp(hertz, settings.range.lower, settings.range.upper),
+    frequency: clamp(hertz, settings.range),
   });
 }
 
@@ -113,7 +113,7 @@ export function withAmplitude(
 ): OscillatorSettings {
   return {
     ...settings,
-    amplitude: clamp(amplitude, unitLimits.lower, unitLimits.upper),
+    amplitude: clamp(amplitude, unitLimits),
   };
 }
 
@@ -123,7 +123,7 @@ export function withPhase(
 ): OscillatorSettings {
   return {
     ...settings,
-    phase: clamp(cycles, unitLimits.lower, unitLimits.upper),
+    phase: clamp(cycles, unitLimits),
   };
 }
 
@@ -131,7 +131,7 @@ export function withDuty(
   settings: OscillatorSettings,
   duty: number,
 ): OscillatorSettings {
-  return {...settings, duty: clamp(duty, unitLimits.lower, unitLimits.upper)};
+  return {...settings, duty: clamp(duty, unitLimits)};
 }
 
 export function withSeed(
@@ -140,7 +140,7 @@ export function withSeed(
 ): OscillatorSettings {
   return {
     ...settings,
-    seed: clamp(Math.round(seed), seedLimits.lower, seedLimits.upper),
+    seed: clamp(Math.round(seed), seedLimits),
   };
 }
 
@@ -150,7 +150,7 @@ export function withLength(
 ): OscillatorSettings {
   return {
     ...settings,
-    length: clamp(seconds, lengthLimits.lower, lengthLimits.upper),
+    length: clamp(seconds, lengthLimits),
   };
 }
 
@@ -159,7 +159,7 @@ export function withSlideSeconds(
   seconds: number,
 ): OscillatorSettings {
   return withSlide(settings, {
-    seconds: clamp(seconds, slideSecondsLimits.lower, slideSecondsLimits.upper),
+    seconds: clamp(seconds, slideSecondsLimits),
   });
 }
 
@@ -168,7 +168,7 @@ export function withSlideBend(
   bend: number,
 ): OscillatorSettings {
   return withSlide(settings, {
-    bend: clamp(bend, bendLimits.lower, bendLimits.upper),
+    bend: clamp(bend, bendLimits),
   });
 }
 
@@ -201,7 +201,7 @@ export function withSlideRemoved(
 }
 
 function withinAudibleLimits(hertz: number): number {
-  return clamp(hertz, audibleLimits.lower, audibleLimits.upper);
+  return clamp(hertz, audibleLimits);
 }
 
 export function oscillatorWithinLimits(

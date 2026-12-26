@@ -19,12 +19,16 @@ Example: kick on beats 1 and 3, snare on 2 and 4, closed hi-hat on every eighth 
 - **Dynamics:** the toolbar has three choices, **Accent**, **Normal** (on opening) and **Ghost** (a very quiet hit). A click on the grid places a hit of the chosen kind.
 - Clicking a hit of another kind changes it to the chosen one; clicking one of the same kind removes it. How full a cell is shows how loud its hit is.
 - **Fine-tuning:** a placed hit can be given any MIDI velocity from 1 to 127, by dragging up or down on it or with the arrow keys. The three choices are 120, 90 and 40. A fine-tuned hit counts as the kind it was placed as.
-- Loudness changes the volume of the drum, not its tone. It works the same inside macros, so an accent in a macro is heard in all its blocks, and it is exported to the `.mid`.
+- Loudness changes the volume of the drum, not its tone, on the curve SoundFont players use: the square of the velocity, so a ghost hit at 40 has about a tenth of the full amplitude. It works the same inside macros, so an accent in a macro is heard in all its blocks, and it is exported to the `.mid`.
 - **Time signature:** any whole top number from 2 up, over 2, 4, 8 or 16, such as 2/4, 7/8 or 15/8, for the whole track; 4/4 on opening. The grid redraws its bars: 16 columns in 4/4, 12 in 3/4 and 6/8.
 - Changing it keeps each hit in its bar. From 4/4 to 3/4, hits on beat 4 are hidden, and they return if you switch back.
 - **Tempo:** a number field, 40 to 240 beats per minute, 120 on opening. Over 8 or 16, a top number of 6, 9, 12, 15 and so on groups the notes in threes: a beat is three eighths in 6/8 and 15/8, three sixteenths in 6/16. In every other signature, such as 7/8, the tempo counts quarter notes.
 - **Length:** 1 to 128 bars, 2 on opening, so the track can hold a whole song; the grid scrolls sideways. Shortening hides later hits in the same way. Only visible hits are played and exported.
-- **Play / Stop:** loops the track with a moving playhead. A click on a bar's number sets the bar it starts from. Changed hits and tempo are heard while it plays. A closed hi-hat cuts off a ringing open one.
+- **Play / Stop:** plays the track with a moving playhead. Changed hits and tempo are heard while it plays. A closed hi-hat cuts off a ringing open one.
+- **Start bar:** a click on a bar's number marks the bar Play starts from; while the track plays, it jumps there at once.
+- **Loops:** two buttons, at most one on. **Loop song** (on when the app opens) goes on with bar 1 after the last bar. **Loop bars** repeats the marked bars: a drag over the bar numbers marks them, and so do a click on one number and a Shift-click on another. A drag does not make a playing track jump. With both off, the track plays to its end and stops.
+- **Scrolling:** when the playhead leaves the view, the grid jumps so that its bar is at the left edge. Once the user scrolls away, the grid stays put until the next Play or a jump to another bar.
+- **Placing a hit** plays its drum once, as loud as the hit, while the track is stopped.
 
 ### Macros
 
@@ -58,7 +62,7 @@ Example: a song of 16 bars is built from two macros of 1 bar, "Verse" in bars 1 
 
 1. **Empty app:** `packages/composer` with its README; AGENTS.md updated. Dev server on port 3000, beside the soundmaker's 5173. The theme and the page's title move from the soundmaker to `packages/ui`, which both apps use. Done.
 2. **Grid:** drums, hits, dynamics, time signature, length, tempo and undo, still silent. The number field, the panel and the shared buttons and fields move from the soundmaker to `packages/ui`. Done.
-3. **Sound:** the six drums, dynamics, Play / Stop, playhead. The sound is judged by ear in a preview.
+3. **Sound:** the six drums, dynamics, Play / Stop, playhead. The sound is judged by ear in a preview. Done.
 4. **Macros:** the strip, making and editing, drag and drop, linked blocks, unlinking.
 5. **Save, open and export:** the JSON song file, and the `.mid` with drums on channel 10, time signature, tempo and the loop markers `loopStart` / `loopEnd`. Checked by a save-and-reopen test and an independent MIDI parser.
 

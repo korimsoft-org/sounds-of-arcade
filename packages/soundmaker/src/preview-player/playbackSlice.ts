@@ -29,11 +29,7 @@ export const playbackSlice = createSlice({
       state.isLooping = action.payload;
     },
     loopPauseSet(state: Playback, action: PayloadAction<number>): void {
-      state.loopPause = clamp(
-        action.payload,
-        loopPauseLimits.lower,
-        loopPauseLimits.upper,
-      );
+      state.loopPause = clamp(action.payload, loopPauseLimits);
     },
   },
 });

@@ -6,7 +6,7 @@ Packages:
 
 - `packages/synth`: building blocks of the synthesiser (waveforms, oscillators, envelopes, seeded noise, the render of a sound into samples, the compressor, 16-bit PCM, WAV). Published to npm later.
 - `packages/soundmaker`: an app for designing sound effects, laid out like a synth. A web page for now (Vite, React, its state in Redux Toolkit); its README says how to run it, its PLAN.md holds the goal and the steps towards it.
-- `packages/composer`: an app for writing the songs, on the same stack as the soundmaker, with its own README and PLAN.md. So far the grid of the drum track, without sound.
+- `packages/composer`: an app for writing the songs, on the same stack as the soundmaker, with its own README and PLAN.md. So far the drum track: its grid, and playing it with six drum sounds.
 - `packages/ui`: what the look of the apps shares, the theme, the page's styles and React components. A style or component that both apps need goes here, not into a copy in each. The apps read its source; it has no build.
 
 From the root: `pnpm test` (Jest in every package, `*.test.ts` and `*.test.tsx` next to the code), `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm build` (each package's `dist/`, without its tests). Node runs the `.ts` files directly; imports end in `.ts` or `.tsx`. `pnpm lint` runs Oxlint (`.oxlintrc.json`; its type-aware rules, such as no floating promises, run on TypeScript 7 through `oxlint-tsgolint`), then Prettier's check. Jest compiles with SWC (`@swc/jest`), which only removes types: `pnpm typecheck` (TypeScript 7) checks them.

@@ -1,0 +1,15 @@
+.play-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+/* As wide for Stop as for Play, so the buttons beside it stay in place. */
+.play-controls .play-button {
+  min-width: var(--play-button-width);
+}
+
+.play-controls .missing-sound {
+  color: var(--warning);
+}

@@ -1,0 +1,153 @@
+{
+  "format": "sounds-of-arcade-sound",
+  "version": 7,
+  "name": "open-hi-hat",
+  "rows": [
+    {
+      "oscillator": {
+        "wave": "square",
+        "frequency": 5400,
+        "range": {
+          "lower": 20,
+          "upper": 20000
+        },
+        "amplitude": 1,
+        "phase": 0,
+        "duty": 0.5,
+        "seed": 1,
+        "length": 0.42,
+        "slide": null
+      },
+      "envelope": {
+        "attack": {
+          "seconds": 0,
+          "bend": 0
+        },
+        "decay": {
+          "seconds": 0.42,
+          "bend": 0.6
+        },
+        "sustain": 0,
+        "release": {
+          "seconds": 0,
+          "bend": 0
+        }
+      },
+      "level": 0.09,
+      "delay": 0,
+      "muted": false
+    },
+    {
+      "oscillator": {
+        "wave": "square",
+        "frequency": 7350,
+        "range": {
+          "lower": 20,
+          "upper": 20000
+        },
+        "amplitude": 1,
+        "phase": 0,
+        "duty": 0.5,
+        "seed": 1,
+        "length": 0.42,
+        "slide": null
+      },
+      "envelope": {
+        "attack": {
+          "seconds": 0,
+          "bend": 0
+        },
+        "decay": {
+          "seconds": 0.42,
+          "bend": 0.6
+        },
+        "sustain": 0,
+        "release": {
+          "seconds": 0,
+          "bend": 0
+        }
+      },
+      "level": 0.09,
+      "delay": 0,
+      "muted": false
+    },
+    {
+      "oscillator": {
+        "wave": "square",
+        "frequency": 8920,
+        "range": {
+          "lower": 20,
+          "upper": 20000
+        },
+        "amplitude": 1,
+        "phase": 0,
+        "duty": 0.5,
+        "seed": 1,
+        "length": 0.42,
+        "slide": null
+      },
+      "envelope": {
+        "attack": {
+          "seconds": 0,
+          "bend": 0
+        },
+        "decay": {
+          "seconds": 0.42,
+          "bend": 0.6
+        },
+        "sustain": 0,
+        "release": {
+          "seconds": 0,
+          "bend": 0
+        }
+      },
+      "level": 0.09,
+      "delay": 0,
+      "muted": false
+    },
+    {
+      "oscillator": {
+        "wave": "noise",
+        "frequency": 20000,
+        "range": {
+          "lower": 20,
+          "upper": 20000
+        },
+        "amplitude": 1,
+        "phase": 0,
+        "duty": 0.5,
+        "seed": 7,
+        "length": 0.42,
+        "slide": null
+      },
+      "envelope": {
+        "attack": {
+          "seconds": 0,
+          "bend": 0
+        },
+        "decay": {
+          "seconds": 0.42,
+          "bend": 0.6
+        },
+        "sustain": 0,
+        "release": {
+          "seconds": 0,
+          "bend": 0
+        }
+      },
+      "level": 0.16,
+      "delay": 0,
+      "muted": false
+    }
+  ],
+  "masterLevel": 1,
+  "compressor": {
+    "active": false,
+    "threshold": 0.5,
+    "ratio": 4,
+    "attack": 0.005,
+    "release": 0.1,
+    "makeupGain": 1
+  },
+  "sampleRate": 44100
+}

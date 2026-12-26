@@ -42,26 +42,17 @@ export const songSlice = createSlice({
     numeratorSet(state: SongState, action: PayloadAction<number>): void {
       state.timeSignature.numerator = clamp(
         Math.round(action.payload),
-        numeratorLimits.lower,
-        numeratorLimits.upper,
+        numeratorLimits,
       );
     },
     denominatorPicked(state: SongState, action: PayloadAction<BeatUnit>): void {
       state.timeSignature.denominator = action.payload;
     },
     tempoSet(state: SongState, action: PayloadAction<number>): void {
-      state.beatsPerMinute = clamp(
-        action.payload,
-        tempoLimits.lower,
-        tempoLimits.upper,
-      );
+      state.beatsPerMinute = clamp(Math.round(action.payload), tempoLimits);
     },
     barCountSet(state: SongState, action: PayloadAction<number>): void {
-      state.bars = clamp(
-        Math.round(action.payload),
-        barCountLimits.lower,
-        barCountLimits.upper,
-      );
+      state.bars = clamp(Math.round(action.payload), barCountLimits);
     },
     hitToggled(state: SongState, action: PayloadAction<ToggledHit>): void {
       state.drumTrack = withHitToggled(

@@ -42,7 +42,7 @@ export function withCompressorValue(
   value: number,
 ): CompressorSettings {
   const limits: Interval = compressorLimits[field];
-  return {...settings, [field]: clamp(value, limits.lower, limits.upper)};
+  return {...settings, [field]: clamp(value, limits)};
 }
 
 export function compressorWithinLimits(

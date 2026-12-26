@@ -6,17 +6,19 @@ import {
   velocityLimits,
 } from '../dynamics/dynamic.ts';
 
-// One line of a track's grid: a drum, or later a note of the bass.
 export type TrackLine = {
   key: number;
   name: string;
 };
 
 // The bar counts from 0, and so does the position, in sixteenth notes from the start of the bar.
-export type Place = {
-  key: number;
+export type SongColumn = {
   bar: number;
   position: number;
+};
+
+export type Place = SongColumn & {
+  key: number;
 };
 
 export type Hit = Place & {
@@ -49,7 +51,9 @@ function withHit(track: Track, hit: Hit): Track {
 }
 
 function withoutHit(track: Track, removedId: string): Track {
-  const {[removedId]: _removedHit, ...byId} = track.byId;
+  const byId: Track['byId'] = {...track.byId};
+  delete byId[removedId];
+
   return {
     byId,
     allIds: track.allIds.filter((id: string) => id !== removedId),
@@ -79,11 +83,7 @@ export function withVelocity(
   velocity: number,
 ): Track {
   const hit: Hit | undefined = hitAt(track, place);
-  const limitedVelocity: number = clamp(
-    velocity,
-    velocityLimits.lower,
-    velocityLimits.upper,
-  );
+  const limitedVelocity: number = clamp(velocity, velocityLimits);
 
   if (hit === undefined || hit.velocity === limitedVelocity) {
     return track;

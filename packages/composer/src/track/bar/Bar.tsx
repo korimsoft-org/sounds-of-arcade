@@ -1,4 +1,5 @@
 import {memo} from 'react';
+import BarNumber from '../bar-number/BarNumber.tsx';
 import HitCell from '../hit-cell/HitCell.tsx';
 import type {TrackLine} from '../track.ts';
 import './Bar.css';
@@ -12,11 +13,10 @@ type BarProps = {
 
 function Bar(props: BarProps) {
   const positions: number[] = [...Array(props.columnsPerBar).keys()];
-  const barNumber: number = props.bar + 1;
 
   return (
-    <div className="bar" role="group" aria-label={`Bar ${barNumber}`}>
-      <div className="bar-number">{barNumber}</div>
+    <div className="bar" role="group" aria-label={`Bar ${props.bar + 1}`}>
+      <BarNumber bar={props.bar} />
       {props.lines.map((line: TrackLine) => (
         <div key={line.key} className="bar-line">
           {positions.map((position: number) => (

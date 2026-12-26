@@ -1,4 +1,4 @@
-/* The glowing button and text field and the switch, shared by every component that has one. A button glows cyan, or magenta with is-magenta. */
+/* The glowing button and text field and the switch, shared by every component that has one. A button glows cyan, or magenta with is-magenta. With is-toggle it is dark while it is not pressed. */
 .glow-button {
   --button-tint: var(--cyan);
   --button-haze: var(--haze-cyan);
@@ -20,6 +20,13 @@
   --button-tint: var(--magenta);
   --button-haze: var(--haze-magenta);
   --button-glow: var(--glow-magenta);
+}
+
+/* :where keeps this rule weaker than the hover and focus glow below. */
+.glow-button:where(.is-toggle[aria-pressed='false']) {
+  border-color: var(--line-cyan);
+  background: transparent;
+  box-shadow: none;
 }
 
 .glow-button:hover:enabled,

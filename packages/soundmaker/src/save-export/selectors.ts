@@ -1,5 +1,6 @@
 import {createSelector} from '@reduxjs/toolkit';
 import type {SelectorFn} from 'korimsoft-slizz';
+import {haveSameValues} from 'sounds-of-arcade-ui';
 import {toWav} from 'sounds-of-arcade-synth';
 import type {CompressorSettings} from '../compressor-box/settings.ts';
 import {selectCompressor} from '../compressor-box/selectors.ts';
@@ -11,7 +12,6 @@ import {selectSampleRate, selectSoundPcm16} from '../sound/selectors.ts';
 import type {AppState} from '../store/store.ts';
 import type {Export} from './exportSlice.ts';
 import {isBlankName} from './file-name.ts';
-import {haveSameValues} from './same-values.ts';
 import {
   type SoundConfig,
   type SoundDesign,

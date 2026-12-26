@@ -1,8 +1,14 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
-import {act, fireEvent, render, screen} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {act, fireEvent, screen} from '@testing-library/react';
+import {renderWithPlayer} from '../../playback/player-provider/render-with-player.tsx';
 import {Dynamic} from '../../dynamics/dynamic.ts';
 import {dynamicPicked} from '../../dynamics/dynamicSlice.ts';
+import type {
+  FakeAudioOutput,
+  FakeNote,
+} from '../../playback/audio-output/fake-audio-output.ts';
+import {playbackStarted} from '../../playback/playbackSlice.ts';
+import {velocityGain} from '../../dynamics/velocity-gain.ts';
 import {selectHitAt} from '../../song/selectors.ts';
 import {hitToggled} from '../../song/songSlice.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
@@ -15,6 +21,7 @@ const place: Place = {key: 38, bar: 1, position: 4};
 const normalVelocity: number = 90;
 
 let store: AppStore;
+let output: FakeAudioOutput;
 
 function cell(): HTMLElement {
   return screen.getByRole('button', {name: 'Snare, bar 2, sixteenth 5'});
@@ -50,16 +57,15 @@ describe('HitCell', () => {
     // jsdom has no pointer capture.
     Element.prototype.setPointerCapture = (): void => {};
     store = createAppStore();
-    render(
-      <Provider store={store}>
-        <HitCell
-          line={{key: 38, name: 'Snare'}}
-          bar={1}
-          position={4}
-          columnsPerBeat={4}
-        />
-      </Provider>,
-    );
+    output = renderWithPlayer(
+      <HitCell
+        line={{key: 38, name: 'Snare'}}
+        bar={1}
+        position={4}
+        columnsPerBeat={4}
+      />,
+      store,
+    ).output;
   });
 
   it('places a hit of the picked dynamic on a click, and removes it on a second', () => {
@@ -68,16 +74,40 @@ describe('HitCell', () => {
     });
 
     fireEvent.click(cell());
-    const placed: (string | null)[] = [
+    const attributesAfterPlacing: (string | null)[] = [
       cell().getAttribute('aria-pressed'),
       cell().getAttribute('title'),
     ];
     fireEvent.click(cell());
 
-    expect([placed, cell().getAttribute('aria-pressed')]).toStrictEqual([
-      ['true', 'Ghost, velocity 40'],
-      'false',
-    ]);
+    expect([
+      attributesAfterPlacing,
+      cell().getAttribute('aria-pressed'),
+    ]).toStrictEqual([['true', 'Ghost, velocity 40'], 'false']);
+  });
+
+  it('plays its drum when a hit is placed, as loud as the hit, but not when it is removed', async () => {
+    await act(async () => {
+      fireEvent.click(cell());
+    });
+    await act(async () => {
+      fireEvent.click(cell());
+    });
+
+    expect(
+      output.notes.map((note: FakeNote) => [note.key, note.gain]),
+    ).toStrictEqual([[38, velocityGain(normalVelocity)]]);
+  });
+
+  it('places a hit without a sound of its own while the song plays', async () => {
+    act(() => {
+      store.dispatch(playbackStarted());
+    });
+    await act(async () => {
+      fireEvent.click(cell());
+    });
+
+    expect([velocity(), output.notes]).toStrictEqual([normalVelocity, []]);
   });
 
   it('is filled as high as its hit is loud', () => {
@@ -91,16 +121,16 @@ describe('HitCell', () => {
   });
 
   it.each([
-    {direction: 'up', clientY: 80, dragged: 110},
-    {direction: 'down', clientY: 120, dragged: 70},
+    {direction: 'up', clientY: 80, draggedVelocity: 110},
+    {direction: 'down', clientY: 120, draggedVelocity: 70},
   ])(
     'changes the velocity by one per pixel dragged $direction, and keeps the hit',
-    ({clientY, dragged}) => {
+    ({clientY, draggedVelocity}) => {
       placeNormalHit();
 
       drag(clientY);
 
-      expect(velocity()).toBe(dragged);
+      expect(velocity()).toBe(draggedVelocity);
     },
   );
 
@@ -149,15 +179,18 @@ describe('HitCell', () => {
   });
 
   it.each([
-    {key: 'ArrowUp', stepped: 91},
-    {key: 'ArrowDown', stepped: 89},
-  ])('steps the velocity to $stepped on $key', ({key, stepped}) => {
-    placeNormalHit();
+    {key: 'ArrowUp', steppedVelocity: 91},
+    {key: 'ArrowDown', steppedVelocity: 89},
+  ])(
+    'steps the velocity to $steppedVelocity on $key',
+    ({key, steppedVelocity}) => {
+      placeNormalHit();
 
-    fireEvent.keyDown(cell(), {key});
+      fireEvent.keyDown(cell(), {key});
 
-    expect(velocity()).toBe(stepped);
-  });
+      expect(velocity()).toBe(steppedVelocity);
+    },
+  );
 
   it('makes one change to undo of an arrow key held down', () => {
     placeNormalHit();

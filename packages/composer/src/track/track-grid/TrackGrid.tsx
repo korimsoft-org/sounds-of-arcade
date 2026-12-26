@@ -1,4 +1,6 @@
+import {useRef} from 'react';
 import {VirtualRow} from 'sounds-of-arcade-ui';
+import Playhead from '../../playback/playhead/Playhead.tsx';
 import {
   selectBarCount,
   selectColumnsPerBar,
@@ -6,6 +8,7 @@ import {
 } from '../../song/selectors.ts';
 import {useAppSelector} from '../../store/hooks.ts';
 import Bar from '../bar/Bar.tsx';
+import LineName from '../line-name/LineName.tsx';
 import type {TrackLine} from '../track.ts';
 import './TrackGrid.css';
 
@@ -17,18 +20,18 @@ function TrackGrid(props: TrackGridProps) {
   const barCount: number = useAppSelector(selectBarCount);
   const columnsPerBar: number = useAppSelector(selectColumnsPerBar);
   const columnsPerBeat: number = useAppSelector(selectColumnsPerBeat);
+  const scroller = useRef<HTMLDivElement>(null);
 
   return (
     <div className="track-grid">
       <div className="line-names">
         {props.lines.map((line: TrackLine) => (
-          <div key={line.key} className="line-name">
-            {line.name}
-          </div>
+          <LineName key={line.key} line={line} />
         ))}
       </div>
       <div className="track-bars">
         <VirtualRow
+          scroller={scroller}
           itemCount={barCount}
           itemWidth={`calc(${columnsPerBar} * var(--cell-size))`}
           renderItem={(bar: number) => (
@@ -39,6 +42,9 @@ function TrackGrid(props: TrackGridProps) {
               columnsPerBeat={columnsPerBeat}
             />
           )}
+          overlay={
+            <Playhead columnsPerBar={columnsPerBar} scroller={scroller} />
+          }
         />
       </div>
     </div>

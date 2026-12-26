@@ -14,7 +14,7 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "korimsoft-korimath": "^0.5.1",
+    "korimsoft-korimath": "^0.6.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

@@ -6,7 +6,7 @@ import type {AppDispatch, AppState} from '../../store/store.ts';
 import type {SongColumn} from '../../track/track.ts';
 import type {Block, BlockPiece} from '../block.ts';
 import type {Pattern} from '../pattern.ts';
-import {pieceStyle} from '../piece-style.ts';
+import {blockPieceStyle} from '../block-piece-style.ts';
 import {blockSelected, columnPointedAt} from '../placementSlice.ts';
 import {selectPickedPattern, selectSelectedBlock} from '../selectors.ts';
 import '../pattern-tint.css';
@@ -61,7 +61,7 @@ function PatternBlock(props: PatternBlockProps) {
     <div
       key={piece.startColumn}
       className={className}
-      style={pieceStyle(piece)}
+      style={blockPieceStyle(piece)}
     >
       <button
         type="button"

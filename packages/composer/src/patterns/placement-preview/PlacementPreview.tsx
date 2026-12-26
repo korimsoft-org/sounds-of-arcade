@@ -10,7 +10,7 @@ import {
   placementOf,
 } from '../block.ts';
 import type {Pattern} from '../pattern.ts';
-import {pieceStyle} from '../piece-style.ts';
+import {blockPieceStyle} from '../block-piece-style.ts';
 import {selectPickedPattern, selectPointedColumn} from '../selectors.ts';
 import './PlacementPreview.css';
 
@@ -36,7 +36,7 @@ function PlacementPreview() {
     <div
       key={piece.startColumn}
       className={className}
-      style={pieceStyle(piece)}
+      style={blockPieceStyle(piece)}
     />
   ));
 }

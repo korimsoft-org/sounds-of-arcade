@@ -1,9 +1,9 @@
 import {describe, expect, it} from '@jest/globals';
-import {pieceStyle} from './piece-style.ts';
+import {blockPieceStyle} from './block-piece-style.ts';
 
-describe('pieceStyle', () => {
+describe('blockPieceStyle', () => {
   it('places a piece by the width of a cell', () => {
-    expect(pieceStyle({startColumn: 20, columnCount: 8})).toStrictEqual({
+    expect(blockPieceStyle({startColumn: 20, columnCount: 8})).toStrictEqual({
       left: 'calc(20 * var(--cell-size))',
       width: 'calc(8 * var(--cell-size))',
     });

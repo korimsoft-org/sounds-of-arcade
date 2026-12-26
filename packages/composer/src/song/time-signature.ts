@@ -1,12 +1,13 @@
-export const TimeSignature = {
-  TwoFour: '2/4',
-  ThreeFour: '3/4',
-  FourFour: '4/4',
-  FiveFour: '5/4',
-  SixEight: '6/8',
-  SevenEight: '7/8',
-  NineEight: '9/8',
-  TwelveEight: '12/8',
+export const BeatUnit = {
+  Half: 2,
+  Quarter: 4,
+  Eighth: 8,
+  Sixteenth: 16,
 } as const;
 
-export type TimeSignature = (typeof TimeSignature)[keyof typeof TimeSignature];
+export type BeatUnit = (typeof BeatUnit)[keyof typeof BeatUnit];
+
+export type TimeSignature = {
+  numerator: number;
+  denominator: BeatUnit;
+};

@@ -1,6 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
 import type {SongState} from '../song/songSlice.ts';
-import {TimeSignature} from '../song/time-signature.ts';
+import {BeatUnit} from '../song/time-signature.ts';
 import {type AppStore, createAppStore} from './store.ts';
 
 describe('createAppStore', () => {
@@ -8,13 +8,17 @@ describe('createAppStore', () => {
     const store: AppStore = createAppStore();
 
     expect(store.getState()).toStrictEqual({
-      song: {timeSignature: '4/4', beatsPerMinute: 120, bars: 2},
+      song: {
+        timeSignature: {numerator: 4, denominator: 4},
+        beatsPerMinute: 120,
+        bars: 2,
+      },
     });
   });
 
   it('starts from a given state', () => {
     const waltz: SongState = {
-      timeSignature: TimeSignature.ThreeFour,
+      timeSignature: {numerator: 3, denominator: BeatUnit.Quarter},
       beatsPerMinute: 90,
       bars: 8,
     };

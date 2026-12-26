@@ -1,5 +1,5 @@
 import {createSlice} from '@reduxjs/toolkit';
-import {TimeSignature} from './time-signature.ts';
+import {BeatUnit, type TimeSignature} from './time-signature.ts';
 
 export type SongState = {
   timeSignature: TimeSignature;
@@ -8,7 +8,7 @@ export type SongState = {
 };
 
 const initialState: SongState = {
-  timeSignature: TimeSignature.FourFour,
+  timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
   beatsPerMinute: 120,
   bars: 2,
 };

@@ -1,4 +1,4 @@
-import {isInNumberField} from '../../keyboard/is-in-number-field.ts';
+import {isNumberField} from '../../keyboard/is-number-field.ts';
 import {useWindowKeyDown} from '../../keyboard/use-window-key-down.ts';
 import {selectBlocks} from '../../song/selectors.ts';
 import {blockRemoved} from '../../song/songSlice.ts';
@@ -27,7 +27,7 @@ function TrackBlocks() {
     if (
       selectedBlock !== undefined &&
       deleteKeys.includes(event.key) &&
-      !isInNumberField(event)
+      !isNumberField(event.target)
     ) {
       dispatch(blockRemoved(selectedBlock.id));
     }

@@ -1,4 +1,4 @@
-import {isInNumberField} from '../../keyboard/is-in-number-field.ts';
+import {isNumberField} from '../../keyboard/is-number-field.ts';
 import {useWindowKeyDown} from '../../keyboard/use-window-key-down.ts';
 import {selectCanUndo} from '../../song/selectors.ts';
 import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
@@ -19,7 +19,7 @@ function UndoButton() {
   const dispatch: AppDispatch = useAppDispatch();
 
   function undoOnShortcut(event: KeyboardEvent): void {
-    if (isUndoShortcut(event) && !isInNumberField(event)) {
+    if (isUndoShortcut(event) && !isNumberField(event.target)) {
       event.preventDefault();
       dispatch(undone());
     }

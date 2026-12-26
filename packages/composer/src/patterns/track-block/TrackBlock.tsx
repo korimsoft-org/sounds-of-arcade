@@ -1,4 +1,4 @@
-import {shallowEqual} from 'react-redux';
+import {haveSameValues} from 'sounds-of-arcade-ui';
 import {selectBlockPieces, selectPatternById} from '../../song/selectors.ts';
 import {blockPlaced} from '../../song/songSlice.ts';
 import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
@@ -28,19 +28,19 @@ function TrackBlock(props: TrackBlockProps) {
     useAppSelector(selectPickedPattern);
   const pieces: BlockPiece[] = useAppSelector(
     (state: AppState) => selectBlockPieces(state, block),
-    (previous: BlockPiece[], next: BlockPiece[]) =>
-      previous.length === next.length &&
-      previous.every((piece: BlockPiece, index: number) =>
-        shallowEqual(piece, next[index]),
-      ),
+    haveSameValues,
   );
   const dispatch: AppDispatch = useAppDispatch();
+
+  if (pattern === undefined) {
+    return null;
+  }
 
   const isPlacing: boolean = pickedPattern !== undefined;
   const start: SongColumn = {bar: block.bar, position: block.position};
   const className: string = [
     'track-block',
-    `pattern-tint-${pattern?.tint}`,
+    `pattern-tint-${pattern.tint}`,
     ...(isSelected ? ['is-selected'] : []),
     ...(isPlacing ? ['is-placing'] : []),
   ].join(' ');
@@ -54,9 +54,7 @@ function TrackBlock(props: TrackBlockProps) {
   }
 
   function pointAtStart(): void {
-    if (isPlacing) {
-      dispatch(columnPointedAt(start));
-    }
+    dispatch(columnPointedAt(start));
   }
 
   return pieces.map((piece: BlockPiece) => (
@@ -68,13 +66,13 @@ function TrackBlock(props: TrackBlockProps) {
       <button
         type="button"
         className="block-name"
-        aria-label={`${pattern?.name}, bar ${block.bar + 1}`}
+        aria-label={`${pattern.name}, bar ${block.bar + 1}`}
         aria-pressed={isSelected}
-        title={`${pattern?.name}. Click to select it, then press Delete to remove it.`}
+        title={`${pattern.name}. Click to select it, then press Delete to remove it.`}
         onFocus={pointAtStart}
         onClick={placeOrSelect}
       >
-        {pattern?.name}
+        {pattern.name}
       </button>
     </div>
   ));

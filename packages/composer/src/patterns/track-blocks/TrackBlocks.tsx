@@ -1,5 +1,5 @@
-import {useEffect} from 'react';
 import {isInNumberField} from '../../keyboard/is-in-number-field.ts';
+import {useWindowKeyDown} from '../../keyboard/use-window-key-down.ts';
 import {selectBlocks} from '../../song/selectors.ts';
 import {blockRemoved} from '../../song/songSlice.ts';
 import {
@@ -20,23 +20,20 @@ function TrackBlocks() {
   const store: AppStore = useAppStore();
   const dispatch: AppDispatch = useAppDispatch();
 
-  useEffect(() => {
-    function removeOnDelete(event: KeyboardEvent): void {
-      const selectedBlock: Block | undefined = selectSelectedBlock(
-        store.getState(),
-      );
-      if (
-        selectedBlock !== undefined &&
-        deleteKeys.includes(event.key) &&
-        !isInNumberField(event)
-      ) {
-        dispatch(blockRemoved(selectedBlock.id));
-      }
+  function removeOnDelete(event: KeyboardEvent): void {
+    const selectedBlock: Block | undefined = selectSelectedBlock(
+      store.getState(),
+    );
+    if (
+      selectedBlock !== undefined &&
+      deleteKeys.includes(event.key) &&
+      !isInNumberField(event)
+    ) {
+      dispatch(blockRemoved(selectedBlock.id));
     }
+  }
 
-    window.addEventListener('keydown', removeOnDelete);
-    return () => window.removeEventListener('keydown', removeOnDelete);
-  }, [dispatch, store]);
+  useWindowKeyDown(removeOnDelete);
 
   return blocks.map((block: Block) => (
     <TrackBlock key={block.id} block={block} />

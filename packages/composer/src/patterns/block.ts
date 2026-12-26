@@ -4,6 +4,7 @@ import {
   type PatternHit,
   PatternUnit,
   columnsPerUnit,
+  patternById,
 } from './pattern.ts';
 
 // One place of a pattern on the track. In a list of blocks, a later one lies on top of an earlier one.
@@ -27,6 +28,19 @@ export type SongSize = {
 export type BlockPiece = {
   startColumn: number;
   columnCount: number;
+};
+
+export type LinkedBlock = {
+  block: Block;
+  pattern: Pattern;
+};
+
+export type TopBlocks = ReadonlyMap<string, LinkedBlock>;
+
+export type BlockPlacement = {
+  block: Block;
+  span: BlockSpan;
+  isFitting: boolean;
 };
 
 export function snappedBlock(pattern: Pattern, column: SongColumn): Block {
@@ -62,7 +76,7 @@ export function blockSpan(block: Block, pattern: Pattern): BlockSpan {
       };
 }
 
-export function fitsInSong(span: BlockSpan, size: SongSize): boolean {
+function fitsInSong(span: BlockSpan, size: SongSize): boolean {
   return (
     span.bar + span.barCount <= size.barCount &&
     span.position + span.columnCount <= size.columnsPerBar
@@ -88,48 +102,73 @@ function coversWhole(outer: BlockSpan, inner: BlockSpan): boolean {
   );
 }
 
-function patternOf(block: Block, patterns: Pattern[]): Pattern | undefined {
-  return patterns.find((pattern: Pattern) => pattern.id === block.patternId);
-}
-
-function spanIn(patterns: Pattern[], block: Block): BlockSpan | undefined {
-  const pattern: Pattern | undefined = patternOf(block, patterns);
-  return pattern && blockSpan(block, pattern);
+export function placementOf(
+  pattern: Pattern,
+  column: SongColumn,
+  size: SongSize,
+): BlockPlacement {
+  const block: Block = snappedBlock(pattern, column);
+  const span: BlockSpan = blockSpan(block, pattern);
+  return {block, span, isFitting: fitsInSong(span, size)};
 }
 
 export function withBlock(
   blocks: Block[],
-  addedBlock: Block,
+  {block: addedBlock, span: addedSpan}: BlockPlacement,
   patterns: Pattern[],
 ): Block[] {
-  const addedSpan: BlockSpan | undefined = spanIn(patterns, addedBlock);
-  if (addedSpan === undefined) {
-    return blocks;
-  }
-
   const remainingBlocks: Block[] = blocks.filter((block: Block) => {
-    const span: BlockSpan | undefined = spanIn(patterns, block);
-    return span !== undefined && !coversWhole(addedSpan, span);
+    const pattern: Pattern | undefined = patternById(patterns, block.patternId);
+    return (
+      pattern !== undefined &&
+      !coversWhole(addedSpan, blockSpan(block, pattern))
+    );
   });
   return [...remainingBlocks, addedBlock];
 }
 
-export function blockAt(
+function columnName({bar, position}: SongColumn): string {
+  return `${bar}-${position}`;
+}
+
+function columnNamesIn(span: BlockSpan): string[] {
+  return Array.from({length: span.barCount}, (_bar: unknown, bar: number) =>
+    Array.from({length: span.columnCount}, (_column: unknown, column: number) =>
+      columnName({bar: span.bar + bar, position: span.position + column}),
+    ),
+  ).flat();
+}
+
+// Every cell in view asks for its block at every change, too often to search all blocks each time.
+export function topBlocksByColumn(
   blocks: Block[],
   patterns: Pattern[],
+): TopBlocks {
+  return new Map(
+    blocks.flatMap((block: Block): [string, LinkedBlock][] => {
+      const pattern: Pattern | undefined = patternById(
+        patterns,
+        block.patternId,
+      );
+      return pattern === undefined
+        ? []
+        : columnNamesIn(blockSpan(block, pattern)).map((name: string) => [
+            name,
+            {block, pattern},
+          ]);
+    }),
+  );
+}
+
+export function topBlockAt(
+  topBlocks: TopBlocks,
   column: SongColumn,
-): Block | undefined {
-  return blocks
-    .filter((block: Block) => {
-      const span: BlockSpan | undefined = spanIn(patterns, block);
-      return span !== undefined && isInSpan(span, column);
-    })
-    .at(-1);
+): LinkedBlock | undefined {
+  return topBlocks.get(columnName(column));
 }
 
 export function patternHitAt(
-  block: Block,
-  pattern: Pattern,
+  {block, pattern}: LinkedBlock,
   place: Place,
 ): PatternHit | undefined {
   const {columnCount}: BlockSpan = blockSpan(block, pattern);

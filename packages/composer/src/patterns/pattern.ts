@@ -1,9 +1,10 @@
-import type {Dynamic} from '../dynamics/dynamic.ts';
+import {haveSameValues} from 'sounds-of-arcade-ui';
 import {
   type TimeSignature,
   sixteenthsPerBar,
   sixteenthsPerBeat,
 } from '../song/time-signature.ts';
+import type {HitSound} from '../track/track.ts';
 
 export const PatternUnit = {
   Beat: 'beat',
@@ -22,11 +23,8 @@ export const PatternTint = {
 export type PatternTint = (typeof PatternTint)[keyof typeof PatternTint];
 
 // The column counts from 0, in sixteenth notes from the start of the pattern.
-export type PatternHit = {
-  key: number;
+export type PatternHit = HitSound & {
   column: number;
-  dynamic: Dynamic;
-  velocity: number;
 };
 
 export type Pattern = {
@@ -40,6 +38,13 @@ export type Pattern = {
   hits: PatternHit[];
 };
 
+export function patternById(
+  patterns: Pattern[],
+  patternId: string,
+): Pattern | undefined {
+  return patterns.find(({id}: Pattern) => id === patternId);
+}
+
 export function columnsPerUnit(pattern: Pattern): number {
   return pattern.unit === PatternUnit.Bar
     ? sixteenthsPerBar(pattern.timeSignature)
@@ -51,7 +56,6 @@ export function fitsTimeSignature(
   timeSignature: TimeSignature,
 ): boolean {
   return pattern.unit === PatternUnit.Bar
-    ? pattern.timeSignature.numerator === timeSignature.numerator &&
-        pattern.timeSignature.denominator === timeSignature.denominator
+    ? haveSameValues(pattern.timeSignature, timeSignature)
     : columnsPerUnit(pattern) === sixteenthsPerBeat(timeSignature);
 }

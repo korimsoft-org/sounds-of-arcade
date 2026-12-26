@@ -3,7 +3,7 @@ import {barCountSet, blockPlaced, numeratorSet} from '../song/songSlice.ts';
 import {BeatUnit} from '../song/time-signature.ts';
 import type {AppStore} from '../store/store.ts';
 import {aPattern} from './a-pattern.ts';
-import {aSongStore} from './a-song-store.ts';
+import {aSongStore} from '../song/a-song-store.ts';
 import {type Pattern, PatternUnit} from './pattern.ts';
 import {blockSelected, patternPicked} from './placementSlice.ts';
 import {selectPickedPattern, selectSelectedBlock} from './selectors.ts';

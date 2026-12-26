@@ -1,4 +1,4 @@
-import {type SongState, initialSong} from '../song/songSlice.ts';
+import {type SongState, initialSong} from './songSlice.ts';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import {historyOf} from '../undo/undoable.ts';
 

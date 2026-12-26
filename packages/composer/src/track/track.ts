@@ -21,11 +21,17 @@ export type Place = SongColumn & {
   key: number;
 };
 
-export type Hit = Place & {
-  id: string;
+// All that playing and drawing a hit needs, wherever it is stored.
+export type HitSound = {
+  key: number;
   dynamic: Dynamic;
   velocity: number;
 };
+
+export type Hit = Place &
+  HitSound & {
+    id: string;
+  };
 
 export type Track = SliceState<Hit>;
 

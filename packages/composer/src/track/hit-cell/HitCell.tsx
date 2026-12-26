@@ -9,8 +9,8 @@ import type {Player} from '../../playback/player.ts';
 import {usePlayer} from '../../playback/player-provider/PlayerContext.ts';
 import {selectIsPlaying} from '../../playback/selectors.ts';
 import {blockSelected, columnPointedAt} from '../../patterns/placementSlice.ts';
-import type {Block} from '../../patterns/block.ts';
-import type {Pattern, PatternHit} from '../../patterns/pattern.ts';
+import type {LinkedBlock} from '../../patterns/block.ts';
+import type {Pattern} from '../../patterns/pattern.ts';
 import {selectPickedPattern} from '../../patterns/selectors.ts';
 import {
   selectBlockAt,
@@ -27,7 +27,7 @@ import {
 import type {AppDispatch, AppStore, AppState} from '../../store/store.ts';
 import {editEnded} from '../../undo/undoable.ts';
 import {type DragHandlers, useDrag} from '../drag/use-drag.ts';
-import type {Hit, Place, SongColumn, TrackLine} from '../track.ts';
+import type {Hit, HitSound, Place, SongColumn, TrackLine} from '../track.ts';
 import '../../patterns/pattern-tint.css';
 import './HitCell.css';
 
@@ -71,7 +71,7 @@ function cellClassName(
 }
 
 function cellTitle(
-  hit: Hit | PatternHit | undefined,
+  hit: HitSound | undefined,
   pattern: Pattern | undefined,
 ): string | undefined {
   const descriptions: string[] = [
@@ -84,13 +84,14 @@ function cellTitle(
 function HitCell(props: HitCellProps) {
   const column: SongColumn = {bar: props.bar, position: props.position};
   const place: Place = {key: props.line.key, ...column};
-  const hit: Hit | PatternHit | undefined = useAppSelector((state: AppState) =>
+  const hit: HitSound | undefined = useAppSelector((state: AppState) =>
     selectSoundingHitAt(state, place),
   );
   const pattern: Pattern | undefined = useAppSelector((state: AppState) =>
     selectPatternAt(state, column),
   );
-  const isHitEditable: boolean = hit !== undefined && pattern === undefined;
+  const editableHit: HitSound | undefined =
+    pattern === undefined ? hit : undefined;
   const store: AppStore = useAppStore();
   const dispatch: AppDispatch = useAppDispatch();
   const player: Player = usePlayer();
@@ -111,25 +112,19 @@ function HitCell(props: HitCellProps) {
   function clickCell(): void {
     const state: AppState = store.getState();
     const pickedPattern: Pattern | undefined = selectPickedPattern(state);
-    const block: Block | undefined = selectBlockAt(state, column);
+    const linkedBlock: LinkedBlock | undefined = selectBlockAt(state, column);
 
     if (pickedPattern !== undefined) {
       dispatch(blockPlaced({patternId: pickedPattern.id, column}));
-    } else if (block !== undefined) {
-      dispatch(blockSelected(block.id));
+    } else if (linkedBlock !== undefined) {
+      dispatch(blockSelected(linkedBlock.block.id));
     } else {
       toggleHit();
     }
   }
 
   function pointAtColumn(): void {
-    if (selectPickedPattern(store.getState()) !== undefined) {
-      dispatch(columnPointedAt(column));
-    }
-  }
-
-  function canDragHit(): boolean {
-    return isHitEditable && selectPickedPattern(store.getState()) === undefined;
+    dispatch(columnPointedAt(column));
   }
 
   function pixelsUp(event: PointerEvent, start: DragStart): number {
@@ -138,8 +133,9 @@ function HitCell(props: HitCellProps) {
 
   const dragHandlers: DragHandlers = useDrag<DragStart>({
     dragStart: event =>
-      hit !== undefined && canDragHit()
-        ? {clientY: event.clientY, velocity: hit.velocity}
+      editableHit !== undefined &&
+      selectPickedPattern(store.getState()) === undefined
+        ? {clientY: event.clientY, velocity: editableHit.velocity}
         : null,
     isDragged: (event, start) =>
       Math.abs(pixelsUp(event, start)) >= dragThresholdInPixels,
@@ -156,9 +152,9 @@ function HitCell(props: HitCellProps) {
 
   function stepVelocity(event: KeyboardEvent<HTMLButtonElement>): void {
     const step: number | undefined = arrowSteps[event.key];
-    if (hit !== undefined && isHitEditable && step !== undefined) {
+    if (editableHit !== undefined && step !== undefined) {
       event.preventDefault();
-      dispatch(velocitySet({place, velocity: hit.velocity + step}));
+      dispatch(velocitySet({place, velocity: editableHit.velocity + step}));
     }
   }
 

@@ -2,11 +2,11 @@ import type {MouseEvent} from 'react';
 import {clamp} from 'korimsoft-korimath';
 import {blockPlaced} from '../../song/songSlice.ts';
 import {useAppDispatch, useAppStore} from '../../store/hooks.ts';
-import type {AppDispatch, AppState, AppStore} from '../../store/store.ts';
+import type {AppDispatch, AppStore} from '../../store/store.ts';
 import type {SongColumn} from '../../track/track.ts';
 import type {Pattern} from '../pattern.ts';
 import {columnPointedAt} from '../placementSlice.ts';
-import {selectPickedPattern, selectPointedColumn} from '../selectors.ts';
+import {selectPickedPattern} from '../selectors.ts';
 import './BlockLane.css';
 
 type BlockLaneProps = {
@@ -28,16 +28,7 @@ function BlockLane(props: BlockLaneProps) {
   }
 
   function pointAtColumn(event: MouseEvent<HTMLDivElement>): void {
-    const state: AppState = store.getState();
-    const column: SongColumn = columnUnderPointer(event);
-    const pointedColumn: SongColumn | null = selectPointedColumn(state);
-    const isNewColumn: boolean =
-      pointedColumn?.bar !== column.bar ||
-      pointedColumn.position !== column.position;
-
-    if (selectPickedPattern(state) !== undefined && isNewColumn) {
-      dispatch(columnPointedAt(column));
-    }
+    dispatch(columnPointedAt(columnUnderPointer(event)));
   }
 
   function placePattern(event: MouseEvent<HTMLDivElement>): void {

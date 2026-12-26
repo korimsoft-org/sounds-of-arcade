@@ -1,17 +1,23 @@
+import {createSelector} from '@reduxjs/toolkit';
 import type {SelectorFn} from 'korimsoft-slizz';
 import {drums} from '../drums/drums.ts';
 import {
   type Block,
   type BlockPiece,
-  blockAt,
+  type LinkedBlock,
+  type SongSize,
+  type TopBlocks,
   blockPieces,
   blockSpan,
   patternHitAt,
+  topBlockAt,
+  topBlocksByColumn,
 } from '../patterns/block.ts';
-import type {Pattern, PatternHit} from '../patterns/pattern.ts';
+import {type Pattern, patternById} from '../patterns/pattern.ts';
 import type {AppState} from '../store/store.ts';
 import {
   type Hit,
+  type HitSound,
   type Place,
   type SongColumn,
   type TrackLine,
@@ -66,25 +72,36 @@ export function selectPatternById(
   state: AppState,
   patternId: string,
 ): Pattern | undefined {
-  return selectPatterns(state).find(({id}: Pattern) => id === patternId);
+  return patternById(selectPatterns(state), patternId);
 }
+
+const selectTopBlocks: SelectorFn<AppState, TopBlocks> = createSelector(
+  [selectBlocks, selectPatterns],
+  topBlocksByColumn,
+);
 
 export function selectBlockAt(
   state: AppState,
   column: SongColumn,
-): Block | undefined {
-  return blockAt(selectBlocks(state), selectPatterns(state), column);
+): LinkedBlock | undefined {
+  return topBlockAt(selectTopBlocks(state), column);
 }
 
 export function selectPatternAt(
   state: AppState,
   column: SongColumn,
 ): Pattern | undefined {
-  const block: Block | undefined = selectBlockAt(state, column);
-  return block && selectPatternById(state, block.patternId);
+  return selectBlockAt(state, column)?.pattern;
 }
 
-// A new list each time: a component compares its pieces, not the list.
+// This one and the next make a new object each time: a component compares their values.
+export const selectSongSize: SelectorFn<AppState, SongSize> = (
+  state: AppState,
+): SongSize => ({
+  columnsPerBar: selectColumnsPerBar(state),
+  barCount: selectBarCount(state),
+});
+
 export function selectBlockPieces(state: AppState, block: Block): BlockPiece[] {
   const pattern: Pattern | undefined = selectPatternById(
     state,
@@ -92,23 +109,17 @@ export function selectBlockPieces(state: AppState, block: Block): BlockPiece[] {
   );
   return pattern === undefined
     ? []
-    : blockPieces(blockSpan(block, pattern), {
-        columnsPerBar: selectColumnsPerBar(state),
-        barCount: selectBarCount(state),
-      });
+    : blockPieces(blockSpan(block, pattern), selectSongSize(state));
 }
 
 export function selectSoundingHitAt(
   state: AppState,
   place: Place,
-): Hit | PatternHit | undefined {
-  const block: Block | undefined = selectBlockAt(state, place);
-  const pattern: Pattern | undefined =
-    block && selectPatternById(state, block.patternId);
-
-  return block && pattern
-    ? patternHitAt(block, pattern, place)
-    : selectHitAt(state, place);
+): HitSound | undefined {
+  const linkedBlock: LinkedBlock | undefined = selectBlockAt(state, place);
+  return linkedBlock === undefined
+    ? selectHitAt(state, place)
+    : patternHitAt(linkedBlock, place);
 }
 
 const secondsPerMinute: number = 60;
@@ -123,12 +134,12 @@ export const selectSecondsPerColumn: SelectorFn<AppState, number> = (
 export function selectHitsInColumn(
   state: AppState,
   column: SongColumn,
-): (Hit | PatternHit)[] {
+): HitSound[] {
   return drums
     .map((drum: TrackLine) =>
       selectSoundingHitAt(state, {key: drum.key, ...column}),
     )
-    .filter((hit: Hit | PatternHit | undefined) => hit !== undefined);
+    .filter((hit: HitSound | undefined) => hit !== undefined);
 }
 
 export const selectCanUndo: SelectorFn<AppState, boolean> = (

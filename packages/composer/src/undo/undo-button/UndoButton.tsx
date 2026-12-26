@@ -1,5 +1,5 @@
-import {useEffect} from 'react';
 import {isInNumberField} from '../../keyboard/is-in-number-field.ts';
+import {useWindowKeyDown} from '../../keyboard/use-window-key-down.ts';
 import {selectCanUndo} from '../../song/selectors.ts';
 import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
 import type {AppDispatch} from '../../store/store.ts';
@@ -18,17 +18,14 @@ function UndoButton() {
   const canUndo: boolean = useAppSelector(selectCanUndo);
   const dispatch: AppDispatch = useAppDispatch();
 
-  useEffect(() => {
-    function undoOnShortcut(event: KeyboardEvent): void {
-      if (isUndoShortcut(event) && !isInNumberField(event)) {
-        event.preventDefault();
-        dispatch(undone());
-      }
+  function undoOnShortcut(event: KeyboardEvent): void {
+    if (isUndoShortcut(event) && !isInNumberField(event)) {
+      event.preventDefault();
+      dispatch(undone());
     }
+  }
 
-    window.addEventListener('keydown', undoOnShortcut);
-    return () => window.removeEventListener('keydown', undoOnShortcut);
-  }, [dispatch]);
+  useWindowKeyDown(undoOnShortcut);
 
   function undo(): void {
     dispatch(undone());

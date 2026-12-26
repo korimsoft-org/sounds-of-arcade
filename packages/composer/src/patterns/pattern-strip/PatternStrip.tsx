@@ -1,4 +1,4 @@
-import {useEffect} from 'react';
+import {useWindowKeyDown} from '../../keyboard/use-window-key-down.ts';
 import {selectMarkedBars} from '../../playback/selectors.ts';
 import {selectPatterns, selectTimeSignature} from '../../song/selectors.ts';
 import type {TimeSignature} from '../../song/time-signature.ts';
@@ -41,16 +41,13 @@ function PatternStrip() {
   const store: AppStore = useAppStore();
   const dispatch: AppDispatch = useAppDispatch();
 
-  useEffect(() => {
-    function cancelOnEscape(event: KeyboardEvent): void {
-      if (event.key === 'Escape') {
-        dispatch(placementCancelled());
-      }
+  function cancelOnEscape(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      dispatch(placementCancelled());
     }
+  }
 
-    window.addEventListener('keydown', cancelOnEscape);
-    return () => window.removeEventListener('keydown', cancelOnEscape);
-  }, [dispatch]);
+  useWindowKeyDown(cancelOnEscape);
 
   function placeOrPick(patternId: string): void {
     const state: AppState = store.getState();

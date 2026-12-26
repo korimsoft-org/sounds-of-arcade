@@ -5,15 +5,17 @@ import type {SongColumn} from '../track/track.ts';
 import {aPattern} from './a-pattern.ts';
 import {
   type Block,
+  type BlockPlacement,
   type BlockPiece,
   type BlockSpan,
-  blockAt,
+  type SongSize,
   blockPieces,
-  blockSpan,
-  fitsInSong,
   isInSpan,
   patternHitAt,
+  placementOf,
   snappedBlock,
+  topBlockAt,
+  topBlocksByColumn,
   withBlock,
 } from './block.ts';
 import {type Pattern, type PatternHit, PatternUnit} from './pattern.ts';
@@ -46,6 +48,8 @@ const longFill: Pattern = aPattern({
 });
 const patterns: Pattern[] = [verse, longVerse, fill, longFill];
 
+const songSize: SongSize = {columnsPerBar: 16, barCount: 4};
+
 function patternIds(blocks: Block[]): string[] {
   return blocks.map((block: Block) => block.patternId);
 }
@@ -66,7 +70,7 @@ describe('snappedBlock', () => {
   );
 });
 
-describe('fitsInSong', () => {
+describe('placementOf', () => {
   it.each([
     {
       place: 'a 2-bar pattern in the last two bars',
@@ -93,7 +97,7 @@ describe('fitsInSong', () => {
       isFitting: false,
     },
   ])(
-    'is $isFitting for $place of a song of 4 bars',
+    'has isFitting $isFitting for $place of a song of 4 bars',
     ({
       pattern,
       column,
@@ -103,12 +107,7 @@ describe('fitsInSong', () => {
       column: SongColumn;
       isFitting: boolean;
     }) => {
-      expect(
-        fitsInSong(blockSpan(snappedBlock(pattern, column), pattern), {
-          columnsPerBar: 16,
-          barCount: 4,
-        }),
-      ).toBe(isFitting);
+      expect(placementOf(pattern, column, songSize).isFitting).toBe(isFitting);
     },
   );
 });
@@ -133,41 +132,58 @@ describe('isInSpan', () => {
 
 describe('withBlock', () => {
   const verseBlock: Block = snappedBlock(verse, {bar: 0, position: 0});
-  const fillBlock: Block = snappedBlock(fill, {bar: 0, position: 12});
+  const fillPlacement: BlockPlacement = placementOf(
+    fill,
+    {bar: 0, position: 12},
+    songSize,
+  );
 
   it('lays a block over part of another on top of it', () => {
     expect(
-      patternIds(withBlock([verseBlock], fillBlock, patterns)),
+      patternIds(withBlock([verseBlock], fillPlacement, patterns)),
     ).toStrictEqual(['verse', 'fill']);
   });
 
   it('replaces the blocks that the new one covers whole', () => {
-    const chorusBlock: Block = snappedBlock(longVerse, {bar: 0, position: 0});
+    const chorusPlacement: BlockPlacement = placementOf(
+      longVerse,
+      {bar: 0, position: 0},
+      songSize,
+    );
 
     expect(
-      patternIds(withBlock([verseBlock, fillBlock], chorusBlock, patterns)),
+      patternIds(
+        withBlock([verseBlock, fillPlacement.block], chorusPlacement, patterns),
+      ),
     ).toStrictEqual(['long-verse']);
   });
 });
 
-describe('blockAt', () => {
-  const blocks: Block[] = [
-    snappedBlock(verse, {bar: 0, position: 0}),
-    snappedBlock(fill, {bar: 0, position: 12}),
-  ];
-
+describe('topBlocksByColumn', () => {
   it.each([
-    {place: 'under the fill', position: 12, patternId: 'fill'},
-    {place: 'beside the fill', position: 11, patternId: 'verse'},
-  ])('finds the top block $place', ({position, patternId}) => {
-    expect(blockAt(blocks, patterns, {bar: 0, position})?.patternId).toBe(
-      patternId,
-    );
-  });
+    {place: 'under the fill', bar: 0, position: 12, patternId: 'fill'},
+    {place: 'beside the fill', bar: 0, position: 11, patternId: 'long-verse'},
+    {
+      place: 'in the second bar of a block',
+      bar: 1,
+      position: 15,
+      patternId: 'long-verse',
+    },
+    {place: 'on a free column', bar: 2, position: 0, patternId: undefined},
+  ])(
+    'holds the block with the pattern $patternId $place',
+    ({bar, position, patternId}) => {
+      const blocks: Block[] = [
+        snappedBlock(longVerse, {bar: 0, position: 0}),
+        snappedBlock(fill, {bar: 0, position: 12}),
+      ];
 
-  it('finds none on a free column', () => {
-    expect(blockAt(blocks, patterns, {bar: 1, position: 0})).toBeUndefined();
-  });
+      expect(
+        topBlockAt(topBlocksByColumn(blocks, patterns), {bar, position})
+          ?.pattern.id,
+      ).toBe(patternId);
+    },
+  );
 });
 
 describe('patternHitAt', () => {
@@ -182,13 +198,13 @@ describe('patternHitAt', () => {
 
   it('finds column 20 of a 4/4 pattern at position 4 of its second bar', () => {
     expect(
-      patternHitAt(block, pattern, {key: 38, bar: 5, position: 4}),
+      patternHitAt({block, pattern}, {key: 38, bar: 5, position: 4}),
     ).toStrictEqual(hit);
   });
 
   it('finds nothing on another drum', () => {
     expect(
-      patternHitAt(block, pattern, {key: 36, bar: 5, position: 4}),
+      patternHitAt({block, pattern}, {key: 36, bar: 5, position: 4}),
     ).toBeUndefined();
   });
 });

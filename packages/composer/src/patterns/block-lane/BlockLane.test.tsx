@@ -1,11 +1,11 @@
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
-import {fireEvent, render} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {fireEvent} from '@testing-library/react';
 import {selectBlocks} from '../../song/selectors.ts';
 import {BeatUnit} from '../../song/time-signature.ts';
+import {renderWithStore} from '../../store/render-with-store.tsx';
 import type {AppStore} from '../../store/store.ts';
 import {aPattern} from '../a-pattern.ts';
-import {aSongStore} from '../a-song-store.ts';
+import {aSongStore} from '../../song/a-song-store.ts';
 import {PatternUnit} from '../pattern.ts';
 import {patternPicked} from '../placementSlice.ts';
 import {selectPointedColumn} from '../selectors.ts';
@@ -33,10 +33,9 @@ describe('BlockLane', () => {
       ],
       drumBlocks: [],
     });
-    const page: HTMLElement = render(
-      <Provider store={store}>
-        <BlockLane bar={1} columnsPerBar={16} />
-      </Provider>,
+    const page: HTMLElement = renderWithStore(
+      <BlockLane bar={1} columnsPerBar={16} />,
+      store,
     ).container;
     lane = page.querySelector('.block-lane') ?? page;
   });

@@ -1,11 +1,10 @@
 import {describe, expect, it} from '@jest/globals';
 import {Dynamic} from '../dynamics/dynamic.ts';
 import {aPattern} from '../patterns/a-pattern.ts';
-import {aSongStore} from '../patterns/a-song-store.ts';
+import {aSongStore} from './a-song-store.ts';
 import {type PatternHit, PatternUnit} from '../patterns/pattern.ts';
 import {type AppStore, type AppState, createAppStore} from '../store/store.ts';
-import {type Hit, type Place, emptyTrack} from '../track/track.ts';
-import {historyOf} from '../undo/undoable.ts';
+import {type HitSound, type Place} from '../track/track.ts';
 import {
   selectBarCount,
   selectBeatsPerMinute,
@@ -24,15 +23,10 @@ import {BeatUnit} from './time-signature.ts';
 const kick: Place = {key: 36, bar: 0, position: 0};
 
 function stateInSixEight(): AppState {
-  return createAppStore({
-    song: historyOf({
-      timeSignature: {numerator: 6, denominator: BeatUnit.Eighth},
-      beatsPerMinute: 80,
-      bars: 5,
-      drumTrack: emptyTrack,
-      drumPatterns: [],
-      drumBlocks: [],
-    }),
+  return aSongStore({
+    timeSignature: {numerator: 6, denominator: BeatUnit.Eighth},
+    beatsPerMinute: 80,
+    bars: 5,
   }).getState();
 }
 
@@ -74,7 +68,7 @@ describe('the song selectors', () => {
 
     expect(
       selectHitsInColumn(store.getState(), {bar: 1, position: 4}).map(
-        (hit: Hit | PatternHit) => hit.key,
+        (hit: HitSound) => hit.key,
       ),
     ).toStrictEqual([36, 38]);
   });

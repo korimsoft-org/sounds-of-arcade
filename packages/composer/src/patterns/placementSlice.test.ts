@@ -75,6 +75,12 @@ describe('placementSlice', () => {
       after: {...fillPicked, pointedColumn: {bar: 1, position: 8}},
     },
     {
+      change: 'ignores the column pointed at while no pattern is picked',
+      before: nothingPicked,
+      action: columnPointedAt({bar: 1, position: 8}),
+      after: nothingPicked,
+    },
+    {
       change: 'lets go of the selected block when it is removed',
       before: blockPicked,
       action: blockRemoved('block'),
@@ -137,5 +143,14 @@ describe('placementSlice', () => {
     },
   ])('$change', ({before, action, after}: PlacementCase) => {
     expect(placementSlice.reducer(before, action)).toStrictEqual(after);
+  });
+
+  it('keeps its state when the pointer moves within a column', () => {
+    expect(
+      placementSlice.reducer(
+        fillPicked,
+        columnPointedAt({bar: 0, position: 4}),
+      ),
+    ).toBe(fillPicked);
   });
 });

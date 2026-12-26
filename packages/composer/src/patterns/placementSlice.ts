@@ -1,4 +1,5 @@
 import {type PayloadAction, createSlice, isAnyOf} from '@reduxjs/toolkit';
+import {haveSameValues} from 'sounds-of-arcade-ui';
 import {
   barClicked,
   barShiftClicked,
@@ -42,7 +43,13 @@ export const placementSlice = createSlice({
       state: Placement,
       action: PayloadAction<SongColumn | null>,
     ): void {
-      state.pointedColumn = action.payload;
+      const isNewColumn: boolean = !haveSameValues(
+        state.pointedColumn,
+        action.payload,
+      );
+      if (state.pickedPatternId !== null && isNewColumn) {
+        state.pointedColumn = action.payload;
+      }
     },
     blockSelected(_state: Placement, action: PayloadAction<string>): Placement {
       return {...initialState, selectedBlockId: action.payload};
@@ -50,6 +57,7 @@ export const placementSlice = createSlice({
   },
   extraReducers: builder => {
     builder.addCase(hitToggled, (state: Placement): void => {
+      state.selectedBlockId = null;
       state.areBarsChosen = false;
     });
     builder.addMatcher(
@@ -59,7 +67,7 @@ export const placementSlice = createSlice({
       },
     );
     builder.addMatcher(
-      isAnyOf(hitToggled, blockRemoved, undone),
+      isAnyOf(blockRemoved, undone),
       (state: Placement): void => {
         state.selectedBlockId = null;
       },

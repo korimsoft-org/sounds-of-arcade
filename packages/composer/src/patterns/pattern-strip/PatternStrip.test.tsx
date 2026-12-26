@@ -1,13 +1,13 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
-import {act, fireEvent, render, screen} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {act, fireEvent, screen} from '@testing-library/react';
 import {barClicked, barsDragged} from '../../playback/playbackSlice.ts';
 import {selectBlocks} from '../../song/selectors.ts';
 import {numeratorSet} from '../../song/songSlice.ts';
 import {BeatUnit} from '../../song/time-signature.ts';
+import {renderWithStore} from '../../store/render-with-store.tsx';
 import type {AppStore} from '../../store/store.ts';
 import {aPattern} from '../a-pattern.ts';
-import {aSongStore} from '../a-song-store.ts';
+import {aSongStore} from '../../song/a-song-store.ts';
 import type {Block} from '../block.ts';
 import {PatternUnit} from '../pattern.ts';
 import PatternStrip from './PatternStrip.tsx';
@@ -43,11 +43,7 @@ describe('PatternStrip', () => {
         }),
       ],
     });
-    render(
-      <Provider store={store}>
-        <PatternStrip />
-      </Provider>,
-    );
+    renderWithStore(<PatternStrip />, store);
   });
 
   it('picks one pattern at a time', () => {

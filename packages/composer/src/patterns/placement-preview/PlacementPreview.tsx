@@ -1,14 +1,13 @@
-import {selectBarCount, selectColumnsPerBar} from '../../song/selectors.ts';
+import {haveSameValues} from 'sounds-of-arcade-ui';
+import {selectSongSize} from '../../song/selectors.ts';
 import {useAppSelector} from '../../store/hooks.ts';
 import type {SongColumn} from '../../track/track.ts';
 import {
   type BlockPiece,
-  type BlockSpan,
+  type BlockPlacement,
   type SongSize,
   blockPieces,
-  blockSpan,
-  fitsInSong,
-  snappedBlock,
+  placementOf,
 } from '../block.ts';
 import type {Pattern} from '../pattern.ts';
 import {pieceStyle} from '../piece-style.ts';
@@ -18,20 +17,18 @@ import './PlacementPreview.css';
 function PlacementPreview() {
   const pattern: Pattern | undefined = useAppSelector(selectPickedPattern);
   const pointedColumn: SongColumn | null = useAppSelector(selectPointedColumn);
-  const size: SongSize = {
-    columnsPerBar: useAppSelector(selectColumnsPerBar),
-    barCount: useAppSelector(selectBarCount),
-  };
+  const size: SongSize = useAppSelector(selectSongSize, haveSameValues);
 
   if (pattern === undefined || pointedColumn === null) {
     return null;
   }
 
-  const span: BlockSpan = blockSpan(
-    snappedBlock(pattern, pointedColumn),
+  const {span, isFitting}: BlockPlacement = placementOf(
     pattern,
+    pointedColumn,
+    size,
   );
-  const className: string = fitsInSong(span, size)
+  const className: string = isFitting
     ? 'placement-preview'
     : 'placement-preview is-refused';
 

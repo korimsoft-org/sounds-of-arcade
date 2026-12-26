@@ -13,17 +13,16 @@ import {
 } from '../track/track.ts';
 import {
   type Block,
-  type BlockSpan,
-  blockSpan,
-  fitsInSong,
+  type BlockPlacement,
   isInSpan,
-  snappedBlock,
+  placementOf,
   withBlock,
 } from '../patterns/block.ts';
 import {
   type Pattern,
   PatternUnit,
   fitsTimeSignature,
+  patternById,
 } from '../patterns/pattern.ts';
 import {starterPatterns} from '../patterns/starter-patterns.ts';
 import {barCountLimits, numeratorLimits, tempoLimits} from './settings.ts';
@@ -76,11 +75,13 @@ function fittingPattern(
   state: SongState,
   patternId: string,
 ): Pattern | undefined {
-  return state.drumPatterns.find(
-    (pattern: Pattern) =>
-      pattern.id === patternId &&
-      fitsTimeSignature(pattern, state.timeSignature),
+  const pattern: Pattern | undefined = patternById(
+    state.drumPatterns,
+    patternId,
   );
+  return pattern && fitsTimeSignature(pattern, state.timeSignature)
+    ? pattern
+    : undefined;
 }
 
 function placeBlock(
@@ -88,20 +89,18 @@ function placeBlock(
   pattern: Pattern,
   column: SongColumn,
 ): void {
-  const block: Block = snappedBlock(pattern, column);
-  const span: BlockSpan = blockSpan(block, pattern);
-  const isFitting: boolean = fitsInSong(span, {
+  const placement: BlockPlacement = placementOf(pattern, column, {
     columnsPerBar: sixteenthsPerBar(state.timeSignature),
     barCount: state.bars,
   });
-  if (!isFitting) {
+  if (!placement.isFitting) {
     return;
   }
 
   state.drumTrack = withoutHits(state.drumTrack, (hit: Hit) =>
-    isInSpan(span, hit),
+    isInSpan(placement.span, hit),
   );
-  state.drumBlocks = withBlock(state.drumBlocks, block, state.drumPatterns);
+  state.drumBlocks = withBlock(state.drumBlocks, placement, state.drumPatterns);
 }
 
 export const songSlice = createSlice({
@@ -152,16 +151,16 @@ export const songSlice = createSlice({
         return;
       }
 
-      placeBlock(state, pattern, {bar: first, position: 0});
-      if (pattern.unit === PatternUnit.Bar) {
-        const {unitCount}: Pattern = pattern;
-        for (
-          let bar: number = first + unitCount;
-          bar + unitCount - 1 <= last;
-          bar += unitCount
-        ) {
-          placeBlock(state, pattern, {bar, position: 0});
-        }
+      const lastStart: number =
+        pattern.unit === PatternUnit.Bar
+          ? Math.max(first, last - pattern.unitCount + 1)
+          : first;
+      for (
+        let bar: number = first;
+        bar <= lastStart;
+        bar += pattern.unitCount
+      ) {
+        placeBlock(state, pattern, {bar, position: 0});
       }
     },
     blockRemoved(state: SongState, action: PayloadAction<string>): void {

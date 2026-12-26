@@ -1,11 +1,11 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
-import {act, render} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {act} from '@testing-library/react';
 import {BeatUnit} from '../../song/time-signature.ts';
+import {renderWithStore} from '../../store/render-with-store.tsx';
 import type {AppStore} from '../../store/store.ts';
 import type {SongColumn} from '../../track/track.ts';
 import {aPattern} from '../a-pattern.ts';
-import {aSongStore} from '../a-song-store.ts';
+import {aSongStore} from '../../song/a-song-store.ts';
 import {PatternUnit} from '../pattern.ts';
 import {columnPointedAt, patternPicked} from '../placementSlice.ts';
 import PlacementPreview from './PlacementPreview.tsx';
@@ -37,11 +37,7 @@ describe('PlacementPreview', () => {
         }),
       ],
     });
-    page = render(
-      <Provider store={store}>
-        <PlacementPreview />
-      </Provider>,
-    ).container;
+    page = renderWithStore(<PlacementPreview />, store).container;
   });
 
   it('shows nothing while no pattern is picked', () => {

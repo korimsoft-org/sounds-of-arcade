@@ -10,7 +10,7 @@ import type {
 import {playbackStarted} from '../../playback/playbackSlice.ts';
 import {velocityGain} from '../../dynamics/velocity-gain.ts';
 import {aPattern} from '../../patterns/a-pattern.ts';
-import {aSongStore} from '../../patterns/a-song-store.ts';
+import {aSongStore} from '../../song/a-song-store.ts';
 import {PatternUnit} from '../../patterns/pattern.ts';
 import {patternPicked} from '../../patterns/placementSlice.ts';
 import {

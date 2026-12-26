@@ -7,7 +7,7 @@ import type {AppStore} from '../../store/store.ts';
 import {aPattern} from '../a-pattern.ts';
 import {aSongStore} from '../../song/a-song-store.ts';
 import {PatternUnit} from '../pattern.ts';
-import TrackBlocks from './TrackBlocks.tsx';
+import PatternBlocks from './PatternBlocks.tsx';
 
 let store: AppStore;
 
@@ -17,7 +17,7 @@ function blockNames(): (string | null)[] {
     .map((block: HTMLElement) => block.getAttribute('aria-label'));
 }
 
-describe('TrackBlocks', () => {
+describe('PatternBlocks', () => {
   beforeEach(() => {
     store = aSongStore({
       timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
@@ -41,7 +41,7 @@ describe('TrackBlocks', () => {
     );
     renderWithStore(
       <>
-        <TrackBlocks />
+        <PatternBlocks />
         <input type="number" aria-label="A number" />
       </>,
       store,

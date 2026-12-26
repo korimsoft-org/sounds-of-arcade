@@ -2,7 +2,7 @@ import {useRef} from 'react';
 import {VirtualRow} from 'sounds-of-arcade-ui';
 import PlacementPreview from '../../patterns/placement-preview/PlacementPreview.tsx';
 import {columnPointedAt} from '../../patterns/placementSlice.ts';
-import TrackBlocks from '../../patterns/track-blocks/TrackBlocks.tsx';
+import PatternBlocks from '../../patterns/pattern-blocks/PatternBlocks.tsx';
 import Playhead from '../../playback/playhead/Playhead.tsx';
 import {
   selectBarCount,
@@ -54,7 +54,7 @@ function TrackGrid(props: TrackGridProps) {
           )}
           overlay={
             <>
-              <TrackBlocks />
+              <PatternBlocks />
               <PlacementPreview />
               <Playhead columnsPerBar={columnsPerBar} scroller={scroller} />
             </>

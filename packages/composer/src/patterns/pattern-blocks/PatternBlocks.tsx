@@ -10,12 +10,12 @@ import {
 import type {AppDispatch, AppStore} from '../../store/store.ts';
 import type {Block} from '../block.ts';
 import {selectSelectedBlock} from '../selectors.ts';
-import TrackBlock from '../track-block/TrackBlock.tsx';
+import PatternBlock from '../pattern-block/PatternBlock.tsx';
 
 // A Mac's Delete key is Backspace to the browser.
 const deleteKeys: string[] = ['Delete', 'Backspace'];
 
-function TrackBlocks() {
+function PatternBlocks() {
   const blocks: Block[] = useAppSelector(selectBlocks);
   const store: AppStore = useAppStore();
   const dispatch: AppDispatch = useAppDispatch();
@@ -36,8 +36,8 @@ function TrackBlocks() {
   useWindowKeyDown(removeOnDelete);
 
   return blocks.map((block: Block) => (
-    <TrackBlock key={block.id} block={block} />
+    <PatternBlock key={block.id} block={block} />
   ));
 }
 
-export default TrackBlocks;
+export default PatternBlocks;

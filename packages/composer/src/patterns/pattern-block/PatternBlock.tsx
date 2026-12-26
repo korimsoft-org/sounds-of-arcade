@@ -10,14 +10,14 @@ import {pieceStyle} from '../piece-style.ts';
 import {blockSelected, columnPointedAt} from '../placementSlice.ts';
 import {selectPickedPattern, selectSelectedBlock} from '../selectors.ts';
 import '../pattern-tint.css';
-import './TrackBlock.css';
+import './PatternBlock.css';
 
-type TrackBlockProps = {
+type PatternBlockProps = {
   block: Block;
 };
 
-function TrackBlock(props: TrackBlockProps) {
-  const {block}: TrackBlockProps = props;
+function PatternBlock(props: PatternBlockProps) {
+  const {block}: PatternBlockProps = props;
   const pattern: Pattern | undefined = useAppSelector((state: AppState) =>
     selectPatternById(state, block.patternId),
   );
@@ -39,7 +39,7 @@ function TrackBlock(props: TrackBlockProps) {
   const isPlacing: boolean = pickedPattern !== undefined;
   const start: SongColumn = {bar: block.bar, position: block.position};
   const className: string = [
-    'track-block',
+    'pattern-block',
     `pattern-tint-${pattern.tint}`,
     ...(isSelected ? ['is-selected'] : []),
     ...(isPlacing ? ['is-placing'] : []),
@@ -78,4 +78,4 @@ function TrackBlock(props: TrackBlockProps) {
   ));
 }
 
-export default TrackBlock;
+export default PatternBlock;

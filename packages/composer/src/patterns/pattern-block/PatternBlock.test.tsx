@@ -10,7 +10,7 @@ import {aSongStore} from '../../song/a-song-store.ts';
 import type {Block} from '../block.ts';
 import {PatternTint, PatternUnit} from '../pattern.ts';
 import {patternPicked} from '../placementSlice.ts';
-import TrackBlock from './TrackBlock.tsx';
+import PatternBlock from './PatternBlock.tsx';
 
 const block: Block = {
   id: 'chorus-block',
@@ -23,10 +23,10 @@ let store: AppStore;
 let page: HTMLElement;
 
 function pieces(): HTMLElement[] {
-  return [...page.querySelectorAll<HTMLElement>('.track-block')];
+  return [...page.querySelectorAll<HTMLElement>('.pattern-block')];
 }
 
-describe('TrackBlock', () => {
+describe('PatternBlock', () => {
   beforeEach(() => {
     store = aSongStore({
       timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
@@ -50,7 +50,7 @@ describe('TrackBlock', () => {
       ],
       drumBlocks: [block],
     });
-    page = renderWithStore(<TrackBlock block={block} />, store).container;
+    page = renderWithStore(<PatternBlock block={block} />, store).container;
   });
 
   it("covers its bars in its pattern's colour", () => {
@@ -64,7 +64,7 @@ describe('TrackBlock', () => {
       [
         'calc(16 * var(--cell-size))',
         'calc(32 * var(--cell-size))',
-        'track-block pattern-tint-sun',
+        'pattern-block pattern-tint-sun',
       ],
     ]);
   });

@@ -1,5 +1,5 @@
 /* Below the bar numbers. The cells under it take the clicks and show the block's colour, as they know which block is on top. */
-.track-block {
+.pattern-block {
   position: absolute;
   top: var(--cell-size);
   bottom: 0;
@@ -7,11 +7,11 @@
   pointer-events: none;
 }
 
-.track-block.is-selected {
+.pattern-block.is-selected {
   box-shadow: inset 0 0 0 var(--playhead-width) var(--text);
 }
 
-.track-block .block-name {
+.pattern-block .block-name {
   display: block;
   box-sizing: border-box;
   width: 100%;
@@ -31,14 +31,14 @@
   pointer-events: auto;
 }
 
-.track-block .block-name:hover,
-.track-block .block-name:focus-visible,
-.track-block .block-name[aria-pressed='true'] {
+.pattern-block .block-name:hover,
+.pattern-block .block-name:focus-visible,
+.pattern-block .block-name[aria-pressed='true'] {
   outline: none;
   border-color: var(--text);
 }
 
 /* The pointer reaches the lane below, which knows the beat it is on, so a fill can go on any beat of a block. */
-.track-block.is-placing .block-name {
+.pattern-block.is-placing .block-name {
   pointer-events: none;
 }

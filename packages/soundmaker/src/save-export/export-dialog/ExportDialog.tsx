@@ -1,25 +1,84 @@
-import type {ChangeEvent, FormEvent} from 'react';
+import {type ChangeEvent, type FormEvent, useContext} from 'react';
 import ModalDialog from '../../modal-dialog/ModalDialog.tsx';
-import {type ExportState, useExport} from '../useExport.ts';
+import {
+  useAppDispatch,
+  useAppSelector,
+  useAppStore,
+} from '../../store/hooks.ts';
+import type {AppDispatch, AppState, AppStore} from '../../store/store.ts';
+import type {Download} from '../download/Download.ts';
+import {DownloadContext} from '../download/DownloadContext.ts';
+import {
+  type Export,
+  exportDialogClosed,
+  jsonPicked,
+  nameTyped,
+  wavPicked,
+} from '../exportSlice.ts';
+import {toFileName} from '../file-name.ts';
+import {designSaved} from '../savedDesignSlice.ts';
+import {
+  selectCanDownload,
+  selectDesign,
+  selectExport,
+  selectSoundConfig,
+  selectWav,
+} from '../selectors.ts';
+import {toConfigJson} from '../sound-config.ts';
 import './ExportDialog.css';
 
 function ExportDialog() {
-  const {
-    isDialogOpen,
-    name,
-    isWavPicked,
-    isJsonPicked,
-    canDownload,
-    actions,
-  }: ExportState = useExport();
+  const {isDialogOpen, name, isWavPicked, isJsonPicked}: Export =
+    useAppSelector(selectExport);
+  const canDownload: boolean = useAppSelector(selectCanDownload);
+  const store: AppStore = useAppStore();
+  const dispatch: AppDispatch = useAppDispatch();
+  const download: Download = useContext(DownloadContext);
+
+  function closeDialog(): void {
+    dispatch(exportDialogClosed());
+  }
+
+  function typeName(event: ChangeEvent<HTMLInputElement>): void {
+    dispatch(nameTyped(event.target.value));
+  }
+
+  function pickWav(event: ChangeEvent<HTMLInputElement>): void {
+    dispatch(wavPicked(event.target.checked));
+  }
+
+  function pickJson(event: ChangeEvent<HTMLInputElement>): void {
+    dispatch(jsonPicked(event.target.checked));
+  }
 
   function downloadOnSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    actions.download();
+    if (!canDownload) {
+      return;
+    }
+
+    // Read here and not with useAppSelector, which would render the whole sound again on every change of the design.
+    const state: AppState = store.getState();
+    if (isWavPicked) {
+      download({
+        fileName: toFileName(name, 'wav'),
+        contents: selectWav(state),
+        mimeType: 'audio/wav',
+      });
+    }
+    if (isJsonPicked) {
+      download({
+        fileName: toFileName(name, 'json'),
+        contents: toConfigJson(selectSoundConfig(state)),
+        mimeType: 'application/json',
+      });
+      dispatch(designSaved(selectDesign(state)));
+    }
+    closeDialog();
   }
 
   return (
-    <ModalDialog title="Export" isOpen={isDialogOpen} onClose={actions.close}>
+    <ModalDialog title="Export" isOpen={isDialogOpen} onClose={closeDialog}>
       <form className="dialog-rows export-form" onSubmit={downloadOnSubmit}>
         <label className="name-field">
           Name
@@ -27,38 +86,28 @@ function ExportDialog() {
             type="text"
             className="glow-field"
             value={name}
-            onChange={(event: ChangeEvent<HTMLInputElement>) =>
-              actions.typeName(event.target.value)
-            }
+            onChange={typeName}
           />
         </label>
         <fieldset>
           <legend>File type</legend>
           <div className="choices">
             <label>
-              <input
-                type="checkbox"
-                checked={isWavPicked}
-                onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                  actions.pickWav(event.target.checked)
-                }
-              />
+              <input type="checkbox" checked={isWavPicked} onChange={pickWav} />
               WAV
             </label>
             <label>
               <input
                 type="checkbox"
                 checked={isJsonPicked}
-                onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                  actions.pickJson(event.target.checked)
-                }
+                onChange={pickJson}
               />
               JSON
             </label>
           </div>
         </fieldset>
         <div className="dialog-buttons">
-          <button type="button" className="glow-button" onClick={actions.close}>
+          <button type="button" className="glow-button" onClick={closeDialog}>
             Cancel
           </button>
           <button type="submit" className="glow-button" disabled={!canDownload}>

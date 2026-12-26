@@ -10,7 +10,7 @@ import {Provider} from 'react-redux';
 import {type Row, openingRow, rowsOf} from '../row/settings.ts';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import EnvelopeBox from './EnvelopeBox.tsx';
-import {initialSettings} from './settings.ts';
+import {type EnvelopeSettings, initialSettings} from './settings.ts';
 
 const rowWithEnvelope: Row = {
   ...openingRow('first'),
@@ -19,10 +19,11 @@ const rowWithEnvelope: Row = {
 
 function renderBox(
   store: AppStore = createAppStore({rows: rowsOf([rowWithEnvelope])}),
+  rowId: string = 'first',
 ): void {
   render(
     <Provider store={store}>
-      <EnvelopeBox rowId="first" />
+      <EnvelopeBox rowId={rowId} />
     </Provider>,
   );
 }
@@ -160,6 +161,24 @@ describe('EnvelopeBox', () => {
       store.getState().rows.byId.first.envelope?.decay.bend,
       store.getState().rows.byId.first.envelope?.release.bend,
     ]).toStrictEqual([-0.8, 1, 1]);
+  });
+
+  it('changes its own row only: a sustain set in the second row leaves the first at 0.6', () => {
+    const envelope: EnvelopeSettings = {...initialSettings, sustain: 0.6};
+    const store: AppStore = createAppStore({
+      rows: rowsOf([
+        {...openingRow('first'), envelope},
+        {...openingRow('second'), envelope},
+      ]),
+    });
+    renderBox(store, 'second');
+
+    typeInto('Sustain level', '0.3');
+
+    expect([
+      store.getState().rows.byId.first.envelope?.sustain,
+      store.getState().rows.byId.second.envelope?.sustain,
+    ]).toStrictEqual([0.6, 0.3]);
   });
 
   it('shows nothing for a removed row', () => {

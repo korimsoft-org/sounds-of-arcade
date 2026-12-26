@@ -1,11 +1,13 @@
 import {describe, expect, it} from '@jest/globals';
 import {act, fireEvent, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
+import {masterLevelSet} from '../../mixer/masterLevelSlice.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import type {DownloadedFile} from '../download/Download.ts';
 import {DownloadContext} from '../download/DownloadContext.ts';
 import ExportDialog from './ExportDialog.tsx';
 import type {Export} from '../exportSlice.ts';
+import {selectHasUnsavedChanges} from '../selectors.ts';
 
 const openJump: Export = {
   isDialogOpen: true,
@@ -100,6 +102,38 @@ describe('ExportDialog', () => {
 
     expect(button('Download').disabled).toBe(true);
   });
+
+  it('downloads nothing and stays open when the form is submitted with a blank name', () => {
+    const downloads: DownloadedFile[] = [];
+    renderDialog({...openJump, name: '   '}, downloads);
+
+    fireEvent.submit(nameField());
+
+    expect([downloads.length, exportDialog().open]).toStrictEqual([0, true]);
+  });
+
+  it.each([
+    {isJsonPicked: true, hasUnsavedChanges: false},
+    {isJsonPicked: false, hasUnsavedChanges: true},
+  ])(
+    'after a changed design is exported with JSON picked $isJsonPicked, it has unsaved changes: $hasUnsavedChanges',
+    ({
+      isJsonPicked,
+      hasUnsavedChanges,
+    }: {
+      isJsonPicked: boolean;
+      hasUnsavedChanges: boolean;
+    }) => {
+      const store: AppStore = renderDialog({...openJump, isJsonPicked});
+      act(() => {
+        store.dispatch(masterLevelSet(0.2));
+      });
+
+      fireEvent.click(button('Download'));
+
+      expect(selectHasUnsavedChanges(store.getState())).toBe(hasUnsavedChanges);
+    },
+  );
 
   it('closes on Cancel without downloading', () => {
     const downloads: DownloadedFile[] = [];

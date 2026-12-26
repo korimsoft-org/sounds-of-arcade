@@ -6,7 +6,22 @@ import {
   Panel,
   RadioChoice,
 } from 'sounds-of-arcade-ui';
+import {useAppDispatch, useAppSelector} from '../store/hooks.ts';
+import type {AppDispatch, AppState} from '../store/store.ts';
 import {
+  amplitudeSet,
+  dutySet,
+  frequencySet,
+  lengthSet,
+  lowerBoundSet,
+  phaseSet,
+  seedSet,
+  upperBoundSet,
+  wavePicked,
+} from './oscillatorSlice.ts';
+import {selectOscillatorSettings} from './selectors.ts';
+import {
+  type OscillatorSettings,
   audibleLimits,
   lengthLimits,
   seedLimits,
@@ -14,7 +29,6 @@ import {
 } from './settings.ts';
 import {waveNames} from './wave-names.ts';
 import WaveformPlot from './waveform-plot/WaveformPlot.tsx';
-import {type OscillatorBoxState, useOscillatorBox} from './useOscillatorBox.ts';
 
 const waves: Wave[] = Object.values(Wave);
 
@@ -33,7 +47,47 @@ type OscillatorBoxProps = {
 };
 
 function OscillatorBox(props: OscillatorBoxProps) {
-  const {settings, actions}: OscillatorBoxState = useOscillatorBox(props.rowId);
+  const settings: OscillatorSettings | undefined = useAppSelector(
+    (state: AppState) => selectOscillatorSettings(state, props.rowId),
+  );
+  const dispatch: AppDispatch = useAppDispatch();
+
+  function pickWave(wave: Wave): void {
+    dispatch(wavePicked({rowId: props.rowId, value: wave}));
+  }
+
+  function setFrequency(hertz: number): void {
+    dispatch(frequencySet({rowId: props.rowId, value: hertz}));
+  }
+
+  function setLowerBound(hertz: number): void {
+    dispatch(lowerBoundSet({rowId: props.rowId, value: hertz}));
+  }
+
+  function setUpperBound(hertz: number): void {
+    dispatch(upperBoundSet({rowId: props.rowId, value: hertz}));
+  }
+
+  function setAmplitude(amplitude: number): void {
+    dispatch(amplitudeSet({rowId: props.rowId, value: amplitude}));
+  }
+
+  function setPhase(phase: number): void {
+    dispatch(phaseSet({rowId: props.rowId, value: phase}));
+  }
+
+  function setDuty(duty: number): void {
+    dispatch(dutySet({rowId: props.rowId, value: duty}));
+  }
+
+  function setSeed(seed: number): void {
+    dispatch(seedSet({rowId: props.rowId, value: seed}));
+  }
+
+  function setLength(seconds: number): void {
+    dispatch(lengthSet({rowId: props.rowId, value: seconds}));
+  }
+
   if (settings === undefined) {
     return null;
   }
@@ -46,7 +100,7 @@ function OscillatorBox(props: OscillatorBoxProps) {
         options={waves}
         optionNames={waveNames}
         picked={settings.wave}
-        onPick={actions.pickWave}
+        onPick={pickWave}
       />
 
       <fieldset>
@@ -56,7 +110,7 @@ function OscillatorBox(props: OscillatorBoxProps) {
           limits={settings.range}
           step={frequencyStep}
           value={settings.frequency}
-          onCommit={actions.setFrequency}
+          onCommit={setFrequency}
         />
         <div className="field-row">
           <NumberField
@@ -64,7 +118,7 @@ function OscillatorBox(props: OscillatorBoxProps) {
             limits={{lower: audibleLimits.lower, upper: settings.range.upper}}
             step={frequencyStep}
             value={settings.range.lower}
-            onCommit={actions.setLowerBound}
+            onCommit={setLowerBound}
           />
           {/* Typed digit by digit, 300 passes 30, which would already pull the frequency down to 30 Hz. */}
           <NumberField
@@ -73,7 +127,7 @@ function OscillatorBox(props: OscillatorBoxProps) {
             limits={{lower: settings.range.lower, upper: audibleLimits.upper}}
             step={frequencyStep}
             value={settings.range.upper}
-            onCommit={actions.setUpperBound}
+            onCommit={setUpperBound}
           />
         </div>
       </fieldset>
@@ -84,7 +138,7 @@ function OscillatorBox(props: OscillatorBoxProps) {
           limits={unitLimits}
           step={unitStep}
           value={settings.amplitude}
-          onCommit={actions.setAmplitude}
+          onCommit={setAmplitude}
         />
         <NumberField
           label="Phase (cycles)"
@@ -92,7 +146,7 @@ function OscillatorBox(props: OscillatorBoxProps) {
           limits={unitLimits}
           step={unitStep}
           value={settings.phase}
-          onCommit={actions.setPhase}
+          onCommit={setPhase}
         />
         <NumberField
           label="Duty"
@@ -100,7 +154,7 @@ function OscillatorBox(props: OscillatorBoxProps) {
           limits={unitLimits}
           step={dutyStep}
           value={settings.duty}
-          onCommit={actions.setDuty}
+          onCommit={setDuty}
         />
         <NumberField
           label="Seed"
@@ -108,7 +162,7 @@ function OscillatorBox(props: OscillatorBoxProps) {
           limits={seedLimits}
           step={seedStep}
           value={settings.seed}
-          onCommit={actions.setSeed}
+          onCommit={setSeed}
         />
       </div>
       <NumberField
@@ -116,7 +170,7 @@ function OscillatorBox(props: OscillatorBoxProps) {
         limits={lengthLimits}
         step={lengthStep}
         value={settings.length}
-        onCommit={actions.setLength}
+        onCommit={setLength}
       />
       <WaveformPlot rowId={props.rowId} />
     </Panel>

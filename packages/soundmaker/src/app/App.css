@@ -1,6 +1,17 @@
 .boxes {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, var(--result-width));
-  align-items: start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: var(--space-xl);
+}
+
+/* Where the window is too narrow for all, the boxes after the mixer move to a line below instead of squeezing the rows under it. */
+.boxes .channels {
+  flex: 1 1 var(--channels-width);
+}
+
+.boxes .result-box {
+  box-sizing: border-box;
+  flex: 0 1 var(--result-width);
+  min-width: 0;
 }

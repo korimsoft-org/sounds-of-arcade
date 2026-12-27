@@ -29,8 +29,11 @@ function stateWithAmplitude(amplitude: number): AppState {
         ...openingRow('first'),
         oscillator: {...steadyHigh, amplitude},
         envelope: steadyLevel,
+        level: 1,
+        delay: 0,
       },
     ]),
+    masterLevel: 1,
     sampleRate: SampleRate.Hz11025,
     playback: {isPlaying: true, isLooping: true, loopPause: 0.5},
   }).getState();

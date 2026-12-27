@@ -17,7 +17,7 @@ describe('IconButton', () => {
   });
 
   it('reports a click', () => {
-    const onClick = jest.fn();
+    const onClick: jest.Mock = jest.fn();
     render(
       <IconButton icon={IconName.Export} label="Export" onClick={onClick} />,
     );

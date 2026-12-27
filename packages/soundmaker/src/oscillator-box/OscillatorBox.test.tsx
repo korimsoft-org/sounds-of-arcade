@@ -195,49 +195,28 @@ describe('OscillatorBox', () => {
     ]);
   });
 
-  it('pulls a typed frequency above the upper bound down to it', () => {
-    renderBox(storeWith(sineAt440));
-
-    typeAndPressEnter('Frequency (Hz)', '9000');
-
-    expect(input('Frequency (Hz)').value).toBe('4000');
-  });
-
-  it('keeps the upper bound at most 20 kHz', () => {
-    renderBox(storeWith(sineAt440));
-
-    typeAndPressEnter('Upper bound (Hz)', '50000');
-
-    expect(input('Upper bound (Hz)').value).toBe('20000');
-  });
-
-  it('keeps the lower bound at least 20 Hz', () => {
-    renderBox(storeWith(sineAt440));
-
-    typeAndPressEnter('Lower bound (Hz)', '1');
-
-    expect(input('Lower bound (Hz)').value).toBe('20');
-  });
-
   it.each([
-    {field: 'Amplitude', typed: '0.5', expected: '0.5'},
-    {field: 'Amplitude', typed: '3', expected: '1'},
-    {field: 'Phase (cycles)', typed: '0.25', expected: '0.25'},
-    {field: 'Phase (cycles)', typed: '-1', expected: '0'},
+    {field: 'Frequency (Hz)', typedText: '9000', expected: '4000'},
+    {field: 'Upper bound (Hz)', typedText: '50000', expected: '20000'},
+    {field: 'Lower bound (Hz)', typedText: '1', expected: '20'},
+    {field: 'Amplitude', typedText: '0.5', expected: '0.5'},
+    {field: 'Amplitude', typedText: '3', expected: '1'},
+    {field: 'Phase (cycles)', typedText: '0.25', expected: '0.25'},
+    {field: 'Phase (cycles)', typedText: '-1', expected: '0'},
   ])(
-    'shows $expected after $typed is typed into $field',
+    'shows $expected after $typedText is typed into $field',
     ({
       field,
-      typed,
+      typedText,
       expected,
     }: {
       field: string;
-      typed: string;
+      typedText: string;
       expected: string;
     }) => {
       renderBox(storeWith(sineAt440));
 
-      typeAndPressEnter(field, typed);
+      typeAndPressEnter(field, typedText);
 
       expect(input(field).value).toBe(expected);
     },
@@ -290,16 +269,16 @@ describe('OscillatorBox', () => {
   });
 
   it.each([
-    {typed: '42', expected: '42'},
-    {typed: '2.5', expected: '3'},
-    {typed: '12000', expected: '9999'},
+    {typedText: '42', expected: '42'},
+    {typedText: '2.5', expected: '3'},
+    {typedText: '12000', expected: '9999'},
   ])(
-    'shows seed $expected after $typed is typed into it',
-    ({typed, expected}: {typed: string; expected: string}) => {
+    'shows seed $expected after $typedText is typed into it',
+    ({typedText, expected}: {typedText: string; expected: string}) => {
       renderBox(storeWith(sineAt440));
 
       fireEvent.click(input('Noise'));
-      typeAndPressEnter('Seed', typed);
+      typeAndPressEnter('Seed', typedText);
 
       expect(input('Seed').value).toBe(expected);
     },

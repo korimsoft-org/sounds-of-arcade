@@ -77,8 +77,8 @@ describe('selectSoundConfig', () => {
   it('holds the rows in their order, muted ones too, without their ids, and the master level', () => {
     const state: AppState = createAppStore({
       rows: rowsOf([
-        {...openingRow('first'), level: 0.5},
-        {...openingRow('second'), delay: 0.25, muted: true},
+        {...openingRow('first'), level: 0.5, delay: 0, muted: false},
+        {...openingRow('second'), level: 1, delay: 0.25, muted: true},
       ]),
       masterLevel: 0.8,
     }).getState();

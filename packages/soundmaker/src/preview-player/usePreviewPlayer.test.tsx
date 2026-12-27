@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
 import {type RenderHookResult, act, renderHook} from '@testing-library/react';
+import {extractAProperty} from 'korimsoft-tyfun';
 import type {ReactNode} from 'react';
 import {Provider} from 'react-redux';
 import {type AppStore, createAppStore} from '../store/store.ts';
@@ -7,10 +8,7 @@ import {
   type AudioOutputFactory,
   AudioOutputContext,
 } from './audio-output/AudioOutputContext.ts';
-import {
-  FakeOutput,
-  type ScheduledRound,
-} from '../fixtures/fake-audio-output.ts';
+import {FakeOutput} from '../fixtures/fake-audio-output.ts';
 import type {AudioOutput} from './preview-player.ts';
 import {selectPlayback, selectPreviewSound} from './selectors.ts';
 import {
@@ -30,9 +28,9 @@ type GivenHook = {
 function renderPreview(): GivenHook {
   const store: AppStore = createAppStore();
   const output: FakeOutput = new FakeOutput();
-  let created: number = 0;
+  let createdOutputCount: number = 0;
   const createOutput: AudioOutputFactory = (): AudioOutput => {
-    created += 1;
+    createdOutputCount += 1;
     return output;
   };
 
@@ -44,7 +42,12 @@ function renderPreview(): GivenHook {
     ),
   });
 
-  return {hook, store, output, outputsCreated: (): number => created};
+  return {
+    hook,
+    store,
+    output,
+    outputsCreated: (): number => createdOutputCount,
+  };
 }
 
 describe('usePreviewPlayer', () => {
@@ -55,7 +58,7 @@ describe('usePreviewPlayer', () => {
 
     expect([
       selectPlayback(store.getState()).isPlaying,
-      output.rounds.map((round: ScheduledRound) => round.sound),
+      output.rounds.map(extractAProperty('sound')),
     ]).toStrictEqual([true, [selectPreviewSound(store.getState())]]);
   });
 

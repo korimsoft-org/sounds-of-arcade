@@ -77,7 +77,16 @@ describe('App', () => {
   it('updates the small box with a value changed in the open box', () => {
     renderApp(
       createAppStore({
-        rows: rowsOf([fullRow]),
+        rows: rowsOf([
+          {
+            ...fullRow,
+            oscillator: {
+              ...fullRow.oscillator,
+              frequency: 440,
+              slide: {frequency: 110, seconds: 0.1, bend: 1},
+            },
+          },
+        ]),
         openBox: {openBox: {rowId: 'first', box: BoxName.Pitch}},
       }),
     );

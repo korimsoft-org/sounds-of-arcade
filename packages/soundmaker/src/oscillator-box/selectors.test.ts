@@ -1,4 +1,5 @@
 import {describe, expect, it} from '@jest/globals';
+import {Wave} from 'sounds-of-arcade-synth';
 import {openingRow, rowsOf} from '../row/settings.ts';
 import {type AppState, createAppStore} from '../store/store.ts';
 import {type OscillatorSettings, initialSettings} from './settings.ts';
@@ -7,24 +8,28 @@ import {
   selectOscillatorSummary,
 } from './selectors.ts';
 
-const changed: OscillatorSettings = {
+const changedOscillator: OscillatorSettings = {
   ...initialSettings,
+  wave: Wave.Sine,
   frequency: 1,
   phase: 0.25,
   amplitude: 0.5,
+  length: 0.5,
 };
 
 // The first row keeps the opening values, so each selector reads the row it names.
 const state: AppState = createAppStore({
   rows: rowsOf([
     openingRow('first'),
-    {...openingRow('second'), oscillator: changed},
+    {...openingRow('second'), oscillator: changedOscillator},
   ]),
 }).getState();
 
 describe('selectOscillatorSettings', () => {
   it('gives the oscillator box settings of the named row', () => {
-    expect(selectOscillatorSettings(state, 'second')).toStrictEqual(changed);
+    expect(selectOscillatorSettings(state, 'second')).toStrictEqual(
+      changedOscillator,
+    );
   });
 
   it('gives no settings for a removed row', () => {

@@ -46,11 +46,11 @@ describe('openingRow', () => {
 
 describe('rowsOf', () => {
   it('holds the rows by their ids, in their order', () => {
-    const first: Row = openingRow('first');
-    const second: Row = openingRow('second');
+    const firstRow: Row = openingRow('first');
+    const secondRow: Row = openingRow('second');
 
-    expect(rowsOf([first, second])).toStrictEqual({
-      byId: {first, second},
+    expect(rowsOf([firstRow, secondRow])).toStrictEqual({
+      byId: {first: firstRow, second: secondRow},
       allIds: ['first', 'second'],
     });
   });
@@ -58,10 +58,13 @@ describe('rowsOf', () => {
 
 describe('rowList', () => {
   it('gives the rows in their order', () => {
-    const first: Row = openingRow('first');
-    const second: Row = openingRow('second');
+    const firstRow: Row = openingRow('first');
+    const secondRow: Row = openingRow('second');
 
-    expect(rowList(rowsOf([second, first]))).toStrictEqual([second, first]);
+    expect(rowList(rowsOf([secondRow, firstRow]))).toStrictEqual([
+      secondRow,
+      firstRow,
+    ]);
   });
 });
 
@@ -91,11 +94,11 @@ describe('canRemoveRow', () => {
 
 describe('withRowAdded', () => {
   it('adds the row at the end', () => {
-    const first: Row = openingRow('first');
-    const second: Row = openingRow('second');
+    const firstRow: Row = openingRow('first');
+    const secondRow: Row = openingRow('second');
 
-    expect(withRowAdded(rowsOf([first]), second)).toStrictEqual(
-      rowsOf([first, second]),
+    expect(withRowAdded(rowsOf([firstRow]), secondRow)).toStrictEqual(
+      rowsOf([firstRow, secondRow]),
     );
   });
 
@@ -110,12 +113,12 @@ describe('withRowAdded', () => {
 
 describe('withRowRemoved', () => {
   it('removes the row with the id', () => {
-    const first: Row = openingRow('first');
-    const second: Row = openingRow('second');
+    const firstRow: Row = openingRow('first');
+    const secondRow: Row = openingRow('second');
 
-    expect(withRowRemoved(rowsOf([first, second]), 'first')).toStrictEqual(
-      rowsOf([second]),
-    );
+    expect(
+      withRowRemoved(rowsOf([firstRow, secondRow]), 'first'),
+    ).toStrictEqual(rowsOf([secondRow]));
   });
 
   it('keeps the only row', () => {
@@ -133,31 +136,37 @@ describe('withRowRemoved', () => {
 
 describe('withLevel', () => {
   it.each([
-    {level: 0.4, set: 0.4},
-    {level: 1.5, set: 1},
-    {level: -0.5, set: 0},
-  ])('sets the level $level as $set', ({level, set}) => {
-    expect(withLevel(openingRow('first'), level).level).toBe(set);
+    {level: 0.4, storedLevel: 0.4},
+    {level: 1.5, storedLevel: 1},
+    {level: -0.5, storedLevel: 0},
+  ])('sets the level $level as $storedLevel', ({level, storedLevel}) => {
+    expect(withLevel(openingRow('first'), level).level).toBe(storedLevel);
   });
 });
 
 describe('withDelay', () => {
   it.each([
-    {seconds: 0.25, set: 0.25},
-    {seconds: 6, set: 5},
-    {seconds: -1, set: 0},
-  ])('sets the delay $seconds s as $set s', ({seconds, set}) => {
-    expect(withDelay(openingRow('first'), seconds).delay).toBe(set);
-  });
+    {seconds: 0.25, storedDelay: 0.25},
+    {seconds: 6, storedDelay: 5},
+    {seconds: -1, storedDelay: 0},
+  ])(
+    'sets the delay $seconds s as $storedDelay s',
+    ({seconds, storedDelay}) => {
+      expect(withDelay(openingRow('first'), seconds).delay).toBe(storedDelay);
+    },
+  );
 });
 
 describe('audibleRows', () => {
   it('leaves out the muted rows, keeping the order of the others', () => {
-    const first: Row = openingRow('first');
-    const second: Row = {...openingRow('second'), muted: true};
-    const third: Row = openingRow('third');
+    const firstRow: Row = openingRow('first');
+    const secondRow: Row = {...openingRow('second'), muted: true};
+    const thirdRow: Row = openingRow('third');
 
-    expect(audibleRows([first, second, third])).toStrictEqual([first, third]);
+    expect(audibleRows([firstRow, secondRow, thirdRow])).toStrictEqual([
+      firstRow,
+      thirdRow,
+    ]);
   });
 });
 
@@ -259,8 +268,11 @@ describe('toRowSettings', () => {
     expect(
       toRowSettings({
         ...openingRow('first'),
+        oscillator: initialOscillator,
         envelope: initialEnvelope,
         level: 0.3,
+        delay: 0,
+        muted: false,
       }),
     ).toStrictEqual({
       oscillator: initialOscillator,

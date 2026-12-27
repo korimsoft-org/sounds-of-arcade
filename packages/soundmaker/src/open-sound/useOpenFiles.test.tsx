@@ -77,7 +77,10 @@ describe('useOpenFiles', () => {
   it('refuses a file that is not JSON by its name or type, without reading it', async () => {
     const store: AppStore = createAppStore();
     const textFile: File = new File([toConfigJson(jump)], 'jump.txt');
-    const readText = jest.spyOn(textFile, 'text');
+    const readText: jest.SpiedFunction<File['text']> = jest.spyOn(
+      textFile,
+      'text',
+    );
 
     await openFiles(store, [textFile]);
 
@@ -114,7 +117,7 @@ describe('useOpenFiles', () => {
   });
 
   it('refuses several files at once', async () => {
-    const store: AppStore = createAppStore();
+    const store: AppStore = createAppStore({masterLevel: 1});
 
     await openFiles(store, [jumpFile, jumpFile]);
 

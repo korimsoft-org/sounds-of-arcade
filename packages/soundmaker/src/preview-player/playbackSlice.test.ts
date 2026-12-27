@@ -41,14 +41,14 @@ describe('playbackSlice', () => {
   });
 
   it.each([
-    {typed: 1.5, loopPause: 1.5},
-    {typed: 6, loopPause: 5},
-    {typed: -1, loopPause: 0},
+    {typedSeconds: 1.5, loopPause: 1.5},
+    {typedSeconds: 6, loopPause: 5},
+    {typedSeconds: -1, loopPause: 0},
   ])(
-    'sets the loop pause $typed s as $loopPause s, within 0 to 5 s',
-    ({typed, loopPause}: {typed: number; loopPause: number}) => {
+    'sets the loop pause $typedSeconds s as $loopPause s, within 0 to 5 s',
+    ({typedSeconds, loopPause}: {typedSeconds: number; loopPause: number}) => {
       expect(
-        playbackSlice.reducer(stopped, loopPauseSet(typed)).loopPause,
+        playbackSlice.reducer(stopped, loopPauseSet(typedSeconds)).loopPause,
       ).toBe(loopPause);
     },
   );

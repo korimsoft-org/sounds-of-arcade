@@ -21,25 +21,28 @@ describe('exportSlice', () => {
   });
 
   it('opens and closes the dialog', () => {
-    const opened: Export = exportSlice.reducer(
+    const openedExport: Export = exportSlice.reducer(
       initialExport,
       exportDialogOpened(),
     );
-    const closed: Export = exportSlice.reducer(opened, exportDialogClosed());
+    const closedExport: Export = exportSlice.reducer(
+      openedExport,
+      exportDialogClosed(),
+    );
 
-    expect([opened.isDialogOpen, closed.isDialogOpen]).toStrictEqual([
-      true,
-      false,
-    ]);
+    expect([
+      openedExport.isDialogOpen,
+      closedExport.isDialogOpen,
+    ]).toStrictEqual([true, false]);
   });
 
   it('keeps a typed name as it is typed, spaces and all: " hit/2 "', () => {
-    const typed: Export = exportSlice.reducer(
+    const exportWithTypedName: Export = exportSlice.reducer(
       initialExport,
       nameTyped(' hit/2 '),
     );
 
-    expect(typed.name).toBe(' hit/2 ');
+    expect(exportWithTypedName.name).toBe(' hit/2 ');
   });
 
   it('unticks WAV and JSON one by one', () => {

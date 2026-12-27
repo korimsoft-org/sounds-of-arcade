@@ -46,31 +46,36 @@ describe('MixerLine', () => {
   });
 
   it.each([
-    {label: 'Level', typed: '0.4', property: 'level', set: 0.4},
-    {label: 'Level', typed: '3', property: 'level', set: 1},
-    {label: 'Delay (s)', typed: '0.25', property: 'delay', set: 0.25},
-    {label: 'Delay (s)', typed: '9', property: 'delay', set: 5},
+    {label: 'Level', typedText: '0.4', property: 'level', storedValue: 0.4},
+    {label: 'Level', typedText: '3', property: 'level', storedValue: 1},
+    {
+      label: 'Delay (s)',
+      typedText: '0.25',
+      property: 'delay',
+      storedValue: 0.25,
+    },
+    {label: 'Delay (s)', typedText: '9', property: 'delay', storedValue: 5},
   ] as const)(
-    'sets the $property of its own row: $typed typed in row 2 gives $set, row 1 stays at 0.5',
-    ({label, typed, property, set}) => {
+    'sets the $property of its own row: $typedText typed in row 2 gives $storedValue, row 1 stays at 0.5',
+    ({label, typedText, property, storedValue}) => {
       const store: AppStore = storeOfRows([
         {...openingRow('first'), level: 0.5, delay: 0.5},
         openingRow('second'),
       ]);
       renderLine(store, 'second');
 
-      typeAndLeave(label, typed);
+      typeAndLeave(label, typedText);
 
       expect([
         store.getState().rows.byId.first[property],
         store.getState().rows.byId.second[property],
-      ]).toStrictEqual([0.5, set]);
+      ]).toStrictEqual([0.5, storedValue]);
     },
   );
 
   it('mutes its own row and keeps its level: row 2 at 0.7', () => {
     const store: AppStore = storeOfRows([
-      openingRow('first'),
+      {...openingRow('first'), muted: false},
       {...openingRow('second'), level: 0.7, muted: false},
     ]);
     renderLine(store, 'second');

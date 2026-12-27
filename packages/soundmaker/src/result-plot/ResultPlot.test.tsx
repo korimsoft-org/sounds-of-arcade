@@ -113,8 +113,10 @@ describe('ResultPlot', () => {
             ...openingRow('first'),
             oscillator: fastSquare,
             envelope: steadyLevel,
+            level: 1,
           },
         ]),
+        masterLevel: 1,
         sampleRate: SampleRate.Hz11025,
       }),
     );
@@ -200,6 +202,7 @@ describe('ResultPlot', () => {
             level: 0.7,
           },
         ]),
+        masterLevel: 1,
         sampleRate: SampleRate.Hz11025,
       }),
     );
@@ -223,8 +226,10 @@ describe('ResultPlot', () => {
             ...openingRow('first'),
             oscillator: fastSquare,
             envelope: steadyLevel,
+            level: 1,
           },
         ]),
+        masterLevel: 1,
         sampleRate: SampleRate.Hz11025,
       }),
     );
@@ -239,8 +244,10 @@ describe('ResultPlot', () => {
           ...openingRow('first'),
           oscillator: fastSquare,
           envelope: steadyLevel,
+          level: 1,
         },
       ]),
+      masterLevel: 1,
       sampleRate: SampleRate.Hz11025,
     });
     renderPlot(store);

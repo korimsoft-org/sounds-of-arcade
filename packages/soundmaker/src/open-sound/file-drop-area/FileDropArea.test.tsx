@@ -25,19 +25,19 @@ describe('FileDropArea', () => {
   it('highlights the page while a file is dragged over it, until it leaves the window', () => {
     const isHighlighted: () => boolean = renderArea();
 
-    const before: boolean = isHighlighted();
+    const isHighlightedBefore: boolean = isHighlighted();
     fireEvent.dragOver(document.body, draggedFile);
-    const over: boolean = isHighlighted();
+    const isHighlightedDuringDrag: boolean = isHighlighted();
     dragLeaveTo(document.body);
-    const overAnotherElement: boolean = isHighlighted();
+    const isHighlightedOverAnotherElement: boolean = isHighlighted();
     dragLeaveTo(null);
 
-    expect([before, over, overAnotherElement, isHighlighted()]).toStrictEqual([
-      false,
-      true,
-      true,
-      false,
-    ]);
+    expect([
+      isHighlightedBefore,
+      isHighlightedDuringDrag,
+      isHighlightedOverAnotherElement,
+      isHighlighted(),
+    ]).toStrictEqual([false, true, true, false]);
   });
 
   it('leaves dragged text to the browser', () => {

@@ -23,14 +23,14 @@ function smallBoxTitles(): (string | null | undefined)[] {
     .map((box: HTMLElement) => box.querySelector('.panel-title')?.textContent);
 }
 
-const pitched: Row = withTool(openingRow('first'), Tool.Pitch);
-const full: Row = withTool(pitched, Tool.Envelope);
+const rowWithPitch: Row = withTool(openingRow('first'), Tool.Pitch);
+const rowWithEveryTool: Row = withTool(rowWithPitch, Tool.Envelope);
 
 describe('RowBoxes', () => {
   it.each([
     {row: openingRow('first'), titles: ['Oscillator']},
-    {row: pitched, titles: ['Oscillator', 'Pitch']},
-    {row: full, titles: ['Oscillator', 'Pitch', 'Envelope']},
+    {row: rowWithPitch, titles: ['Oscillator', 'Pitch']},
+    {row: rowWithEveryTool, titles: ['Oscillator', 'Pitch', 'Envelope']},
   ])(
     'shows the boxes its row holds small, in the order the signal flows: $titles',
     ({row, titles}: {row: Row; titles: string[]}) => {
@@ -44,7 +44,7 @@ describe('RowBoxes', () => {
     renderRow(
       createAppStore({
         rows: rowsOf([
-          full,
+          rowWithEveryTool,
           {
             ...openingRow('second'),
             envelope: {...initialSettings, sustain: 0.2},
@@ -61,7 +61,7 @@ describe('RowBoxes', () => {
 
   it('changes its own row in the open box: a slide time set in the second row leaves the first', () => {
     const store: AppStore = createAppStore({
-      rows: rowsOf([pitched, {...pitched, id: 'second'}]),
+      rows: rowsOf([rowWithPitch, {...rowWithPitch, id: 'second'}]),
     });
     renderRow(store, 'second');
     fireEvent.click(screen.getByRole('button', {name: /^Pitch/}));
@@ -73,7 +73,7 @@ describe('RowBoxes', () => {
     expect([
       store.getState().rows.byId.first,
       store.getState().rows.byId.second.oscillator.slide?.seconds,
-    ]).toStrictEqual([pitched, 2]);
+    ]).toStrictEqual([rowWithPitch, 2]);
   });
 
   it.each([
@@ -82,7 +82,7 @@ describe('RowBoxes', () => {
   ])(
     'takes the $title box away on its ×',
     ({title, left}: {title: string; left: string[]}) => {
-      renderRow(createAppStore({rows: rowsOf([full])}), 'first');
+      renderRow(createAppStore({rows: rowsOf([rowWithEveryTool])}), 'first');
 
       fireEvent.click(screen.getByRole('button', {name: `Remove ${title}`}));
 
@@ -91,7 +91,7 @@ describe('RowBoxes', () => {
   );
 
   it('has no × on the oscillator box', () => {
-    renderRow(createAppStore({rows: rowsOf([full])}), 'first');
+    renderRow(createAppStore({rows: rowsOf([rowWithEveryTool])}), 'first');
 
     expect(
       screen.queryByRole('button', {name: 'Remove Oscillator'}),

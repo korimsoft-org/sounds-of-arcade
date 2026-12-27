@@ -84,7 +84,6 @@ function preferReducedMotion(): void {
     ({matches: query === '(prefers-reduced-motion: reduce)'}) as MediaQueryList;
 }
 
-// Animations run until the returned function ends them all.
 function holdAnimations(): () => void {
   const endings: (() => void)[] = [];
   Element.prototype.animate = (): Animation => {
@@ -119,7 +118,7 @@ function openBox(): HTMLElement | null {
 
 describe('CompactBox', () => {
   it('has a × only when it can be removed, which reports the click and opens nothing', () => {
-    const onRemove = jest.fn();
+    const onRemove: jest.Mock = jest.fn();
     renderWithStore(
       <PreviewPlayerProvider>
         <CompactBox

@@ -1,4 +1,5 @@
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
+import {extractAProperty} from 'korimsoft-tyfun';
 import {
   FakeOutput,
   type ScheduledRound,
@@ -59,7 +60,9 @@ function givenAPlayer(setup: PlayerSetup): GivenPlayer {
 }
 
 function startTimes(output: FakeOutput): number[] {
-  return output.rounds.map((round: ScheduledRound): number => round.startTime);
+  return output.rounds.map(
+    extractAProperty<ScheduledRound, number>('startTime'),
+  );
 }
 
 describe('createPreviewPlayer', () => {
@@ -131,7 +134,9 @@ describe('createPreviewPlayer', () => {
     given.advanceTo(0.8);
     given.output.rounds[0]?.end();
 
-    expect(given.output.rounds.map(({sound}) => sound)).toStrictEqual([pluck]);
+    expect(given.output.rounds.map(extractAProperty('sound'))).toStrictEqual([
+      pluck,
+    ]);
   });
 
   it('ends at once for a sound with no samples', () => {
@@ -215,7 +220,7 @@ describe('createPreviewPlayer', () => {
       given.setup.sound = changedPluck;
       given.advanceTo(0.7);
 
-      expect(given.output.rounds.map(({sound}) => sound)).toStrictEqual([
+      expect(given.output.rounds.map(extractAProperty('sound'))).toStrictEqual([
         pluck,
         changedPluck,
       ]);
@@ -250,9 +255,9 @@ describe('createPreviewPlayer', () => {
       given.advanceTo(0.75);
       given.player.stop();
 
-      expect(given.output.rounds.map(({isStopped}) => isStopped)).toStrictEqual(
-        [true, true],
-      );
+      expect(
+        given.output.rounds.map(extractAProperty('isStopped')),
+      ).toStrictEqual([true, true]);
     });
 
     it('starts the next round after the pause of 0.25 s when a round ends before it was queued', () => {
@@ -326,7 +331,7 @@ describe('createPreviewPlayer', () => {
       given.output.rounds[0]?.end();
 
       expect([
-        given.output.rounds.map(({isStopped}) => isStopped),
+        given.output.rounds.map(extractAProperty('isStopped')),
         given.endCount(),
       ]).toStrictEqual([[false, true], 1]);
     });
@@ -346,7 +351,7 @@ describe('createPreviewPlayer', () => {
       given.player.loopSwitched();
 
       expect([
-        given.output.rounds.map(({isStopped}) => isStopped),
+        given.output.rounds.map(extractAProperty('isStopped')),
         given.endCount(),
       ]).toStrictEqual([[false, true], 1]);
     });

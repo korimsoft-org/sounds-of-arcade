@@ -23,7 +23,9 @@ function renderButton(store: AppStore): HTMLInputElement {
 describe('OpenButton', () => {
   it('shows the import icon, and the file picker for one JSON file on a click', () => {
     const picker: HTMLInputElement = renderButton(createAppStore());
-    const showPicker = jest.spyOn(picker, 'click').mockReturnValue(undefined);
+    const showPicker: jest.SpiedFunction<HTMLInputElement['click']> = jest
+      .spyOn(picker, 'click')
+      .mockReturnValue(undefined);
     const button: HTMLElement = screen.getByRole('button', {name: 'Open'});
 
     fireEvent.click(button);

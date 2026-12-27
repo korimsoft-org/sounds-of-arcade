@@ -19,27 +19,27 @@ const settings: CompressorSettings = {
 
 describe('withCompressorValue', () => {
   it.each([
-    {field: CompressorField.Threshold, value: 0.7, set: 0.7},
-    {field: CompressorField.Threshold, value: -1, set: 0},
-    {field: CompressorField.Threshold, value: 2, set: 1},
-    {field: CompressorField.Ratio, value: 3, set: 3},
-    {field: CompressorField.Ratio, value: 0, set: 1},
-    {field: CompressorField.Ratio, value: 30, set: 20},
-    {field: CompressorField.Attack, value: 0.003, set: 0.003},
-    {field: CompressorField.Attack, value: -1, set: 0},
-    {field: CompressorField.Attack, value: 3, set: 1},
-    {field: CompressorField.Release, value: 0.5, set: 0.5},
-    {field: CompressorField.Release, value: -1, set: 0},
-    {field: CompressorField.Release, value: 3, set: 1},
-    {field: CompressorField.MakeupGain, value: 1.6, set: 1.6},
-    {field: CompressorField.MakeupGain, value: -1, set: 0},
-    {field: CompressorField.MakeupGain, value: 12, set: 10},
+    {field: CompressorField.Threshold, value: 0.7, storedValue: 0.7},
+    {field: CompressorField.Threshold, value: -1, storedValue: 0},
+    {field: CompressorField.Threshold, value: 2, storedValue: 1},
+    {field: CompressorField.Ratio, value: 3, storedValue: 3},
+    {field: CompressorField.Ratio, value: 0, storedValue: 1},
+    {field: CompressorField.Ratio, value: 30, storedValue: 20},
+    {field: CompressorField.Attack, value: 0.003, storedValue: 0.003},
+    {field: CompressorField.Attack, value: -1, storedValue: 0},
+    {field: CompressorField.Attack, value: 3, storedValue: 1},
+    {field: CompressorField.Release, value: 0.5, storedValue: 0.5},
+    {field: CompressorField.Release, value: -1, storedValue: 0},
+    {field: CompressorField.Release, value: 3, storedValue: 1},
+    {field: CompressorField.MakeupGain, value: 1.6, storedValue: 1.6},
+    {field: CompressorField.MakeupGain, value: -1, storedValue: 0},
+    {field: CompressorField.MakeupGain, value: 12, storedValue: 10},
   ])(
-    'sets the $field $value as $set and leaves the rest',
-    ({field, value, set}) => {
+    'sets the $field $value as $storedValue and leaves the rest',
+    ({field, value, storedValue}) => {
       expect(withCompressorValue(settings, field, value)).toStrictEqual({
         ...settings,
-        [field]: set,
+        [field]: storedValue,
       });
     },
   );

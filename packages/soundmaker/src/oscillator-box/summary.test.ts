@@ -1,12 +1,24 @@
 import {describe, expect, it} from '@jest/globals';
 import {Wave} from 'sounds-of-arcade-synth';
-import {type OscillatorSettings, initialSettings} from './settings.ts';
+import type {OscillatorSettings} from './settings.ts';
 import {oscillatorSummary} from './summary.ts';
+
+const sineAt440: OscillatorSettings = {
+  wave: Wave.Sine,
+  frequency: 440,
+  range: {lower: 20, upper: 4000},
+  amplitude: 1,
+  phase: 0,
+  duty: 0.5,
+  seed: 1,
+  length: 0.5,
+  slide: null,
+};
 
 describe('oscillatorSummary', () => {
   it.each([
     {
-      settings: {...initialSettings, length: 0.5, wave: Wave.Sine},
+      settings: sineAt440,
       summary: [
         'Wave: Sine',
         'Freq: 440 Hz',
@@ -17,8 +29,7 @@ describe('oscillatorSummary', () => {
     },
     {
       settings: {
-        ...initialSettings,
-        length: 0.5,
+        ...sineAt440,
         wave: Wave.Triangle,
         phase: 0.25,
       },
@@ -32,8 +43,7 @@ describe('oscillatorSummary', () => {
     },
     {
       settings: {
-        ...initialSettings,
-        length: 0.5,
+        ...sineAt440,
         wave: Wave.Sawtooth,
         amplitude: 0.5,
       },
@@ -47,8 +57,7 @@ describe('oscillatorSummary', () => {
     },
     {
       settings: {
-        ...initialSettings,
-        length: 0.5,
+        ...sineAt440,
         wave: Wave.Square,
         duty: 0.125,
       },
@@ -63,8 +72,7 @@ describe('oscillatorSummary', () => {
     },
     {
       settings: {
-        ...initialSettings,
-        length: 0.5,
+        ...sineAt440,
         wave: Wave.Noise,
         frequency: 100,
       },
@@ -78,8 +86,7 @@ describe('oscillatorSummary', () => {
     },
     {
       settings: {
-        ...initialSettings,
-        length: 0.5,
+        ...sineAt440,
         frequency: 261.625565,
         amplitude: 0.123456,
       },

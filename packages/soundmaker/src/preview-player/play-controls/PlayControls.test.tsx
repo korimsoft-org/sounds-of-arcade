@@ -1,14 +1,12 @@
 import {describe, expect, it} from '@jest/globals';
 import {act, fireEvent, screen} from '@testing-library/react';
+import {extractAProperty} from 'korimsoft-tyfun';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {muteSwitched} from '../../row/rowsSlice.ts';
 import {openingRow, rowsOf} from '../../row/settings.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import {AudioOutputContext} from '../audio-output/AudioOutputContext.ts';
-import {
-  FakeOutput,
-  type ScheduledRound,
-} from '../../fixtures/fake-audio-output.ts';
+import {FakeOutput} from '../../fixtures/fake-audio-output.ts';
 import PreviewPlayerProvider from '../PreviewPlayerProvider.tsx';
 import PlayControls, {PlayControlsLayout} from './PlayControls.tsx';
 import type {AudioOutput} from '../preview-player.ts';
@@ -201,8 +199,8 @@ describe('PlayControls', () => {
     fireEvent.click(fullButton as HTMLElement);
     fireEvent.click(smallButton as HTMLElement);
 
-    expect(
-      output.rounds.map((round: ScheduledRound) => round.isStopped),
-    ).toStrictEqual([true]);
+    expect(output.rounds.map(extractAProperty('isStopped'))).toStrictEqual([
+      true,
+    ]);
   });
 });

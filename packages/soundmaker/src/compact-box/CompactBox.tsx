@@ -39,8 +39,8 @@ const firstFieldSelector: string =
   'input:not(:disabled):not([type="radio"]:not(:checked)), select:not(:disabled), button:not(:disabled)';
 
 type OpenBoxParts = {
-  small: HTMLElement;
-  open: HTMLElement;
+  smallBoxElement: HTMLElement;
+  openBoxElement: HTMLElement;
   playStrip: HTMLElement;
   backdrop: HTMLElement;
 };
@@ -51,20 +51,19 @@ function prefersReducedMotion(): boolean {
 
 // The offsets of a fixed box ignore its transform, unlike its bounding rectangle.
 function smallBoxTransform(parts: OpenBoxParts): string {
-  return growthStart(parts.small.getBoundingClientRect(), {
-    left: parts.open.offsetLeft,
-    top: parts.open.offsetTop,
-    width: parts.open.offsetWidth,
-    height: parts.open.offsetHeight,
+  return growthStart(parts.smallBoxElement.getBoundingClientRect(), {
+    left: parts.openBoxElement.offsetLeft,
+    top: parts.openBoxElement.offsetTop,
+    width: parts.openBoxElement.offsetWidth,
+    height: parts.openBoxElement.offsetHeight,
   });
 }
 
-// The open box grows from its small box, then the play controls slide out from behind it.
 function animateOpening(parts: OpenBoxParts): void {
   parts.backdrop.animate([{opacity: 0}, {opacity: 1}], {
     duration: growthMilliseconds,
   });
-  parts.open.animate(
+  parts.openBoxElement.animate(
     [{transform: smallBoxTransform(parts)}, {transform: 'none'}],
     {duration: growthMilliseconds, easing: 'ease-out'},
   );
@@ -79,7 +78,6 @@ function animateOpening(parts: OpenBoxParts): void {
   );
 }
 
-// The box shrinks back into its small box, the play controls fading as it starts.
 function animateClosing(parts: OpenBoxParts, onEnd: () => void): Animation[] {
   const options: KeyframeAnimationOptions = {
     duration: growthMilliseconds,
@@ -87,7 +85,7 @@ function animateClosing(parts: OpenBoxParts, onEnd: () => void): Animation[] {
     fill: 'forwards',
   };
 
-  const shrinking: Animation = parts.open.animate(
+  const shrinking: Animation = parts.openBoxElement.animate(
     [{transform: 'none'}, {transform: smallBoxTransform(parts)}],
     options,
   );
@@ -124,8 +122,8 @@ function smallBoxUnder(event: MouseEvent<HTMLElement>): RowBox | undefined {
   return pressed === undefined ? undefined : rowBoxOf(pressed);
 }
 
-function isSameBox(first: RowBox, second: RowBox): boolean {
-  return first.rowId === second.rowId && first.box === second.box;
+function isSameBox(box: RowBox, otherBox: RowBox): boolean {
+  return box.rowId === otherBox.rowId && box.box === otherBox.box;
 }
 
 function CompactBox(props: CompactBoxProps) {
@@ -151,20 +149,20 @@ function CompactBox(props: CompactBoxProps) {
   }
 
   function openBoxParts(): OpenBoxParts | null {
-    const small: HTMLButtonElement | null = smallBoxRef.current;
-    const open: HTMLDivElement | null = openBoxRef.current;
+    const smallBoxElement: HTMLButtonElement | null = smallBoxRef.current;
+    const openBoxElement: HTMLDivElement | null = openBoxRef.current;
     const playStrip: HTMLDivElement | null = playStripRef.current;
     const backdrop: HTMLDivElement | null = backdropRef.current;
     if (
-      small === null ||
-      open === null ||
+      smallBoxElement === null ||
+      openBoxElement === null ||
       playStrip === null ||
       backdrop === null
     ) {
       return null;
     }
 
-    return {small, open, playStrip, backdrop};
+    return {smallBoxElement, openBoxElement, playStrip, backdrop};
   }
 
   useLayoutEffect(() => {
@@ -179,7 +177,9 @@ function CompactBox(props: CompactBoxProps) {
     if (!prefersReducedMotion()) {
       animateOpening(parts);
     }
-    parts.open.querySelector<HTMLElement>(firstFieldSelector)?.focus();
+    parts.openBoxElement
+      .querySelector<HTMLElement>(firstFieldSelector)
+      ?.focus();
   }, [isOpen]);
 
   useLayoutEffect(() => {
@@ -209,7 +209,7 @@ function CompactBox(props: CompactBoxProps) {
     dispatch(boxClosed());
   }
 
-  // A press on another small box opens that one; a press anywhere else closes this box. Kept from moving the focus, so the box opened next keeps its own.
+  // The press is kept from moving the focus, so the box opened next keeps its own.
   function pressOutside(event: MouseEvent<HTMLDivElement>): void {
     event.preventDefault();
     const pressedBox: RowBox | undefined = smallBoxUnder(event);
@@ -229,8 +229,11 @@ function CompactBox(props: CompactBoxProps) {
 
   // A press outside the box moves the focus to no element, as leaving the window does: there the press on the backdrop closes the box, so leaving the window keeps it open.
   function closeOnFocusLeaving(event: FocusEvent<HTMLDivElement>): void {
-    const next: EventTarget | null = event.relatedTarget;
-    if (next instanceof Node && !event.currentTarget.contains(next)) {
+    const newlyFocused: EventTarget | null = event.relatedTarget;
+    if (
+      newlyFocused instanceof Node &&
+      !event.currentTarget.contains(newlyFocused)
+    ) {
       close();
     }
   }

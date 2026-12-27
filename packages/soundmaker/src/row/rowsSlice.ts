@@ -4,6 +4,7 @@ import {
   createSlice,
   nanoid,
 } from '@reduxjs/toolkit';
+import {type PayloadObject, aPayloadObject} from 'korimsoft-slizz';
 import {envelopeSlice} from '../envelope-box/envelopeSlice.ts';
 import {oscillatorSlice} from '../oscillator-box/oscillatorSlice.ts';
 import {type OpenedSound, soundOpened} from '../open-sound/sound-opened.ts';
@@ -46,8 +47,8 @@ export const rowsSlice = createSlice({
       reducer(state: Rows, action: PayloadAction<RowId>): Rows {
         return withRowAdded(state, openingRow(action.payload));
       },
-      prepare(): {payload: RowId} {
-        return {payload: nanoid()};
+      prepare(): PayloadObject<RowId> {
+        return aPayloadObject(nanoid());
       },
     },
     rowRemoved(state: Rows, action: PayloadAction<RowId>): Rows {

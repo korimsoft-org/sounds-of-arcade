@@ -10,7 +10,6 @@ import {
   rowList,
 } from './settings.ts';
 
-// Reads one row's part of the state: the boxes of a row pass their row's id.
 export type RowSelector<T> = (state: AppState, rowId: RowId) => T;
 
 const selectRowsState: SelectorFn<AppState, Rows> = (state: AppState): Rows =>
@@ -31,7 +30,6 @@ export const selectRows: SelectorFn<AppState, Row[]> = createSelector(
   rowList,
 );
 
-// The row's place in the list, counted from 1: the rows below a removed row move up and take the next lower number.
 export const selectRowNumber: RowSelector<number> = (
   state: AppState,
   rowId: RowId,

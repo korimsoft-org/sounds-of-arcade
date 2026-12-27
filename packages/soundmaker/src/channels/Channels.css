@@ -6,7 +6,6 @@
   gap: var(--space-l) var(--space-xl);
 }
 
-/* The rows of small boxes, one under another, below the toolbox. */
 .rows {
   display: grid;
   grid-row: 2 / -1;

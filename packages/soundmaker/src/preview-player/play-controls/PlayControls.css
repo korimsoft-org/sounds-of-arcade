@@ -16,7 +16,6 @@
   margin: 0;
 }
 
-/* Beside an open box: the button above the switch, in a narrow strip. */
 .play-controls-small {
   flex-direction: column;
   flex-wrap: nowrap;

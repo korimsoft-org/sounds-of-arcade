@@ -26,9 +26,9 @@ export function toBand(
       let lowest: number = Infinity;
       let highest: number = -Infinity;
 
-      for (let sample = start; sample < end; sample++) {
-        lowest = Math.min(lowest, samples[sample]!);
-        highest = Math.max(highest, samples[sample]!);
+      for (let sampleIndex: number = start; sampleIndex < end; sampleIndex++) {
+        lowest = Math.min(lowest, samples[sampleIndex]);
+        highest = Math.max(highest, samples[sampleIndex]);
       }
       return {
         lowest: clamp(lowest, -fullScale, fullScale),

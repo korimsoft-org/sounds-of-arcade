@@ -121,13 +121,12 @@ export function createPreviewPlayer(
         if (now >= current.endTime - lookaheadSeconds) {
           queueNextRound();
         }
+      } else if (now < current.startTime) {
+        stop();
+        source.onEnd();
       } else if (queued !== undefined) {
         queued.playing.stop();
         queued = undefined;
-      } else if (now < current.startTime) {
-        // In the pause between rounds: the round that would start next is taken back.
-        stop();
-        source.onEnd();
       }
     },
   };

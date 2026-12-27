@@ -351,6 +351,40 @@ describe('createPreviewPlayer', () => {
       ]).toStrictEqual([[false, true], 1]);
     });
 
+    it('off in the pause before a sound shorter than 0.1 s: both rounds waiting to start are taken back, and the sound ends', () => {
+      const blip: PreviewSound = {
+        samples: new Float32Array(50).fill(0.5),
+        sampleRate: 1000,
+      };
+      const given: GivenPlayer = givenAPlayer({
+        sound: blip,
+        isLooping: true,
+        loopPause: 0.25,
+      });
+      given.player.play();
+
+      given.advanceTo(0.05);
+      given.output.rounds[0]?.end();
+      given.advanceTo(0.26);
+      given.setup.isLooping = false;
+      given.player.loopSwitched();
+
+      expect([
+        given.output.rounds.map(({startTime, isStopped}) => ({
+          startTime,
+          isStopped,
+        })),
+        given.endCount(),
+      ]).toStrictEqual([
+        [
+          {startTime: 0, isStopped: false},
+          {startTime: 0.3, isStopped: true},
+          {startTime: 0.6, isStopped: true},
+        ],
+        1,
+      ]);
+    });
+
     it('on early in the round: the next round is queued 0.1 s before the end', () => {
       const given: GivenPlayer = givenAPlayer({
         sound: pluck,

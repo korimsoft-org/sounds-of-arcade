@@ -31,12 +31,14 @@ function tile(): HTMLElement {
   return screen.getByRole('button', {name: 'Add Pitch'});
 }
 
+const waysToPress: {name: string; press: () => void}[] = [
+  {name: 'a click', press: () => fireEvent.click(tile())},
+  {name: 'Enter', press: () => fireEvent.keyDown(tile(), {key: 'Enter'})},
+  {name: 'Space', press: () => fireEvent.keyDown(tile(), {key: ' '})},
+];
+
 describe('ToolTile', () => {
-  it.each([
-    {name: 'a click', press: () => fireEvent.click(tile())},
-    {name: 'Enter', press: () => fireEvent.keyDown(tile(), {key: 'Enter'})},
-    {name: 'Space', press: () => fireEvent.keyDown(tile(), {key: ' '})},
-  ])('holds its tool on $name', ({press}) => {
+  it.each(waysToPress)('holds its tool on $name', ({press}) => {
     const store: AppStore = renderTile(withoutPitch, null);
 
     press();
@@ -80,5 +82,33 @@ describe('ToolTile', () => {
       tile().getAttribute('draggable'),
       store.getState().toolbox.heldTool,
     ]).toStrictEqual(['true', 'false', null]);
+  });
+
+  describe('while its tool is held and every row has it', () => {
+    const withPitch: Row = withTool(openingRow('first'), Tool.Pitch);
+
+    it.each(waysToPress)('releases the tool on $name', ({press}) => {
+      const store: AppStore = renderTile(withPitch, Tool.Pitch);
+
+      press();
+
+      expect(store.getState().toolbox.heldTool).toBeNull();
+    });
+
+    it('is not greyed out, can be reached with Tab and says that a click releases the tool, but cannot be dragged', () => {
+      renderTile(withPitch, Tool.Pitch);
+
+      expect([
+        tile().getAttribute('aria-disabled'),
+        tile().tabIndex,
+        tile().title,
+        tile().getAttribute('draggable'),
+      ]).toStrictEqual([
+        'false',
+        0,
+        'Every row has Pitch already: click to let it go',
+        'false',
+      ]);
+    });
   });
 });

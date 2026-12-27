@@ -15,6 +15,10 @@
   color: var(--sun);
 }
 
+.tool-tile[draggable='false'] {
+  cursor: pointer;
+}
+
 .tool-tile[aria-disabled='true'] {
   opacity: var(--opacity-disabled);
   cursor: not-allowed;

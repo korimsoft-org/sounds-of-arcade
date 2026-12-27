@@ -1,6 +1,7 @@
 import type {Interval} from 'korimsoft-korimath';
 import {bendLimits} from 'sounds-of-arcade-synth';
 import {NumberField, Panel} from 'sounds-of-arcade-ui';
+import {bendStep} from '../envelope-box/settings.ts';
 import {
   slideBendSet,
   slideFrequencySet,
@@ -8,6 +9,7 @@ import {
 } from '../oscillator-box/oscillatorSlice.ts';
 import {
   type PitchSlide,
+  frequencyStep,
   slideSecondsLimits,
 } from '../oscillator-box/settings.ts';
 import type {RowId} from '../row/row-id.ts';
@@ -15,11 +17,7 @@ import {useAppDispatch, useAppSelector} from '../store/hooks.ts';
 import type {AppDispatch, AppState} from '../store/store.ts';
 import {selectPitchSlide, selectPitchSlideLimits} from './selectors.ts';
 
-const frequencyStep: number = 1;
-
 const slideSecondsStep: number = 0.01;
-
-const bendStep: number = 0.1;
 
 type PitchBoxProps = {
   rowId: RowId;

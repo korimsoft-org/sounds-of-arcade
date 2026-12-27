@@ -1,6 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {act, fireEvent, render, screen} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {act, fireEvent, screen} from '@testing-library/react';
+import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {selectSoundConfig} from '../../save-export/selectors.ts';
 import type {SoundConfig} from '../../save-export/sound-config.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
@@ -16,11 +16,7 @@ function renderDialog(waitingConfig: SoundConfig | null): AppStore {
     masterLevel: 0.9,
     openSound: {waitingConfig, refusal: null},
   });
-  render(
-    <Provider store={store}>
-      <ReplaceDialog />
-    </Provider>,
-  );
+  renderWithStore(<ReplaceDialog />, store);
   return store;
 }
 

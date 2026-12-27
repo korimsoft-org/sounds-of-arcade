@@ -1,7 +1,7 @@
 import {describe, expect, it} from '@jest/globals';
-import {type RenderResult, act, render, screen} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {type RenderResult, act, screen} from '@testing-library/react';
 import {Wave} from 'sounds-of-arcade-synth';
+import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {wavePicked} from '../oscillatorSlice.ts';
 import {initialSettings} from '../settings.ts';
 import {openingRow, rowsOf} from '../../row/settings.ts';
@@ -9,11 +9,7 @@ import {type AppStore, createAppStore} from '../../store/store.ts';
 import WaveformPlot from './WaveformPlot.tsx';
 
 function renderPlot(store: AppStore): void {
-  render(
-    <Provider store={store}>
-      <WaveformPlot rowId="first" />
-    </Provider>,
-  );
+  renderWithStore(<WaveformPlot rowId="first" />, store);
 }
 
 function plottedPoints(): string[] {
@@ -131,10 +127,9 @@ describe('WaveformPlot', () => {
   });
 
   it('shows nothing for a removed row', () => {
-    const {container}: RenderResult = render(
-      <Provider store={createAppStore({rows: rowsOf([openingRow('first')])})}>
-        <WaveformPlot rowId="removed" />
-      </Provider>,
+    const {container}: RenderResult = renderWithStore(
+      <WaveformPlot rowId="removed" />,
+      createAppStore({rows: rowsOf([openingRow('first')])}),
     );
 
     expect(container.innerHTML).toBe('');

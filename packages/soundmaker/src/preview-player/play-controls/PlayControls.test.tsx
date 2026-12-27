@@ -1,6 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {act, fireEvent, render, screen} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {act, fireEvent, screen} from '@testing-library/react';
+import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {muteSwitched} from '../../row/rowsSlice.ts';
 import {openingRow, rowsOf} from '../../row/settings.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
@@ -17,14 +17,13 @@ function renderControls(
   output: FakeOutput,
   store: AppStore = createAppStore(),
 ): void {
-  render(
-    <Provider store={store}>
-      <AudioOutputContext value={(): AudioOutput => output}>
-        <PreviewPlayerProvider>
-          <PlayControls />
-        </PreviewPlayerProvider>
-      </AudioOutputContext>
-    </Provider>,
+  renderWithStore(
+    <AudioOutputContext value={(): AudioOutput => output}>
+      <PreviewPlayerProvider>
+        <PlayControls />
+      </PreviewPlayerProvider>
+    </AudioOutputContext>,
+    store,
   );
 }
 
@@ -171,12 +170,11 @@ describe('PlayControls', () => {
   });
 
   it('shows the Play button and the Loop switch, without the pause, in the small layout', () => {
-    render(
-      <Provider store={createAppStore()}>
-        <PreviewPlayerProvider>
-          <PlayControls layout={PlayControlsLayout.Small} />
-        </PreviewPlayerProvider>
-      </Provider>,
+    renderWithStore(
+      <PreviewPlayerProvider>
+        <PlayControls layout={PlayControlsLayout.Small} />
+      </PreviewPlayerProvider>,
+      createAppStore(),
     );
 
     expect([
@@ -188,15 +186,14 @@ describe('PlayControls', () => {
 
   it('plays one sound for every set of controls: Stop in the small ones silences what Play in the full ones started', () => {
     const output: FakeOutput = new FakeOutput();
-    render(
-      <Provider store={createAppStore()}>
-        <AudioOutputContext value={(): AudioOutput => output}>
-          <PreviewPlayerProvider>
-            <PlayControls />
-            <PlayControls layout={PlayControlsLayout.Small} />
-          </PreviewPlayerProvider>
-        </AudioOutputContext>
-      </Provider>,
+    renderWithStore(
+      <AudioOutputContext value={(): AudioOutput => output}>
+        <PreviewPlayerProvider>
+          <PlayControls />
+          <PlayControls layout={PlayControlsLayout.Small} />
+        </PreviewPlayerProvider>
+      </AudioOutputContext>,
+      createAppStore(),
     );
     const [fullButton, smallButton]: HTMLElement[] =
       screen.getAllByRole('button');

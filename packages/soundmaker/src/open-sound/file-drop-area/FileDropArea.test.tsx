@@ -1,11 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {
-  type RenderResult,
-  fireEvent,
-  render,
-  waitFor,
-} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {type RenderResult, fireEvent, waitFor} from '@testing-library/react';
+import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {aSoundFile} from '../../fixtures/a-sound-file.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import FileDropArea from './FileDropArea.tsx';
@@ -22,11 +17,7 @@ function dragLeaveTo(relatedTarget: Element | null): void {
 }
 
 function renderArea(store: AppStore = createAppStore()): () => boolean {
-  const {container}: RenderResult = render(
-    <Provider store={store}>
-      <FileDropArea />
-    </Provider>,
-  );
+  const {container}: RenderResult = renderWithStore(<FileDropArea />, store);
   return (): boolean => container.querySelector('.file-drop-area') !== null;
 }
 

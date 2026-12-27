@@ -1,6 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {fireEvent, render, screen} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {fireEvent, screen} from '@testing-library/react';
+import {renderWithStore} from '../fixtures/render-with-store.tsx';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import CompressorBox from './CompressorBox.tsx';
 import type {CompressorSettings} from './settings.ts';
@@ -24,11 +24,7 @@ const fieldLabels: string[] = [
 
 function renderBox(compressor: CompressorSettings): AppStore {
   const store: AppStore = createAppStore({compressor});
-  render(
-    <Provider store={store}>
-      <CompressorBox />
-    </Provider>,
-  );
+  renderWithStore(<CompressorBox />, store);
   return store;
 }
 

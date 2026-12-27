@@ -8,10 +8,6 @@
   gap: var(--space-m);
 }
 
-.play-controls .play-button {
-  width: var(--button-width);
-}
-
 .play-controls .number-field {
   margin: 0;
 }

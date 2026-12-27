@@ -1,6 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {fireEvent, render, screen} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {fireEvent, screen} from '@testing-library/react';
+import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {
   type Row,
   openingRow,
@@ -20,11 +20,7 @@ function renderTarget(secondRow: Row, heldTool: Tool | null): AppStore {
     rows: rowsOf([first, secondRow]),
     toolbox: {heldTool},
   });
-  render(
-    <Provider store={store}>
-      <ToolTarget rowId="second" />
-    </Provider>,
-  );
+  renderWithStore(<ToolTarget rowId="second" />, store);
   return store;
 }
 

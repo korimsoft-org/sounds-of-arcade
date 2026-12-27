@@ -1,5 +1,4 @@
-import type {ChangeEvent} from 'react';
-import {NumberField, Panel} from 'sounds-of-arcade-ui';
+import {NumberField, Panel, Switch} from 'sounds-of-arcade-ui';
 import {useAppDispatch, useAppSelector} from '../store/hooks.ts';
 import type {AppDispatch} from '../store/store.ts';
 import {fieldStep} from '../mixer/settings.ts';
@@ -36,8 +35,8 @@ function CompressorBox() {
   const compressor: CompressorSettings = useAppSelector(selectCompressor);
   const dispatch: AppDispatch = useAppDispatch();
 
-  function switchCompressor(event: ChangeEvent<HTMLInputElement>): void {
-    dispatch(compressorSwitched(event.target.checked));
+  function switchCompressor(isOn: boolean): void {
+    dispatch(compressorSwitched(isOn));
   }
 
   function setValue(field: CompressorField, value: number): void {
@@ -47,15 +46,11 @@ function CompressorBox() {
   return (
     <Panel title="Compressor" className="compressor-box">
       <div className="compressor-top">
-        <label className="switch">
-          <input
-            type="checkbox"
-            role="switch"
-            checked={compressor.active}
-            onChange={switchCompressor}
-          />
-          Compress
-        </label>
+        <Switch
+          label="Compress"
+          isOn={compressor.active}
+          onSwitch={switchCompressor}
+        />
         <ClipDiode />
       </div>
       {fieldLooks.map((look: FieldLook) => (

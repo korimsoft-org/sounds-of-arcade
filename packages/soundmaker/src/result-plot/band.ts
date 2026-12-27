@@ -1,4 +1,5 @@
 import {clamp} from 'korimsoft-korimath';
+import {fullScale, isBeyondFullScale} from '../sound/full-scale.ts';
 
 // The band shows the samples as they are heard: the 16-bit conversion cuts a sample beyond -1 to 1 to full scale.
 export type Slice = {
@@ -6,8 +7,6 @@ export type Slice = {
   highest: number;
   isClipped: boolean;
 };
-
-const fullScale: number = 1;
 
 // A sound with fewer samples than maxSliceCount gets one slice per sample, so no slice is empty.
 export function toBand(
@@ -33,7 +32,7 @@ export function toBand(
       return {
         lowest: clamp(lowest, -fullScale, fullScale),
         highest: clamp(highest, -fullScale, fullScale),
-        isClipped: lowest < -fullScale || highest > fullScale,
+        isClipped: isBeyondFullScale(lowest) || isBeyondFullScale(highest),
       };
     },
   );

@@ -23,6 +23,7 @@ import {selectOscillatorSettings} from './selectors.ts';
 import {
   type OscillatorSettings,
   audibleLimits,
+  frequencyStep,
   lengthLimits,
   seedLimits,
   unitLimits,
@@ -31,8 +32,6 @@ import {waveNames} from './wave-names.ts';
 import WaveformPlot from './waveform-plot/WaveformPlot.tsx';
 
 const waves: Wave[] = Object.values(Wave);
-
-const frequencyStep: number = 1;
 
 const unitStep: number = 0.01;
 

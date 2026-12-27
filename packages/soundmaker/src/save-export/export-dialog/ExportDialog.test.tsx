@@ -1,6 +1,12 @@
 import {describe, expect, it} from '@jest/globals';
-import {act, fireEvent, render, screen} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {act, fireEvent, screen} from '@testing-library/react';
+import {
+  button,
+  checkbox,
+  exportDialog,
+  nameField,
+} from '../../fixtures/export-dialog.ts';
+import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {masterLevelSet} from '../../mixer/masterLevelSlice.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import type {DownloadedFile} from '../download/Download.ts';
@@ -21,34 +27,17 @@ function renderDialog(
   downloads: DownloadedFile[] = [],
 ): AppStore {
   const store: AppStore = createAppStore({export: exportSettings});
-  render(
-    <Provider store={store}>
-      <DownloadContext
-        value={(file: DownloadedFile): void => {
-          downloads.push(file);
-        }}
-      >
-        <ExportDialog />
-      </DownloadContext>
-    </Provider>,
+  renderWithStore(
+    <DownloadContext
+      value={(file: DownloadedFile): void => {
+        downloads.push(file);
+      }}
+    >
+      <ExportDialog />
+    </DownloadContext>,
+    store,
   );
   return store;
-}
-
-function exportDialog(): HTMLDialogElement {
-  return screen.getByRole('dialog', {hidden: true});
-}
-
-function button(name: string): HTMLButtonElement {
-  return screen.getByRole('button', {name, hidden: true});
-}
-
-function checkbox(name: string): HTMLInputElement {
-  return screen.getByRole('checkbox', {name, hidden: true});
-}
-
-function nameField(): HTMLInputElement {
-  return screen.getByLabelText('Name');
 }
 
 describe('ExportDialog', () => {

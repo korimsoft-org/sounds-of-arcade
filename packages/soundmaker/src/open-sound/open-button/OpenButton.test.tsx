@@ -2,21 +2,16 @@ import {describe, expect, it, jest} from '@jest/globals';
 import {
   type RenderResult,
   fireEvent,
-  render,
   screen,
   waitFor,
 } from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {aSoundFile} from '../../fixtures/a-sound-file.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import OpenButton from './OpenButton.tsx';
 
 function renderButton(store: AppStore): HTMLInputElement {
-  const {container}: RenderResult = render(
-    <Provider store={store}>
-      <OpenButton />
-    </Provider>,
-  );
+  const {container}: RenderResult = renderWithStore(<OpenButton />, store);
   const picker: HTMLInputElement | null =
     container.querySelector('input[type="file"]');
   if (picker === null) {

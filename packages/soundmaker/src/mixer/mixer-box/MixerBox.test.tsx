@@ -1,17 +1,14 @@
 import {describe, expect, it} from '@jest/globals';
-import {act, fireEvent, render, screen, within} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {act, fireEvent, screen, within} from '@testing-library/react';
+import {typeAndLeave} from '../../fixtures/type-into.ts';
+import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {rowAdded} from '../../row/rowsSlice.ts';
 import {openingRow, rowsOf} from '../../row/settings.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import MixerBox from './MixerBox.tsx';
 
 function renderMixer(store: AppStore): void {
-  render(
-    <Provider store={store}>
-      <MixerBox />
-    </Provider>,
-  );
+  renderWithStore(<MixerBox />, store);
 }
 
 function rowLine(name: string): HTMLElement {
@@ -28,11 +25,6 @@ function lineNames(): (string | null)[] {
 
 function fieldIn(line: HTMLElement, label: string): HTMLInputElement {
   return within(line).getByLabelText<HTMLInputElement>(label);
-}
-
-function typeInto(field: HTMLInputElement, text: string): void {
-  fireEvent.change(field, {target: {value: text}});
-  fireEvent.blur(field);
 }
 
 function storeOfTwoRows(): AppStore {
@@ -97,7 +89,7 @@ describe('MixerBox', () => {
     const store: AppStore = createAppStore();
     renderMixer(store);
 
-    typeInto(screen.getByLabelText<HTMLInputElement>('Master level'), typed);
+    typeAndLeave('Master level', typed);
 
     expect(store.getState().masterLevel).toBe(set);
   });

@@ -1,6 +1,7 @@
 import {describe, expect, it} from '@jest/globals';
-import {fireEvent, render, screen, waitFor} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {fireEvent, screen, waitFor} from '@testing-library/react';
+import {summaryLines} from '../fixtures/summary-lines.ts';
+import {renderWithStore} from '../fixtures/render-with-store.tsx';
 import {BoxName} from '../compact-box/openBoxSlice.ts';
 import {type Row, openingRow, rowsOf, withTool} from '../row/settings.ts';
 import {Tool} from '../toolbox/tool.ts';
@@ -14,22 +15,11 @@ const fullRow: Row = withTool(
 );
 
 function renderApp(store: AppStore): void {
-  render(
-    <Provider store={store}>
-      <App />
-    </Provider>,
-  );
-}
-
-function lines(box: HTMLElement): (string | null)[] {
-  return Array.from(
-    box.querySelectorAll('.small-box-line'),
-    (line: Element) => line.textContent,
-  );
+  renderWithStore(<App />, store);
 }
 
 function smallBoxLines(): (string | null)[][] {
-  return screen.getAllByRole('button', {expanded: false}).map(lines);
+  return screen.getAllByRole('button', {expanded: false}).map(summaryLines);
 }
 
 describe('App', () => {
@@ -96,11 +86,9 @@ describe('App', () => {
       target: {value: '220'},
     });
 
-    expect(lines(screen.getByRole('button', {name: /^Pitch/}))).toStrictEqual([
-      'Slide: 440 → 220 Hz',
-      'Time: 0.1 s',
-      'Bend: 1',
-    ]);
+    expect(
+      summaryLines(screen.getByRole('button', {name: /^Pitch/})),
+    ).toStrictEqual(['Slide: 440 → 220 Hz', 'Time: 0.1 s', 'Bend: 1']);
   });
 
   it('asks before a dropped file replaces a changed design, and opens it on Replace', async () => {

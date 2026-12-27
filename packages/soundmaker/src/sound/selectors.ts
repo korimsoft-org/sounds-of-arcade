@@ -10,6 +10,7 @@ import {selectMasterLevel} from '../mixer/selectors.ts';
 import {selectRows} from '../row/selectors.ts';
 import {type Row, audibleRows, toVoice} from '../row/settings.ts';
 import type {AppState} from '../store/store.ts';
+import {isBeyondFullScale} from './full-scale.ts';
 import type {SampleRate} from './sampleRateSlice.ts';
 
 export const selectSampleRate: SelectorFn<AppState, SampleRate> = (
@@ -46,9 +47,7 @@ export const selectHasSamples: SelectorFn<AppState, boolean> = (
   state: AppState,
 ): boolean => selectRenderedSound(state).length > 0;
 
-// The 16-bit conversion cuts a sample beyond -1 to 1 to full scale.
 export const selectIsClipping: SelectorFn<AppState, boolean> = createSelector(
   [selectRenderedSound],
-  (samples: Float32Array): boolean =>
-    samples.some((sample: number): boolean => Math.abs(sample) > 1),
+  (samples: Float32Array): boolean => samples.some(isBeyondFullScale),
 );

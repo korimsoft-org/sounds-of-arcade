@@ -1,7 +1,7 @@
 import {describe, expect, it, jest} from '@jest/globals';
 import {fireEvent, render, screen} from '@testing-library/react';
 import {IconName} from '../icon/Icon.tsx';
-import IconButton from './IconButton.tsx';
+import IconButton, {IconButtonColor} from './IconButton.tsx';
 
 describe('IconButton', () => {
   it('shows its icon, named by its label for screen readers and in the tooltip', () => {
@@ -25,5 +25,42 @@ describe('IconButton', () => {
     fireEvent.click(screen.getByRole('button', {name: 'Export'}));
 
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports no click while it is disabled', () => {
+    const reportClick: jest.Mock = jest.fn();
+    render(
+      <IconButton
+        icon={IconName.Play}
+        label="Play"
+        disabled
+        onClick={reportClick}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', {name: 'Play'}));
+
+    expect(reportClick).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    {name: 'cyan when given no color', color: undefined, isMagenta: false},
+    {name: 'cyan', color: IconButtonColor.Cyan, isMagenta: false},
+    {name: 'magenta', color: IconButtonColor.Magenta, isMagenta: true},
+  ])('glows $name', ({color, isMagenta}) => {
+    render(
+      <IconButton
+        icon={IconName.Play}
+        label="Play"
+        color={color}
+        onClick={() => {}}
+      />,
+    );
+
+    expect(
+      screen
+        .getByRole('button', {name: 'Play'})
+        .classList.contains('is-magenta'),
+    ).toBe(isMagenta);
   });
 });

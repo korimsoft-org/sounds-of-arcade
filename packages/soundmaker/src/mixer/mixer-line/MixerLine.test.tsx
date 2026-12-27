@@ -1,17 +1,14 @@
 import {describe, expect, it} from '@jest/globals';
-import {act, fireEvent, render, screen} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {act, fireEvent, screen} from '@testing-library/react';
+import {typeAndLeave} from '../../fixtures/type-into.ts';
+import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {rowRemoved} from '../../row/rowsSlice.ts';
 import {type Row, openingRow, rowsOf} from '../../row/settings.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import MixerLine from './MixerLine.tsx';
 
 function renderLine(store: AppStore, rowId: string): void {
-  render(
-    <Provider store={store}>
-      <MixerLine rowId={rowId} />
-    </Provider>,
-  );
+  renderWithStore(<MixerLine rowId={rowId} />, store);
 }
 
 function storeOfRows(rows: Row[]): AppStore {
@@ -28,11 +25,6 @@ function field(label: string): HTMLInputElement {
 
 function muteSwitch(): HTMLInputElement {
   return screen.getByRole<HTMLInputElement>('switch', {name: 'Mute'});
-}
-
-function typeInto(input: HTMLInputElement, text: string): void {
-  fireEvent.change(input, {target: {value: text}});
-  fireEvent.blur(input);
 }
 
 describe('MixerLine', () => {
@@ -67,7 +59,7 @@ describe('MixerLine', () => {
       ]);
       renderLine(store, 'second');
 
-      typeInto(field(label), typed);
+      typeAndLeave(label, typed);
 
       expect([
         store.getState().rows.byId.first[property],

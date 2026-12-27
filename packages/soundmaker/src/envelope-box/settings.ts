@@ -16,16 +16,14 @@ export const secondsLimits: Interval = {lower: 0, upper: 5};
 
 export const sustainLimits: Interval = {lower: 0, upper: 1};
 
+export const bendStep: number = 0.1;
+
 export const initialSettings: EnvelopeSettings = {
   attack: {seconds: 0.01, bend: 0},
   decay: {seconds: 0.1, bend: 1},
   sustain: 0.6,
   release: {seconds: 0.3, bend: 1},
 };
-
-function clampedTo(limits: Interval, value: number): number {
-  return clamp(value, limits);
-}
 
 export function withStageSeconds(
   settings: EnvelopeSettings,
@@ -34,7 +32,7 @@ export function withStageSeconds(
 ): EnvelopeSettings {
   return {
     ...settings,
-    [stage]: {...settings[stage], seconds: clampedTo(secondsLimits, seconds)},
+    [stage]: {...settings[stage], seconds: clamp(seconds, secondsLimits)},
   };
 }
 
@@ -45,7 +43,7 @@ export function withStageBend(
 ): EnvelopeSettings {
   return {
     ...settings,
-    [stage]: {...settings[stage], bend: clampedTo(bendLimits, bend)},
+    [stage]: {...settings[stage], bend: clamp(bend, bendLimits)},
   };
 }
 
@@ -53,7 +51,7 @@ export function withSustain(
   settings: EnvelopeSettings,
   level: number,
 ): EnvelopeSettings {
-  return {...settings, sustain: clampedTo(sustainLimits, level)};
+  return {...settings, sustain: clamp(level, sustainLimits)};
 }
 
 export function envelopeWithinLimits(

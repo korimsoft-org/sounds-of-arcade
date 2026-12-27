@@ -2,12 +2,12 @@ import {describe, expect, it} from '@jest/globals';
 import {
   type RenderResult,
   fireEvent,
-  render,
   screen,
   within,
 } from '@testing-library/react';
-import {Provider} from 'react-redux';
 import {Wave} from 'sounds-of-arcade-synth';
+import {typeAndPressEnter} from '../fixtures/type-into.ts';
+import {renderWithStore} from '../fixtures/render-with-store.tsx';
 import {openingRow, rowsOf} from '../row/settings.ts';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import OscillatorBox from './OscillatorBox.tsx';
@@ -30,20 +30,11 @@ function storeWith(oscillator: OscillatorSettings): AppStore {
 }
 
 function renderBox(store: AppStore, rowId: string = 'first'): void {
-  render(
-    <Provider store={store}>
-      <OscillatorBox rowId={rowId} />
-    </Provider>,
-  );
+  renderWithStore(<OscillatorBox rowId={rowId} />, store);
 }
 
 function input(label: string): HTMLInputElement {
   return screen.getByLabelText(label);
-}
-
-function typeInto(label: string, value: string): void {
-  fireEvent.change(input(label), {target: {value}});
-  fireEvent.keyDown(input(label), {key: 'Enter'});
 }
 
 describe('OscillatorBox', () => {
@@ -116,7 +107,7 @@ describe('OscillatorBox', () => {
     const store: AppStore = storeWith(sineAt440);
     renderBox(store);
 
-    typeInto('Length (s)', '1.2');
+    typeAndPressEnter('Length (s)', '1.2');
 
     expect(store.getState().rows.byId.first.oscillator.length).toBe(1.2);
   });
@@ -172,7 +163,7 @@ describe('OscillatorBox', () => {
   it('lets the frequency step only between its bounds: up to 300 Hz once the upper bound is 300 Hz', () => {
     renderBox(storeWith(sineAt440));
 
-    typeInto('Upper bound (Hz)', '300');
+    typeAndPressEnter('Upper bound (Hz)', '300');
 
     expect([
       input('Frequency (Hz)').max,
@@ -207,7 +198,7 @@ describe('OscillatorBox', () => {
   it('pulls a typed frequency above the upper bound down to it', () => {
     renderBox(storeWith(sineAt440));
 
-    typeInto('Frequency (Hz)', '9000');
+    typeAndPressEnter('Frequency (Hz)', '9000');
 
     expect(input('Frequency (Hz)').value).toBe('4000');
   });
@@ -215,7 +206,7 @@ describe('OscillatorBox', () => {
   it('keeps the upper bound at most 20 kHz', () => {
     renderBox(storeWith(sineAt440));
 
-    typeInto('Upper bound (Hz)', '50000');
+    typeAndPressEnter('Upper bound (Hz)', '50000');
 
     expect(input('Upper bound (Hz)').value).toBe('20000');
   });
@@ -223,7 +214,7 @@ describe('OscillatorBox', () => {
   it('keeps the lower bound at least 20 Hz', () => {
     renderBox(storeWith(sineAt440));
 
-    typeInto('Lower bound (Hz)', '1');
+    typeAndPressEnter('Lower bound (Hz)', '1');
 
     expect(input('Lower bound (Hz)').value).toBe('20');
   });
@@ -246,7 +237,7 @@ describe('OscillatorBox', () => {
     }) => {
       renderBox(storeWith(sineAt440));
 
-      typeInto(field, typed);
+      typeAndPressEnter(field, typed);
 
       expect(input(field).value).toBe(expected);
     },
@@ -256,7 +247,7 @@ describe('OscillatorBox', () => {
     renderBox(storeWith(sineAt440));
 
     fireEvent.click(input('Square'));
-    typeInto('Duty', '4');
+    typeAndPressEnter('Duty', '4');
 
     expect(input('Duty').value).toBe('1');
   });
@@ -308,7 +299,7 @@ describe('OscillatorBox', () => {
       renderBox(storeWith(sineAt440));
 
       fireEvent.click(input('Noise'));
-      typeInto('Seed', typed);
+      typeAndPressEnter('Seed', typed);
 
       expect(input('Seed').value).toBe(expected);
     },
@@ -323,7 +314,7 @@ describe('OscillatorBox', () => {
     });
     renderBox(store, 'second');
 
-    typeInto('Frequency (Hz)', '220');
+    typeAndPressEnter('Frequency (Hz)', '220');
 
     expect([
       store.getState().rows.byId.first.oscillator.frequency,
@@ -334,16 +325,15 @@ describe('OscillatorBox', () => {
   it('pulls 440 Hz up to a lower bound raised to 1000 Hz', () => {
     renderBox(storeWith(sineAt440));
 
-    typeInto('Lower bound (Hz)', '1000');
+    typeAndPressEnter('Lower bound (Hz)', '1000');
 
     expect(input('Frequency (Hz)').value).toBe('1000');
   });
 
   it('shows nothing for a removed row', () => {
-    const {container}: RenderResult = render(
-      <Provider store={createAppStore({rows: rowsOf([openingRow('first')])})}>
-        <OscillatorBox rowId="removed" />
-      </Provider>,
+    const {container}: RenderResult = renderWithStore(
+      <OscillatorBox rowId="removed" />,
+      createAppStore({rows: rowsOf([openingRow('first')])}),
     );
 
     expect(container.innerHTML).toBe('');

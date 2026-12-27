@@ -1,4 +1,4 @@
-import {useEffect} from 'react';
+import {useWindowKeyDown} from 'sounds-of-arcade-ui';
 import {useAppDispatch, useAppSelector} from '../store/hooks.ts';
 import type {AppDispatch} from '../store/store.ts';
 import {selectHeldTool} from './selectors.ts';
@@ -13,21 +13,11 @@ function Toolbox() {
   const heldTool: Tool | null = useAppSelector(selectHeldTool);
   const dispatch: AppDispatch = useAppDispatch();
 
-  useEffect(() => {
-    if (heldTool === null) {
-      return;
+  useWindowKeyDown((event: KeyboardEvent): void => {
+    if (heldTool !== null && event.key === 'Escape') {
+      dispatch(toolReleased());
     }
-
-    function releaseOnEscape(event: KeyboardEvent): void {
-      if (event.key === 'Escape') {
-        dispatch(toolReleased());
-      }
-    }
-
-    window.addEventListener('keydown', releaseOnEscape);
-
-    return () => window.removeEventListener('keydown', releaseOnEscape);
-  }, [heldTool, dispatch]);
+  });
 
   return (
     <section className="toolbox" aria-label="Toolbox">

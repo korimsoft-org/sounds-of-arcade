@@ -39,6 +39,13 @@ function openingRows(): Rows {
   return rowsOf([openingRow(nanoid())]);
 }
 
+function changeRow(state: Rows, rowId: RowId, change: (row: Row) => Row): void {
+  const row: Row | undefined = state.byId[rowId];
+  if (row !== undefined) {
+    state.byId[rowId] = change(row);
+  }
+}
+
 export const rowsSlice = createSlice({
   name: 'rows',
   initialState: openingRows,
@@ -55,34 +62,30 @@ export const rowsSlice = createSlice({
       return withRowRemoved(state, action.payload);
     },
     levelSet(state: Rows, action: PayloadAction<RowValue<number>>): void {
-      const row: Row | undefined = state.byId[action.payload.rowId];
-      if (row !== undefined) {
-        state.byId[row.id] = withLevel(row, action.payload.value);
-      }
+      changeRow(state, action.payload.rowId, (row: Row): Row =>
+        withLevel(row, action.payload.value),
+      );
     },
     delaySet(state: Rows, action: PayloadAction<RowValue<number>>): void {
-      const row: Row | undefined = state.byId[action.payload.rowId];
-      if (row !== undefined) {
-        state.byId[row.id] = withDelay(row, action.payload.value);
-      }
+      changeRow(state, action.payload.rowId, (row: Row): Row =>
+        withDelay(row, action.payload.value),
+      );
     },
     muteSwitched(state: Rows, action: PayloadAction<RowValue<boolean>>): void {
-      const row: Row | undefined = state.byId[action.payload.rowId];
-      if (row !== undefined) {
+      changeRow(state, action.payload.rowId, (row: Row): Row => {
         row.muted = action.payload.value;
-      }
+        return row;
+      });
     },
     toolAdded(state: Rows, action: PayloadAction<RowTool>): void {
-      const row: Row | undefined = state.byId[action.payload.rowId];
-      if (row !== undefined) {
-        state.byId[row.id] = withTool(row, action.payload.tool);
-      }
+      changeRow(state, action.payload.rowId, (row: Row): Row =>
+        withTool(row, action.payload.tool),
+      );
     },
     toolRemoved(state: Rows, action: PayloadAction<RowTool>): void {
-      const row: Row | undefined = state.byId[action.payload.rowId];
-      if (row !== undefined) {
-        state.byId[row.id] = withoutTool(row, action.payload.tool);
-      }
+      changeRow(state, action.payload.rowId, (row: Row): Row =>
+        withoutTool(row, action.payload.tool),
+      );
     },
   },
   extraReducers: builder => {
@@ -95,19 +98,21 @@ export const rowsSlice = createSlice({
       .addMatcher(
         isActionOf(oscillatorSlice),
         (state: Rows, action: RowAction): void => {
-          const row: Row | undefined = state.byId[action.payload.rowId];
-          if (row !== undefined) {
+          changeRow(state, action.payload.rowId, (row: Row): Row => {
             row.oscillator = oscillatorSlice.reducer(row.oscillator, action);
-          }
+            return row;
+          });
         },
       )
       .addMatcher(
         isActionOf(envelopeSlice),
         (state: Rows, action: RowAction): void => {
-          const row: Row | undefined = state.byId[action.payload.rowId];
-          if (row !== undefined && row.envelope !== null) {
-            row.envelope = envelopeSlice.reducer(row.envelope, action);
-          }
+          changeRow(state, action.payload.rowId, (row: Row): Row => {
+            if (row.envelope !== null) {
+              row.envelope = envelopeSlice.reducer(row.envelope, action);
+            }
+            return row;
+          });
         },
       );
   },

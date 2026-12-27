@@ -14,14 +14,14 @@ describe('Channels', () => {
     renderChannels(createAppStore({rows: rowsOf([openingRow('first')])}));
 
     fireEvent.click(screen.getByRole('button', {name: 'Add row'}));
-    const added: number[] = [
+    const countsAfterAdding: number[] = [
       screen.getAllByRole('button', {name: /^Oscillator/}).length,
       screen.getAllByRole('group', {name: /^Row/}).length,
     ];
     fireEvent.click(screen.getByRole('button', {name: 'Remove row 1'}));
 
     expect({
-      added,
+      added: countsAfterAdding,
       removed: [
         screen.getAllByRole('button', {name: /^Oscillator/}).length,
         screen.getAllByRole('group', {name: /^Row/}).length,

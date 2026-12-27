@@ -78,22 +78,37 @@ describe('CompressorBox', () => {
   });
 
   it.each([
-    {label: 'Threshold', typed: '0.4', property: 'threshold', set: 0.4},
-    {label: 'Ratio', typed: '30', property: 'ratio', set: 20},
-    {label: 'Attack (s)', typed: '0.003', property: 'attack', set: 0.003},
-    {label: 'Release (s)', typed: '3', property: 'release', set: 1},
-    {label: 'Makeup gain', typed: '1.6', property: 'makeupGain', set: 1.6},
+    {
+      label: 'Threshold',
+      typedText: '0.4',
+      property: 'threshold',
+      storedValue: 0.4,
+    },
+    {label: 'Ratio', typedText: '30', property: 'ratio', storedValue: 20},
+    {
+      label: 'Attack (s)',
+      typedText: '0.003',
+      property: 'attack',
+      storedValue: 0.003,
+    },
+    {label: 'Release (s)', typedText: '3', property: 'release', storedValue: 1},
+    {
+      label: 'Makeup gain',
+      typedText: '1.6',
+      property: 'makeupGain',
+      storedValue: 1.6,
+    },
   ])(
-    'sets the $property and leaves the rest: $typed typed gives $set',
-    ({label, typed, property, set}) => {
+    'sets the $property and leaves the rest: $typedText typed gives $storedValue',
+    ({label, typedText, property, storedValue}) => {
       const store: AppStore = renderBox(switchedOn);
 
-      fireEvent.change(field(label), {target: {value: typed}});
+      fireEvent.change(field(label), {target: {value: typedText}});
       fireEvent.blur(field(label));
 
       expect(store.getState().compressor).toStrictEqual({
         ...switchedOn,
-        [property]: set,
+        [property]: storedValue,
       });
     },
   );

@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
 import {act, fireEvent, screen} from '@testing-library/react';
+import {extractAProperty} from 'korimsoft-tyfun';
 import {
   button,
   checkbox,
@@ -81,7 +82,7 @@ describe('ExportDialog', () => {
     fireEvent.click(button('Download'));
 
     expect([
-      downloads.map((file: DownloadedFile): string => file.fileName),
+      downloads.map(extractAProperty('fileName')),
       exportDialog().open,
     ]).toStrictEqual([['jump.wav'], false]);
   });

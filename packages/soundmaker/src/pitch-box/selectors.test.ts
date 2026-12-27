@@ -19,6 +19,7 @@ const state: AppState = createAppStore({
       ...openingRow('second'),
       oscillator: {
         ...initialSettings,
+        frequency: 440,
         range: {lower: 50, upper: 2000},
         slide: {frequency: 55, seconds: 0.08, bend: 1},
       },

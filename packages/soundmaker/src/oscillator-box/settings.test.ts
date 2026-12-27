@@ -139,41 +139,41 @@ describe.each<UnitSetter>([
   {name: 'withDuty', setter: withDuty, field: 'duty'},
 ])('$name', ({setter, field}: UnitSetter) => {
   it.each([
-    {given: 0.25, expected: 0.25},
-    {given: 3, expected: 1},
-    {given: -0.5, expected: 0},
+    {unitValue: 0.25, expected: 0.25},
+    {unitValue: 3, expected: 1},
+    {unitValue: -0.5, expected: 0},
   ])(
-    'sets $expected when given $given',
-    ({given, expected}: {given: number; expected: number}) => {
-      expect(setter(sineAt440, given)[field]).toBe(expected);
+    'sets $expected when given $unitValue',
+    ({unitValue, expected}: {unitValue: number; expected: number}) => {
+      expect(setter(sineAt440, unitValue)[field]).toBe(expected);
     },
   );
 });
 
 describe('withSeed', () => {
   it.each([
-    {given: 42, expected: 42},
-    {given: 2.5, expected: 3},
-    {given: 2.4, expected: 2},
-    {given: -3, expected: 0},
-    {given: 12000, expected: 9999},
+    {seed: 42, expected: 42},
+    {seed: 2.5, expected: 3},
+    {seed: 2.4, expected: 2},
+    {seed: -3, expected: 0},
+    {seed: 12000, expected: 9999},
   ])(
-    'sets $expected when given $given',
-    ({given, expected}: {given: number; expected: number}) => {
-      expect(withSeed(sineAt440, given).seed).toBe(expected);
+    'sets $expected when given $seed',
+    ({seed, expected}: {seed: number; expected: number}) => {
+      expect(withSeed(sineAt440, seed).seed).toBe(expected);
     },
   );
 });
 
 describe('withLength', () => {
   it.each([
-    {given: 1.5, expected: 1.5},
-    {given: 9, expected: 5},
-    {given: -2, expected: 0},
+    {seconds: 1.5, expected: 1.5},
+    {seconds: 9, expected: 5},
+    {seconds: -2, expected: 0},
   ])(
-    'sets the length to $expected s when given $given s',
-    ({given, expected}: {given: number; expected: number}) => {
-      expect(withLength(sineAt440, given).length).toBe(expected);
+    'sets the length to $expected s when given $seconds s',
+    ({seconds, expected}: {seconds: number; expected: number}) => {
+      expect(withLength(sineAt440, seconds).length).toBe(expected);
     },
   );
 });
@@ -237,26 +237,28 @@ describe('a change to a slide that is not there', () => {
 
 describe('withSlideSeconds', () => {
   it.each([
-    {given: 0.3, expected: 0.3},
-    {given: 8, expected: 5},
-    {given: -1, expected: 0},
+    {seconds: 0.3, expected: 0.3},
+    {seconds: 8, expected: 5},
+    {seconds: -1, expected: 0},
   ])(
-    'slides over $expected s when given $given s',
-    ({given, expected}: {given: number; expected: number}) => {
-      expect(withSlideSeconds(sineAt440, given).slide?.seconds).toBe(expected);
+    'slides over $expected s when given $seconds s',
+    ({seconds, expected}: {seconds: number; expected: number}) => {
+      expect(withSlideSeconds(sineAt440, seconds).slide?.seconds).toBe(
+        expected,
+      );
     },
   );
 });
 
 describe('withSlideBend', () => {
   it.each([
-    {given: -0.4, expected: -0.4},
-    {given: 2, expected: 1},
-    {given: -3, expected: -1},
+    {bend: -0.4, expected: -0.4},
+    {bend: 2, expected: 1},
+    {bend: -3, expected: -1},
   ])(
-    'bends the slide by $expected when given $given',
-    ({given, expected}: {given: number; expected: number}) => {
-      expect(withSlideBend(sineAt440, given).slide?.bend).toBe(expected);
+    'bends the slide by $expected when given $bend',
+    ({bend, expected}: {bend: number; expected: number}) => {
+      expect(withSlideBend(sineAt440, bend).slide?.bend).toBe(expected);
     },
   );
 });

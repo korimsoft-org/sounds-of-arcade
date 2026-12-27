@@ -12,12 +12,12 @@ import {type AppStore, createAppStore} from '../../store/store.ts';
 import {Tool} from '../tool.ts';
 import ToolTarget from './ToolTarget.tsx';
 
-const first: Row = withoutTool(openingRow('first'), Tool.Envelope);
-const second: Row = withoutTool(openingRow('second'), Tool.Envelope);
+const firstRow: Row = withoutTool(openingRow('first'), Tool.Envelope);
+const secondRow: Row = withoutTool(openingRow('second'), Tool.Envelope);
 
-function renderTarget(secondRow: Row, heldTool: Tool | null): AppStore {
+function renderTarget(targetRow: Row, heldTool: Tool | null): AppStore {
   const store: AppStore = createAppStore({
-    rows: rowsOf([first, secondRow]),
+    rows: rowsOf([firstRow, targetRow]),
     toolbox: {heldTool},
   });
   renderWithStore(<ToolTarget rowId="second" />, store);
@@ -33,17 +33,17 @@ describe('ToolTarget', () => {
     {name: 'a click', place: () => fireEvent.click(target())},
     {name: 'a drop', place: () => fireEvent.drop(target())},
   ])('adds the held tool to its own row on $name', ({place}) => {
-    const store: AppStore = renderTarget(second, Tool.Envelope);
+    const store: AppStore = renderTarget(secondRow, Tool.Envelope);
 
     place();
 
     expect([store.getState().rows, screen.queryByRole('button')]).toStrictEqual(
-      [rowsOf([first, withTool(second, Tool.Envelope)]), null],
+      [rowsOf([firstRow, withTool(secondRow, Tool.Envelope)]), null],
     );
   });
 
   it('accepts a drag over it and lights up until the drag leaves', () => {
-    renderTarget(second, Tool.Envelope);
+    renderTarget(secondRow, Tool.Envelope);
 
     // fireEvent gives false for an event whose default was prevented, as a drop target must.
     const isDragRefused: boolean = fireEvent.dragOver(target());
@@ -58,10 +58,10 @@ describe('ToolTarget', () => {
   });
 
   it.each([
-    {name: 'while no tool is held', row: second, heldTool: null},
+    {name: 'while no tool is held', row: secondRow, heldTool: null},
     {
       name: 'when its row has the held tool',
-      row: withTool(second, Tool.Envelope),
+      row: withTool(secondRow, Tool.Envelope),
       heldTool: Tool.Envelope,
     },
   ])('is not there $name', ({row, heldTool}) => {

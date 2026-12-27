@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
 import {act, fireEvent} from '@testing-library/react';
+import {extractAProperty} from 'korimsoft-tyfun';
 import {
   button,
   checkbox,
@@ -50,7 +51,7 @@ function renderControls(
 }
 
 function fileNames(downloads: DownloadedFile[]): string[] {
-  return downloads.map((file: DownloadedFile): string => file.fileName);
+  return downloads.map(extractAProperty<DownloadedFile, string>('fileName'));
 }
 
 function openDialog(): void {

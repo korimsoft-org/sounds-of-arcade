@@ -13,7 +13,7 @@ import {
 } from '../settings.ts';
 import OptionalBox from './OptionalBox.tsx';
 
-const full: Row = withTool(
+const rowWithEveryTool: Row = withTool(
   withTool(openingRow('first'), Tool.Pitch),
   Tool.Envelope,
 );
@@ -36,7 +36,7 @@ describe('OptionalBox', () => {
   ])(
     'opens the $title box on its own controls: $field',
     ({tool, title, field}: {tool: Tool; title: string; field: string}) => {
-      renderBox(full, tool);
+      renderBox(rowWithEveryTool, tool);
 
       fireEvent.click(
         screen.getByRole('button', {name: new RegExp(`^${title}`)}),
@@ -49,7 +49,7 @@ describe('OptionalBox', () => {
   it.each([{tool: Tool.Pitch}, {tool: Tool.Envelope}])(
     'shows nothing for a row without the tool: $tool',
     ({tool}: {tool: Tool}) => {
-      renderBox(withoutTool(full, tool), tool);
+      renderBox(withoutTool(rowWithEveryTool, tool), tool);
 
       expect(screen.queryAllByRole('button')).toStrictEqual([]);
     },
@@ -61,12 +61,12 @@ describe('OptionalBox', () => {
   ])(
     'takes only the $title off its row on its ×',
     ({tool, title}: {tool: Tool; title: string}) => {
-      const store: AppStore = renderBox(full, tool);
+      const store: AppStore = renderBox(rowWithEveryTool, tool);
 
       fireEvent.click(screen.getByRole('button', {name: `Remove ${title}`}));
 
       expect(store.getState().rows.byId.first).toStrictEqual(
-        withoutTool(full, tool),
+        withoutTool(rowWithEveryTool, tool),
       );
     },
   );

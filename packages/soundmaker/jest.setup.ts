@@ -25,7 +25,6 @@ window.matchMedia = (query: string): MediaQueryList =>
     dispatchEvent: () => false,
   }) as MediaQueryList;
 
-// An animation ends as soon as it is told what to do at its end.
 function animationEndingAtOnce(): Animation {
   const animation: object = {
     cancel: (): void => {},

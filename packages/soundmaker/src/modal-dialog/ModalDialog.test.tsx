@@ -1,5 +1,5 @@
 import {describe, expect, it, jest} from '@jest/globals';
-import {act, render, screen} from '@testing-library/react';
+import {type RenderResult, act, render, screen} from '@testing-library/react';
 import ModalDialog from './ModalDialog.tsx';
 
 function dialog(): HTMLDialogElement {
@@ -8,7 +8,7 @@ function dialog(): HTMLDialogElement {
 
 describe('ModalDialog', () => {
   it('opens and closes as isOpen says, named by its title', () => {
-    const {rerender} = render(
+    const {rerender}: RenderResult = render(
       <ModalDialog title="Question" isOpen={false} onClose={() => {}} />,
     );
     const isOpenAtFirst: boolean = dialog().open;
@@ -28,7 +28,7 @@ describe('ModalDialog', () => {
   });
 
   it('reports when the browser closes it, as on Escape', () => {
-    const onClose = jest.fn();
+    const onClose: jest.Mock = jest.fn();
     render(<ModalDialog title="Question" isOpen onClose={onClose} />);
 
     act(() => dialog().close());

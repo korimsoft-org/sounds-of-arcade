@@ -7,10 +7,12 @@ describe('masterLevelSlice', () => {
   });
 
   it.each([
-    {level: 0.4, set: 0.4},
-    {level: 2, set: 1},
-    {level: -1, set: 0},
-  ])('sets the master level $level as $set', ({level, set}) => {
-    expect(masterLevelSlice.reducer(1, masterLevelSet(level))).toBe(set);
+    {level: 0.4, storedLevel: 0.4},
+    {level: 2, storedLevel: 1},
+    {level: -1, storedLevel: 0},
+  ])('sets the master level $level as $storedLevel', ({level, storedLevel}) => {
+    expect(masterLevelSlice.reducer(1, masterLevelSet(level))).toBe(
+      storedLevel,
+    );
   });
 });

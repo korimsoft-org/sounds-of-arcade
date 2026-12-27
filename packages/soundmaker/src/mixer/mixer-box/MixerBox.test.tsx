@@ -83,14 +83,17 @@ describe('MixerBox', () => {
   });
 
   it.each([
-    {typed: '0.6', set: 0.6},
-    {typed: '2', set: 1},
-  ])('sets the master level: $typed typed gives $set', ({typed, set}) => {
-    const store: AppStore = createAppStore();
-    renderMixer(store);
+    {typedText: '0.6', storedValue: 0.6},
+    {typedText: '2', storedValue: 1},
+  ])(
+    'sets the master level: $typedText typed gives $storedValue',
+    ({typedText, storedValue}) => {
+      const store: AppStore = createAppStore();
+      renderMixer(store);
 
-    typeAndLeave('Master level', typed);
+      typeAndLeave('Master level', typedText);
 
-    expect(store.getState().masterLevel).toBe(set);
-  });
+      expect(store.getState().masterLevel).toBe(storedValue);
+    },
+  );
 });

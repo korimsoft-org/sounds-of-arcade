@@ -21,10 +21,10 @@ import {type Row, type Rows, openingRow, rowsOf} from './settings.ts';
 
 const reduce: typeof rowsSlice.reducer = rowsSlice.reducer;
 
-const first: Row = openingRow('first');
-const second: Row = openingRow('second');
-const firstWithEnvelope: Row = {...first, envelope: initialEnvelope};
-const secondWithEnvelope: Row = {...second, envelope: initialEnvelope};
+const firstRow: Row = openingRow('first');
+const secondRow: Row = openingRow('second');
+const firstWithEnvelope: Row = {...firstRow, envelope: initialEnvelope};
+const secondWithEnvelope: Row = {...secondRow, envelope: initialEnvelope};
 
 describe('rowsSlice', () => {
   it('opens with one row at the opening values', () => {
@@ -41,66 +41,72 @@ describe('rowsSlice', () => {
   });
 
   it('adds a row at the opening values, with an id of its own, at the end', () => {
-    const rows: Rows = reduce(rowsOf([first]), rowAdded());
+    const rows: Rows = reduce(rowsOf([firstRow]), rowAdded());
     const [, addedId]: string[] = rows.allIds;
 
     expect({addedId, rows}).toStrictEqual({
       addedId: expect.not.stringMatching(/^first$/),
-      rows: rowsOf([first, openingRow(addedId)]),
+      rows: rowsOf([firstRow, openingRow(addedId)]),
     });
   });
 
   it('removes the row with the id', () => {
-    expect(reduce(rowsOf([first, second]), rowRemoved('first'))).toStrictEqual(
-      rowsOf([second]),
-    );
+    expect(
+      reduce(rowsOf([firstRow, secondRow]), rowRemoved('first')),
+    ).toStrictEqual(rowsOf([secondRow]));
   });
 
   it('sets the level of the named row only, pulled into 0 to 1', () => {
     expect(
-      reduce(rowsOf([first, second]), levelSet({rowId: 'second', value: 3})),
-    ).toStrictEqual(rowsOf([first, {...second, level: 1}]));
+      reduce(
+        rowsOf([firstRow, secondRow]),
+        levelSet({rowId: 'second', value: 3}),
+      ),
+    ).toStrictEqual(rowsOf([firstRow, {...secondRow, level: 1}]));
   });
 
   it('sets the delay of the named row only, pulled into 0 to 5 s', () => {
     expect(
-      reduce(rowsOf([first, second]), delaySet({rowId: 'first', value: 9})),
-    ).toStrictEqual(rowsOf([{...first, delay: 5}, second]));
+      reduce(
+        rowsOf([firstRow, secondRow]),
+        delaySet({rowId: 'first', value: 9}),
+      ),
+    ).toStrictEqual(rowsOf([{...firstRow, delay: 5}, secondRow]));
   });
 
   it('mutes the named row only, keeping its level', () => {
-    const louder: Row = {...second, level: 0.7};
+    const louder: Row = {...secondRow, level: 0.7};
 
     expect(
       reduce(
-        rowsOf([first, louder]),
+        rowsOf([firstRow, louder]),
         muteSwitched({rowId: 'second', value: true}),
       ),
-    ).toStrictEqual(rowsOf([first, {...louder, muted: true}]));
+    ).toStrictEqual(rowsOf([firstRow, {...louder, muted: true}]));
   });
 
   it('applies an oscillator box action to the named row only: a frequency set in the second row leaves the first', () => {
     const rows: Rows = reduce(
-      rowsOf([first, second]),
+      rowsOf([firstRow, secondRow]),
       frequencySet({rowId: 'second', value: 220}),
     );
 
     expect([
       rows.byId.first.oscillator.frequency,
       rows.byId.second.oscillator.frequency,
-    ]).toStrictEqual([first.oscillator.frequency, 220]);
+    ]).toStrictEqual([firstRow.oscillator.frequency, 220]);
   });
 
   it('applies a picked wave, which changes the settings in place, to the named row only', () => {
     const rows: Rows = reduce(
-      rowsOf([first, second]),
+      rowsOf([firstRow, secondRow]),
       wavePicked({rowId: 'second', value: Wave.Noise}),
     );
 
     expect([
       rows.byId.first.oscillator.wave,
       rows.byId.second.oscillator.wave,
-    ]).toStrictEqual([first.oscillator.wave, Wave.Noise]);
+    ]).toStrictEqual([firstRow.oscillator.wave, Wave.Noise]);
   });
 
   it('applies an envelope box action to the named row only', () => {
@@ -129,7 +135,7 @@ describe('rowsSlice', () => {
   });
 
   it('adds no envelope for an envelope box action when the row has none', () => {
-    const rows: Rows = rowsOf([{...first, envelope: null}]);
+    const rows: Rows = rowsOf([{...firstRow, envelope: null}]);
 
     expect(reduce(rows, sustainSet({rowId: 'first', value: 0.2}))).toBe(rows);
   });
@@ -137,10 +143,10 @@ describe('rowsSlice', () => {
   it('adds a tool to the named row only', () => {
     expect(
       reduce(
-        rowsOf([first, second]),
+        rowsOf([firstRow, secondRow]),
         toolAdded({rowId: 'second', tool: Tool.Envelope}),
       ),
-    ).toStrictEqual(rowsOf([first, secondWithEnvelope]));
+    ).toStrictEqual(rowsOf([firstRow, secondWithEnvelope]));
   });
 
   it('removes a tool from the named row only', () => {
@@ -149,11 +155,13 @@ describe('rowsSlice', () => {
         rowsOf([firstWithEnvelope, secondWithEnvelope]),
         toolRemoved({rowId: 'first', tool: Tool.Envelope}),
       ),
-    ).toStrictEqual(rowsOf([{...first, envelope: null}, secondWithEnvelope]));
+    ).toStrictEqual(
+      rowsOf([{...firstRow, envelope: null}, secondWithEnvelope]),
+    );
   });
 
   it('changes nothing for an action naming no row', () => {
-    const rows: Rows = rowsOf([first]);
+    const rows: Rows = rowsOf([firstRow]);
 
     expect(reduce(rows, frequencySet({rowId: 'third', value: 220}))).toBe(rows);
   });

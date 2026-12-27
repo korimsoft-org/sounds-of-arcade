@@ -54,27 +54,27 @@ describe('EnvelopeBox', () => {
   });
 
   it.each([
-    {field: 'Attack (s)', typed: '2', expected: '2'},
-    {field: 'Attack (s)', typed: '12', expected: '5'},
-    {field: 'Release (s)', typed: '-3', expected: '0'},
-    {field: 'Sustain level', typed: '1.4', expected: '1'},
-    {field: 'Sustain level', typed: '-0.2', expected: '0'},
-    {field: 'Decay bend', typed: '3', expected: '1'},
-    {field: 'Release bend', typed: '-1.5', expected: '-1'},
+    {field: 'Attack (s)', typedText: '2', expected: '2'},
+    {field: 'Attack (s)', typedText: '12', expected: '5'},
+    {field: 'Release (s)', typedText: '-3', expected: '0'},
+    {field: 'Sustain level', typedText: '1.4', expected: '1'},
+    {field: 'Sustain level', typedText: '-0.2', expected: '0'},
+    {field: 'Decay bend', typedText: '3', expected: '1'},
+    {field: 'Release bend', typedText: '-1.5', expected: '-1'},
   ])(
-    'shows $expected after $typed is typed into $field',
+    'shows $expected after $typedText is typed into $field',
     ({
       field,
-      typed,
+      typedText,
       expected,
     }: {
       field: string;
-      typed: string;
+      typedText: string;
       expected: string;
     }) => {
       renderBox();
 
-      typeAndPressEnter(field, typed);
+      typeAndPressEnter(field, typedText);
 
       expect(input(field).value).toBe(expected);
     },

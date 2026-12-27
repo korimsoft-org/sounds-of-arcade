@@ -8,7 +8,6 @@ import {
 } from './selectors.ts';
 import {Tool} from './tool.ts';
 
-// Both rows have an envelope, only the first has a pitch.
 function stateHolding(heldTool: Tool | null): AppState {
   return createAppStore({
     rows: rowsOf([

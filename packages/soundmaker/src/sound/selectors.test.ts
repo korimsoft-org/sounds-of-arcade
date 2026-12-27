@@ -31,7 +31,6 @@ const linearRiseAndFall: EnvelopeSettings = {
   release: {seconds: 0.6, bend: 0},
 };
 
-// One row at level 1 and delay 0, mixed at master level 1: the sound is that row alone.
 const state: AppState = createAppStore({
   rows: rowsOf([
     {
@@ -174,7 +173,6 @@ describe('selectHasSamples', () => {
 });
 
 describe('selectIsClipping', () => {
-  // Two rows of amplitude 0.5 that stay high peak together at 1 times the sum of their levels.
   function twoRows(level: number, masterLevel: number): AppState {
     return createAppStore({
       rows: rowsOf([

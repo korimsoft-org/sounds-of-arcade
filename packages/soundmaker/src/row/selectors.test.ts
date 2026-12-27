@@ -10,11 +10,11 @@ import {
 } from './selectors.ts';
 import {type Row, openingRow, rowsOf} from './settings.ts';
 
-const first: Row = openingRow('first');
-const second: Row = {...openingRow('second'), level: 0.5};
+const firstRow: Row = openingRow('first');
+const secondRow: Row = {...openingRow('second'), level: 0.5};
 
 const state: AppState = createAppStore({
-  rows: rowsOf([first, second]),
+  rows: rowsOf([firstRow, secondRow]),
 }).getState();
 
 describe('selectRowIds', () => {
@@ -25,7 +25,7 @@ describe('selectRowIds', () => {
 
 describe('selectRow', () => {
   it('gives the row with the id', () => {
-    expect(selectRow(state, 'second')).toStrictEqual(second);
+    expect(selectRow(state, 'second')).toStrictEqual(secondRow);
   });
 
   it('gives no row for the id of a removed row', () => {
@@ -35,7 +35,7 @@ describe('selectRow', () => {
 
 describe('selectRows', () => {
   it('gives the rows in their order', () => {
-    expect(selectRows(state)).toStrictEqual([first, second]);
+    expect(selectRows(state)).toStrictEqual([firstRow, secondRow]);
   });
 
   it('gives the same list while the rows stay the same', () => {

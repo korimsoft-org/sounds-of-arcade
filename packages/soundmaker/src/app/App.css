@@ -3,6 +3,7 @@
   flex-wrap: wrap;
   align-items: flex-start;
   gap: var(--space-xl);
+  margin-top: var(--space-xl);
 }
 
 /* Where the window is too narrow for all, the boxes after the mixer move to a line below instead of squeezing the rows under it. */
@@ -10,8 +11,16 @@
   flex: 1 1 var(--channels-width);
 }
 
-.boxes .result-box {
+/* Apart from the rows, so that the compressor is as high as the result and does not grow with every row. */
+.output-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xl);
+  min-width: 0;
+}
+
+.output-boxes .result-box {
   box-sizing: border-box;
-  flex: 0 1 var(--result-width);
+  width: var(--result-width);
   min-width: 0;
 }

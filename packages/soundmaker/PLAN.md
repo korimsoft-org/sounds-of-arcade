@@ -4,7 +4,7 @@ Where the soundmaker is heading, and the steps that get it there. It is updated 
 
 ## Goal
 
-A desktop app laid out like a hardware synth. The signal flows from left to right through these blocks. The oscillator, pitch and envelope boxes stand small, showing only their values, and open to their full controls on a click. Together they make a row, one voice of the sound; up to four rows meet in the mixer. A row starts with its oscillator alone; the pitch and envelope boxes are pulled into it from the toolbox, a strip above the rows, when it needs them.
+A desktop app laid out like a hardware synth. The signal flows from left to right through these blocks. The oscillator, pitch and envelope boxes stand small, showing only their values, and open to their full controls on a click. Together they make a row, one voice of the sound; up to four rows meet in the mixer. A row starts with its oscillator alone; the pitch and envelope boxes are pulled into it from the toolbox, a strip above all the boxes, when it needs them.
 
 1. **Oscillator box**: pick the wave (sine, triangle, sawtooth, square or noise) and set its frequency, amplitude, and phase, duty cycle (for the square) or seed (for the noise), and the length of its tone. Every value is typed into a number field. Its waveform plot, at the bottom of the box, shows what it produces.
 2. **Pitch box**: slide the oscillator's pitch to another frequency over a set time.

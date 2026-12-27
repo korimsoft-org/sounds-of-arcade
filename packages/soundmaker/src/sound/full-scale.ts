@@ -1,5 +1,3 @@
-export const fullScale: number = 1;
+import type {Interval} from 'korimsoft-korimath';
 
-export function isBeyondFullScale(sample: number): boolean {
-  return Math.abs(sample) > fullScale;
-}
+export const fullScale: Interval = {lower: -1, upper: 1};

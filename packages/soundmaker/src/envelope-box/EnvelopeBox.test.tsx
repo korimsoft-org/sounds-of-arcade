@@ -1,12 +1,8 @@
 import {describe, expect, it} from '@jest/globals';
-import {
-  type RenderResult,
-  fireEvent,
-  render,
-  screen,
-} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {type RenderResult, fireEvent, screen} from '@testing-library/react';
 
+import {typeAndPressEnter} from '../fixtures/type-into.ts';
+import {renderWithStore} from '../fixtures/render-with-store.tsx';
 import {type Row, openingRow, rowsOf} from '../row/settings.ts';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import EnvelopeBox from './EnvelopeBox.tsx';
@@ -21,20 +17,11 @@ function renderBox(
   store: AppStore = createAppStore({rows: rowsOf([rowWithEnvelope])}),
   rowId: string = 'first',
 ): void {
-  render(
-    <Provider store={store}>
-      <EnvelopeBox rowId={rowId} />
-    </Provider>,
-  );
+  renderWithStore(<EnvelopeBox rowId={rowId} />, store);
 }
 
 function input(label: string): HTMLInputElement {
   return screen.getByLabelText(label);
-}
-
-function typeInto(label: string, value: string): void {
-  fireEvent.change(input(label), {target: {value}});
-  fireEvent.keyDown(input(label), {key: 'Enter'});
 }
 
 describe('EnvelopeBox', () => {
@@ -87,7 +74,7 @@ describe('EnvelopeBox', () => {
     }) => {
       renderBox();
 
-      typeInto(field, typed);
+      typeAndPressEnter(field, typed);
 
       expect(input(field).value).toBe(expected);
     },
@@ -154,7 +141,7 @@ describe('EnvelopeBox', () => {
     });
     renderBox(store);
 
-    typeInto('Attack bend', '-0.8');
+    typeAndPressEnter('Attack bend', '-0.8');
 
     expect([
       store.getState().rows.byId.first.envelope?.attack.bend,
@@ -173,7 +160,7 @@ describe('EnvelopeBox', () => {
     });
     renderBox(store, 'second');
 
-    typeInto('Sustain level', '0.3');
+    typeAndPressEnter('Sustain level', '0.3');
 
     expect([
       store.getState().rows.byId.first.envelope?.sustain,
@@ -182,10 +169,9 @@ describe('EnvelopeBox', () => {
   });
 
   it('shows nothing for a removed row', () => {
-    const {container}: RenderResult = render(
-      <Provider store={createAppStore({rows: rowsOf([rowWithEnvelope])})}>
-        <EnvelopeBox rowId="removed" />
-      </Provider>,
+    const {container}: RenderResult = renderWithStore(
+      <EnvelopeBox rowId="removed" />,
+      createAppStore({rows: rowsOf([rowWithEnvelope])}),
     );
 
     expect(container.innerHTML).toBe('');

@@ -30,6 +30,8 @@ export type OscillatorSettings = {
 
 export const audibleLimits: Interval = {lower: 20, upper: 20000};
 
+export const frequencyStep: number = 1;
+
 export const unitLimits: Interval = {lower: 0, upper: 1};
 
 export const seedLimits: Interval = {lower: 0, upper: 9999};

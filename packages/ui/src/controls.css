@@ -1,4 +1,3 @@
-/* The glowing button and text field and the switch, shared by every component that has one. A button glows cyan, or magenta with is-magenta. With is-toggle it is dark while it is not pressed. */
 .glow-button {
   --button-tint: var(--cyan);
   --button-haze: var(--haze-cyan);
@@ -53,14 +52,4 @@
   border-color: var(--pink);
   color: var(--pink);
   box-shadow: 0 0 var(--glow-m) var(--magenta);
-}
-
-.switch {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-}
-
-.switch input[type='checkbox'] {
-  accent-color: var(--magenta);
 }

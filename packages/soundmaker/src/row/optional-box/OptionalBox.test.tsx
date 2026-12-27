@@ -1,6 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {fireEvent, render, screen} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {fireEvent, screen} from '@testing-library/react';
+import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import PreviewPlayerProvider from '../../preview-player/PreviewPlayerProvider.tsx';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import {Tool} from '../../toolbox/tool.ts';
@@ -20,12 +20,11 @@ const full: Row = withTool(
 
 function renderBox(row: Row, tool: Tool): AppStore {
   const store: AppStore = createAppStore({rows: rowsOf([row])});
-  render(
-    <Provider store={store}>
-      <PreviewPlayerProvider>
-        <OptionalBox rowId="first" tool={tool} />
-      </PreviewPlayerProvider>
-    </Provider>,
+  renderWithStore(
+    <PreviewPlayerProvider>
+      <OptionalBox rowId="first" tool={tool} />
+    </PreviewPlayerProvider>,
+    store,
   );
   return store;
 }

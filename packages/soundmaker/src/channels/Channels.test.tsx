@@ -1,16 +1,12 @@
 import {describe, expect, it} from '@jest/globals';
-import {fireEvent, render, screen} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {fireEvent, screen} from '@testing-library/react';
+import {renderWithStore} from '../fixtures/render-with-store.tsx';
 import {openingRow, rowsOf} from '../row/settings.ts';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import Channels from './Channels.tsx';
 
 function renderChannels(store: AppStore): void {
-  render(
-    <Provider store={store}>
-      <Channels />
-    </Provider>,
-  );
+  renderWithStore(<Channels />, store);
 }
 
 describe('Channels', () => {

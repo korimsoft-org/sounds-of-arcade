@@ -9,6 +9,7 @@ import {selectEnvelopeSettings} from './selectors.ts';
 import {
   type EnvelopeSettings,
   EnvelopeStage,
+  bendStep,
   secondsLimits,
   sustainLimits,
 } from './settings.ts';
@@ -20,8 +21,6 @@ const stageNames: Record<EnvelopeStage, string> = {
 };
 
 const fieldStep: number = 0.01;
-
-const bendStep: number = 0.1;
 
 type EnvelopeBoxProps = {
   rowId: RowId;

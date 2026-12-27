@@ -1,16 +1,12 @@
 import {describe, expect, it} from '@jest/globals';
-import {fireEvent, render, screen, within} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {fireEvent, screen, within} from '@testing-library/react';
+import {renderWithStore} from '../fixtures/render-with-store.tsx';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import {Tool} from './tool.ts';
 import Toolbox from './Toolbox.tsx';
 
 function renderToolbox(store: AppStore): void {
-  render(
-    <Provider store={store}>
-      <Toolbox />
-    </Provider>,
-  );
+  renderWithStore(<Toolbox />, store);
 }
 
 describe('Toolbox', () => {

@@ -1,7 +1,8 @@
 import {describe, expect, it} from '@jest/globals';
-import {act, render, screen, within} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {act, screen, within} from '@testing-library/react';
 import {Wave} from 'sounds-of-arcade-synth';
+import {aSteadyEnvelope} from '../fixtures/a-steady-envelope.ts';
+import {renderWithStore} from '../fixtures/render-with-store.tsx';
 import {sustainSet} from '../envelope-box/envelopeSlice.ts';
 import type {EnvelopeSettings} from '../envelope-box/settings.ts';
 import {
@@ -24,21 +25,14 @@ const fastSquare: OscillatorSettings = {
   length: 1,
 };
 
-// No attack, decay or release: the level is the sustain for the whole tone.
-const steadyLevel: EnvelopeSettings = {
-  attack: {seconds: 0, bend: 0},
-  decay: {seconds: 0, bend: 0},
-  sustain: 1,
-  release: {seconds: 0, bend: 0},
-};
+const steadyLevel: EnvelopeSettings = aSteadyEnvelope({sustain: 1});
 
 function renderPlot(store: AppStore): void {
-  render(
-    <Provider store={store}>
-      <PreviewPlayerProvider>
-        <ResultPlot />
-      </PreviewPlayerProvider>
-    </Provider>,
+  renderWithStore(
+    <PreviewPlayerProvider>
+      <ResultPlot />
+    </PreviewPlayerProvider>,
+    store,
   );
 }
 

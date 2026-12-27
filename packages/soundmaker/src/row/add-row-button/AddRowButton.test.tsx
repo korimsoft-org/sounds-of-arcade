@@ -1,16 +1,12 @@
 import {describe, expect, it} from '@jest/globals';
-import {fireEvent, render, screen} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {fireEvent, screen} from '@testing-library/react';
+import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import {type Row, openingRow, rowsOf} from '../settings.ts';
 import AddRowButton from './AddRowButton.tsx';
 
 function renderButton(store: AppStore): void {
-  render(
-    <Provider store={store}>
-      <AddRowButton />
-    </Provider>,
-  );
+  renderWithStore(<AddRowButton />, store);
 }
 
 function rowsWithIds(ids: string[]): AppStore {

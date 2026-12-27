@@ -1,5 +1,5 @@
+import {useWindowKeyDown} from 'sounds-of-arcade-ui';
 import {isNumberField} from '../../keyboard/is-number-field.ts';
-import {useWindowKeyDown} from '../../keyboard/use-window-key-down.ts';
 import {selectCanUndo} from '../../song/selectors.ts';
 import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
 import type {AppDispatch} from '../../store/store.ts';

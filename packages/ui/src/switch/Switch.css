@@ -1,0 +1,9 @@
+.switch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.switch input[type='checkbox'] {
+  accent-color: var(--magenta);
+}

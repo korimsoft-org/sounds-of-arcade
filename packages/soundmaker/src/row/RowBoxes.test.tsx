@@ -1,6 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {fireEvent, render, screen} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {fireEvent, screen} from '@testing-library/react';
+import {renderWithStore} from '../fixtures/render-with-store.tsx';
 import {initialSettings} from '../envelope-box/settings.ts';
 import PreviewPlayerProvider from '../preview-player/PreviewPlayerProvider.tsx';
 import {type AppStore, createAppStore} from '../store/store.ts';
@@ -9,12 +9,11 @@ import {type Row, openingRow, rowsOf, withTool} from './settings.ts';
 import {Tool} from '../toolbox/tool.ts';
 
 function renderRow(store: AppStore, rowId: string): void {
-  render(
-    <Provider store={store}>
-      <PreviewPlayerProvider>
-        <RowBoxes rowId={rowId} />
-      </PreviewPlayerProvider>
-    </Provider>,
+  renderWithStore(
+    <PreviewPlayerProvider>
+      <RowBoxes rowId={rowId} />
+    </PreviewPlayerProvider>,
+    store,
   );
 }
 

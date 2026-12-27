@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
 import {Wave} from 'sounds-of-arcade-synth';
+import {aSteadyEnvelope} from '../fixtures/a-steady-envelope.ts';
 import type {EnvelopeSettings} from '../envelope-box/settings.ts';
 import {SampleRate} from '../sound/sampleRateSlice.ts';
 import {
@@ -19,12 +20,7 @@ const steadyHigh: OscillatorSettings = {
   length: 0.1,
 };
 
-const steadyLevel: EnvelopeSettings = {
-  attack: {seconds: 0, bend: 0},
-  decay: {seconds: 0, bend: 0},
-  sustain: 1,
-  release: {seconds: 0, bend: 0},
-};
+const steadyLevel: EnvelopeSettings = aSteadyEnvelope({sustain: 1});
 
 function stateWithAmplitude(amplitude: number): AppState {
   return createAppStore({

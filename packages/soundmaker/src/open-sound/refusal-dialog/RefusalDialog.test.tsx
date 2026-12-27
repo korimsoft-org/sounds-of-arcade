@@ -1,6 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {fireEvent, render, screen} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {fireEvent, screen} from '@testing-library/react';
+import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import RefusalDialog from './RefusalDialog.tsx';
 
@@ -8,11 +8,7 @@ function renderDialog(refusal: string | null): AppStore {
   const store: AppStore = createAppStore({
     openSound: {waitingConfig: null, refusal},
   });
-  render(
-    <Provider store={store}>
-      <RefusalDialog />
-    </Provider>,
-  );
+  renderWithStore(<RefusalDialog />, store);
   return store;
 }
 

@@ -1,5 +1,4 @@
-import type {ChangeEvent} from 'react';
-import {NumberField} from 'sounds-of-arcade-ui';
+import {NumberField, Switch} from 'sounds-of-arcade-ui';
 import type {RowId} from '../../row/row-id.ts';
 import {
   delaySet,
@@ -40,8 +39,8 @@ function MixerLine(props: MixerLineProps) {
     dispatch(delaySet({rowId: props.rowId, value: seconds}));
   }
 
-  function switchMute(event: ChangeEvent<HTMLInputElement>): void {
-    dispatch(muteSwitched({rowId: props.rowId, value: event.target.checked}));
+  function switchMute(isMuted: boolean): void {
+    dispatch(muteSwitched({rowId: props.rowId, value: isMuted}));
   }
 
   function removeRow(): void {
@@ -70,15 +69,7 @@ function MixerLine(props: MixerLineProps) {
         onCommit={setDelay}
       />
       <div className="mixer-line-switches">
-        <label className="switch">
-          <input
-            type="checkbox"
-            role="switch"
-            checked={row.muted}
-            onChange={switchMute}
-          />
-          Mute
-        </label>
+        <Switch label="Mute" isOn={row.muted} onSwitch={switchMute} />
         {canRemoveRow && (
           <button
             type="button"

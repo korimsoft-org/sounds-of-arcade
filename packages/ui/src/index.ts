@@ -7,4 +7,6 @@ export {default as Panel} from './panel/Panel.tsx';
 export {default as RadioChoice} from './radio-choice/RadioChoice.tsx';
 export {renderApp} from './render-app/render-app.tsx';
 export {haveSameValues} from './same-values/same-values.ts';
+export {default as Switch} from './switch/Switch.tsx';
 export {default as VirtualRow} from './virtual-row/VirtualRow.tsx';
+export {useWindowKeyDown} from './window-key-down/use-window-key-down.ts';

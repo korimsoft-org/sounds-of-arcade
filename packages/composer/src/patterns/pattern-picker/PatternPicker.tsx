@@ -1,4 +1,4 @@
-import {useWindowKeyDown} from '../../keyboard/use-window-key-down.ts';
+import {useWindowKeyDown} from 'sounds-of-arcade-ui';
 import {selectMarkedBars} from '../../playback/selectors.ts';
 import {selectPatterns, selectTimeSignature} from '../../song/selectors.ts';
 import type {TimeSignature} from '../../song/time-signature.ts';

@@ -1,6 +1,7 @@
 import {afterEach, describe, expect, it, jest} from '@jest/globals';
-import {act, fireEvent, render, screen} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {act, fireEvent, screen} from '@testing-library/react';
+import {summaryLines} from '../fixtures/summary-lines.ts';
+import {renderWithStore} from '../fixtures/render-with-store.tsx';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import PreviewPlayerProvider from '../preview-player/PreviewPlayerProvider.tsx';
 import CompactBox from './CompactBox.tsx';
@@ -20,56 +21,48 @@ function storeOfRows(openBox: RowBox | null = null): AppStore {
 }
 
 function renderBoxes(store: AppStore): void {
-  render(
-    <Provider store={store}>
-      <PreviewPlayerProvider>
-        <CompactBox
-          rowId="first"
-          box={BoxName.Pitch}
-          title="Pitch"
-          selectSummary={(): string[] => pitchLines}
-        >
-          <label>
-            <input type="radio" name="wave" />
-            Sine
-          </label>
-          <label>
-            <input type="radio" name="wave" defaultChecked />
-            Square
-          </label>
-          <p>Not a field</p>
-          <input aria-label="Slide time (s)" />
-        </CompactBox>
-        <CompactBox
-          rowId="first"
-          box={BoxName.Envelope}
-          title="Envelope"
-          selectSummary={(): string[] => envelopeLines}
-        >
-          <input aria-label="Attack (s)" />
-        </CompactBox>
-        <CompactBox
-          rowId="second"
-          box={BoxName.Pitch}
-          title="Second pitch"
-          selectSummary={(): string[] => pitchLines}
-        >
-          <input aria-label="Second slide time (s)" />
-        </CompactBox>
-      </PreviewPlayerProvider>
-    </Provider>,
+  renderWithStore(
+    <PreviewPlayerProvider>
+      <CompactBox
+        rowId="first"
+        box={BoxName.Pitch}
+        title="Pitch"
+        selectSummary={(): string[] => pitchLines}
+      >
+        <label>
+          <input type="radio" name="wave" />
+          Sine
+        </label>
+        <label>
+          <input type="radio" name="wave" defaultChecked />
+          Square
+        </label>
+        <p>Not a field</p>
+        <input aria-label="Slide time (s)" />
+      </CompactBox>
+      <CompactBox
+        rowId="first"
+        box={BoxName.Envelope}
+        title="Envelope"
+        selectSummary={(): string[] => envelopeLines}
+      >
+        <input aria-label="Attack (s)" />
+      </CompactBox>
+      <CompactBox
+        rowId="second"
+        box={BoxName.Pitch}
+        title="Second pitch"
+        selectSummary={(): string[] => pitchLines}
+      >
+        <input aria-label="Second slide time (s)" />
+      </CompactBox>
+    </PreviewPlayerProvider>,
+    store,
   );
 }
 
 function smallBox(name: string): HTMLElement {
   return screen.getByRole('button', {name: new RegExp(`^${name}`)});
-}
-
-function lines(box: HTMLElement): (string | null)[] {
-  return Array.from(
-    box.querySelectorAll('.small-box-line'),
-    (line: Element) => line.textContent,
-  );
 }
 
 function backdrop(): Element {
@@ -127,28 +120,27 @@ function openBox(): HTMLElement | null {
 describe('CompactBox', () => {
   it('has a × only when it can be removed, which reports the click and opens nothing', () => {
     const onRemove = jest.fn();
-    render(
-      <Provider store={storeOfRows()}>
-        <PreviewPlayerProvider>
-          <CompactBox
-            rowId="first"
-            box={BoxName.Oscillator}
-            title="Oscillator"
-            selectSummary={(): string[] => []}
-          >
-            <input />
-          </CompactBox>
-          <CompactBox
-            rowId="first"
-            box={BoxName.Pitch}
-            title="Pitch"
-            selectSummary={(): string[] => pitchLines}
-            onRemove={onRemove}
-          >
-            <input />
-          </CompactBox>
-        </PreviewPlayerProvider>
-      </Provider>,
+    renderWithStore(
+      <PreviewPlayerProvider>
+        <CompactBox
+          rowId="first"
+          box={BoxName.Oscillator}
+          title="Oscillator"
+          selectSummary={(): string[] => []}
+        >
+          <input />
+        </CompactBox>
+        <CompactBox
+          rowId="first"
+          box={BoxName.Pitch}
+          title="Pitch"
+          selectSummary={(): string[] => pitchLines}
+          onRemove={onRemove}
+        >
+          <input />
+        </CompactBox>
+      </PreviewPlayerProvider>,
+      storeOfRows(),
     );
 
     fireEvent.click(screen.getByRole('button', {name: /^Remove/}));
@@ -161,7 +153,7 @@ describe('CompactBox', () => {
 
     expect({
       title: smallBox('Pitch').querySelector('.panel-title')?.textContent,
-      lines: lines(smallBox('Pitch')),
+      lines: summaryLines(smallBox('Pitch')),
       openBox: openBox(),
     }).toStrictEqual({
       title: 'Pitch',

@@ -1,4 +1,5 @@
 import {createSelector} from '@reduxjs/toolkit';
+import {isInInterval} from 'korimsoft-korimath';
 import type {SelectorFn} from 'korimsoft-slizz';
 import {type Sound, renderSound, toPcm16} from 'sounds-of-arcade-synth';
 import {
@@ -10,6 +11,7 @@ import {selectMasterLevel} from '../mixer/selectors.ts';
 import {selectRows} from '../row/selectors.ts';
 import {type Row, audibleRows, toVoice} from '../row/settings.ts';
 import type {AppState} from '../store/store.ts';
+import {fullScale} from './full-scale.ts';
 import type {SampleRate} from './sampleRateSlice.ts';
 
 export const selectSampleRate: SelectorFn<AppState, SampleRate> = (
@@ -46,9 +48,8 @@ export const selectHasSamples: SelectorFn<AppState, boolean> = (
   state: AppState,
 ): boolean => selectRenderedSound(state).length > 0;
 
-// The 16-bit conversion cuts a sample beyond -1 to 1 to full scale.
 export const selectIsClipping: SelectorFn<AppState, boolean> = createSelector(
   [selectRenderedSound],
   (samples: Float32Array): boolean =>
-    samples.some((sample: number): boolean => Math.abs(sample) > 1),
+    samples.some((sample: number): boolean => !isInInterval(sample, fullScale)),
 );

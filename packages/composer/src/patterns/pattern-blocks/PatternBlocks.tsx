@@ -1,5 +1,5 @@
+import {useWindowKeyDown} from 'sounds-of-arcade-ui';
 import {isNumberField} from '../../keyboard/is-number-field.ts';
-import {useWindowKeyDown} from '../../keyboard/use-window-key-down.ts';
 import {selectBlocks} from '../../song/selectors.ts';
 import {blockRemoved} from '../../song/songSlice.ts';
 import {

@@ -1,7 +1,7 @@
 import {describe, expect, it} from '@jest/globals';
-import {act, render, screen} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {act, screen} from '@testing-library/react';
 import {Wave} from 'sounds-of-arcade-synth';
+import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {masterLevelSet} from '../../mixer/masterLevelSlice.ts';
 import {initialSettings as initialOscillator} from '../../oscillator-box/settings.ts';
 import {type Row, openingRow, rowsOf} from '../../row/settings.ts';
@@ -35,11 +35,7 @@ function renderDiode(rows: Row[], compressor: CompressorSettings): AppStore {
     masterLevel: 1,
     compressor,
   });
-  render(
-    <Provider store={store}>
-      <ClipDiode />
-    </Provider>,
-  );
+  renderWithStore(<ClipDiode />, store);
   return store;
 }
 

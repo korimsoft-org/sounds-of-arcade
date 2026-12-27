@@ -1,22 +1,15 @@
 import {describe, expect, it} from '@jest/globals';
-import {
-  type RenderResult,
-  fireEvent,
-  render,
-  screen,
-} from '@testing-library/react';
+import {type RenderResult, render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
+import {typeAndPressEnter} from '../fixtures/type-into.ts';
+import {renderWithStore} from '../fixtures/render-with-store.tsx';
 import {initialSettings} from '../oscillator-box/settings.ts';
 import {openingRow, rowsOf} from '../row/settings.ts';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import PitchBox from './PitchBox.tsx';
 
 function renderBox(store: AppStore): void {
-  render(
-    <Provider store={store}>
-      <PitchBox rowId="first" />
-    </Provider>,
-  );
+  renderWithStore(<PitchBox rowId="first" />, store);
 }
 
 function slidingStore(): AppStore {
@@ -36,11 +29,6 @@ function slidingStore(): AppStore {
 
 function input(label: string): HTMLInputElement {
   return screen.getByLabelText(label);
-}
-
-function typeInto(label: string, value: string): void {
-  fireEvent.change(input(label), {target: {value}});
-  fireEvent.keyDown(input(label), {key: 'Enter'});
 }
 
 describe('PitchBox', () => {
@@ -75,9 +63,9 @@ describe('PitchBox', () => {
     const store: AppStore = slidingStore();
     renderBox(store);
 
-    typeInto('Slide to (Hz)', '55');
-    typeInto('Slide time (s)', '0.08');
-    typeInto('Slide bend', '0.5');
+    typeAndPressEnter('Slide to (Hz)', '55');
+    typeAndPressEnter('Slide time (s)', '0.08');
+    typeAndPressEnter('Slide bend', '0.5');
 
     expect(store.getState().rows.byId.first.oscillator.slide).toStrictEqual({
       frequency: 55,
@@ -89,7 +77,7 @@ describe('PitchBox', () => {
   it('pulls a typed slide target above the upper bound of 4000 Hz down to it', () => {
     renderBox(slidingStore());
 
-    typeInto('Slide to (Hz)', '9000');
+    typeAndPressEnter('Slide to (Hz)', '9000');
 
     expect(input('Slide to (Hz)').value).toBe('4000');
   });
@@ -114,10 +102,9 @@ describe('PitchBox', () => {
   });
 
   it('shows nothing for a removed row', () => {
-    const {container}: RenderResult = render(
-      <Provider store={createAppStore({rows: rowsOf([openingRow('first')])})}>
-        <PitchBox rowId="removed" />
-      </Provider>,
+    const {container}: RenderResult = renderWithStore(
+      <PitchBox rowId="removed" />,
+      createAppStore({rows: rowsOf([openingRow('first')])}),
     );
 
     expect(container.innerHTML).toBe('');

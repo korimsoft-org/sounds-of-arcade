@@ -1,6 +1,6 @@
-import type {ChangeEvent} from 'react';
-import Icon, {IconName} from '../../icon/Icon.tsx';
-import {NumberField} from 'sounds-of-arcade-ui';
+import {IconName} from '../../icon/Icon.tsx';
+import IconButton, {IconButtonColor} from '../../icon-button/IconButton.tsx';
+import {NumberField, Switch} from 'sounds-of-arcade-ui';
 import {selectHasSamples} from '../../sound/selectors.ts';
 import {useAppSelector} from '../../store/hooks.ts';
 import {usePreviewPlayerActions} from '../PreviewPlayerContext.ts';
@@ -39,31 +39,16 @@ function PlayControls(props: PlayControlsProps) {
     ? PlayButtonLabel.Stop
     : PlayButtonLabel.Play;
 
-  function switchLoop(event: ChangeEvent<HTMLInputElement>): void {
-    actions.switchLoop(event.target.checked);
-  }
-
   return (
     <div className={`play-controls play-controls-${layout}`}>
-      <button
-        type="button"
-        className="glow-button is-magenta play-button"
-        aria-label={playButtonLabel}
-        title={playButtonLabel}
+      <IconButton
+        icon={isPlaying ? IconName.Stop : IconName.Play}
+        label={playButtonLabel}
+        color={IconButtonColor.Magenta}
         disabled={!isPlaying && !hasSamples}
         onClick={isPlaying ? actions.stop : actions.play}
-      >
-        <Icon name={isPlaying ? IconName.Stop : IconName.Play} />
-      </button>
-      <label className="switch">
-        <input
-          type="checkbox"
-          role="switch"
-          checked={isLooping}
-          onChange={switchLoop}
-        />
-        Loop
-      </label>
+      />
+      <Switch label="Loop" isOn={isLooping} onSwitch={actions.switchLoop} />
       {layout === PlayControlsLayout.Full && (
         <NumberField
           label="Pause (s)"

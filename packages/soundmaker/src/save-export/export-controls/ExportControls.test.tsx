@@ -1,6 +1,12 @@
 import {describe, expect, it} from '@jest/globals';
-import {act, fireEvent, render, screen} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {act, fireEvent} from '@testing-library/react';
+import {
+  button,
+  checkbox,
+  exportDialog,
+  nameField,
+} from '../../fixtures/export-dialog.ts';
+import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {
   type OscillatorSettings,
   initialSettings as initialOscillatorSettings,
@@ -31,33 +37,16 @@ function renderControls(
   downloads: DownloadedFile[],
   store: AppStore = createAppStore(),
 ): void {
-  render(
-    <Provider store={store}>
-      <DownloadContext
-        value={(file: DownloadedFile): void => {
-          downloads.push(file);
-        }}
-      >
-        <ExportControls />
-      </DownloadContext>
-    </Provider>,
+  renderWithStore(
+    <DownloadContext
+      value={(file: DownloadedFile): void => {
+        downloads.push(file);
+      }}
+    >
+      <ExportControls />
+    </DownloadContext>,
+    store,
   );
-}
-
-function exportDialog(): HTMLDialogElement {
-  return screen.getByRole('dialog', {hidden: true});
-}
-
-function button(name: string): HTMLButtonElement {
-  return screen.getByRole('button', {name, hidden: true});
-}
-
-function checkbox(name: string): HTMLInputElement {
-  return screen.getByRole('checkbox', {name, hidden: true});
-}
-
-function nameField(): HTMLInputElement {
-  return screen.getByLabelText('Name');
 }
 
 function fileNames(downloads: DownloadedFile[]): string[] {

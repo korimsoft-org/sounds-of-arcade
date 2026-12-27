@@ -13,7 +13,6 @@
 
 .compact-box .small-box {
   height: 100%;
-  /* The small plot inside it. */
   --plot-height: var(--plot-height-s);
 
   display: flex;

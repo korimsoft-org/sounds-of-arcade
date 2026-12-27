@@ -1,6 +1,5 @@
 import {type Interval, clamp} from 'korimsoft-korimath';
 
-// The ranges the mixer's fields set: a row's level and the master level, and a row's delay.
 export const levelLimits: Interval = {lower: 0, upper: 1};
 
 export const delayLimits: Interval = {lower: 0, upper: 5};

@@ -42,8 +42,8 @@ export function createPreviewPlayer(
   output: AudioOutput,
   source: PreviewSource,
 ): PreviewPlayer {
-  let current: Round | undefined;
-  let queued: Round | undefined;
+  let currentRound: Round | undefined;
+  let queuedRound: Round | undefined;
   let lookaheadTimer: ReturnType<typeof setTimeout> | undefined;
 
   function startRound(startTime: number): Round | undefined {
@@ -61,17 +61,17 @@ export function createPreviewPlayer(
   }
 
   function becomeCurrent(round: Round | undefined): void {
-    current = round;
-    queued = undefined;
+    currentRound = round;
+    queuedRound = undefined;
     clearTimeout(lookaheadTimer);
 
-    if (current === undefined) {
+    if (currentRound === undefined) {
       source.onEnd();
       return;
     }
 
     const secondsToLookahead: number =
-      current.endTime - lookaheadSeconds - output.currentTime();
+      currentRound.endTime - lookaheadSeconds - output.currentTime();
     lookaheadTimer = setTimeout(
       queueNextRound,
       Math.max(0, secondsToLookahead * 1000),
@@ -79,30 +79,36 @@ export function createPreviewPlayer(
   }
 
   function queueNextRound(): void {
-    if (current !== undefined && queued === undefined && source.isLooping()) {
-      queued = startRound(current.endTime + source.loopPauseSeconds());
+    if (
+      currentRound !== undefined &&
+      queuedRound === undefined &&
+      source.isLooping()
+    ) {
+      queuedRound = startRound(
+        currentRound.endTime + source.loopPauseSeconds(),
+      );
     }
   }
 
   // A stopped round reports its end too: only the end of the current round counts.
   function roundEnded(round: Round): void {
-    if (round !== current) {
+    if (round !== currentRound) {
       return;
     }
-    if (queued === undefined && source.isLooping()) {
+    if (queuedRound === undefined && source.isLooping()) {
       becomeCurrent(
         startRound(output.currentTime() + source.loopPauseSeconds()),
       );
       return;
     }
-    becomeCurrent(queued);
+    becomeCurrent(queuedRound);
   }
 
   function stop(): void {
     clearTimeout(lookaheadTimer);
-    const stoppedRounds: (Round | undefined)[] = [current, queued];
-    current = undefined;
-    queued = undefined;
+    const stoppedRounds: (Round | undefined)[] = [currentRound, queuedRound];
+    currentRound = undefined;
+    queuedRound = undefined;
     stoppedRounds.forEach((round: Round | undefined) => round?.playing.stop());
   }
 
@@ -113,20 +119,20 @@ export function createPreviewPlayer(
     },
     stop,
     loopSwitched(): void {
-      if (current === undefined) {
+      if (currentRound === undefined) {
         return;
       }
       const now: number = output.currentTime();
       if (source.isLooping()) {
-        if (now >= current.endTime - lookaheadSeconds) {
+        if (now >= currentRound.endTime - lookaheadSeconds) {
           queueNextRound();
         }
-      } else if (now < current.startTime) {
+      } else if (now < currentRound.startTime) {
         stop();
         source.onEnd();
-      } else if (queued !== undefined) {
-        queued.playing.stop();
-        queued = undefined;
+      } else if (queuedRound !== undefined) {
+        queuedRound.playing.stop();
+        queuedRound = undefined;
       }
     },
   };

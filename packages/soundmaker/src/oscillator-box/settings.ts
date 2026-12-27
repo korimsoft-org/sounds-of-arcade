@@ -84,9 +84,11 @@ function withRange(
   settings: OscillatorSettings,
   range: Interval,
 ): OscillatorSettings {
-  const ranged: OscillatorSettings = {...settings, range};
+  const settingsWithRange: OscillatorSettings = {...settings, range};
 
-  return withSlideWithinLimits(withFrequency(ranged, settings.frequency));
+  return withSlideWithinLimits(
+    withFrequency(settingsWithRange, settings.frequency),
+  );
 }
 
 export function withLowerBound(
@@ -208,16 +210,16 @@ export function oscillatorWithinLimits(
   settings: OscillatorSettings,
 ): OscillatorSettings {
   const {amplitude, phase, duty, seed, length}: OscillatorSettings = settings;
-  const ranged: OscillatorSettings = withRange(settings, {
+  const settingsWithRange: OscillatorSettings = withRange(settings, {
     lower: withinAudibleLimits(settings.range.lower),
     upper: withinAudibleLimits(settings.range.upper),
   });
-  const shaped: OscillatorSettings = withDuty(
-    withPhase(withAmplitude(ranged, amplitude), phase),
+  const settingsWithShape: OscillatorSettings = withDuty(
+    withPhase(withAmplitude(settingsWithRange, amplitude), phase),
     duty,
   );
 
-  return withLength(withSeed(shaped, seed), length);
+  return withLength(withSeed(settingsWithShape, seed), length);
 }
 
 function toCycles(settings: OscillatorSettings): Cycles {

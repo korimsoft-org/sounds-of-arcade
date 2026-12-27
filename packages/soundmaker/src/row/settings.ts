@@ -1,4 +1,5 @@
 import type {SliceState} from 'korimsoft-slizz';
+import {byId, byProperty, extractId, not} from 'korimsoft-tyfun';
 import type {Adsr, Voice} from 'sounds-of-arcade-synth';
 import {
   type EnvelopeSettings,
@@ -61,7 +62,7 @@ export function toRowSettings(row: Row): RowSettings {
 export function rowsOf(rows: Row[]): Rows {
   return {
     byId: Object.fromEntries(rows.map((row: Row) => [row.id, row])),
-    allIds: rows.map((row: Row) => row.id),
+    allIds: rows.map(extractId),
   };
 }
 
@@ -90,7 +91,7 @@ export function withRowRemoved(rows: Rows, id: RowId): Rows {
     return rows;
   }
 
-  return rowsOf(rowList(rows).filter((row: Row) => row.id !== id));
+  return rowsOf(rowList(rows).filter(not(byId(id))));
 }
 
 export function withLevel(row: Row, level: number): Row {
@@ -142,7 +143,7 @@ export function rowWithinLimits(settings: RowSettings): RowSettings {
 }
 
 export function audibleRows(rows: Row[]): Row[] {
-  return rows.filter((row: Row): boolean => !row.muted);
+  return rows.filter(byProperty('muted', false));
 }
 
 // Without an envelope the tone stands at full level and stops at its length.

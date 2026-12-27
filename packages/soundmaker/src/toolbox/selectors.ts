@@ -14,7 +14,6 @@ export function selectIsToolUsable(state: AppState, tool: Tool): boolean {
   return selectRows(state).some((row: Row): boolean => !hasTool(row, tool));
 }
 
-// The held tool, for a row that lacks it.
 export const selectToolForRow: RowSelector<Tool | null> = (
   state: AppState,
   rowId: RowId,

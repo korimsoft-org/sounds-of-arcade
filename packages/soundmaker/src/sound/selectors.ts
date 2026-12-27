@@ -16,7 +16,6 @@ export const selectSampleRate: SelectorFn<AppState, SampleRate> = (
   state: AppState,
 ): SampleRate => state.sampleRate;
 
-// The rows that are not muted are the voices of the sound, mixed at the master level, then compressed while the compressor is on.
 export const selectSound: SelectorFn<AppState, Sound> = createSelector(
   [selectRows, selectMasterLevel, selectCompressor],
   (

@@ -1,4 +1,3 @@
-/* Lies over the whole window, and lets the drag through to the page below. */
 .file-drop-area {
   position: fixed;
   inset: 0;

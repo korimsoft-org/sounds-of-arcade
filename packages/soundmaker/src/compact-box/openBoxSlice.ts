@@ -10,7 +10,6 @@ export const BoxName = {
 
 export type BoxName = (typeof BoxName)[keyof typeof BoxName];
 
-// A box of one row, such as the pitch box of the second row.
 export type RowBox = {
   rowId: RowId;
   box: BoxName;

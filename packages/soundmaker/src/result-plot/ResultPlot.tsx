@@ -47,7 +47,7 @@ function ResultPlot() {
   const band: Slice[] = toBand(samples, maxSliceCount);
 
   return (
-    <Panel title="Result">
+    <Panel title="Result" className="result-box">
       <PlotScreen gridRows={gridRows}>
         <svg
           role="img"

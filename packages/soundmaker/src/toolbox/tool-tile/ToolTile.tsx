@@ -17,11 +17,19 @@ function ToolTile(props: ToolTileProps) {
   const isUsable: boolean = useAppSelector((state: AppState) =>
     selectIsToolUsable(state, props.tool),
   );
+  const canBePressed: boolean = isUsable || isHeld;
   const dispatch: AppDispatch = useAppDispatch();
   const name: string = toolNames[props.tool];
 
+  let tileTitle: string = `Every row has ${name} already`;
+  if (isUsable) {
+    tileTitle = `Drag ${name} onto a row, or click it and then a row`;
+  } else if (isHeld) {
+    tileTitle = `Every row has ${name} already: click to let it go`;
+  }
+
   function holdOrRelease(): void {
-    if (isUsable) {
+    if (canBePressed) {
       dispatch(isHeld ? toolReleased() : toolHeld(props.tool));
     }
   }
@@ -48,16 +56,12 @@ function ToolTile(props: ToolTileProps) {
   return (
     <div
       role="button"
-      tabIndex={isUsable ? 0 : -1}
+      tabIndex={canBePressed ? 0 : -1}
       className="glow-button tool-tile"
       aria-label={`Add ${name}`}
       aria-pressed={isHeld}
-      aria-disabled={!isUsable}
-      title={
-        isUsable
-          ? `Drag ${name} onto a row, or click it and then a row`
-          : `Every row has ${name} already`
-      }
+      aria-disabled={!canBePressed}
+      title={tileTitle}
       draggable={isUsable}
       onClick={holdOrRelease}
       onKeyDown={pressKey}

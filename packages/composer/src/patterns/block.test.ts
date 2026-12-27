@@ -1,6 +1,8 @@
 import {describe, expect, it} from '@jest/globals';
 import {Dynamic} from '../dynamics/dynamic.ts';
 import {BeatUnit, type TimeSignature} from '../song/time-signature.ts';
+import type {SliceState} from 'korimsoft-slizz';
+import {itemsOf, sliceStateOf} from '../store/slice-state.ts';
 import type {SongColumn} from '../track/track.ts';
 import {aPattern} from '../fixtures/a-pattern.ts';
 import {
@@ -46,12 +48,17 @@ const longFill: Pattern = aPattern({
   unitCount: 2,
   timeSignature: fourFour,
 });
-const patterns: Pattern[] = [verse, longVerse, fill, longFill];
+const patterns: SliceState<Pattern> = sliceStateOf([
+  verse,
+  longVerse,
+  fill,
+  longFill,
+]);
 
 const songSize: SongSize = {columnsPerBar: 16, barCount: 4};
 
-function patternIds(blocks: Block[]): string[] {
-  return blocks.map((block: Block) => block.patternId);
+function patternIds(blocks: SliceState<Block>): string[] {
+  return itemsOf(blocks).map((block: Block) => block.patternId);
 }
 
 describe('snappedBlock', () => {
@@ -140,7 +147,9 @@ describe('withBlock', () => {
 
   it('lays a block over part of another on top of it', () => {
     expect(
-      patternIds(withBlock([verseBlock], fillPlacement, patterns)),
+      patternIds(
+        withBlock(sliceStateOf([verseBlock]), fillPlacement, patterns),
+      ),
     ).toStrictEqual(['verse', 'fill']);
   });
 
@@ -153,7 +162,11 @@ describe('withBlock', () => {
 
     expect(
       patternIds(
-        withBlock([verseBlock, fillPlacement.block], chorusPlacement, patterns),
+        withBlock(
+          sliceStateOf([verseBlock, fillPlacement.block]),
+          chorusPlacement,
+          patterns,
+        ),
       ),
     ).toStrictEqual(['long-verse']);
   });
@@ -173,10 +186,10 @@ describe('topBlocksByColumn', () => {
   ])(
     'holds the block with the pattern $patternId $place',
     ({bar, position, patternId}) => {
-      const blocks: Block[] = [
+      const blocks: SliceState<Block> = sliceStateOf([
         snappedBlock(longVerse, {bar: 0, position: 0}),
         snappedBlock(fill, {bar: 0, position: 12}),
-      ];
+      ]);
 
       expect(
         topBlockAt(topBlocksByColumn(blocks, patterns), {bar, position})

@@ -11,6 +11,7 @@ import {selectIsPlaying} from '../../playback/selectors.ts';
 import {blockSelected, columnPointedAt} from '../../patterns/placementSlice.ts';
 import type {LinkedBlock} from '../../patterns/block.ts';
 import type {Pattern} from '../../patterns/pattern.ts';
+import {patternTintClass} from '../../patterns/pattern-tint.ts';
 import {selectPickedPattern} from '../../patterns/selectors.ts';
 import {
   selectBlockAt,
@@ -67,7 +68,7 @@ function cellClassName(
   const className: string = gridClassName(position, columnsPerBeat);
   return pattern === undefined
     ? className
-    : `${className} is-in-block pattern-tint-${pattern.tint}`;
+    : `${className} is-in-block ${patternTintClass(pattern)}`;
 }
 
 function cellTitle(

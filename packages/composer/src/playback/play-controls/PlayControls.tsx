@@ -37,6 +37,10 @@ function PlayControls() {
   const dispatch: AppDispatch = useAppDispatch();
   const player: Player = usePlayer();
 
+  function toggleLoop(mode: LoopMode): void {
+    dispatch(loopModeToggled(mode));
+  }
+
   return (
     <div className="play-controls">
       <button
@@ -53,7 +57,7 @@ function PlayControls() {
           className="glow-button is-toggle"
           title={title}
           aria-pressed={loopMode === mode}
-          onClick={() => dispatch(loopModeToggled(mode))}
+          onClick={() => toggleLoop(mode)}
         >
           {label}
         </button>

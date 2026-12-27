@@ -11,6 +11,7 @@ import Playhead from './Playhead.tsx';
 
 const cellWidth: number = 10;
 const columnsPerBar: number = 16;
+const viewWidth: number = 200;
 
 let store: AppStore;
 let place: SongColumn | null;
@@ -44,7 +45,7 @@ function dispatch(action: Parameters<AppStore['dispatch']>[0]): void {
   });
 }
 
-// jsdom lays nothing out: a cell is 10 pixels wide here, and the view 200.
+// jsdom lays nothing out: the cells and the view have the widths above.
 describe('Playhead', () => {
   beforeEach(() => {
     jest.useFakeTimers();
@@ -53,7 +54,9 @@ describe('Playhead', () => {
       .mockImplementation(function (this: HTMLElement): number {
         return parseFloat(this.style.left.replace('calc(', '')) * cellWidth;
       });
-    jest.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(200);
+    jest
+      .spyOn(Element.prototype, 'clientWidth', 'get')
+      .mockReturnValue(viewWidth);
     store = createAppStore();
     place = null;
     scroller = createRef<HTMLDivElement>();
@@ -118,13 +121,13 @@ describe('Playhead', () => {
   });
 
   it('follows on when the song gets shorter and the browser scrolls the narrower grid back', () => {
-    const scrollWidth = jest
+    const scrollWidthSpy: jest.SpiedGetter<number> = jest
       .spyOn(Element.prototype, 'scrollWidth', 'get')
       .mockReturnValue(1280);
     dispatch(playbackStarted());
     drawAt({bar: 6, position: 0});
     const scrollInLongSong: number | undefined = scrollLeft();
-    scrollWidth.mockReturnValue(480);
+    scrollWidthSpy.mockReturnValue(480);
     if (scroller.current !== null) {
       scroller.current.scrollLeft = 280;
     }

@@ -10,6 +10,7 @@ import {
 } from '../../store/hooks.ts';
 import type {AppDispatch, AppState, AppStore} from '../../store/store.ts';
 import {type Pattern, PatternUnit, fitsTimeSignature} from '../pattern.ts';
+import {patternTintClass} from '../pattern-tint.ts';
 import {patternPicked, placementCancelled} from '../placementSlice.ts';
 import {
   selectAreBarsChosen,
@@ -24,10 +25,11 @@ function lengthText({unit, unitCount}: Pattern): string {
   return `${unitCount} ${unitName}${unitCount === 1 ? '' : 's'}`;
 }
 
-function buttonTitle(pattern: Pattern, isFitting: boolean): string {
-  if (isFitting) {
-    return `${lengthText(pattern)}. Click it, then the grid, to place it; click it again or press Escape to stop. Or mark bars by their numbers first, then click it.`;
-  }
+function fittingTitle(pattern: Pattern): string {
+  return `${lengthText(pattern)}. Click it, then the grid, to place it; click it again or press Escape to stop. Or mark bars by their numbers first, then click it.`;
+}
+
+function misfitTitle(pattern: Pattern): string {
   const {numerator, denominator}: TimeSignature = pattern.timeSignature;
   return `${lengthText(pattern)}. Made in ${numerator}/${denominator}, it does not fit this time signature.`;
 }
@@ -67,8 +69,8 @@ function PatternPicker() {
           <button
             key={pattern.id}
             type="button"
-            className={`pattern-button pattern-tint-${pattern.tint}`}
-            title={buttonTitle(pattern, isFitting)}
+            className={`pattern-button ${patternTintClass(pattern)}`}
+            title={isFitting ? fittingTitle(pattern) : misfitTitle(pattern)}
             aria-pressed={pattern.id === pickedPattern?.id}
             disabled={!isFitting}
             onClick={() => placeOrPick(pattern.id)}

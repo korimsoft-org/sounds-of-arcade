@@ -1,5 +1,5 @@
 import {createSelector} from '@reduxjs/toolkit';
-import type {SelectorFn} from 'korimsoft-slizz';
+import type {SelectorFn, SliceState} from 'korimsoft-slizz';
 import {drums} from '../drums/drums.ts';
 import {
   type Block,
@@ -13,7 +13,12 @@ import {
   topBlockAt,
   topBlocksByColumn,
 } from '../patterns/block.ts';
-import {type Pattern, patternById} from '../patterns/pattern.ts';
+import {
+  type Pattern,
+  fittingPattern,
+  patternById,
+} from '../patterns/pattern.ts';
+import {itemsOf} from '../store/slice-state.ts';
 import type {AppState} from '../store/store.ts';
 import {
   type Hit,
@@ -60,23 +65,44 @@ export function selectHitAt(state: AppState, place: Place): Hit | undefined {
   return hitAt(selectSong(state).drumTrack, place);
 }
 
-export const selectPatterns: SelectorFn<AppState, Pattern[]> = (
+const selectDrumPatterns: SelectorFn<AppState, SliceState<Pattern>> = (
   state: AppState,
-): Pattern[] => selectSong(state).drumPatterns;
+): SliceState<Pattern> => selectSong(state).drumPatterns;
 
-export const selectBlocks: SelectorFn<AppState, Block[]> = (
+const selectDrumBlocks: SelectorFn<AppState, SliceState<Block>> = (
   state: AppState,
-): Block[] => selectSong(state).drumBlocks;
+): SliceState<Block> => selectSong(state).drumBlocks;
+
+export const selectPatterns: SelectorFn<AppState, Pattern[]> = createSelector(
+  [selectDrumPatterns],
+  (patterns: SliceState<Pattern>): Pattern[] => itemsOf(patterns),
+);
+
+export const selectBlocks: SelectorFn<AppState, Block[]> = createSelector(
+  [selectDrumBlocks],
+  (blocks: SliceState<Block>): Block[] => itemsOf(blocks),
+);
 
 export function selectPatternById(
   state: AppState,
   patternId: string,
 ): Pattern | undefined {
-  return patternById(selectPatterns(state), patternId);
+  return patternById(selectDrumPatterns(state), patternId);
+}
+
+export function selectFittingPattern(
+  state: AppState,
+  patternId: string,
+): Pattern | undefined {
+  return fittingPattern(
+    selectDrumPatterns(state),
+    patternId,
+    selectTimeSignature(state),
+  );
 }
 
 const selectTopBlocks: SelectorFn<AppState, TopBlocks> = createSelector(
-  [selectBlocks, selectPatterns],
+  [selectDrumBlocks, selectDrumPatterns],
   topBlocksByColumn,
 );
 

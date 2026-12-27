@@ -2,15 +2,35 @@ import {beforeEach, describe, expect, it} from '@jest/globals';
 import {act, fireEvent, screen} from '@testing-library/react';
 import {selectBlocks} from '../../song/selectors.ts';
 import {numeratorSet} from '../../song/songSlice.ts';
-import {BeatUnit} from '../../song/time-signature.ts';
+import {BeatUnit, type TimeSignature} from '../../song/time-signature.ts';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
+import {sliceStateOf} from '../../store/slice-state.ts';
 import type {AppStore} from '../../store/store.ts';
 import {aPattern} from '../../fixtures/a-pattern.ts';
 import {aSongStore} from '../../fixtures/a-song-store.ts';
 import type {Block} from '../block.ts';
-import {PatternTint, PatternUnit} from '../pattern.ts';
+import {type Pattern, PatternTint, PatternUnit} from '../pattern.ts';
 import {patternPicked} from '../placementSlice.ts';
 import PatternBlock from './PatternBlock.tsx';
+
+const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
+
+const chorus: Pattern = aPattern({
+  id: 'chorus',
+  name: 'Chorus',
+  tint: PatternTint.Sun,
+  unit: PatternUnit.Bar,
+  unitCount: 2,
+  timeSignature: fourFour,
+});
+
+const bridge: Pattern = aPattern({
+  id: 'bridge',
+  name: 'Bridge',
+  unit: PatternUnit.Bar,
+  unitCount: 2,
+  timeSignature: fourFour,
+});
 
 const block: Block = {
   id: 'chorus-block',
@@ -29,26 +49,10 @@ function pieces(): HTMLElement[] {
 describe('PatternBlock', () => {
   beforeEach(() => {
     store = aSongStore({
-      timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
+      timeSignature: fourFour,
       bars: 3,
-      drumPatterns: [
-        aPattern({
-          id: 'chorus',
-          name: 'Chorus',
-          tint: PatternTint.Sun,
-          unit: PatternUnit.Bar,
-          unitCount: 2,
-          timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
-        }),
-        aPattern({
-          id: 'bridge',
-          name: 'Bridge',
-          unit: PatternUnit.Bar,
-          unitCount: 2,
-          timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
-        }),
-      ],
-      drumBlocks: [block],
+      drumPatterns: sliceStateOf([chorus, bridge]),
+      drumBlocks: sliceStateOf([block]),
     });
     page = renderWithStore(<PatternBlock block={block} />, store).container;
   });
@@ -83,13 +87,13 @@ describe('PatternBlock', () => {
   });
 
   it('is marked as selected after a click on its name', () => {
-    const name: HTMLElement = screen.getByRole('button', {
+    const nameButton: HTMLElement = screen.getByRole('button', {
       name: 'Chorus, bar 2',
     });
 
-    fireEvent.click(name);
+    fireEvent.click(nameButton);
 
-    expect(name.getAttribute('aria-pressed')).toBe('true');
+    expect(nameButton.getAttribute('aria-pressed')).toBe('true');
   });
 
   it('gives its place to the picked pattern when its name is pressed', () => {

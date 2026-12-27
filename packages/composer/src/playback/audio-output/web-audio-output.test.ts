@@ -26,13 +26,16 @@ function outputOn(context: FakeWebAudio): Promise<AudioOutput> {
 
 describe('webAudioOutput', () => {
   it('reads the time from the audio context', async () => {
-    const output: AudioOutput = await outputOn(new FakeWebAudio());
+    const context: FakeWebAudio = new FakeWebAudio();
+    context.currentTime = 1.5;
+    const output: AudioOutput = await outputOn(context);
 
     expect(output.currentTime()).toBe(1.5);
   });
 
   it('plays the sound of the key at the given time and gain, through the master volume to the speakers', async () => {
     const context: FakeWebAudio = new FakeWebAudio();
+    context.destination = 'speakers';
     const output: AudioOutput = await outputOn(context);
 
     output.play({key: 38, gain: 0.25, startTime: 2}, () => {});

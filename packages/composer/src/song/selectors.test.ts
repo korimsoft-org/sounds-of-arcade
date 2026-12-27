@@ -2,7 +2,9 @@ import {describe, expect, it} from '@jest/globals';
 import {Dynamic} from '../dynamics/dynamic.ts';
 import {aPattern} from '../fixtures/a-pattern.ts';
 import {aSongStore} from '../fixtures/a-song-store.ts';
+import type {Block} from '../patterns/block.ts';
 import {type PatternHit, PatternUnit} from '../patterns/pattern.ts';
+import {sliceStateOf} from '../store/slice-state.ts';
 import {type AppStore, type AppState, createAppStore} from '../store/store.ts';
 import {type HitSound, type Place} from '../track/track.ts';
 import {
@@ -103,7 +105,7 @@ describe('the song selectors', () => {
     const store: AppStore = aSongStore({
       timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
       bars: 2,
-      drumPatterns: [
+      drumPatterns: sliceStateOf([
         aPattern({
           id: 'verse',
           unit: PatternUnit.Bar,
@@ -118,8 +120,8 @@ describe('the song selectors', () => {
           timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
           hits: [fillKick],
         }),
-      ],
-      drumBlocks: [],
+      ]),
+      drumBlocks: sliceStateOf<Block>([]),
     });
     store.dispatch(
       blockPlaced({patternId: 'verse', column: {bar: 0, position: 0}}),

@@ -1,17 +1,24 @@
 import {describe, expect, it} from '@jest/globals';
-import {fireEvent, renderHook} from '@testing-library/react';
+import {
+  type RenderHookResult,
+  fireEvent,
+  renderHook,
+} from '@testing-library/react';
 import {useWindowKeyDown} from './use-window-key-down.ts';
+
+type ListenerProps = {listener: string};
 
 describe('useWindowKeyDown', () => {
   it('hands each key to the latest handler only, until it is unmounted', () => {
     const heardKeys: string[] = [];
-    const {rerender, unmount} = renderHook(
-      ({listener}: {listener: string}) =>
-        useWindowKeyDown((event: KeyboardEvent) => {
-          heardKeys.push(`${listener} ${event.key}`);
-        }),
-      {initialProps: {listener: 'first'}},
-    );
+    const {rerender, unmount}: RenderHookResult<void, ListenerProps> =
+      renderHook(
+        ({listener}: ListenerProps) =>
+          useWindowKeyDown((event: KeyboardEvent) => {
+            heardKeys.push(`${listener} ${event.key}`);
+          }),
+        {initialProps: {listener: 'first'}},
+      );
 
     fireEvent.keyDown(document.body, {key: 'a'});
     rerender({listener: 'second'});

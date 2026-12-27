@@ -4,31 +4,28 @@ import type {BarRange} from '../playback/song-column.ts';
 import {
   selectBlockPieces,
   selectBlocks,
-  selectPatternById,
-  selectTimeSignature,
+  selectFittingPattern,
 } from '../song/selectors.ts';
 import type {AppState} from '../store/store.ts';
 import type {SongColumn} from '../track/track.ts';
 import type {Block} from './block.ts';
-import {type Pattern, fitsTimeSignature} from './pattern.ts';
+import type {Pattern} from './pattern.ts';
 
 export const selectPickedPattern: SelectorFn<AppState, Pattern | undefined> = (
   state: AppState,
 ): Pattern | undefined => {
   const {pickedPatternId}: AppState['placement'] = state.placement;
-  const pattern: Pattern | undefined =
-    pickedPatternId === null
-      ? undefined
-      : selectPatternById(state, pickedPatternId);
-
-  return pattern && fitsTimeSignature(pattern, selectTimeSignature(state))
-    ? pattern
-    : undefined;
+  return pickedPatternId === null
+    ? undefined
+    : selectFittingPattern(state, pickedPatternId);
 };
 
+// Bars marked while a pattern is picked are only a jump: the next click places that pattern on the grid.
 export const selectAreBarsChosen: SelectorFn<AppState, boolean> = (
   state: AppState,
-): boolean => state.placement.areBarsChosen;
+): boolean =>
+  state.placement.areBarsMarkedByHand &&
+  selectPickedPattern(state) === undefined;
 
 export const selectPlacementHint: SelectorFn<AppState, string> = (
   state: AppState,

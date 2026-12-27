@@ -1,5 +1,6 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
 import {fireEvent, render, screen} from '@testing-library/react';
+import {fakePointerCapture} from '../../fixtures/fake-pointer-capture.ts';
 import {type DragHandlers, useDrag} from './use-drag.ts';
 
 const immovableX: number = 500;
@@ -44,9 +45,9 @@ function release(): void {
 }
 
 describe('useDrag', () => {
+  fakePointerCapture();
+
   beforeEach(() => {
-    // jsdom has no pointer capture.
-    Element.prototype.setPointerCapture = (): void => {};
     calls = [];
     render(<DragButton />);
   });

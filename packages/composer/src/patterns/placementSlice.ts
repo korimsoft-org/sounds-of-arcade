@@ -14,15 +14,15 @@ export type Placement = {
   // Where the pointer or the keyboard is on the grid while a pattern is picked.
   pointedColumn: SongColumn | null;
   selectedBlockId: string | null;
-  // The marked bars were marked by hand, not by the app on opening, so a clicked pattern goes into them.
-  areBarsChosen: boolean;
+  // On opening, the app marks the first bar itself.
+  areBarsMarkedByHand: boolean;
 };
 
 const initialState: Placement = {
   pickedPatternId: null,
   pointedColumn: null,
   selectedBlockId: null,
-  areBarsChosen: false,
+  areBarsMarkedByHand: false,
 };
 
 export const placementSlice = createSlice({
@@ -37,7 +37,7 @@ export const placementSlice = createSlice({
     placementCancelled(state: Placement): void {
       state.pickedPatternId = null;
       state.pointedColumn = null;
-      state.areBarsChosen = false;
+      state.areBarsMarkedByHand = false;
     },
     columnPointedAt(
       state: Placement,
@@ -58,12 +58,12 @@ export const placementSlice = createSlice({
   extraReducers: builder => {
     builder.addCase(hitToggled, (state: Placement): void => {
       state.selectedBlockId = null;
-      state.areBarsChosen = false;
+      state.areBarsMarkedByHand = false;
     });
     builder.addMatcher(
       isAnyOf(barClicked, barShiftClicked, barsDragged),
       (state: Placement): void => {
-        state.areBarsChosen = state.pickedPatternId === null;
+        state.areBarsMarkedByHand = true;
       },
     );
     builder.addMatcher(

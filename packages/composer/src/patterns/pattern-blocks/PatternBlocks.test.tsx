@@ -1,13 +1,30 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
 import {act, fireEvent, screen} from '@testing-library/react';
-import {barCountSet, blockPlaced} from '../../song/songSlice.ts';
-import {BeatUnit} from '../../song/time-signature.ts';
+import {barCountSet} from '../../song/songSlice.ts';
+import {BeatUnit, type TimeSignature} from '../../song/time-signature.ts';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
+import {sliceStateOf} from '../../store/slice-state.ts';
 import type {AppStore} from '../../store/store.ts';
 import {aPattern} from '../../fixtures/a-pattern.ts';
 import {aSongStore} from '../../fixtures/a-song-store.ts';
-import {PatternUnit} from '../pattern.ts';
+import {type Block, snappedBlock} from '../block.ts';
+import {type Pattern, PatternUnit} from '../pattern.ts';
 import PatternBlocks from './PatternBlocks.tsx';
+
+const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
+
+const verse: Pattern = aPattern({
+  id: 'verse',
+  name: 'Verse',
+  unit: PatternUnit.Bar,
+  unitCount: 1,
+  timeSignature: fourFour,
+});
+
+const verseInBothBars: Block[] = [
+  snappedBlock(verse, {bar: 0, position: 0}),
+  snappedBlock(verse, {bar: 1, position: 0}),
+];
 
 let store: AppStore;
 
@@ -20,25 +37,11 @@ function blockNames(): (string | null)[] {
 describe('PatternBlocks', () => {
   beforeEach(() => {
     store = aSongStore({
-      timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
+      timeSignature: fourFour,
       bars: 2,
-      drumPatterns: [
-        aPattern({
-          id: 'verse',
-          name: 'Verse',
-          unit: PatternUnit.Bar,
-          unitCount: 1,
-          timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
-        }),
-      ],
-      drumBlocks: [],
+      drumPatterns: sliceStateOf([verse]),
+      drumBlocks: sliceStateOf(verseInBothBars),
     });
-    store.dispatch(
-      blockPlaced({patternId: 'verse', column: {bar: 0, position: 0}}),
-    );
-    store.dispatch(
-      blockPlaced({patternId: 'verse', column: {bar: 1, position: 0}}),
-    );
     renderWithStore(
       <>
         <PatternBlocks />

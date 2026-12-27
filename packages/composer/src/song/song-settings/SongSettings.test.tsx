@@ -1,6 +1,6 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
-import {act, fireEvent, render, screen} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {act, fireEvent, screen} from '@testing-library/react';
+import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import {editEnded, undone} from '../../undo/undoable.ts';
 import {
@@ -24,11 +24,7 @@ function type(label: string, text: string): void {
 describe('SongSettings', () => {
   beforeEach(() => {
     store = createAppStore();
-    render(
-      <Provider store={store}>
-        <SongSettings />
-      </Provider>,
-    );
+    renderWithStore(<SongSettings />, store);
   });
 
   it('sets the time signature', () => {

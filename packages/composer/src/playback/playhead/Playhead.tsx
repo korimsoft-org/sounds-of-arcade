@@ -3,6 +3,7 @@ import {useAppSelector} from '../../store/hooks.ts';
 import type {Player} from '../player.ts';
 import {usePlayer} from '../player-provider/PlayerContext.ts';
 import {selectIsPlaying, selectJumpCount} from '../selectors.ts';
+import {cellsWide} from '../../track/cells-wide.ts';
 import type {SongColumn} from '../../track/track.ts';
 import {
   type Following,
@@ -21,7 +22,7 @@ function Playhead(props: PlayheadProps) {
   const isPlaying: boolean = useAppSelector(selectIsPlaying);
   const jumpCount: number = useAppSelector(selectJumpCount);
   const player: Player = usePlayer();
-  const line = useRef<HTMLDivElement>(null);
+  const playheadElement = useRef<HTMLDivElement>(null);
   const following = useRef<Following>(followingFromStart);
 
   // A jump to another bar follows the playhead again, as Play does.
@@ -36,15 +37,15 @@ function Playhead(props: PlayheadProps) {
     }
 
     function moveTo(place: SongColumn): void {
-      if (line.current === null || scroller.current === null) {
+      if (playheadElement.current === null || scroller.current === null) {
         return;
       }
       const barColumn: number = place.bar * columnsPerBar;
       const column: number = barColumn + place.position;
-      line.current.hidden = false;
-      line.current.style.left = `calc(${column} * var(--cell-size))`;
+      playheadElement.current.hidden = false;
+      playheadElement.current.style.left = cellsWide(column);
 
-      const playheadLeft: number = line.current.offsetLeft;
+      const playheadLeft: number = playheadElement.current.offsetLeft;
       following.current = followPlayhead(following.current, {
         playheadLeft,
         barLeft: column === 0 ? 0 : (playheadLeft * barColumn) / column,
@@ -72,7 +73,7 @@ function Playhead(props: PlayheadProps) {
     return () => cancelAnimationFrame(frame);
   }, [isPlaying, columnsPerBar, scroller, player]);
 
-  return isPlaying && <div className="playhead" ref={line} hidden />;
+  return isPlaying && <div className="playhead" ref={playheadElement} hidden />;
 }
 
 export default Playhead;

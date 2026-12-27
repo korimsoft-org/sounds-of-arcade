@@ -12,6 +12,7 @@ import {
 import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
 import type {AppDispatch} from '../../store/store.ts';
 import Bar from '../bar/Bar.tsx';
+import {cellsWide} from '../cells-wide.ts';
 import LineName from '../line-name/LineName.tsx';
 import type {TrackLine} from '../track.ts';
 import './TrackGrid.css';
@@ -43,7 +44,7 @@ function TrackGrid(props: TrackGridProps) {
         <VirtualRow
           scroller={scroller}
           itemCount={barCount}
-          itemWidth={`calc(${columnsPerBar} * var(--cell-size))`}
+          itemWidth={cellsWide(columnsPerBar)}
           renderItem={(bar: number) => (
             <Bar
               bar={bar}

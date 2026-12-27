@@ -1,5 +1,5 @@
 import type {MouseEvent, PointerEvent} from 'react';
-import {clamp} from 'korimsoft-korimath';
+import {clamp, inverseLinearInterpolation} from 'korimsoft-korimath';
 import type {Player} from '../../playback/player.ts';
 import {barShiftClicked, barsDragged} from '../../playback/playbackSlice.ts';
 import {usePlayer} from '../../playback/player-provider/PlayerContext.ts';
@@ -29,7 +29,12 @@ function BarNumber(props: BarNumberProps) {
   // All bars are equally wide, so the distance tells the bar, also when the pointer strays off the numbers.
   function barUnderPointer(event: PointerEvent<HTMLButtonElement>): number {
     const {left, width}: DOMRect = event.currentTarget.getBoundingClientRect();
-    const barsAway: number = Math.floor((event.clientX - left) / width);
+    const barsAway: number = Math.floor(
+      inverseLinearInterpolation(
+        {lower: left, upper: left + width},
+        event.clientX,
+      ),
+    );
     return clamp(props.bar + barsAway, 0, selectBarCount(store.getState()) - 1);
   }
 

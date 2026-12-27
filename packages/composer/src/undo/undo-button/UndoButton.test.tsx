@@ -1,6 +1,6 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
-import {act, fireEvent, render, screen} from '@testing-library/react';
-import {Provider} from 'react-redux';
+import {act, fireEvent, screen} from '@testing-library/react';
+import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {selectBarCount} from '../../song/selectors.ts';
 import {barCountSet} from '../../song/songSlice.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
@@ -23,11 +23,12 @@ function changeBarCount(): void {
 describe('UndoButton', () => {
   beforeEach(() => {
     store = createAppStore();
-    render(
-      <Provider store={store}>
+    renderWithStore(
+      <>
         <UndoButton />
         <input type="number" aria-label="A number" />
-      </Provider>,
+      </>,
+      store,
     );
   });
 

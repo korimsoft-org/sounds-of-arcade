@@ -1,7 +1,13 @@
 import {describe, expect, it} from '@jest/globals';
 import {BeatUnit, type TimeSignature} from '../song/time-signature.ts';
 import {aPattern} from '../fixtures/a-pattern.ts';
-import {PatternUnit, fitsTimeSignature} from './pattern.ts';
+import {sliceStateOf} from '../store/slice-state.ts';
+import {
+  type Pattern,
+  PatternUnit,
+  fitsTimeSignature,
+  fittingPattern,
+} from './pattern.ts';
 
 const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
 
@@ -28,6 +34,30 @@ describe('fitsTimeSignature', () => {
           denominator,
         }),
       ).toBe(isFitting);
+    },
+  );
+});
+
+describe('fittingPattern', () => {
+  const verse: Pattern = aPattern({
+    id: 'verse',
+    unit: PatternUnit.Bar,
+    timeSignature: fourFour,
+  });
+
+  it.each([
+    {patternId: 'verse', numerator: 4, foundPattern: verse},
+    {patternId: 'verse', numerator: 3, foundPattern: undefined},
+    {patternId: 'unknown', numerator: 4, foundPattern: undefined},
+  ])(
+    'looks up the 4/4 pattern "verse" by the id $patternId in $numerator/4',
+    ({patternId, numerator, foundPattern}) => {
+      expect(
+        fittingPattern(sliceStateOf([verse]), patternId, {
+          numerator,
+          denominator: BeatUnit.Quarter,
+        }),
+      ).toBe(foundPattern);
     },
   );
 });

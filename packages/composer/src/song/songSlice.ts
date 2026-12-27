@@ -1,5 +1,6 @@
 import {type PayloadAction, createSlice} from '@reduxjs/toolkit';
 import {clamp} from 'korimsoft-korimath';
+import type {SliceState} from 'korimsoft-slizz';
 import type {Dynamic} from '../dynamics/dynamic.ts';
 import {
   type Hit,
@@ -21,10 +22,10 @@ import {
 import {
   type Pattern,
   PatternUnit,
-  fitsTimeSignature,
-  patternById,
+  fittingPattern,
 } from '../patterns/pattern.ts';
 import {starterPatterns} from '../patterns/starter-patterns.ts';
+import {sliceStateOf} from '../store/slice-state.ts';
 import {barCountLimits, numeratorLimits, tempoLimits} from './settings.ts';
 import {
   BeatUnit,
@@ -37,8 +38,8 @@ export type SongState = {
   beatsPerMinute: number;
   bars: number;
   drumTrack: Track;
-  drumPatterns: Pattern[];
-  drumBlocks: Block[];
+  drumPatterns: SliceState<Pattern>;
+  drumBlocks: SliceState<Block>;
 };
 
 type ToggledHit = {
@@ -67,21 +68,15 @@ export const initialSong: SongState = {
   beatsPerMinute: 120,
   bars: 2,
   drumTrack: emptyTrack,
-  drumPatterns: starterPatterns,
-  drumBlocks: [],
+  drumPatterns: sliceStateOf(starterPatterns),
+  drumBlocks: sliceStateOf<Block>([]),
 };
 
-function fittingPattern(
+function fittingDrumPattern(
   state: SongState,
   patternId: string,
 ): Pattern | undefined {
-  const pattern: Pattern | undefined = patternById(
-    state.drumPatterns,
-    patternId,
-  );
-  return pattern && fitsTimeSignature(pattern, state.timeSignature)
-    ? pattern
-    : undefined;
+  return fittingPattern(state.drumPatterns, patternId, state.timeSignature);
 }
 
 function placeBlock(
@@ -138,7 +133,7 @@ export const songSlice = createSlice({
     },
     blockPlaced(state: SongState, action: PayloadAction<PlacedPattern>): void {
       const {patternId, column}: PlacedPattern = action.payload;
-      const pattern: Pattern | undefined = fittingPattern(state, patternId);
+      const pattern: Pattern | undefined = fittingDrumPattern(state, patternId);
       if (pattern !== undefined) {
         placeBlock(state, pattern, column);
       }
@@ -146,7 +141,7 @@ export const songSlice = createSlice({
     // One change to undo, however many bars it fills.
     barsFilled(state: SongState, action: PayloadAction<FilledBars>): void {
       const {patternId, first, last}: FilledBars = action.payload;
-      const pattern: Pattern | undefined = fittingPattern(state, patternId);
+      const pattern: Pattern | undefined = fittingDrumPattern(state, patternId);
       if (pattern === undefined) {
         return;
       }
@@ -164,11 +159,11 @@ export const songSlice = createSlice({
       }
     },
     blockRemoved(state: SongState, action: PayloadAction<string>): void {
-      const index: number = state.drumBlocks.findIndex(
-        ({id}: Block) => id === action.payload,
-      );
-      if (index >= 0) {
-        state.drumBlocks.splice(index, 1);
+      const {byId, allIds}: SliceState<Block> = state.drumBlocks;
+      const blockId: string = action.payload;
+      if (byId[blockId] !== undefined) {
+        delete byId[blockId];
+        state.drumBlocks.allIds = allIds.filter((id: string) => id !== blockId);
       }
     },
   },

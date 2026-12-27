@@ -1,3 +1,5 @@
+import type {SliceState} from 'korimsoft-slizz';
+import {itemsOf, sliceStateOf} from '../store/slice-state.ts';
 import type {Place, SongColumn} from '../track/track.ts';
 import {
   type Pattern,
@@ -7,7 +9,7 @@ import {
   patternById,
 } from './pattern.ts';
 
-// One place of a pattern on the track. In a list of blocks, a later one lies on top of an earlier one.
+// In a list of blocks, a later one lies on top of an earlier one.
 export type Block = SongColumn & {
   id: string;
   patternId: string;
@@ -24,7 +26,7 @@ export type SongSize = {
   barCount: number;
 };
 
-// A part of a block to draw in one go. Its start counts from the first column of the song.
+// The start counts from the first column of the song.
 export type BlockPiece = {
   startColumn: number;
   columnCount: number;
@@ -107,18 +109,18 @@ export function placementOf(
 }
 
 export function withBlock(
-  blocks: Block[],
+  blocks: SliceState<Block>,
   {block: addedBlock, span: addedSpan}: BlockPlacement,
-  patterns: Pattern[],
-): Block[] {
-  const remainingBlocks: Block[] = blocks.filter((block: Block) => {
+  patterns: SliceState<Pattern>,
+): SliceState<Block> {
+  const remainingBlocks: Block[] = itemsOf(blocks).filter((block: Block) => {
     const pattern: Pattern | undefined = patternById(patterns, block.patternId);
     return (
       pattern !== undefined &&
       !coversWhole(addedSpan, blockSpan(block, pattern))
     );
   });
-  return [...remainingBlocks, addedBlock];
+  return sliceStateOf([...remainingBlocks, addedBlock]);
 }
 
 function columnName({bar, position}: SongColumn): string {
@@ -135,11 +137,11 @@ function columnNamesIn(span: BlockSpan): string[] {
 
 // Every cell in view asks for its block at every change, too often to search all blocks each time.
 export function topBlocksByColumn(
-  blocks: Block[],
-  patterns: Pattern[],
+  blocks: SliceState<Block>,
+  patterns: SliceState<Pattern>,
 ): TopBlocks {
   return new Map(
-    blocks.flatMap((block: Block): [string, LinkedBlock][] => {
+    itemsOf(blocks).flatMap((block: Block): [string, LinkedBlock][] => {
       const pattern: Pattern | undefined = patternById(
         patterns,
         block.patternId,

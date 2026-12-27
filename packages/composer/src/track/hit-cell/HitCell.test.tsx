@@ -7,11 +7,13 @@ import type {
   FakeAudioOutput,
   FakeNote,
 } from '../../fixtures/fake-audio-output.ts';
+import {fakePointerCapture} from '../../fixtures/fake-pointer-capture.ts';
 import {playbackStarted} from '../../playback/playbackSlice.ts';
 import {velocityGain} from '../../dynamics/velocity-gain.ts';
 import {aPattern} from '../../fixtures/a-pattern.ts';
 import {aSongStore} from '../../fixtures/a-song-store.ts';
-import {PatternUnit} from '../../patterns/pattern.ts';
+import type {Block} from '../../patterns/block.ts';
+import {type Pattern, PatternUnit} from '../../patterns/pattern.ts';
 import {patternPicked} from '../../patterns/placementSlice.ts';
 import {
   selectPickedPattern,
@@ -20,7 +22,8 @@ import {
 } from '../../patterns/selectors.ts';
 import {selectBlocks, selectHitAt} from '../../song/selectors.ts';
 import {blockPlaced, hitToggled} from '../../song/songSlice.ts';
-import {BeatUnit} from '../../song/time-signature.ts';
+import {BeatUnit, type TimeSignature} from '../../song/time-signature.ts';
+import {sliceStateOf} from '../../store/slice-state.ts';
 import type {AppStore} from '../../store/store.ts';
 import {undone} from '../../undo/undoable.ts';
 import type {Place} from '../track.ts';
@@ -29,6 +32,17 @@ import HitCell from './HitCell.tsx';
 const place: Place = {key: 38, bar: 1, position: 4};
 
 const normalVelocity: number = 90;
+
+const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
+
+const fillWithAccent: Pattern = aPattern({
+  id: 'fill',
+  name: 'Fill',
+  unit: PatternUnit.Beat,
+  unitCount: 1,
+  timeSignature: fourFour,
+  hits: [{key: 38, column: 0, dynamic: Dynamic.Accent, velocity: 120}],
+});
 
 let store: AppStore;
 let output: FakeAudioOutput;
@@ -39,6 +53,12 @@ function cell(): HTMLElement {
 
 function velocity(): number | undefined {
   return selectHitAt(store.getState(), place)?.velocity;
+}
+
+function pickDynamic(dynamic: Dynamic): void {
+  act(() => {
+    store.dispatch(dynamicPicked(dynamic));
+  });
 }
 
 function placeNormalHit(): void {
@@ -63,23 +83,14 @@ function drag(...heights: number[]): void {
 }
 
 describe('HitCell', () => {
+  fakePointerCapture();
+
   beforeEach(() => {
-    // jsdom has no pointer capture.
-    Element.prototype.setPointerCapture = (): void => {};
     store = aSongStore({
-      timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
+      timeSignature: fourFour,
       bars: 2,
-      drumPatterns: [
-        aPattern({
-          id: 'fill',
-          name: 'Fill',
-          unit: PatternUnit.Beat,
-          unitCount: 1,
-          timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
-          hits: [{key: 38, column: 0, dynamic: Dynamic.Accent, velocity: 120}],
-        }),
-      ],
-      drumBlocks: [],
+      drumPatterns: sliceStateOf([fillWithAccent]),
+      drumBlocks: sliceStateOf<Block>([]),
     });
     output = renderWithPlayer(
       <HitCell
@@ -93,9 +104,7 @@ describe('HitCell', () => {
   });
 
   it('places a hit of the picked dynamic on a click, and removes it on a second', () => {
-    act(() => {
-      store.dispatch(dynamicPicked(Dynamic.Ghost));
-    });
+    pickDynamic(Dynamic.Ghost);
 
     fireEvent.click(cell());
     const attributesAfterPlacing: (string | null)[] = [
@@ -111,6 +120,8 @@ describe('HitCell', () => {
   });
 
   it('plays its drum when a hit is placed, as loud as the hit, but not when it is removed', async () => {
+    pickDynamic(Dynamic.Normal);
+
     await act(async () => {
       fireEvent.click(cell());
     });
@@ -124,6 +135,7 @@ describe('HitCell', () => {
   });
 
   it('places a hit without a sound of its own while the song plays', async () => {
+    pickDynamic(Dynamic.Normal);
     act(() => {
       store.dispatch(playbackStarted());
     });

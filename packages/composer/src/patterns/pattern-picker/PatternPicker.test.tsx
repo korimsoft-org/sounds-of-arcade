@@ -3,14 +3,33 @@ import {act, fireEvent, screen} from '@testing-library/react';
 import {barClicked, barsDragged} from '../../playback/playbackSlice.ts';
 import {selectBlocks} from '../../song/selectors.ts';
 import {numeratorSet} from '../../song/songSlice.ts';
-import {BeatUnit} from '../../song/time-signature.ts';
+import {BeatUnit, type TimeSignature} from '../../song/time-signature.ts';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
+import {sliceStateOf} from '../../store/slice-state.ts';
 import type {AppStore} from '../../store/store.ts';
 import {aPattern} from '../../fixtures/a-pattern.ts';
 import {aSongStore} from '../../fixtures/a-song-store.ts';
 import type {Block} from '../block.ts';
-import {PatternUnit} from '../pattern.ts';
+import {type Pattern, PatternUnit} from '../pattern.ts';
 import PatternPicker from './PatternPicker.tsx';
+
+const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
+
+const barVerse: Pattern = aPattern({
+  id: 'verse',
+  name: 'Verse',
+  unit: PatternUnit.Bar,
+  unitCount: 1,
+  timeSignature: fourFour,
+});
+
+const beatFill: Pattern = aPattern({
+  id: 'fill',
+  name: 'Fill',
+  unit: PatternUnit.Beat,
+  unitCount: 1,
+  timeSignature: fourFour,
+});
 
 let store: AppStore;
 
@@ -25,23 +44,10 @@ function isPicked(name: string): boolean {
 describe('PatternPicker', () => {
   beforeEach(() => {
     store = aSongStore({
-      timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
+      timeSignature: fourFour,
       bars: 4,
-      drumBlocks: [],
-      drumPatterns: [
-        aPattern({
-          id: 'verse',
-          name: 'Verse',
-          unit: PatternUnit.Bar,
-          timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
-        }),
-        aPattern({
-          id: 'fill',
-          name: 'Fill',
-          unit: PatternUnit.Beat,
-          timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
-        }),
-      ],
+      drumBlocks: sliceStateOf<Block>([]),
+      drumPatterns: sliceStateOf([barVerse, beatFill]),
     });
     renderWithStore(<PatternPicker />, store);
   });
@@ -93,6 +99,20 @@ describe('PatternPicker', () => {
       selectBlocks(store.getState()).map((block: Block) => block.bar),
       isPicked('Verse'),
     ]).toStrictEqual([[1, 2, 3], false]);
+  });
+
+  it('puts a clicked pattern into the marked bars while the picked one does not fit the time signature', () => {
+    fireEvent.click(patternButton('Verse'));
+    act(() => {
+      store.dispatch(numeratorSet(3));
+      store.dispatch(barsDragged({from: 1, to: 2}));
+    });
+
+    fireEvent.click(patternButton('Fill'));
+
+    expect(selectBlocks(store.getState())).toMatchObject([
+      {patternId: 'fill', bar: 1, position: 0},
+    ]);
   });
 
   it('says where the next click puts a pattern', () => {

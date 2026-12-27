@@ -6,6 +6,10 @@ const kick: number = 36;
 const closedHiHat: number = 42;
 const openHiHat: number = 46;
 
+const keysCutOffBy: ReadonlyMap<number, number[]> = new Map([
+  [closedHiHat, [openHiHat]],
+]);
+
 let output: FakeAudioOutput;
 let machine: DrumMachine;
 
@@ -16,7 +20,7 @@ function stopTimes(): (number | null)[] {
 describe('createDrumMachine', () => {
   beforeEach(() => {
     output = new FakeAudioOutput();
-    machine = createDrumMachine(output, new Map([[closedHiHat, [openHiHat]]]));
+    machine = createDrumMachine(output, keysCutOffBy);
   });
 
   it('plays a hit at its time, half the velocity at a quarter of the gain', () => {

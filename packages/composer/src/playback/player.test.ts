@@ -9,6 +9,7 @@ import {
 } from '../song/songSlice.ts';
 import {BeatUnit} from '../song/time-signature.ts';
 import {type AppStore, createAppStore} from '../store/store.ts';
+import type {Place} from '../track/track.ts';
 import {FakeAudioOutput, type FakeNote} from '../fixtures/fake-audio-output.ts';
 import {LoopMode, barClicked, loopModeToggled} from './playbackSlice.ts';
 import {type Player, createPlayer} from './player.ts';
@@ -16,6 +17,9 @@ import {selectIsPlaying, selectIsSoundMissing} from './selectors.ts';
 
 const kick: number = 36;
 const snare: number = 38;
+
+const kickInBarOne: Place = {key: kick, bar: 0, position: 0};
+const snareInBarTwo: Place = {key: snare, bar: 1, position: 0};
 
 let store: AppStore;
 let output: FakeAudioOutput;
@@ -26,7 +30,11 @@ async function letSoundsLoad(): Promise<void> {
 }
 
 function letPass(milliseconds: number): void {
-  for (let passed = 0; passed < milliseconds; passed += 5) {
+  for (
+    let passedMilliseconds: number = 0;
+    passedMilliseconds < milliseconds;
+    passedMilliseconds += 5
+  ) {
     output.seconds += 0.005;
     jest.advanceTimersByTime(5);
   }
@@ -47,13 +55,13 @@ describe('createPlayer', () => {
     store.dispatch(tempoSet(120));
     store.dispatch(
       hitToggled({
-        place: {key: kick, bar: 0, position: 0},
+        place: kickInBarOne,
         dynamic: Dynamic.Normal,
       }),
     );
     store.dispatch(
       hitToggled({
-        place: {key: snare, bar: 1, position: 0},
+        place: snareInBarTwo,
         dynamic: Dynamic.Normal,
       }),
     );

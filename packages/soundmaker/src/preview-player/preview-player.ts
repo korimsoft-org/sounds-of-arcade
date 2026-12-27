@@ -122,7 +122,6 @@ export function createPreviewPlayer(
           queueNextRound();
         }
       } else if (now < current.startTime) {
-        // In the pause between rounds: the round that would start next is taken back, and with a sound shorter than the lookahead the one queued after it too.
         stop();
         source.onEnd();
       } else if (queued !== undefined) {

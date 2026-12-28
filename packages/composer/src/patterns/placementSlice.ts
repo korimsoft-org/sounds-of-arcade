@@ -5,9 +5,21 @@ import {
   barShiftClicked,
   barsDragged,
 } from '../playback/playbackSlice.ts';
-import {blockRemoved, hitToggled} from '../song/songSlice.ts';
+import {
+  blockRemoved,
+  blockUnlinked,
+  hitToggled,
+  patternDeleted,
+  stretchSaved,
+} from '../song/songSlice.ts';
 import type {SongColumn} from '../track/track.ts';
 import {undone} from '../undo/undoable.ts';
+
+export type MarkedBeats = {
+  bar: number;
+  from: number;
+  to: number;
+};
 
 export type Placement = {
   pickedPatternId: string | null;
@@ -16,6 +28,7 @@ export type Placement = {
   selectedBlockId: string | null;
   // On opening, the app marks the first bar itself.
   areBarsMarkedByHand: boolean;
+  markedBeats: MarkedBeats | null;
 };
 
 const initialState: Placement = {
@@ -23,6 +36,7 @@ const initialState: Placement = {
   pointedColumn: null,
   selectedBlockId: null,
   areBarsMarkedByHand: false,
+  markedBeats: null,
 };
 
 export const placementSlice = createSlice({
@@ -38,6 +52,7 @@ export const placementSlice = createSlice({
       state.pickedPatternId = null;
       state.pointedColumn = null;
       state.areBarsMarkedByHand = false;
+      state.markedBeats = null;
     },
     columnPointedAt(
       state: Placement,
@@ -54,20 +69,29 @@ export const placementSlice = createSlice({
     blockSelected(_state: Placement, action: PayloadAction<string>): Placement {
       return {...initialState, selectedBlockId: action.payload};
     },
+    beatsMarked(
+      _state: Placement,
+      action: PayloadAction<MarkedBeats>,
+    ): Placement {
+      return {...initialState, markedBeats: action.payload};
+    },
   },
   extraReducers: builder => {
     builder.addCase(hitToggled, (state: Placement): void => {
       state.selectedBlockId = null;
       state.areBarsMarkedByHand = false;
+      state.markedBeats = null;
     });
+    builder.addCase(stretchSaved, (): Placement => initialState);
     builder.addMatcher(
       isAnyOf(barClicked, barShiftClicked, barsDragged),
       (state: Placement): void => {
         state.areBarsMarkedByHand = true;
+        state.markedBeats = null;
       },
     );
     builder.addMatcher(
-      isAnyOf(blockRemoved, undone),
+      isAnyOf(blockRemoved, blockUnlinked, patternDeleted, undone),
       (state: Placement): void => {
         state.selectedBlockId = null;
       },
@@ -80,4 +104,5 @@ export const {
   placementCancelled,
   columnPointedAt,
   blockSelected,
+  beatsMarked,
 } = placementSlice.actions;

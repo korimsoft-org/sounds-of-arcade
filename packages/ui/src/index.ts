@@ -1,4 +1,9 @@
 export {default as AppTitle} from './app-title/AppTitle.tsx';
+export {IconName} from './icon/Icon.tsx';
+export {
+  default as IconButton,
+  IconButtonColor,
+} from './icon-button/IconButton.tsx';
 export {default as NumberField} from './number-field/NumberField.tsx';
 export {CommitTiming} from './number-field/commit-timing.ts';
 export {displayedNumber} from './number-field/displayed-number.ts';

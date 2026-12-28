@@ -1,6 +1,10 @@
-import {IconName} from '../../icon/Icon.tsx';
-import IconButton, {IconButtonColor} from '../../icon-button/IconButton.tsx';
-import {NumberField, Switch} from 'sounds-of-arcade-ui';
+import {
+  NumberField,
+  Switch,
+  IconName,
+  IconButton,
+  IconButtonColor,
+} from 'sounds-of-arcade-ui';
 import {selectHasSamples} from '../../sound/selectors.ts';
 import {useAppSelector} from '../../store/hooks.ts';
 import {usePreviewPlayerActions} from '../PreviewPlayerContext.ts';

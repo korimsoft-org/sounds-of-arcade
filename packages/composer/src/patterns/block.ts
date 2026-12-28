@@ -4,8 +4,10 @@ import type {Place, SongColumn} from '../track/track.ts';
 import {
   type Pattern,
   type PatternHit,
+  type PatternMeasure,
   PatternUnit,
   columnsPerUnit,
+  hitInPattern,
   patternById,
 } from './pattern.ts';
 
@@ -58,21 +60,20 @@ export function snappedBlock(pattern: Pattern, column: SongColumn): Block {
   };
 }
 
-export function blockSpan(block: Block, pattern: Pattern): BlockSpan {
-  const {bar, position}: Block = block;
+export function patternSize(pattern: PatternMeasure): SongSize {
   const barCount: number =
     pattern.unit === PatternUnit.Bar ? pattern.unitCount : 1;
   const unitsPerBar: number = pattern.unitCount / barCount;
-
-  return {
-    bar,
-    position,
-    barCount,
-    columnCount: unitsPerBar * columnsPerUnit(pattern),
-  };
+  return {columnsPerBar: unitsPerBar * columnsPerUnit(pattern), barCount};
 }
 
-function fitsInSong(span: BlockSpan, size: SongSize): boolean {
+export function blockSpan(block: Block, pattern: Pattern): BlockSpan {
+  const {bar, position}: Block = block;
+  const {columnsPerBar, barCount}: SongSize = patternSize(pattern);
+  return {bar, position, barCount, columnCount: columnsPerBar};
+}
+
+export function fitsInSong(span: BlockSpan, size: SongSize): boolean {
   return (
     span.bar + span.barCount <= size.barCount &&
     span.position + span.columnCount <= size.columnsPerBar
@@ -85,6 +86,15 @@ export function isInSpan(span: BlockSpan, column: SongColumn): boolean {
     column.bar < span.bar + span.barCount &&
     column.position >= span.position &&
     column.position < span.position + span.columnCount
+  );
+}
+
+export function doSpansOverlap(first: BlockSpan, second: BlockSpan): boolean {
+  return (
+    first.bar < second.bar + second.barCount &&
+    second.bar < first.bar + first.barCount &&
+    first.position < second.position + second.columnCount &&
+    second.position < first.position + first.columnCount
   );
 }
 
@@ -171,9 +181,7 @@ export function patternHitAt(
   const column: number =
     (place.bar - block.bar) * columnCount + place.position - block.position;
 
-  return pattern.hits.find(
-    (hit: PatternHit) => hit.key === place.key && hit.column === column,
-  );
+  return hitInPattern(pattern, {key: place.key, column});
 }
 
 export function blockPieces(span: BlockSpan, size: SongSize): BlockPiece[] {

@@ -7,6 +7,7 @@ import {
   PatternUnit,
   fitsTimeSignature,
   fittingPattern,
+  withLength,
 } from './pattern.ts';
 
 const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
@@ -38,6 +39,27 @@ describe('fitsTimeSignature', () => {
   );
 });
 
+describe('fitsTimeSignature for a pattern of 4 beats', () => {
+  it.each([
+    {numerator: 5, isFitting: true},
+    {numerator: 3, isFitting: false},
+  ])(
+    'is $isFitting in $numerator/4, whose bar has $numerator beats',
+    ({numerator, isFitting}) => {
+      expect(
+        fitsTimeSignature(
+          aPattern({
+            unit: PatternUnit.Beat,
+            unitCount: 4,
+            timeSignature: fourFour,
+          }),
+          {numerator, denominator: BeatUnit.Quarter},
+        ),
+      ).toBe(isFitting);
+    },
+  );
+});
+
 describe('fittingPattern', () => {
   const verse: Pattern = aPattern({
     id: 'verse',
@@ -58,6 +80,29 @@ describe('fittingPattern', () => {
           denominator: BeatUnit.Quarter,
         }),
       ).toBe(foundPattern);
+    },
+  );
+});
+
+describe('withLength', () => {
+  it.each([
+    {unit: PatternUnit.Beat, givenCount: 3, storedCount: 3},
+    {unit: PatternUnit.Beat, givenCount: 5, storedCount: 4},
+    {unit: PatternUnit.Bar, givenCount: 5, storedCount: 5},
+    {unit: PatternUnit.Bar, givenCount: 129, storedCount: 128},
+    {unit: PatternUnit.Bar, givenCount: 0, storedCount: 1},
+    {unit: PatternUnit.Bar, givenCount: 2.6, storedCount: 3},
+  ])(
+    'makes a pattern in 4/4 $storedCount long for $givenCount of the unit $unit',
+    ({unit, givenCount, storedCount}) => {
+      expect(
+        withLength(
+          aPattern({
+            timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
+          }),
+          {unit, unitCount: givenCount},
+        ),
+      ).toMatchObject({unit, unitCount: storedCount});
     },
   );
 });

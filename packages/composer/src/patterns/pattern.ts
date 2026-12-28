@@ -1,5 +1,7 @@
 import type {SliceState} from 'korimsoft-slizz';
 import {haveSameValues} from 'sounds-of-arcade-ui';
+import {clamp, type Interval} from 'korimsoft-korimath';
+import {barCountLimits} from '../song/settings.ts';
 import {
   type TimeSignature,
   sixteenthsPerBar,
@@ -23,17 +25,28 @@ export const PatternTint = {
 
 export type PatternTint = (typeof PatternTint)[keyof typeof PatternTint];
 
+export type PatternLength = {
+  unit: PatternUnit;
+  unitCount: number;
+};
+
+export function lengthText({unit, unitCount}: PatternLength): string {
+  const unitName: string = unit === PatternUnit.Bar ? 'bar' : 'beat';
+  return `${unitCount} ${unitName}${unitCount === 1 ? '' : 's'}`;
+}
+
 // The column counts from 0, in sixteenth notes from the start of the pattern.
-export type PatternHit = HitSound & {
+export type PatternPlace = {
+  key: number;
   column: number;
 };
 
-export type Pattern = {
+export type PatternHit = HitSound & PatternPlace;
+
+export type Pattern = PatternLength & {
   id: string;
   name: string;
   tint: PatternTint;
-  unit: PatternUnit;
-  unitCount: number;
   // The one it was made in, which decides how long its beats and bars are.
   timeSignature: TimeSignature;
   hits: PatternHit[];
@@ -46,10 +59,53 @@ export function patternById(
   return patterns.byId[patternId];
 }
 
-export function columnsPerUnit(pattern: Pattern): number {
+export function hitInPattern(
+  pattern: Pattern,
+  place: PatternPlace,
+): PatternHit | undefined {
+  return pattern.hits.find(
+    (hit: PatternHit) => hit.key === place.key && hit.column === place.column,
+  );
+}
+
+export type PatternMeasure = Pick<
+  Pattern,
+  'unit' | 'unitCount' | 'timeSignature'
+>;
+
+export function columnsPerUnit(
+  pattern: Pick<PatternMeasure, 'unit' | 'timeSignature'>,
+): number {
   return pattern.unit === PatternUnit.Bar
     ? sixteenthsPerBar(pattern.timeSignature)
     : sixteenthsPerBeat(pattern.timeSignature);
+}
+
+function beatsPerBar(timeSignature: TimeSignature): number {
+  return sixteenthsPerBar(timeSignature) / sixteenthsPerBeat(timeSignature);
+}
+
+// A block of beats never crosses the end of a bar, so more beats than a bar has could not be placed.
+export function unitCountLimits(
+  unit: PatternUnit,
+  timeSignature: TimeSignature,
+): Interval {
+  return unit === PatternUnit.Bar
+    ? barCountLimits
+    : {lower: 1, upper: beatsPerBar(timeSignature)};
+}
+
+export function withLength(
+  pattern: Pattern,
+  {unit, unitCount}: PatternLength,
+): Pattern {
+  const limitedCount: number = clamp(
+    Math.round(unitCount),
+    unitCountLimits(unit, pattern.timeSignature),
+  );
+  return pattern.unit === unit && pattern.unitCount === limitedCount
+    ? pattern
+    : {...pattern, unit, unitCount: limitedCount};
 }
 
 export function fitsTimeSignature(
@@ -58,7 +114,8 @@ export function fitsTimeSignature(
 ): boolean {
   return pattern.unit === PatternUnit.Bar
     ? haveSameValues(pattern.timeSignature, timeSignature)
-    : columnsPerUnit(pattern) === sixteenthsPerBeat(timeSignature);
+    : columnsPerUnit(pattern) === sixteenthsPerBeat(timeSignature) &&
+        pattern.unitCount <= beatsPerBar(timeSignature);
 }
 
 export function fittingPattern(

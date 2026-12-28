@@ -6,10 +6,19 @@ import {
   barShiftClicked,
   barsDragged,
 } from '../playback/playbackSlice.ts';
-import {blockRemoved, hitToggled} from '../song/songSlice.ts';
+import {
+  blockRemoved,
+  blockUnlinked,
+  hitToggled,
+  patternDeleted,
+  stretchSaved,
+} from '../song/songSlice.ts';
+import {PatternUnit} from './pattern.ts';
 import {undone} from '../undo/undoable.ts';
 import {
+  type MarkedBeats,
   type Placement,
+  beatsMarked,
   blockSelected,
   columnPointedAt,
   patternPicked,
@@ -22,6 +31,7 @@ const nothingPicked: Placement = {
   pointedColumn: null,
   selectedBlockId: null,
   areBarsMarkedByHand: false,
+  markedBeats: null,
 };
 
 const fillPicked: Placement = {
@@ -29,11 +39,16 @@ const fillPicked: Placement = {
   pointedColumn: {bar: 0, position: 4},
   selectedBlockId: null,
   areBarsMarkedByHand: false,
+  markedBeats: null,
 };
 
 const blockPicked: Placement = {...nothingPicked, selectedBlockId: 'block'};
 
 const barsMarked: Placement = {...nothingPicked, areBarsMarkedByHand: true};
+
+const beats: MarkedBeats = {bar: 1, from: 2, to: 1};
+
+const someBeatsMarked: Placement = {...nothingPicked, markedBeats: beats};
 
 type PlacementCase = {
   change: string;
@@ -137,6 +152,54 @@ describe('placementSlice', () => {
       action: hitToggled({
         place: {key: 36, bar: 0, position: 0},
         dynamic: Dynamic.Normal,
+      }),
+      after: nothingPicked,
+    },
+    {
+      change: 'lets go of the selected block when it is unlinked',
+      before: blockPicked,
+      action: blockUnlinked('block'),
+      after: nothingPicked,
+    },
+    {
+      change: 'lets go of the selected block when a pattern is deleted',
+      before: blockPicked,
+      action: patternDeleted('fill'),
+      after: nothingPicked,
+    },
+    {
+      change: 'marks beats and lets go of the picked pattern',
+      before: fillPicked,
+      action: beatsMarked(beats),
+      after: someBeatsMarked,
+    },
+    {
+      change: 'lets go of the marked beats on a cancel',
+      before: someBeatsMarked,
+      action: placementCancelled(),
+      after: nothingPicked,
+    },
+    {
+      change: 'lets go of the marked beats when a hit is placed',
+      before: someBeatsMarked,
+      action: hitToggled({
+        place: {key: 36, bar: 0, position: 0},
+        dynamic: Dynamic.Normal,
+      }),
+      after: nothingPicked,
+    },
+    {
+      change: 'lets go of the marked beats when a bar is marked',
+      before: someBeatsMarked,
+      action: barClicked(1),
+      after: barsMarked,
+    },
+    {
+      change: 'lets go of the marked beats when they are saved',
+      before: someBeatsMarked,
+      action: stretchSaved({
+        length: {unit: PatternUnit.Beat, unitCount: 2},
+        start: {bar: 1, position: 4},
       }),
       after: nothingPicked,
     },

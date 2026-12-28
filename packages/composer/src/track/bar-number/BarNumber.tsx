@@ -27,7 +27,7 @@ function BarNumber(props: BarNumberProps) {
   const player: Player = usePlayer();
 
   // All bars are equally wide, so the distance tells the bar, also when the pointer strays off the numbers.
-  function barUnderPointer(event: PointerEvent<HTMLButtonElement>): number {
+  function barUnderPointer(event: PointerEvent<HTMLElement>): number {
     const {left, width}: DOMRect = event.currentTarget.getBoundingClientRect();
     const barsAway: number = Math.floor(
       inverseLinearInterpolation(
@@ -38,7 +38,7 @@ function BarNumber(props: BarNumberProps) {
     return clamp(props.bar + barsAway, 0, selectBarCount(store.getState()) - 1);
   }
 
-  function markBar(event: MouseEvent<HTMLButtonElement>): void {
+  function markBar(event: MouseEvent<HTMLElement>): void {
     if (event.shiftKey) {
       dispatch(barShiftClicked(props.bar));
     } else {

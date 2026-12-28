@@ -5,15 +5,24 @@ import {
   denominatorPicked,
   hitToggled,
   numeratorSet,
+  patternCreated,
+  patternHitToggled,
+  patternLengthSet,
   tempoSet,
 } from '../song/songSlice.ts';
 import {BeatUnit} from '../song/time-signature.ts';
+import {PatternUnit} from '../patterns/pattern.ts';
+import {undone} from '../undo/undoable.ts';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import type {Place} from '../track/track.ts';
 import {FakeAudioOutput, type FakeNote} from '../fixtures/fake-audio-output.ts';
 import {LoopMode, barClicked, loopModeToggled} from './playbackSlice.ts';
 import {type Player, createPlayer} from './player.ts';
-import {selectIsPlaying, selectIsSoundMissing} from './selectors.ts';
+import {
+  selectIsAnythingPlaying,
+  selectIsPlaying,
+  selectIsSoundMissing,
+} from './selectors.ts';
 
 const kick: number = 36;
 const snare: number = 38;
@@ -162,6 +171,60 @@ describe('createPlayer', () => {
     await letSoundsLoad();
 
     expect(output.notes).toMatchObject([{key: snare, gain: 1}]);
+  });
+
+  function createPatternWithSnare(): string {
+    const {id}: {id: string} = store.dispatch(
+      patternCreated({unit: PatternUnit.Beat, unitCount: 1}),
+    ).payload;
+    store.dispatch(
+      patternHitToggled({
+        patternId: id,
+        place: {key: snare, column: 0},
+        dynamic: Dynamic.Normal,
+      }),
+    );
+    return id;
+  }
+
+  it('repeats a pattern of one beat alone, every 0.5 s, in place of the song', async () => {
+    const patternId: string = createPatternWithSnare();
+    player.play();
+    await letSoundsLoad();
+    player.playPattern(patternId);
+    letPass(1200);
+
+    expect([playedKeys(), selectIsPlaying(store.getState())]).toStrictEqual([
+      [kick, snare, snare, snare],
+      false,
+    ]);
+  });
+
+  it('goes on in the new length when the pattern it plays gets longer: 2 beats last 1 s', async () => {
+    const patternId: string = createPatternWithSnare();
+    player.playPattern(patternId);
+    await letSoundsLoad();
+    letPass(100);
+    store.dispatch(
+      patternLengthSet({
+        patternId,
+        length: {unit: PatternUnit.Beat, unitCount: 2},
+      }),
+    );
+    letPass(1200);
+
+    expect(playedKeys()).toStrictEqual([snare, snare]);
+  });
+
+  it('ends when the pattern it plays is gone', async () => {
+    const patternId: string = createPatternWithSnare();
+    player.playPattern(patternId);
+    await letSoundsLoad();
+    store.dispatch(undone());
+    store.dispatch(undone());
+    letPass(400);
+
+    expect(selectIsAnythingPlaying(store.getState())).toBe(false);
   });
 
   it('reports sounds that fail to load, and loads them again at the next try', async () => {

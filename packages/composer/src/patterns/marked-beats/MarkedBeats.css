@@ -1,0 +1,10 @@
+.marked-beats {
+  position: absolute;
+  top: var(--cell-size);
+  bottom: 0;
+  box-sizing: border-box;
+  border: var(--border) solid var(--pink);
+  border-radius: var(--radius-s);
+  background: var(--haze-pink);
+  pointer-events: none;
+}

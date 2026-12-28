@@ -1,6 +1,5 @@
 import {createSelector} from '@reduxjs/toolkit';
 import type {SelectorFn, SliceState} from 'korimsoft-slizz';
-import {drums} from '../drums/drums.ts';
 import {
   type Block,
   type BlockPiece,
@@ -9,7 +8,6 @@ import {
   type TopBlocks,
   blockPieces,
   blockSpan,
-  patternHitAt,
   topBlockAt,
   topBlocksByColumn,
 } from '../patterns/block.ts';
@@ -25,11 +23,11 @@ import {
   type HitSound,
   type Place,
   type SongColumn,
-  type TrackLine,
   hitAt,
 } from '../track/track.ts';
 import {canUndo} from '../undo/undoable.ts';
 import type {SongState} from './songSlice.ts';
+import {soundingHitAt, soundingHitsInColumn} from './sounding-hits.ts';
 import {
   type TimeSignature,
   sixteenthsPerBar,
@@ -142,10 +140,11 @@ export function selectSoundingHitAt(
   state: AppState,
   place: Place,
 ): HitSound | undefined {
-  const linkedBlock: LinkedBlock | undefined = selectBlockAt(state, place);
-  return linkedBlock === undefined
-    ? selectHitAt(state, place)
-    : patternHitAt(linkedBlock, place);
+  return soundingHitAt(
+    selectSong(state).drumTrack,
+    selectTopBlocks(state),
+    place,
+  );
 }
 
 const secondsPerMinute: number = 60;
@@ -161,11 +160,11 @@ export function selectHitsInColumn(
   state: AppState,
   column: SongColumn,
 ): HitSound[] {
-  return drums
-    .map((drum: TrackLine) =>
-      selectSoundingHitAt(state, {key: drum.key, ...column}),
-    )
-    .filter((hit: HitSound | undefined) => hit !== undefined);
+  return soundingHitsInColumn(
+    selectSong(state).drumTrack,
+    selectTopBlocks(state),
+    column,
+  );
 }
 
 export const selectCanUndo: SelectorFn<AppState, boolean> = (

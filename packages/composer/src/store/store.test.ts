@@ -32,9 +32,12 @@ describe('createAppStore', () => {
         pointedColumn: null,
         selectedBlockId: null,
         areBarsMarkedByHand: false,
+        markedBeats: null,
       },
+      editor: {openPatternId: null},
       playback: {
         isPlaying: false,
+        playingPatternId: null,
         loopMode: 'song',
         clickedBar: 0,
         shiftClickedBar: 0,

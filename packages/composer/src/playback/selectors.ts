@@ -1,13 +1,29 @@
 import {isInInterval} from 'korimsoft-korimath';
 import type {SelectorFn} from 'korimsoft-slizz';
-import {selectBarCount, selectColumnsPerBar} from '../song/selectors.ts';
+import {type SongSize, patternSize} from '../patterns/block.ts';
+import type {Pattern, PatternHit} from '../patterns/pattern.ts';
+import {
+  selectBarCount,
+  selectColumnsPerBar,
+  selectHitsInColumn,
+  selectPatternById,
+} from '../song/selectors.ts';
 import type {AppState} from '../store/store.ts';
+import type {HitSound, SongColumn} from '../track/track.ts';
 import {LoopMode, type Playback} from './playbackSlice.ts';
 import type {BarRange, SongRoute} from './song-column.ts';
 
 export const selectIsPlaying: SelectorFn<AppState, boolean> = (
   state: AppState,
 ): boolean => state.playback.isPlaying;
+
+export const selectPlayingPatternId: SelectorFn<AppState, string | null> = (
+  state: AppState,
+): string | null => state.playback.playingPatternId;
+
+export const selectIsAnythingPlaying: SelectorFn<AppState, boolean> = (
+  state: AppState,
+): boolean => selectIsPlaying(state) || selectPlayingPatternId(state) !== null;
 
 export const selectLoopMode: SelectorFn<AppState, LoopMode> = (
   state: AppState,
@@ -51,11 +67,52 @@ function repeatedBars(state: AppState): BarRange | null {
   }
 }
 
-// Read by the player for every column, never by a component: it is a new object each time.
-export function selectSongRoute(state: AppState): SongRoute {
+// The player reads the rest for every column, and no component does: they make new objects each time.
+function songRoute(state: AppState): SongRoute {
   return {
     columnsPerBar: selectColumnsPerBar(state),
     barCount: selectBarCount(state),
     repeatedBars: repeatedBars(state),
   };
+}
+
+export function selectPlayedRoute(state: AppState): SongRoute | null {
+  const patternId: string | null = selectPlayingPatternId(state);
+  if (patternId === null) {
+    return songRoute(state);
+  }
+
+  const pattern: Pattern | undefined = selectPatternById(state, patternId);
+  if (pattern === undefined) {
+    return null;
+  }
+  const size: SongSize = patternSize(pattern);
+  return {...size, repeatedBars: {first: 0, last: size.barCount - 1}};
+}
+
+export function selectPlayedHits(
+  state: AppState,
+  {bar, position}: SongColumn,
+): HitSound[] {
+  const patternId: string | null = selectPlayingPatternId(state);
+  if (patternId === null) {
+    return selectHitsInColumn(state, {bar, position});
+  }
+
+  const pattern: Pattern | undefined = selectPatternById(state, patternId);
+  return pattern === undefined
+    ? []
+    : pattern.hits.filter(
+        (hit: PatternHit) =>
+          hit.column === bar * patternSize(pattern).columnsPerBar + position,
+      );
+}
+
+export function selectStartColumn(state: AppState): SongColumn | null {
+  if (selectPlayingPatternId(state) !== null) {
+    return {bar: 0, position: 0};
+  }
+  return selectIsPlaying(state)
+    ? {bar: selectStartBar(state), position: 0}
+    : null;
 }

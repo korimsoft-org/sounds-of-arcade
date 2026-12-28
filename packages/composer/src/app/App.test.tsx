@@ -54,4 +54,37 @@ describe('App', () => {
       'false',
     ]);
   });
+
+  it('saves the marked bar as a pattern, whose edits its block shows', () => {
+    const kickOnTrack: HTMLElement = screen.getByRole('button', {
+      name: 'Kick, bar 1, sixteenth 1',
+    });
+    fireEvent.click(kickOnTrack);
+    fireEvent.click(screen.getByRole('button', {name: 'Save as pattern'}));
+    const titleInBlock: string | null = kickOnTrack.getAttribute('title');
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Kick in the pattern, bar 1, sixteenth 1',
+      }),
+    );
+
+    expect([titleInBlock, kickOnTrack.getAttribute('title')]).toStrictEqual([
+      'Normal, velocity 90, in the pattern Pattern 5',
+      'in the pattern Pattern 5',
+    ]);
+  });
+
+  it('closes the editor when an undo takes back the new pattern', () => {
+    fireEvent.click(screen.getByRole('button', {name: 'New pattern'}));
+    const isOpenAfterCreation: boolean =
+      screen.queryByRole('region', {name: 'Pattern Pattern 5'}) !== null;
+
+    fireEvent.click(screen.getByRole('button', {name: 'Undo'}));
+
+    expect([
+      isOpenAfterCreation,
+      screen.queryByRole('region', {name: 'Pattern Pattern 5'}),
+    ]).toStrictEqual([true, null]);
+  });
 });

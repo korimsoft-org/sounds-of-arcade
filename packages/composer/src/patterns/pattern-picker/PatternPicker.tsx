@@ -2,14 +2,21 @@ import {useWindowKeyDown} from 'sounds-of-arcade-ui';
 import {selectMarkedBars} from '../../playback/selectors.ts';
 import {selectPatterns, selectTimeSignature} from '../../song/selectors.ts';
 import type {TimeSignature} from '../../song/time-signature.ts';
-import {barsFilled} from '../../song/songSlice.ts';
+import {barsFilled, patternCreated} from '../../song/songSlice.ts';
 import {
   useAppDispatch,
   useAppSelector,
   useAppStore,
 } from '../../store/hooks.ts';
 import type {AppDispatch, AppState, AppStore} from '../../store/store.ts';
-import {type Pattern, PatternUnit, fitsTimeSignature} from '../pattern.ts';
+import {patternOpened} from '../editorSlice.ts';
+import {
+  type Pattern,
+  type PatternLength,
+  PatternUnit,
+  fitsTimeSignature,
+  lengthText,
+} from '../pattern.ts';
 import {patternTintClass} from '../pattern-tint.ts';
 import {patternPicked, placementCancelled} from '../placementSlice.ts';
 import {
@@ -20,10 +27,7 @@ import {
 import '../pattern-tint.css';
 import './PatternPicker.css';
 
-function lengthText({unit, unitCount}: Pattern): string {
-  const unitName: string = unit === PatternUnit.Bar ? 'bar' : 'beat';
-  return `${unitCount} ${unitName}${unitCount === 1 ? '' : 's'}`;
-}
+const newPatternLength: PatternLength = {unit: PatternUnit.Bar, unitCount: 1};
 
 function fittingTitle(pattern: Pattern): string {
   return `${lengthText(pattern)}. Click it, then the grid, to place it; click it again or press Escape to stop. Or mark bars by their numbers first, then click it.`;
@@ -60,25 +64,51 @@ function PatternPicker() {
     );
   }
 
+  function createPattern(): void {
+    dispatch(patternCreated(newPatternLength));
+  }
+
   return (
     <div className="pattern-picker" role="group" aria-label="Patterns">
       <span className="picker-title">Patterns</span>
       {patterns.map((pattern: Pattern) => {
         const isFitting: boolean = fitsTimeSignature(pattern, timeSignature);
         return (
-          <button
+          <span
             key={pattern.id}
-            type="button"
-            className={`pattern-button ${patternTintClass(pattern)}`}
-            title={isFitting ? fittingTitle(pattern) : misfitTitle(pattern)}
-            aria-pressed={pattern.id === pickedPattern?.id}
-            disabled={!isFitting}
-            onClick={() => placeOrPick(pattern.id)}
+            className={`pattern-chip ${patternTintClass(pattern)}`}
           >
-            {pattern.name}
-          </button>
+            <button
+              type="button"
+              className="pattern-button"
+              title={isFitting ? fittingTitle(pattern) : misfitTitle(pattern)}
+              aria-pressed={pattern.id === pickedPattern?.id}
+              disabled={!isFitting}
+              onClick={() => placeOrPick(pattern.id)}
+            >
+              {pattern.name}
+            </button>
+            <button
+              type="button"
+              className="edit-button"
+              aria-label={`Edit ${pattern.name}`}
+              title={`Edit ${pattern.name}`}
+              onClick={() => dispatch(patternOpened(pattern.id))}
+            >
+              ✎
+            </button>
+          </span>
         );
       })}
+      <button
+        type="button"
+        className="new-button"
+        aria-label="New pattern"
+        title="New pattern: fill in its grid and set its length below the track"
+        onClick={createPattern}
+      >
+        +
+      </button>
       <span className="placement-hint" role="status">
         {hint}
       </span>

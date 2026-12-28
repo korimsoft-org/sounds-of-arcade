@@ -3,6 +3,7 @@ import {fireEvent} from '@testing-library/react';
 import {selectBlocks} from '../../song/selectors.ts';
 import {BeatUnit, type TimeSignature} from '../../song/time-signature.ts';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
+import {fakePointerCapture} from '../../fixtures/fake-pointer-capture.ts';
 import {sliceStateOf} from '../../store/slice-state.ts';
 import type {AppStore} from '../../store/store.ts';
 import {aPattern} from '../../fixtures/a-pattern.ts';
@@ -34,6 +35,8 @@ let store: AppStore;
 let lane: Element;
 
 describe('BlockLane', () => {
+  fakePointerCapture();
+
   beforeEach(() => {
     jest
       .spyOn(Element.prototype, 'getBoundingClientRect')
@@ -47,7 +50,7 @@ describe('BlockLane', () => {
       drumBlocks: sliceStateOf<Block>([]),
     });
     const page: HTMLElement = renderWithStore(
-      <BlockLane bar={1} columnsPerBar={columnsPerBar} />,
+      <BlockLane bar={1} columnsPerBar={columnsPerBar} columnsPerBeat={4} />,
       store,
     ).container;
     lane = page.querySelector('.block-lane') ?? page;
@@ -78,7 +81,30 @@ describe('BlockLane', () => {
     });
   });
 
-  it('does nothing while no pattern is picked', () => {
+  it('marks the clicked beat while no pattern is picked', () => {
+    fireEvent.click(lane, {clientX: middleOfColumn(9)});
+
+    expect(store.getState().placement.markedBeats).toStrictEqual({
+      bar: 1,
+      from: 2,
+      to: 2,
+    });
+  });
+
+  it('marks the beats of a drag, which ends at the edge of the bar', () => {
+    fireEvent.pointerDown(lane, {button: 0, clientX: middleOfColumn(9)});
+    fireEvent.pointerMove(lane, {clientX: middleOfColumn(40)});
+    fireEvent.pointerUp(lane);
+    fireEvent.click(lane, {clientX: middleOfColumn(40)});
+
+    expect(store.getState().placement.markedBeats).toStrictEqual({
+      bar: 1,
+      from: 2,
+      to: 3,
+    });
+  });
+
+  it('places nothing while no pattern is picked', () => {
     fireEvent.pointerMove(lane, {clientX: middleOfColumn(9)});
     fireEvent.click(lane, {clientX: middleOfColumn(9)});
 

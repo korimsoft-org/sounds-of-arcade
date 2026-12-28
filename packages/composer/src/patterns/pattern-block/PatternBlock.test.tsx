@@ -11,6 +11,7 @@ import {aSongStore} from '../../fixtures/a-song-store.ts';
 import type {Block} from '../block.ts';
 import {type Pattern, PatternTint, PatternUnit} from '../pattern.ts';
 import {patternPicked} from '../placementSlice.ts';
+import {selectOpenPattern} from '../selectors.ts';
 import PatternBlock from './PatternBlock.tsx';
 
 const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
@@ -94,6 +95,25 @@ describe('PatternBlock', () => {
     fireEvent.click(nameButton);
 
     expect(nameButton.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it.each([
+    {situation: 'opens its pattern', pickedId: null, openId: 'chorus'},
+    {
+      situation: 'opens nothing while a pattern is picked',
+      pickedId: 'bridge',
+      openId: undefined,
+    },
+  ])('$situation on a double-click', ({pickedId, openId}) => {
+    act(() => {
+      if (pickedId !== null) {
+        store.dispatch(patternPicked(pickedId));
+      }
+    });
+
+    fireEvent.doubleClick(screen.getByRole('button', {name: 'Chorus, bar 2'}));
+
+    expect(selectOpenPattern(store.getState())?.id).toBe(openId);
   });
 
   it('gives its place to the picked pattern when its name is pressed', () => {

@@ -1,0 +1,128 @@
+import {describe, expect, it} from '@jest/globals';
+import type {SliceState} from 'korimsoft-slizz';
+import {Dynamic} from '../dynamics/dynamic.ts';
+import {aPattern} from '../fixtures/a-pattern.ts';
+import {BeatUnit, type TimeSignature} from '../song/time-signature.ts';
+import {sliceStateOf} from '../store/slice-state.ts';
+import {emptyTrack} from '../track/track.ts';
+import type {Block} from './block.ts';
+import {type Pattern, type PatternHit, PatternUnit} from './pattern.ts';
+import {type TrackLayers, withBlocksUnlinked} from './unlink-blocks.ts';
+
+const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
+
+function kicksAt(...columns: number[]): PatternHit[] {
+  return columns.map((column: number) => ({
+    key: 36,
+    column,
+    dynamic: Dynamic.Normal,
+    velocity: 90,
+  }));
+}
+
+const patterns: SliceState<Pattern> = sliceStateOf([
+  aPattern({
+    id: 'verse',
+    unit: PatternUnit.Bar,
+    unitCount: 2,
+    timeSignature: fourFour,
+    hits: kicksAt(0, 4, 20),
+  }),
+  aPattern({
+    id: 'fill',
+    unit: PatternUnit.Beat,
+    unitCount: 1,
+    timeSignature: fourFour,
+    hits: kicksAt(1),
+  }),
+]);
+
+const verseBlock: Block = {
+  id: 'verse-block',
+  patternId: 'verse',
+  bar: 0,
+  position: 0,
+};
+
+const fillOnVerse: Block = {
+  id: 'fill-on-verse',
+  patternId: 'fill',
+  bar: 0,
+  position: 4,
+};
+
+const laterVerse: Block = {
+  id: 'later-verse',
+  patternId: 'verse',
+  bar: 2,
+  position: 0,
+};
+
+function unlinked(blockId: string): TrackLayers {
+  return withBlocksUnlinked(
+    {
+      track: emptyTrack,
+      blocks: sliceStateOf([verseBlock, laterVerse, fillOnVerse]),
+    },
+    patterns,
+    [blockId],
+  );
+}
+
+describe('withBlocksUnlinked', () => {
+  it('turns a block into hits in their bars, and keeps the other blocks', () => {
+    const {track, blocks}: TrackLayers = unlinked('later-verse');
+
+    expect([track.allIds, blocks.allIds]).toStrictEqual([
+      ['36-2-0', '36-2-4', '36-3-4'],
+      ['verse-block', 'fill-on-verse'],
+    ]);
+  });
+
+  it('keeps a block that lies on top of the unlinked one', () => {
+    const {track, blocks}: TrackLayers = unlinked('verse-block');
+
+    expect([track.allIds, blocks.allIds]).toStrictEqual([
+      ['36-0-0', '36-0-4', '36-1-4'],
+      ['later-verse', 'fill-on-verse'],
+    ]);
+  });
+
+  it('unlinks the block below too, without the hits that were covered, so the beat sounds the same', () => {
+    const {track, blocks}: TrackLayers = unlinked('fill-on-verse');
+
+    expect([track.allIds, blocks.allIds]).toStrictEqual([
+      ['36-0-0', '36-1-4', '36-0-5'],
+      ['later-verse'],
+    ]);
+  });
+
+  it('leaves out the hits past the end of a shortened pattern', () => {
+    const shortFill: Pattern = aPattern({
+      id: 'fill',
+      unit: PatternUnit.Beat,
+      unitCount: 1,
+      timeSignature: fourFour,
+      hits: kicksAt(1, 4),
+    });
+
+    expect(
+      withBlocksUnlinked(
+        {track: emptyTrack, blocks: sliceStateOf([fillOnVerse])},
+        sliceStateOf([shortFill]),
+        ['fill-on-verse'],
+      ).track.allIds,
+    ).toStrictEqual(['36-0-5']);
+  });
+
+  it('keeps the dynamic and velocity of each hit', () => {
+    expect(unlinked('fill-on-verse').track.byId['36-0-5']).toStrictEqual({
+      id: '36-0-5',
+      key: 36,
+      bar: 0,
+      position: 5,
+      dynamic: 'normal',
+      velocity: 90,
+    });
+  });
+});

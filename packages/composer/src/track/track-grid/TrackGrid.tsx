@@ -1,9 +1,11 @@
 import {useRef} from 'react';
 import {VirtualRow} from 'sounds-of-arcade-ui';
+import MarkedBeats from '../../patterns/marked-beats/MarkedBeats.tsx';
 import PlacementPreview from '../../patterns/placement-preview/PlacementPreview.tsx';
 import {columnPointedAt} from '../../patterns/placementSlice.ts';
 import PatternBlocks from '../../patterns/pattern-blocks/PatternBlocks.tsx';
 import Playhead from '../../playback/playhead/Playhead.tsx';
+import {selectIsPlaying} from '../../playback/selectors.ts';
 import {
   selectBarCount,
   selectColumnsPerBar,
@@ -57,7 +59,12 @@ function TrackGrid(props: TrackGridProps) {
             <>
               <PatternBlocks />
               <PlacementPreview />
-              <Playhead columnsPerBar={columnsPerBar} scroller={scroller} />
+              <MarkedBeats />
+              <Playhead
+                selectIsRunning={selectIsPlaying}
+                columnsPerBar={columnsPerBar}
+                scroller={scroller}
+              />
             </>
           }
         />

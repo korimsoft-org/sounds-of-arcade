@@ -1,23 +1,23 @@
 import {type MouseEvent, type PointerEvent, useRef} from 'react';
 
-type ButtonPointerEvent = PointerEvent<HTMLButtonElement>;
-type ButtonMouseEvent = MouseEvent<HTMLButtonElement>;
+type DragPointerEvent = PointerEvent<HTMLElement>;
+type DragMouseEvent = MouseEvent<HTMLElement>;
 
 export type DragActions<Start> = {
   // What the drag starts from, or null when this press cannot become a drag.
-  dragStart: (event: ButtonPointerEvent) => Start | null;
-  isDragged: (event: ButtonPointerEvent, start: Start) => boolean;
-  onDrag: (event: ButtonPointerEvent, start: Start) => void;
+  dragStart: (event: DragPointerEvent) => Start | null;
+  isDragged: (event: DragPointerEvent, start: Start) => boolean;
+  onDrag: (event: DragPointerEvent, start: Start) => void;
   onDragEnd?: () => void;
-  onClick: (event: ButtonMouseEvent) => void;
+  onClick: (event: DragMouseEvent) => void;
 };
 
 export type DragHandlers = {
-  onPointerDown: (event: ButtonPointerEvent) => void;
-  onPointerMove: (event: ButtonPointerEvent) => void;
+  onPointerDown: (event: DragPointerEvent) => void;
+  onPointerMove: (event: DragPointerEvent) => void;
   onPointerUp: () => void;
   onPointerCancel: () => void;
-  onClick: (event: ButtonMouseEvent) => void;
+  onClick: (event: DragMouseEvent) => void;
 };
 
 type Drag<Start> = {
@@ -30,7 +30,7 @@ export function useDrag<Start>(actions: DragActions<Start>): DragHandlers {
   // The browser sends a click at the end of a drag too, which must not count as one.
   const isNextClickOfDrag = useRef<boolean>(false);
 
-  function startDrag(event: ButtonPointerEvent): void {
+  function startDrag(event: DragPointerEvent): void {
     isNextClickOfDrag.current = false;
     const start: Start | null =
       event.button === 0 ? actions.dragStart(event) : null;
@@ -41,7 +41,7 @@ export function useDrag<Start>(actions: DragActions<Start>): DragHandlers {
     drag.current = {start, hasMoved: false};
   }
 
-  function moveDrag(event: ButtonPointerEvent): void {
+  function moveDrag(event: DragPointerEvent): void {
     if (drag.current === null) {
       return;
     }
@@ -66,7 +66,7 @@ export function useDrag<Start>(actions: DragActions<Start>): DragHandlers {
     endDrag();
   }
 
-  function click(event: ButtonMouseEvent): void {
+  function click(event: DragMouseEvent): void {
     if (isNextClickOfDrag.current) {
       isNextClickOfDrag.current = false;
       return;

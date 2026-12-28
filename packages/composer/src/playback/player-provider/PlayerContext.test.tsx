@@ -6,6 +6,7 @@ import {PlayerContext, usePlayer} from './PlayerContext.ts';
 
 const silentPlayer: Player = {
   play: () => {},
+  playPattern: () => {},
   stop: () => {},
   startFromBar: () => {},
   playDrum: () => {},

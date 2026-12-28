@@ -8,6 +8,7 @@ import type {Block, BlockPiece} from '../block.ts';
 import type {Pattern} from '../pattern.ts';
 import {patternTintClass} from '../pattern-tint.ts';
 import {blockPieceStyle} from '../block-piece-style.ts';
+import {patternOpened} from '../editorSlice.ts';
 import {blockSelected, columnPointedAt} from '../placementSlice.ts';
 import {selectPickedPattern, selectSelectedBlock} from '../selectors.ts';
 import '../pattern-tint.css';
@@ -54,6 +55,12 @@ function PatternBlock(props: PatternBlockProps) {
     );
   }
 
+  function openPattern(): void {
+    if (pickedPattern === undefined) {
+      dispatch(patternOpened(block.patternId));
+    }
+  }
+
   function pointAtStart(): void {
     dispatch(columnPointedAt(start));
   }
@@ -69,9 +76,10 @@ function PatternBlock(props: PatternBlockProps) {
         className="block-name"
         aria-label={`${pattern.name}, bar ${block.bar + 1}`}
         aria-pressed={isSelected}
-        title={`${pattern.name}. Click to select it, then press Delete to remove it.`}
+        title={`${pattern.name}. Click to select it, then press Delete to remove it. Double-click to edit the pattern.`}
         onFocus={pointAtStart}
         onClick={placeOrSelect}
+        onDoubleClick={openPattern}
       >
         {pattern.name}
       </button>

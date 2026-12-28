@@ -1,6 +1,5 @@
+import {IconName, IconButton} from 'sounds-of-arcade-ui';
 import {type ChangeEvent, type RefObject, useRef} from 'react';
-import {IconName} from '../../icon/Icon.tsx';
-import IconButton from '../../icon-button/IconButton.tsx';
 import {type OpenFiles, useOpenFiles} from '../useOpenFiles.ts';
 
 function OpenButton() {

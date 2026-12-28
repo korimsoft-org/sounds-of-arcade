@@ -11,6 +11,8 @@ import {aPattern} from '../../fixtures/a-pattern.ts';
 import {aSongStore} from '../../fixtures/a-song-store.ts';
 import type {Block} from '../block.ts';
 import {type Pattern, PatternUnit} from '../pattern.ts';
+import {beatsMarked} from '../placementSlice.ts';
+import {selectOpenPattern} from '../selectors.ts';
 import PatternPicker from './PatternPicker.tsx';
 
 const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
@@ -86,6 +88,45 @@ describe('PatternPicker', () => {
       patternButton('Verse').disabled,
       patternButton('Fill').disabled,
     ]).toStrictEqual([true, false]);
+  });
+
+  it('opens a pattern to edit, also one that does not fit the time signature', () => {
+    act(() => {
+      store.dispatch(numeratorSet(3));
+    });
+
+    fireEvent.click(screen.getByRole('button', {name: 'Edit Verse'}));
+
+    expect(selectOpenPattern(store.getState())?.id).toBe('verse');
+  });
+
+  it.each([
+    {from: 1, to: 1, hint: 'Save as pattern makes one of beat 2 of bar 3'},
+    {
+      from: 2,
+      to: 1,
+      hint: 'Save as pattern makes one of beats 2 to 3 of bar 3',
+    },
+  ])(
+    'says "$hint" for the marked beats $from to $to, counted from 0',
+    ({from, to, hint}) => {
+      act(() => {
+        store.dispatch(beatsMarked({bar: 2, from, to}));
+      });
+
+      expect(screen.getByRole('status').textContent).toBe(hint);
+    },
+  );
+
+  it('makes and opens an empty pattern of 1 bar on +', () => {
+    fireEvent.click(screen.getByRole('button', {name: 'New pattern'}));
+
+    expect(selectOpenPattern(store.getState())).toMatchObject({
+      name: 'Pattern 3',
+      unit: 'bar',
+      unitCount: 1,
+      hits: [],
+    });
   });
 
   it('puts a clicked pattern into the bars chosen before it, and picks nothing', () => {

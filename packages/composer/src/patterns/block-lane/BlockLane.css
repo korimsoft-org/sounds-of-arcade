@@ -4,4 +4,6 @@
   height: var(--cell-size);
   border: 0 solid var(--magenta);
   border-left-width: var(--border);
+  cursor: pointer;
+  touch-action: none;
 }

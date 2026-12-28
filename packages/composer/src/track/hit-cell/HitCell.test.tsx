@@ -16,6 +16,7 @@ import type {Block} from '../../patterns/block.ts';
 import {type Pattern, PatternUnit} from '../../patterns/pattern.ts';
 import {patternPicked} from '../../patterns/placementSlice.ts';
 import {
+  selectOpenPattern,
   selectPickedPattern,
   selectPointedColumn,
   selectSelectedBlock,
@@ -294,6 +295,23 @@ describe('HitCell', () => {
       cell().getAttribute('aria-pressed'),
       cell().getAttribute('title'),
     ]).toStrictEqual(['true', 'Accent, velocity 120, in the pattern Fill']);
+  });
+
+  it('opens the pattern of its block on a double-click', () => {
+    placeFill();
+
+    fireEvent.doubleClick(cell());
+
+    expect(selectOpenPattern(store.getState())?.id).toBe('fill');
+  });
+
+  it('opens no pattern on a double-click that places the picked one', () => {
+    placeFill();
+    pickFill();
+
+    fireEvent.doubleClick(cell());
+
+    expect(selectOpenPattern(store.getState())).toBeUndefined();
   });
 
   it('selects its block on a click, and changes no hit', () => {

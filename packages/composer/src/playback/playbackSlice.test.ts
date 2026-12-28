@@ -6,6 +6,7 @@ import {
   barShiftClicked,
   barsDragged,
   loopModeToggled,
+  patternStarted,
   playbackEnded,
   playbackSlice,
   playbackStarted,
@@ -15,6 +16,7 @@ import {
 
 const stoppedPlayback: Playback = {
   isPlaying: false,
+  playingPatternId: null,
   loopMode: LoopMode.Off,
   clickedBar: 0,
   shiftClickedBar: 0,
@@ -33,6 +35,30 @@ describe('playbackSlice', () => {
       playingPlayback.isPlaying,
       playbackSlice.reducer(playingPlayback, playbackEnded()).isPlaying,
     ]).toStrictEqual([true, false]);
+  });
+
+  it('plays either the song or one pattern alone', () => {
+    const playedPattern: Playback = playbackSlice.reducer(
+      {...stoppedPlayback, isPlaying: true},
+      patternStarted('fill'),
+    );
+
+    expect(
+      [
+        playedPattern,
+        playbackSlice.reducer(playedPattern, playbackStarted()),
+        playbackSlice.reducer(playedPattern, playbackEnded()),
+        playbackSlice.reducer(playedPattern, soundsFailed()),
+      ].map((playback: Playback) => [
+        playback.isPlaying,
+        playback.playingPatternId,
+      ]),
+    ).toStrictEqual([
+      [false, 'fill'],
+      [true, null],
+      [false, null],
+      [false, null],
+    ]);
   });
 
   it.each([

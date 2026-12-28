@@ -16,6 +16,21 @@ describe('IconButton', () => {
     ]).toStrictEqual(['export', 'Export']);
   });
 
+  it('shows its own tooltip when it has one, and keeps its label as its name', () => {
+    render(
+      <IconButton
+        icon={IconName.Trashcan}
+        label="Delete"
+        title="Delete it for good"
+        onClick={() => {}}
+      />,
+    );
+
+    expect(screen.getByRole('button', {name: 'Delete'}).title).toBe(
+      'Delete it for good',
+    );
+  });
+
   it('reports a click', () => {
     const onClick: jest.Mock = jest.fn();
     render(

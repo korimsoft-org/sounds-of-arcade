@@ -18,7 +18,11 @@ function Bar(props: BarProps) {
   return (
     <div className="bar" role="group" aria-label={`Bar ${props.bar + 1}`}>
       <BarNumber bar={props.bar} />
-      <BlockLane bar={props.bar} columnsPerBar={props.columnsPerBar} />
+      <BlockLane
+        bar={props.bar}
+        columnsPerBar={props.columnsPerBar}
+        columnsPerBeat={props.columnsPerBeat}
+      />
       {props.lines.map((line: TrackLine) => (
         <div key={line.key} className="bar-line">
           {positions.map((position: number) => (

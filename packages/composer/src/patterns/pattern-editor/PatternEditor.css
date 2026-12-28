@@ -1,0 +1,18 @@
+.pattern-editor {
+  margin-top: var(--space-l);
+  padding: var(--space-m);
+  border: var(--border) solid var(--pattern-color);
+  border-radius: var(--radius-m);
+}
+
+.pattern-editor .editor-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s) var(--space-l);
+  margin-bottom: var(--space-m);
+}
+
+.pattern-editor .editor-controls > :last-child {
+  margin-left: auto;
+}

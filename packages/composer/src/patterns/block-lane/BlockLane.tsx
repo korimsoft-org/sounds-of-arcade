@@ -1,25 +1,27 @@
-import type {MouseEvent} from 'react';
+import type {MouseEvent, PointerEvent} from 'react';
 import {clamp, inverseLinearInterpolation} from 'korimsoft-korimath';
 import {blockPlaced} from '../../song/songSlice.ts';
 import {useAppDispatch, useAppStore} from '../../store/hooks.ts';
 import type {AppDispatch, AppStore} from '../../store/store.ts';
+import {type DragHandlers, useDrag} from '../../track/drag/use-drag.ts';
 import type {SongColumn} from '../../track/track.ts';
 import type {Pattern} from '../pattern.ts';
-import {columnPointedAt} from '../placementSlice.ts';
+import {beatsMarked, columnPointedAt} from '../placementSlice.ts';
 import {selectPickedPattern} from '../selectors.ts';
 import './BlockLane.css';
 
 type BlockLaneProps = {
   bar: number;
   columnsPerBar: number;
+  columnsPerBeat: number;
 };
 
 function BlockLane(props: BlockLaneProps) {
-  const {bar, columnsPerBar}: BlockLaneProps = props;
+  const {bar, columnsPerBar, columnsPerBeat}: BlockLaneProps = props;
   const store: AppStore = useAppStore();
   const dispatch: AppDispatch = useAppDispatch();
 
-  function columnUnderPointer(event: MouseEvent<HTMLDivElement>): SongColumn {
+  function columnUnderPointer(event: MouseEvent<HTMLElement>): SongColumn {
     const {left, width}: DOMRect = event.currentTarget.getBoundingClientRect();
     const shareOfBar: number = inverseLinearInterpolation(
       {lower: left, upper: left + width},
@@ -29,13 +31,20 @@ function BlockLane(props: BlockLaneProps) {
     return {bar, position: clamp(position, 0, columnsPerBar - 1)};
   }
 
-  function pointAtColumn(event: MouseEvent<HTMLDivElement>): void {
-    dispatch(columnPointedAt(columnUnderPointer(event)));
+  function beatUnderPointer(event: MouseEvent<HTMLElement>): number {
+    return Math.floor(columnUnderPointer(event).position / columnsPerBeat);
   }
 
-  function placePattern(event: MouseEvent<HTMLDivElement>): void {
+  function markBeats(from: number, to: number): void {
+    dispatch(beatsMarked({bar, from, to}));
+  }
+
+  function placePatternOrMarkBeat(event: MouseEvent<HTMLElement>): void {
     const pattern: Pattern | undefined = selectPickedPattern(store.getState());
-    if (pattern !== undefined) {
+    if (pattern === undefined) {
+      const beat: number = beatUnderPointer(event);
+      markBeats(beat, beat);
+    } else {
       dispatch(
         blockPlaced({
           patternId: pattern.id,
@@ -45,12 +54,28 @@ function BlockLane(props: BlockLaneProps) {
     }
   }
 
+  const dragHandlers: DragHandlers = useDrag<number>({
+    dragStart: event =>
+      selectPickedPattern(store.getState()) === undefined
+        ? beatUnderPointer(event)
+        : null,
+    isDragged: (event, startBeat) => beatUnderPointer(event) !== startBeat,
+    onDrag: (event, startBeat) => markBeats(startBeat, beatUnderPointer(event)),
+    onClick: placePatternOrMarkBeat,
+  });
+
+  function pointOrDrag(event: PointerEvent<HTMLElement>): void {
+    dispatch(columnPointedAt(columnUnderPointer(event)));
+    dragHandlers.onPointerMove(event);
+  }
+
   // Not a button: the keyboard places patterns from the cells below and the block names.
   return (
     <div
       className="block-lane"
-      onPointerMove={pointAtColumn}
-      onClick={placePattern}
+      title="Click or drag to mark beats, for Save as pattern"
+      {...dragHandlers}
+      onPointerMove={pointOrDrag}
     />
   );
 }

@@ -1,5 +1,4 @@
-import {IconName} from '../../icon/Icon.tsx';
-import IconButton from '../../icon-button/IconButton.tsx';
+import {IconName, IconButton} from 'sounds-of-arcade-ui';
 import {useAppDispatch} from '../../store/hooks.ts';
 import type {AppDispatch} from '../../store/store.ts';
 import ExportDialog from '../export-dialog/ExportDialog.tsx';

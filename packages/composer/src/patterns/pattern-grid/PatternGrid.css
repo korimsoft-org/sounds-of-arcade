@@ -1,0 +1,17 @@
+.pattern-grid {
+  display: flex;
+}
+
+.pattern-grid .pattern-line-names {
+  flex: none;
+  width: var(--line-name-width);
+}
+
+.pattern-grid .pattern-bars {
+  flex: 1;
+  min-width: 0;
+}
+
+.pattern-grid .pattern-line {
+  display: flex;
+}

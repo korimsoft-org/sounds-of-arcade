@@ -9,7 +9,9 @@ export const LoopMode = {
 export type LoopMode = (typeof LoopMode)[keyof typeof LoopMode];
 
 export type Playback = {
+  // The song; a pattern that plays alone is in playingPatternId, and never plays along with it.
   isPlaying: boolean;
+  playingPatternId: string | null;
   loopMode: LoopMode;
   clickedBar: number;
   // The other end of the marked bars, before or after the clicked one, or the clicked bar itself.
@@ -26,6 +28,7 @@ type MarkedBars = {
 
 const initialState: Playback = {
   isPlaying: false,
+  playingPatternId: null,
   loopMode: LoopMode.Song,
   clickedBar: 0,
   shiftClickedBar: 0,
@@ -39,9 +42,15 @@ export const playbackSlice = createSlice({
   reducers: {
     playbackStarted(state: Playback): void {
       state.isPlaying = true;
+      state.playingPatternId = null;
+    },
+    patternStarted(state: Playback, action: PayloadAction<string>): void {
+      state.isPlaying = false;
+      state.playingPatternId = action.payload;
     },
     playbackEnded(state: Playback): void {
       state.isPlaying = false;
+      state.playingPatternId = null;
     },
     loopModeToggled(state: Playback, action: PayloadAction<LoopMode>): void {
       state.loopMode =
@@ -64,6 +73,7 @@ export const playbackSlice = createSlice({
     },
     soundsFailed(state: Playback): void {
       state.isPlaying = false;
+      state.playingPatternId = null;
       state.isSoundMissing = true;
     },
   },
@@ -71,6 +81,7 @@ export const playbackSlice = createSlice({
 
 export const {
   playbackStarted,
+  patternStarted,
   playbackEnded,
   loopModeToggled,
   barClicked,

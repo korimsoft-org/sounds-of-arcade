@@ -1,4 +1,4 @@
-.hit-cell {
+.hit-button {
   display: flex;
   align-items: flex-end;
   box-sizing: border-box;
@@ -12,29 +12,29 @@
   cursor: pointer;
 }
 
-.hit-cell.is-beat-start {
+.hit-button.is-beat-start {
   border-left-color: var(--cyan);
 }
 
-.hit-cell.is-bar-start {
+.hit-button.is-bar-start {
   border-left-color: var(--magenta);
 }
 
-.hit-cell:hover,
-.hit-cell:focus-visible {
+.hit-button:hover,
+.hit-button:focus-visible {
   outline: none;
   background: var(--haze-cyan);
   box-shadow: inset 0 0 0 var(--border) var(--cyan);
 }
 
 /* Dragging up or down on a hit sets its loudness, so a finger on it scrolls the grid only sideways. */
-.hit-cell[aria-pressed='true'] {
+.hit-button[aria-pressed='true'] {
   background: var(--haze-magenta);
   cursor: ns-resize;
   touch-action: pan-x;
 }
 
-.hit-cell .hit-level {
+.hit-button .hit-level {
   width: 100%;
   border-radius: var(--radius-s);
   background: var(--magenta);
@@ -42,8 +42,8 @@
 }
 
 /* A click in a block selects it, so its hits do not invite a drag. */
-.hit-cell.is-in-block,
-.hit-cell.is-in-block:hover {
+.hit-button.is-in-block,
+.hit-button.is-in-block:hover {
   background: var(--pattern-haze);
   cursor: pointer;
   touch-action: auto;

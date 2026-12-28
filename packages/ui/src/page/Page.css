@@ -3,3 +3,24 @@
   margin: 0 auto;
   padding: var(--space-l) var(--space-xl);
 }
+
+.page.has-overlay {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-height: 100vh;
+}
+
+/* Sticky rather than fixed: it keeps its room at the end of the page, so all content can be scrolled out from under it. */
+.page .page-overlay {
+  position: sticky;
+  bottom: var(--space-l);
+  z-index: var(--z-open-box);
+  margin-top: auto;
+  padding-top: var(--space-l);
+  pointer-events: none;
+}
+
+.page .page-overlay > * {
+  pointer-events: auto;
+}

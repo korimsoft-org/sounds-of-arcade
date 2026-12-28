@@ -1,8 +1,14 @@
 .pattern-editor {
-  margin-top: var(--space-l);
+  box-sizing: border-box;
+  max-width: var(--pattern-editor-width);
+  max-height: calc(100vh - 2 * var(--space-l));
+  margin: 0 auto;
   padding: var(--space-m);
+  overflow: auto;
   border: var(--border) solid var(--pattern-color);
-  border-radius: var(--radius-m);
+  border-radius: var(--radius-l);
+  background: var(--dusk);
+  box-shadow: 0 0 var(--glow-l) var(--pattern-color);
 }
 
 .pattern-editor .editor-controls {

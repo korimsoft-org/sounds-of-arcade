@@ -13,19 +13,23 @@ function App() {
   const openPattern: Pattern | undefined = useAppSelector(selectOpenPattern);
 
   return (
-    <Page title="composer">
-      <Panel title="Drums">
-        <Toolbar />
-        <PatternPicker />
-        <PatternActions />
-        <TrackGrid lines={drums} />
-        {openPattern && (
+    <Page
+      title="composer"
+      overlay={
+        openPattern && (
           <PatternEditor
             key={openPattern.id}
             pattern={openPattern}
             lines={drums}
           />
-        )}
+        )
+      }
+    >
+      <Panel title="Drums">
+        <Toolbar />
+        <PatternPicker />
+        <PatternActions />
+        <TrackGrid lines={drums} />
       </Panel>
     </Page>
   );

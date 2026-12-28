@@ -11,7 +11,7 @@ describe('Toolbar', () => {
     expect([
       screen.queryByRole('button', {name: 'Play'}),
       screen.queryByLabelText('Tempo (BPM)'),
-      screen.queryByRole('group', {name: 'New hits'}),
+      screen.queryByRole('group', {name: 'Velocity'}),
       screen.queryByRole('button', {name: 'Undo'}),
     ]).not.toContain(null);
   });

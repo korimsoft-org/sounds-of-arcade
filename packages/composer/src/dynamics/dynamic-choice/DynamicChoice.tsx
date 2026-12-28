@@ -20,7 +20,7 @@ function DynamicChoice() {
 
   return (
     <RadioChoice
-      legend="New hits"
+      legend="Velocity"
       name={groupName}
       options={dynamics}
       optionNames={dynamicNames}

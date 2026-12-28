@@ -1,5 +1,6 @@
 import {type RefObject, useEffect, useRef} from 'react';
 import {IconButton, IconButtonColor, IconName} from 'sounds-of-arcade-ui';
+import DynamicChoice from '../../dynamics/dynamic-choice/DynamicChoice.tsx';
 import type {Player} from '../../playback/player.ts';
 import {usePlayer} from '../../playback/player-provider/PlayerContext.ts';
 import {selectPlayingPatternId} from '../../playback/selectors.ts';
@@ -25,7 +26,7 @@ type PatternEditorProps = {
   lines: TrackLine[];
 };
 
-// Its Play, Undo and dynamics are used while a pattern is edited.
+// Its Play and Undo are used while a pattern is edited.
 const keepsEditorOpen: string = '[data-keeps-editor-open]';
 
 function PatternEditor(props: PatternEditorProps) {
@@ -105,6 +106,7 @@ function PatternEditor(props: PatternEditorProps) {
       <div className="editor-controls">
         <PatternNameField pattern={pattern} />
         <PatternLengthField pattern={pattern} />
+        <DynamicChoice />
         <IconButton
           icon={isPlaying ? IconName.Stop : IconName.Play}
           label={isPlaying ? 'Stop pattern' : 'Play pattern'}

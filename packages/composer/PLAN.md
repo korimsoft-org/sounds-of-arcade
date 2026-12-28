@@ -16,7 +16,7 @@ Example: kick on beats 1 and 3, snare on 2 and 4, closed hi-hat on every eighth 
 
 - **Grid:** one line per drum, one column per sixteenth note. A click sets a hit, a second click removes it (see Dynamics). Beats and bars are marked.
 - **Drums:** kick, snare, closed hi-hat, open hi-hat, low tom, crash. A click on a drum's name plays it alone.
-- **Dynamics:** the toolbar has three choices, **Accent**, **Normal** (on opening) and **Ghost** (a very quiet hit). A click on the grid places a hit of the chosen kind.
+- **Dynamics:** the toolbar and the pattern editor share three choices, **Accent**, **Normal** (on opening) and **Ghost** (a very quiet hit). A click on the grid places a hit of the chosen kind.
 - Clicking a hit of another kind changes it to the chosen one; clicking one of the same kind removes it. How full a cell is shows how loud its hit is.
 - **Fine-tuning:** a placed hit can be given any MIDI velocity from 1 to 127, by dragging up or down on it or with the arrow keys. The three choices are 120, 90 and 40. A fine-tuned hit counts as the kind it was placed as.
 - Loudness changes the volume of the drum, not its tone, on the curve SoundFont players use: the square of the velocity, so a ghost hit at 40 has about a tenth of the full amplitude. It works the same inside patterns, so an accent in a pattern is heard in all its blocks, and it is exported to the `.mid`.

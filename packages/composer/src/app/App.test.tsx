@@ -1,5 +1,5 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
-import {fireEvent, screen} from '@testing-library/react';
+import {fireEvent, screen, within} from '@testing-library/react';
 import {renderWithPlayer} from '../fixtures/render-with-player.tsx';
 import {createAppStore} from '../store/store.ts';
 import App from './App.tsx';
@@ -109,8 +109,8 @@ describe('App', () => {
       nameAfterTap: 'Pattern Basic beat',
     },
     {
-      place: 'the toolbar, whose dynamics it uses',
-      tappedElement: () => screen.getByLabelText('Accent'),
+      place: 'the toolbar',
+      tappedElement: () => screen.getByLabelText('Tempo (BPM)'),
       nameAfterTap: 'Pattern Basic beat',
     },
     {
@@ -128,6 +128,21 @@ describe('App', () => {
       expect(editorName()).toBe(nameAfterTap);
     },
   );
+
+  it('shows the dynamic picked in the editor in the toolbar too', () => {
+    tap(screen.getByRole('button', {name: 'Edit Basic beat'}));
+    const editor: HTMLElement = screen.getByRole('region', {
+      name: 'Pattern Basic beat',
+    });
+
+    fireEvent.click(within(editor).getByLabelText('Ghost'));
+
+    expect(
+      screen
+        .getAllByLabelText<HTMLInputElement>('Ghost')
+        .map((input: HTMLInputElement) => input.checked),
+    ).toStrictEqual([true, true]);
+  });
 
   it('keeps the editor open when a drag from inside it ends outside', () => {
     tap(screen.getByRole('button', {name: 'Edit Basic beat'}));

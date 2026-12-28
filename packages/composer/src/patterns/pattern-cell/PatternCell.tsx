@@ -1,3 +1,4 @@
+import {memo} from 'react';
 import type {Dynamic} from '../../dynamics/dynamic.ts';
 import {selectPickedDynamic} from '../../dynamics/selectors.ts';
 import type {Player} from '../../playback/player.ts';
@@ -12,7 +13,7 @@ import {
 } from '../../store/hooks.ts';
 import type {AppDispatch, AppState, AppStore} from '../../store/store.ts';
 import HitButton from '../../track/hit-button/HitButton.tsx';
-import type {TrackLine} from '../../track/track.ts';
+import {type TrackLine, columnNumber} from '../../track/track.ts';
 import {
   type Pattern,
   type PatternHit,
@@ -33,7 +34,7 @@ function PatternCell(props: PatternCellProps) {
   const {patternId, line, bar, position}: PatternCellProps = props;
   const place: PatternPlace = {
     key: line.key,
-    column: bar * props.columnsPerBar + position,
+    column: columnNumber({bar, position}, props.columnsPerBar),
   };
   const store: AppStore = useAppStore();
   const dispatch: AppDispatch = useAppDispatch();
@@ -70,4 +71,5 @@ function PatternCell(props: PatternCellProps) {
   );
 }
 
-export default PatternCell;
+// An edit makes a new pattern, which draws the grid again, but only the cell of the edited hit changes.
+export default memo(PatternCell);

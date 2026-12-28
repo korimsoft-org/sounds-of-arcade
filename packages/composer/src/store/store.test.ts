@@ -36,8 +36,7 @@ describe('createAppStore', () => {
       },
       editor: {openPatternId: null},
       playback: {
-        isPlaying: false,
-        playingPatternId: null,
+        playingPart: null,
         loopMode: 'song',
         clickedBar: 0,
         shiftClickedBar: 0,

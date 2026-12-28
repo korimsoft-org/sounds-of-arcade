@@ -52,6 +52,9 @@ export type Pattern = PatternLength & {
   hits: PatternHit[];
 };
 
+// What the track shows of a pattern, which stays the same while its hits are edited.
+export type PatternLook = Pick<Pattern, 'id' | 'name' | 'tint'>;
+
 export function patternById(
   patterns: SliceState<Pattern>,
   patternId: string,
@@ -59,13 +62,31 @@ export function patternById(
   return patterns.byId[patternId];
 }
 
+const hitIndexes = new WeakMap<PatternHit[], Map<string, PatternHit>>();
+
+function placeName({key, column}: PatternPlace): string {
+  return `${key}-${column}`;
+}
+
+// Every cell in view asks for its hit at every change, too often to search a long pattern each time. An edit has to make a new array of hits, or the index goes stale.
+function indexOfHits(hits: PatternHit[]): Map<string, PatternHit> {
+  const knownIndex: Map<string, PatternHit> | undefined = hitIndexes.get(hits);
+  if (knownIndex !== undefined) {
+    return knownIndex;
+  }
+
+  const newIndex = new Map<string, PatternHit>(
+    hits.map((hit: PatternHit) => [placeName(hit), hit]),
+  );
+  hitIndexes.set(hits, newIndex);
+  return newIndex;
+}
+
 export function hitInPattern(
   pattern: Pattern,
   place: PatternPlace,
 ): PatternHit | undefined {
-  return pattern.hits.find(
-    (hit: PatternHit) => hit.key === place.key && hit.column === place.column,
-  );
+  return indexOfHits(pattern.hits).get(placeName(place));
 }
 
 export type PatternMeasure = Pick<

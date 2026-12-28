@@ -1,6 +1,6 @@
 import type {KeyboardEvent, PointerEvent} from 'react';
 import {dynamicNames, velocityLimits} from '../../dynamics/dynamic.ts';
-import type {Pattern} from '../../patterns/pattern.ts';
+import type {PatternLook} from '../../patterns/pattern.ts';
 import {patternTintClass} from '../../patterns/pattern-tint.ts';
 import {useAppDispatch} from '../../store/hooks.ts';
 import type {AppDispatch} from '../../store/store.ts';
@@ -15,7 +15,7 @@ type HitButtonProps = {
   position: number;
   columnsPerBeat: number;
   hit: HitSound | undefined;
-  blockPattern?: Pattern;
+  blockPattern?: PatternLook;
   canDrag?: () => boolean;
   onClick: () => void;
   onVelocitySet: (velocity: number) => void;

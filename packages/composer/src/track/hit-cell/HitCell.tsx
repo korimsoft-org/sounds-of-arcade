@@ -1,3 +1,4 @@
+import {haveSameValues} from 'sounds-of-arcade-ui';
 import type {Dynamic} from '../../dynamics/dynamic.ts';
 import {selectPickedDynamic} from '../../dynamics/selectors.ts';
 import type {Player} from '../../playback/player.ts';
@@ -6,12 +7,12 @@ import {selectIsPlaying} from '../../playback/selectors.ts';
 import {patternOpened} from '../../patterns/editorSlice.ts';
 import {blockSelected, columnPointedAt} from '../../patterns/placementSlice.ts';
 import type {LinkedBlock} from '../../patterns/block.ts';
-import type {Pattern} from '../../patterns/pattern.ts';
+import type {Pattern, PatternLook} from '../../patterns/pattern.ts';
 import {selectPickedPattern} from '../../patterns/selectors.ts';
 import {
   selectBlockAt,
   selectHitAt,
-  selectPatternAt,
+  selectPatternLookAt,
   selectSoundingHitAt,
 } from '../../song/selectors.ts';
 import {blockPlaced, hitToggled, velocitySet} from '../../song/songSlice.ts';
@@ -37,8 +38,9 @@ function HitCell(props: HitCellProps) {
   const hit: HitSound | undefined = useAppSelector((state: AppState) =>
     selectSoundingHitAt(state, place),
   );
-  const pattern: Pattern | undefined = useAppSelector((state: AppState) =>
-    selectPatternAt(state, column),
+  const pattern: PatternLook | undefined = useAppSelector(
+    (state: AppState) => selectPatternLookAt(state, column),
+    haveSameValues,
   );
   const store: AppStore = useAppStore();
   const dispatch: AppDispatch = useAppDispatch();

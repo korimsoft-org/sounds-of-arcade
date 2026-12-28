@@ -7,6 +7,7 @@ import {selectIsPlaying} from '../selectors.ts';
 import type {Player} from '../player.ts';
 import {PlayerContext} from '../player-provider/PlayerContext.ts';
 import {renderWithPlayer} from '../../fixtures/render-with-player.tsx';
+import {silentPlayer} from '../../fixtures/silent-player.ts';
 import type {SongColumn} from '../../track/track.ts';
 import Playhead from './Playhead.tsx';
 
@@ -20,11 +21,7 @@ let scroller: RefObject<HTMLDivElement | null>;
 let container: HTMLElement;
 
 const playerAtPlace: Player = {
-  play: () => {},
-  playPattern: () => {},
-  stop: () => {},
-  startFromBar: () => {},
-  playDrum: () => {},
+  ...silentPlayer,
   placeNow: () => place,
 };
 

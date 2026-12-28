@@ -1,6 +1,6 @@
 import {clamp} from 'korimsoft-korimath';
 import type {SliceState} from 'korimsoft-slizz';
-import {itemsOf, sliceStateOf} from '../store/slice-state.ts';
+import {withoutItems} from '../store/slice-state.ts';
 import {
   type Dynamic,
   dynamicVelocities,
@@ -17,6 +17,24 @@ export type SongColumn = {
   bar: number;
   position: number;
 };
+
+// Counts all columns from the first one of bar 0, as the hits of a pattern do.
+export function columnNumber(
+  {bar, position}: SongColumn,
+  columnsPerBar: number,
+): number {
+  return bar * columnsPerBar + position;
+}
+
+export function songColumnAt(
+  column: number,
+  columnsPerBar: number,
+): SongColumn {
+  return {
+    bar: Math.floor(column / columnsPerBar),
+    position: column % columnsPerBar,
+  };
+}
 
 export type Place = SongColumn & {
   key: number;
@@ -56,20 +74,13 @@ function withHit(track: Track, hit: Hit): Track {
   };
 }
 
-export function withoutHits(
-  track: Track,
-  isRemoved: (hit: Hit) => boolean,
-): Track {
-  return sliceStateOf(itemsOf(track).filter((hit: Hit) => !isRemoved(hit)));
-}
-
 export function withHitToggled(
   track: Track,
   place: Place,
   dynamic: Dynamic,
 ): Track {
   if (hitAt(track, place)?.dynamic === dynamic) {
-    return withoutHits(track, (hit: Hit) => hit.id === hitIdAt(place));
+    return withoutItems(track, (hit: Hit) => hit.id === hitIdAt(place));
   }
 
   return withHit(track, {

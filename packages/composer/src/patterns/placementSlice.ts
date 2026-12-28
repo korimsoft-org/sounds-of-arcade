@@ -48,11 +48,8 @@ export const placementSlice = createSlice({
         ? initialState
         : {...initialState, pickedPatternId: action.payload};
     },
-    placementCancelled(state: Placement): void {
-      state.pickedPatternId = null;
-      state.pointedColumn = null;
-      state.areBarsMarkedByHand = false;
-      state.markedBeats = null;
+    placementCancelled(state: Placement): Placement {
+      return {...initialState, selectedBlockId: state.selectedBlockId};
     },
     columnPointedAt(
       state: Placement,

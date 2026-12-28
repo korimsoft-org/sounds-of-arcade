@@ -1,11 +1,12 @@
 import type {SliceState} from 'korimsoft-slizz';
-import {itemsOf, sliceStateOf} from '../store/slice-state.ts';
+import {itemsOf, sliceStateOf, withoutItems} from '../store/slice-state.ts';
 import {
   type Hit,
   type Place,
+  type SongColumn,
   type Track,
   hitIdAt,
-  withoutHits,
+  songColumnAt,
 } from '../track/track.ts';
 import {
   type Block,
@@ -14,23 +15,14 @@ import {
   blockSpan,
   doSpansOverlap,
   isInSpan,
+  linkedBlocks,
 } from './block.ts';
-import {type Pattern, type PatternHit, patternById} from './pattern.ts';
+import type {Pattern, PatternHit} from './pattern.ts';
 
 export type TrackLayers = {
   track: Track;
   blocks: SliceState<Block>;
 };
-
-function linkedBlocks(
-  blocks: SliceState<Block>,
-  patterns: SliceState<Pattern>,
-): LinkedBlock[] {
-  return itemsOf(blocks).flatMap((block: Block) => {
-    const pattern: Pattern | undefined = patternById(patterns, block.patternId);
-    return pattern === undefined ? [] : [{block, pattern}];
-  });
-}
 
 function doBlocksOverlap(first: LinkedBlock, second: LinkedBlock): boolean {
   return doSpansOverlap(
@@ -46,10 +38,14 @@ function withHitsOfBlock(track: Track, {block, pattern}: LinkedBlock): Track {
     (hit: PatternHit) => hit.column < span.barCount * span.columnCount,
   );
   const blockHits: Hit[] = playedHits.map((hit: PatternHit) => {
+    const {bar, position}: SongColumn = songColumnAt(
+      hit.column,
+      span.columnCount,
+    );
     const place: Place = {
       key: hit.key,
-      bar: block.bar + Math.floor(hit.column / span.columnCount),
-      position: block.position + (hit.column % span.columnCount),
+      bar: block.bar + bar,
+      position: block.position + position,
     };
     return {
       ...place,
@@ -58,7 +54,7 @@ function withHitsOfBlock(track: Track, {block, pattern}: LinkedBlock): Track {
       velocity: hit.velocity,
     };
   });
-  const uncoveredTrack: Track = withoutHits(track, (hit: Hit) =>
+  const uncoveredTrack: Track = withoutItems(track, (hit: Hit) =>
     isInSpan(span, hit),
   );
   return sliceStateOf([...itemsOf(uncoveredTrack), ...blockHits]);
@@ -95,8 +91,6 @@ export function withBlocksUnlinked(
   );
   return {
     track: unlinkedBlocks.reduce(withHitsOfBlock, track),
-    blocks: sliceStateOf(
-      itemsOf(blocks).filter((block: Block) => !unlinkedIds.has(block.id)),
-    ),
+    blocks: withoutItems(blocks, (block: Block) => unlinkedIds.has(block.id)),
   };
 }

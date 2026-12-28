@@ -19,7 +19,13 @@ function App() {
         <PatternPicker />
         <PatternActions />
         <TrackGrid lines={drums} />
-        {openPattern && <PatternEditor pattern={openPattern} lines={drums} />}
+        {openPattern && (
+          <PatternEditor
+            key={openPattern.id}
+            pattern={openPattern}
+            lines={drums}
+          />
+        )}
       </Panel>
     </Page>
   );

@@ -1,6 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
 import type {SliceState} from 'korimsoft-slizz';
-import {itemsOf, sliceStateOf} from './slice-state.ts';
+import {itemsOf, sliceStateOf, withoutItems} from './slice-state.ts';
 
 type Fruit = {id: string; name: string};
 
@@ -21,5 +21,13 @@ describe('sliceStateOf', () => {
 describe('itemsOf', () => {
   it('gives the items in the order of allIds', () => {
     expect(itemsOf(fruits)).toStrictEqual([pear, apple]);
+  });
+});
+
+describe('withoutItems', () => {
+  it('removes the items asked for and keeps the others', () => {
+    expect(
+      withoutItems(fruits, (fruit: Fruit) => fruit.id === pear.id),
+    ).toStrictEqual({byId: {a: apple}, allIds: ['a']});
   });
 });

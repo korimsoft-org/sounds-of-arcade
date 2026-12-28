@@ -8,10 +8,20 @@ export const LoopMode = {
 
 export type LoopMode = (typeof LoopMode)[keyof typeof LoopMode];
 
+export const PlaybackSource = {
+  Song: 'song',
+  Pattern: 'pattern',
+} as const;
+
+export type PlaybackSource =
+  (typeof PlaybackSource)[keyof typeof PlaybackSource];
+
+export type PlayingPart =
+  | {source: typeof PlaybackSource.Song}
+  | {source: typeof PlaybackSource.Pattern; patternId: string};
+
 export type Playback = {
-  // The song; a pattern that plays alone is in playingPatternId, and never plays along with it.
-  isPlaying: boolean;
-  playingPatternId: string | null;
+  playingPart: PlayingPart | null;
   loopMode: LoopMode;
   clickedBar: number;
   // The other end of the marked bars, before or after the clicked one, or the clicked bar itself.
@@ -27,8 +37,7 @@ type MarkedBars = {
 };
 
 const initialState: Playback = {
-  isPlaying: false,
-  playingPatternId: null,
+  playingPart: null,
   loopMode: LoopMode.Song,
   clickedBar: 0,
   shiftClickedBar: 0,
@@ -41,16 +50,16 @@ export const playbackSlice = createSlice({
   initialState,
   reducers: {
     playbackStarted(state: Playback): void {
-      state.isPlaying = true;
-      state.playingPatternId = null;
+      state.playingPart = {source: PlaybackSource.Song};
     },
     patternStarted(state: Playback, action: PayloadAction<string>): void {
-      state.isPlaying = false;
-      state.playingPatternId = action.payload;
+      state.playingPart = {
+        source: PlaybackSource.Pattern,
+        patternId: action.payload,
+      };
     },
     playbackEnded(state: Playback): void {
-      state.isPlaying = false;
-      state.playingPatternId = null;
+      state.playingPart = null;
     },
     loopModeToggled(state: Playback, action: PayloadAction<LoopMode>): void {
       state.loopMode =
@@ -72,8 +81,7 @@ export const playbackSlice = createSlice({
       state.isSoundMissing = false;
     },
     soundsFailed(state: Playback): void {
-      state.isPlaying = false;
-      state.playingPatternId = null;
+      state.playingPart = null;
       state.isSoundMissing = true;
     },
   },

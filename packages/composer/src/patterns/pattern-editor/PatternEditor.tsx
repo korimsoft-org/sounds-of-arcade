@@ -67,7 +67,7 @@ function PatternEditor(props: PatternEditorProps) {
       aria-label={`Pattern ${pattern.name}`}
     >
       <div className="editor-controls">
-        <PatternNameField key={patternId} pattern={pattern} />
+        <PatternNameField pattern={pattern} />
         <PatternLengthField pattern={pattern} />
         <IconButton
           icon={isPlaying ? IconName.Stop : IconName.Play}
@@ -83,7 +83,7 @@ function PatternEditor(props: PatternEditorProps) {
         />
         <IconButton icon={IconName.Close} label="Close" onClick={close} />
       </div>
-      <PatternGrid key={patternId} pattern={pattern} lines={lines} />
+      <PatternGrid pattern={pattern} lines={lines} />
     </section>
   );
 }

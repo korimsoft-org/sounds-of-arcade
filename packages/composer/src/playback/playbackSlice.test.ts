@@ -2,6 +2,7 @@ import {describe, expect, it} from '@jest/globals';
 import {
   LoopMode,
   type Playback,
+  PlaybackSource,
   barClicked,
   barShiftClicked,
   barsDragged,
@@ -15,8 +16,7 @@ import {
 } from './playbackSlice.ts';
 
 const stoppedPlayback: Playback = {
-  isPlaying: false,
-  playingPatternId: null,
+  playingPart: null,
   loopMode: LoopMode.Off,
   clickedBar: 0,
   shiftClickedBar: 0,
@@ -32,14 +32,14 @@ describe('playbackSlice', () => {
     );
 
     expect([
-      playingPlayback.isPlaying,
-      playbackSlice.reducer(playingPlayback, playbackEnded()).isPlaying,
-    ]).toStrictEqual([true, false]);
+      playingPlayback.playingPart,
+      playbackSlice.reducer(playingPlayback, playbackEnded()).playingPart,
+    ]).toStrictEqual([{source: PlaybackSource.Song}, null]);
   });
 
   it('plays either the song or one pattern alone', () => {
     const playedPattern: Playback = playbackSlice.reducer(
-      {...stoppedPlayback, isPlaying: true},
+      {...stoppedPlayback, playingPart: {source: PlaybackSource.Song}},
       patternStarted('fill'),
     );
 
@@ -49,15 +49,12 @@ describe('playbackSlice', () => {
         playbackSlice.reducer(playedPattern, playbackStarted()),
         playbackSlice.reducer(playedPattern, playbackEnded()),
         playbackSlice.reducer(playedPattern, soundsFailed()),
-      ].map((playback: Playback) => [
-        playback.isPlaying,
-        playback.playingPatternId,
-      ]),
+      ].map((playback: Playback) => playback.playingPart),
     ).toStrictEqual([
-      [false, 'fill'],
-      [true, null],
-      [false, null],
-      [false, null],
+      {source: PlaybackSource.Pattern, patternId: 'fill'},
+      {source: PlaybackSource.Song},
+      null,
+      null,
     ]);
   });
 
@@ -110,14 +107,14 @@ describe('playbackSlice', () => {
 
   it('stops when the sounds fail to load, and forgets the failure once they load', () => {
     const failedPlayback: Playback = playbackSlice.reducer(
-      {...stoppedPlayback, isPlaying: true},
+      {...stoppedPlayback, playingPart: {source: PlaybackSource.Song}},
       soundsFailed(),
     );
 
     expect([
-      failedPlayback.isPlaying,
+      failedPlayback.playingPart,
       failedPlayback.isSoundMissing,
       playbackSlice.reducer(failedPlayback, soundsLoaded()).isSoundMissing,
-    ]).toStrictEqual([false, true, false]);
+    ]).toStrictEqual([null, true, false]);
   });
 });

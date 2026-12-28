@@ -9,21 +9,26 @@ import {
   selectPatternById,
 } from '../song/selectors.ts';
 import type {AppState} from '../store/store.ts';
-import type {HitSound, SongColumn} from '../track/track.ts';
-import {LoopMode, type Playback} from './playbackSlice.ts';
+import {type HitSound, type SongColumn, columnNumber} from '../track/track.ts';
+import {LoopMode, type Playback, PlaybackSource} from './playbackSlice.ts';
 import type {BarRange, SongRoute} from './song-column.ts';
 
 export const selectIsPlaying: SelectorFn<AppState, boolean> = (
   state: AppState,
-): boolean => state.playback.isPlaying;
+): boolean => state.playback.playingPart?.source === PlaybackSource.Song;
 
 export const selectPlayingPatternId: SelectorFn<AppState, string | null> = (
   state: AppState,
-): string | null => state.playback.playingPatternId;
+): string | null => {
+  const {playingPart}: Playback = state.playback;
+  return playingPart?.source === PlaybackSource.Pattern
+    ? playingPart.patternId
+    : null;
+};
 
 export const selectIsAnythingPlaying: SelectorFn<AppState, boolean> = (
   state: AppState,
-): boolean => selectIsPlaying(state) || selectPlayingPatternId(state) !== null;
+): boolean => state.playback.playingPart !== null;
 
 export const selectLoopMode: SelectorFn<AppState, LoopMode> = (
   state: AppState,
@@ -100,12 +105,14 @@ export function selectPlayedHits(
   }
 
   const pattern: Pattern | undefined = selectPatternById(state, patternId);
-  return pattern === undefined
-    ? []
-    : pattern.hits.filter(
-        (hit: PatternHit) =>
-          hit.column === bar * patternSize(pattern).columnsPerBar + position,
-      );
+  if (pattern === undefined) {
+    return [];
+  }
+  const column: number = columnNumber(
+    {bar, position},
+    patternSize(pattern).columnsPerBar,
+  );
+  return pattern.hits.filter((hit: PatternHit) => hit.column === column);
 }
 
 export function selectStartColumn(state: AppState): SongColumn | null {

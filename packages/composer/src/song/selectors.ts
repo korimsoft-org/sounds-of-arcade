@@ -13,6 +13,7 @@ import {
 } from '../patterns/block.ts';
 import {
   type Pattern,
+  type PatternLook,
   fittingPattern,
   patternById,
 } from '../patterns/pattern.ts';
@@ -111,14 +112,15 @@ export function selectBlockAt(
   return topBlockAt(selectTopBlocks(state), column);
 }
 
-export function selectPatternAt(
+// This one and the next two make a new object each time: a component compares their values.
+export function selectPatternLookAt(
   state: AppState,
   column: SongColumn,
-): Pattern | undefined {
-  return selectBlockAt(state, column)?.pattern;
+): PatternLook | undefined {
+  const pattern: Pattern | undefined = selectBlockAt(state, column)?.pattern;
+  return pattern && {id: pattern.id, name: pattern.name, tint: pattern.tint};
 }
 
-// This one and the next make a new object each time: a component compares their values.
 export const selectSongSize: SelectorFn<AppState, SongSize> = (
   state: AppState,
 ): SongSize => ({

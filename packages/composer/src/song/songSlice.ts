@@ -10,7 +10,6 @@ import {
   emptyTrack,
   withHitToggled,
   withVelocity,
-  withoutHits,
 } from '../track/track.ts';
 import {
   type Block,
@@ -41,7 +40,7 @@ import {
   withBlocksUnlinked,
 } from '../patterns/unlink-blocks.ts';
 import {starterPatterns} from '../patterns/starter-patterns.ts';
-import {itemsOf, sliceStateOf} from '../store/slice-state.ts';
+import {itemsOf, sliceStateOf, withoutItems} from '../store/slice-state.ts';
 import {soundingHitsInColumn} from './sounding-hits.ts';
 import {barCountLimits, numeratorLimits, tempoLimits} from './settings.ts';
 import {
@@ -141,7 +140,7 @@ function placeBlock(
     return;
   }
 
-  state.drumTrack = withoutHits(state.drumTrack, (hit: Hit) =>
+  state.drumTrack = withoutItems(state.drumTrack, (hit: Hit) =>
     isInSpan(placement.span, hit),
   );
   state.drumBlocks = withBlock(state.drumBlocks, placement, state.drumPatterns);
@@ -318,10 +317,9 @@ export const songSlice = createSlice({
           .filter((block: Block) => block.patternId === patternId)
           .map((block: Block) => block.id),
       );
-      state.drumPatterns = sliceStateOf(
-        itemsOf(state.drumPatterns).filter(
-          (pattern: Pattern) => pattern.id !== patternId,
-        ),
+      state.drumPatterns = withoutItems(
+        state.drumPatterns,
+        (pattern: Pattern) => pattern.id === patternId,
       );
     },
     patternHitToggled(

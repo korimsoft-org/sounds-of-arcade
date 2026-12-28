@@ -16,6 +16,7 @@ import {
   soundsLoaded,
 } from './playbackSlice.ts';
 import {
+  selectIsAnythingPlaying,
   selectIsPlaying,
   selectPlayedHits,
   selectPlayedRoute,
@@ -30,6 +31,7 @@ export type Player = {
   stop: () => void;
   startFromBar: (bar: number) => void;
   playDrum: (key: number, velocity: number) => void;
+  soundPlacedHit: (hit: HitSound) => void;
   placeNow: () => SongColumn | null;
 };
 
@@ -103,7 +105,20 @@ export function createPlayer(
     });
   }
 
+  function playDrum(key: number, velocity: number): void {
+    withInstruments(({output, drumMachine}: Instruments) =>
+      drumMachine.hit({key, velocity, time: output.currentTime()}),
+    );
+  }
+
   return {
+    playDrum,
+    // While the song or a pattern plays, a sound outside its beat would only disturb it.
+    soundPlacedHit({key, velocity}: HitSound): void {
+      if (!selectIsAnythingPlaying(store.getState())) {
+        playDrum(key, velocity);
+      }
+    },
     play(): void {
       store.dispatch(playbackStarted());
       startPlaying();
@@ -122,11 +137,6 @@ export function createPlayer(
       if (selectIsPlaying(store.getState())) {
         startPlaying();
       }
-    },
-    playDrum(key: number, velocity: number): void {
-      withInstruments(({output, drumMachine}: Instruments) =>
-        drumMachine.hit({key, velocity, time: output.currentTime()}),
-      );
     },
     placeNow: (): SongColumn | null =>
       instruments?.songPlayer.placeNow() ?? null,

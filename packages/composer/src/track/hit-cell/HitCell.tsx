@@ -3,7 +3,6 @@ import type {Dynamic} from '../../dynamics/dynamic.ts';
 import {selectPickedDynamic} from '../../dynamics/selectors.ts';
 import type {Player} from '../../playback/player.ts';
 import {usePlayer} from '../../playback/player-provider/PlayerContext.ts';
-import {selectIsPlaying} from '../../playback/selectors.ts';
 import {patternOpened} from '../../patterns/editorSlice.ts';
 import {blockSelected, columnPointedAt} from '../../patterns/placementSlice.ts';
 import type {LinkedBlock} from '../../patterns/block.ts';
@@ -51,11 +50,9 @@ function HitCell(props: HitCellProps) {
     const pickedDynamic: Dynamic = selectPickedDynamic(store.getState());
     dispatch(hitToggled({place, dynamic: pickedDynamic}));
 
-    const stateAfterClick: AppState = store.getState();
-    const placedHit: Hit | undefined = selectHitAt(stateAfterClick, place);
-    // While the song plays, the loop brings the hit in time.
-    if (placedHit !== undefined && !selectIsPlaying(stateAfterClick)) {
-      player.playDrum(placedHit.key, placedHit.velocity);
+    const placedHit: Hit | undefined = selectHitAt(store.getState(), place);
+    if (placedHit !== undefined) {
+      player.soundPlacedHit(placedHit);
     }
   }
 

@@ -6,5 +6,6 @@ export const silentPlayer: Player = {
   stop: () => {},
   startFromBar: () => {},
   playDrum: () => {},
+  soundPlacedHit: () => {},
   placeNow: () => null,
 };

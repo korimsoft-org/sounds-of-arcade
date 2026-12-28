@@ -8,7 +8,7 @@ import type {
   FakeNote,
 } from '../../fixtures/fake-audio-output.ts';
 import {fakePointerCapture} from '../../fixtures/fake-pointer-capture.ts';
-import {playbackStarted} from '../../playback/playbackSlice.ts';
+import {patternStarted, playbackStarted} from '../../playback/playbackSlice.ts';
 import {velocityGain} from '../../dynamics/velocity-gain.ts';
 import {aPattern} from '../../fixtures/a-pattern.ts';
 import {aSongStore} from '../../fixtures/a-song-store.ts';
@@ -135,17 +135,29 @@ describe('HitCell', () => {
     ).toStrictEqual([[38, velocityGain(normalVelocity)]]);
   });
 
-  it('places a hit without a sound of its own while the song plays', async () => {
-    pickDynamic(Dynamic.Normal);
-    act(() => {
-      store.dispatch(playbackStarted());
-    });
-    await act(async () => {
-      fireEvent.click(cell());
-    });
+  it.each([
+    {
+      playingPart: 'the song',
+      startPlaying: () => store.dispatch(playbackStarted()),
+    },
+    {
+      playingPart: 'a pattern alone',
+      startPlaying: () => store.dispatch(patternStarted('fill')),
+    },
+  ])(
+    'places a hit without a sound of its own while $playingPart plays',
+    async ({startPlaying}) => {
+      pickDynamic(Dynamic.Normal);
+      act(() => {
+        startPlaying();
+      });
+      await act(async () => {
+        fireEvent.click(cell());
+      });
 
-    expect([velocity(), output.notes]).toStrictEqual([normalVelocity, []]);
-  });
+      expect([velocity(), output.notes]).toStrictEqual([normalVelocity, []]);
+    },
+  );
 
   it('is filled as high as its hit is loud', () => {
     placeNormalHit();

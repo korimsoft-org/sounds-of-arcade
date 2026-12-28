@@ -3,7 +3,6 @@ import type {Dynamic} from '../../dynamics/dynamic.ts';
 import {selectPickedDynamic} from '../../dynamics/selectors.ts';
 import type {Player} from '../../playback/player.ts';
 import {usePlayer} from '../../playback/player-provider/PlayerContext.ts';
-import {selectIsAnythingPlaying} from '../../playback/selectors.ts';
 import {selectPatternById} from '../../song/selectors.ts';
 import {patternHitToggled, patternVelocitySet} from '../../song/songSlice.ts';
 import {
@@ -50,10 +49,9 @@ function PatternCell(props: PatternCellProps) {
     const dynamic: Dynamic = selectPickedDynamic(store.getState());
     dispatch(patternHitToggled({patternId, place, dynamic}));
 
-    const stateAfterClick: AppState = store.getState();
-    const placedHit: PatternHit | undefined = selectHit(stateAfterClick);
-    if (placedHit !== undefined && !selectIsAnythingPlaying(stateAfterClick)) {
-      player.playDrum(placedHit.key, placedHit.velocity);
+    const placedHit: PatternHit | undefined = selectHit(store.getState());
+    if (placedHit !== undefined) {
+      player.soundPlacedHit(placedHit);
     }
   }
 

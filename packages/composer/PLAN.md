@@ -28,7 +28,7 @@ Example: kick on beats 1 and 3, snare on 2 and 4, closed hi-hat on every eighth 
 - **Start bar:** a click on a bar's number marks the bar Play starts from; while the track plays, it jumps there at once.
 - **Loops:** two buttons, at most one on. **Loop song** (on when the app opens) goes on with bar 1 after the last bar. **Loop bars** repeats the marked bars: a drag over the bar numbers marks them, and so do a click on one number and a Shift-click on another. A drag does not make a playing track jump. With both off, the track plays to its end and stops.
 - **Scrolling:** when the playhead leaves the view, the grid jumps so that its bar is at the left edge. Once the user scrolls away, the grid stays put until the next Play or a jump to another bar.
-- **Placing a hit** plays its drum once, as loud as the hit, while the track is stopped.
+- **Placing a hit** plays its drum once, as loud as the hit, unless the track or a pattern plays.
 
 ### Patterns
 

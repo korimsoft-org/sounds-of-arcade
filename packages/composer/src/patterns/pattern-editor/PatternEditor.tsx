@@ -1,4 +1,4 @@
-import {useEffect} from 'react';
+import {type RefObject, useEffect, useRef} from 'react';
 import {IconButton, IconButtonColor, IconName} from 'sounds-of-arcade-ui';
 import type {Player} from '../../playback/player.ts';
 import {usePlayer} from '../../playback/player-provider/PlayerContext.ts';
@@ -25,6 +25,9 @@ type PatternEditorProps = {
   lines: TrackLine[];
 };
 
+// Its Play, Undo and dynamics are used while a pattern is edited.
+const keepsEditorOpen: string = '[data-keeps-editor-open]';
+
 function PatternEditor(props: PatternEditorProps) {
   const {pattern, lines}: PatternEditorProps = props;
   const patternId: string = pattern.id;
@@ -34,6 +37,7 @@ function PatternEditor(props: PatternEditorProps) {
   const store: AppStore = useAppStore();
   const dispatch: AppDispatch = useAppDispatch();
   const player: Player = usePlayer();
+  const editor: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
 
   // The Stop button goes with the editor, so the pattern must not play on without it.
   useEffect(
@@ -44,6 +48,37 @@ function PatternEditor(props: PatternEditorProps) {
     },
     [patternId, player, store],
   );
+
+  useEffect(() => {
+    let isPressedOutside: boolean = false;
+
+    function isOutside({target}: Event): boolean {
+      return (
+        target instanceof Element &&
+        editor.current?.contains(target) === false &&
+        target.closest(keepsEditorOpen) === null
+      );
+    }
+
+    function notePress(event: PointerEvent): void {
+      isPressedOutside = isOutside(event);
+    }
+
+    // On the click, not the press: a name being typed is saved in between, and a drag that ends outside closes nothing.
+    function closeOnClickOutside(event: MouseEvent): void {
+      if (isPressedOutside && isOutside(event)) {
+        dispatch(editorClosed());
+      }
+    }
+
+    // Captured, so it closes before the clicked button acts, which may open another pattern.
+    window.addEventListener('pointerdown', notePress, true);
+    window.addEventListener('click', closeOnClickOutside, true);
+    return () => {
+      window.removeEventListener('pointerdown', notePress, true);
+      window.removeEventListener('click', closeOnClickOutside, true);
+    };
+  }, [dispatch]);
 
   function playOrStop(): void {
     if (isPlaying) {
@@ -63,6 +98,7 @@ function PatternEditor(props: PatternEditorProps) {
 
   return (
     <section
+      ref={editor}
       className={`pattern-editor ${patternTintClass(pattern)}`}
       aria-label={`Pattern ${pattern.name}`}
     >

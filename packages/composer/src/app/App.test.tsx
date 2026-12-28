@@ -4,6 +4,15 @@ import {renderWithPlayer} from '../fixtures/render-with-player.tsx';
 import {createAppStore} from '../store/store.ts';
 import App from './App.tsx';
 
+function editorName(): string | null | undefined {
+  return document.querySelector('.pattern-editor')?.getAttribute('aria-label');
+}
+
+function tap(element: HTMLElement): void {
+  fireEvent.pointerDown(element);
+  fireEvent.click(element);
+}
+
 describe('App', () => {
   beforeEach(() => {
     renderWithPlayer(<App />, createAppStore());
@@ -86,5 +95,46 @@ describe('App', () => {
       isOpenAfterCreation,
       screen.queryByRole('region', {name: 'Pattern Pattern 5'}),
     ]).toStrictEqual([true, null]);
+  });
+
+  it.each([
+    {
+      place: 'the page outside it',
+      tappedElement: () => document.body,
+      nameAfterTap: undefined,
+    },
+    {
+      place: 'itself',
+      tappedElement: () => screen.getByLabelText('Name'),
+      nameAfterTap: 'Pattern Basic beat',
+    },
+    {
+      place: 'the toolbar, whose dynamics it uses',
+      tappedElement: () => screen.getByLabelText('Accent'),
+      nameAfterTap: 'Pattern Basic beat',
+    },
+    {
+      place: 'the pencil of another pattern',
+      tappedElement: () => screen.getByRole('button', {name: 'Edit Tom fill'}),
+      nameAfterTap: 'Pattern Tom fill',
+    },
+  ])(
+    'shows the editor $nameAfterTap after a tap on $place',
+    ({tappedElement, nameAfterTap}) => {
+      tap(screen.getByRole('button', {name: 'Edit Basic beat'}));
+
+      tap(tappedElement());
+
+      expect(editorName()).toBe(nameAfterTap);
+    },
+  );
+
+  it('keeps the editor open when a drag from inside it ends outside', () => {
+    tap(screen.getByRole('button', {name: 'Edit Basic beat'}));
+
+    fireEvent.pointerDown(screen.getByLabelText('Name'));
+    fireEvent.click(document.body);
+
+    expect(editorName()).toBe('Pattern Basic beat');
   });
 });

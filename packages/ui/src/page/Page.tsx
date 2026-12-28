@@ -5,16 +5,13 @@ import './Page.css';
 type PageProps = {
   title: string;
   children: ReactNode;
-  // Floats at the bottom of the window, over the content.
-  overlay?: ReactNode;
 };
 
 function Page(props: PageProps) {
   return (
-    <main className={props.overlay ? 'page has-overlay' : 'page'}>
+    <main className="page">
       <AppTitle title={props.title} />
       {props.children}
-      {props.overlay && <div className="page-overlay">{props.overlay}</div>}
     </main>
   );
 }

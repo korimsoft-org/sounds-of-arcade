@@ -8,26 +8,25 @@ import {drums} from '../drums/drums.ts';
 import PatternPicker from '../patterns/pattern-picker/PatternPicker.tsx';
 import Toolbar from '../toolbar/Toolbar.tsx';
 import TrackGrid from '../track/track-grid/TrackGrid.tsx';
+import './App.css';
 
 function App() {
   const openPattern: Pattern | undefined = useAppSelector(selectOpenPattern);
 
   return (
-    <Page
-      title="composer"
-      overlay={
-        openPattern && (
-          <PatternEditor
-            key={openPattern.id}
-            pattern={openPattern}
-            lines={drums}
-          />
-        )
-      }
-    >
+    <Page title="composer">
       <Panel title="Drums">
         <Toolbar />
-        <PatternPicker />
+        <div className="pattern-strip">
+          <PatternPicker />
+          {openPattern && (
+            <PatternEditor
+              key={openPattern.id}
+              pattern={openPattern}
+              lines={drums}
+            />
+          )}
+        </div>
         <PatternActions />
         <TrackGrid lines={drums} />
       </Panel>

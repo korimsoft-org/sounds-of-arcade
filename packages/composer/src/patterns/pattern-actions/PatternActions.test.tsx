@@ -1,5 +1,6 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
-import {act, fireEvent, screen} from '@testing-library/react';
+import {act, screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {aPattern} from '../../fixtures/a-pattern.ts';
 import {aSongStore} from '../../fixtures/a-song-store.ts';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
@@ -56,23 +57,26 @@ describe('PatternActions', () => {
       length: ['beat', 3],
       start: {bar: 1, position: 4},
     },
-  ])('saves $piece as a pattern and opens it', ({mark, length, start}) => {
-    dispatch(mark);
+  ])(
+    'saves $piece as a pattern and opens it',
+    async ({mark, length, start}) => {
+      dispatch(mark);
 
-    fireEvent.click(button('Save as pattern'));
+      await userEvent.click(button('Save as pattern'));
 
-    expect([
-      selectOpenPattern(store.getState())?.unit,
-      selectOpenPattern(store.getState())?.unitCount,
-      selectBlocks(store.getState()).at(-1),
-    ]).toMatchObject([...length, start]);
-  });
+      expect([
+        selectOpenPattern(store.getState())?.unit,
+        selectOpenPattern(store.getState())?.unitCount,
+        selectBlocks(store.getState()).at(-1),
+      ]).toMatchObject([...length, start]);
+    },
+  );
 
-  it('unlinks the selected block, and only then', () => {
+  it('unlinks the selected block, and only then', async () => {
     const isDisabledWithoutBlock: boolean = button('Unlink').disabled;
     dispatch(blockSelected('verse-block'));
 
-    fireEvent.click(button('Unlink'));
+    await userEvent.click(button('Unlink'));
 
     expect([
       isDisabledWithoutBlock,

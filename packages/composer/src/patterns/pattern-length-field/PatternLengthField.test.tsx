@@ -1,5 +1,6 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
-import {act, fireEvent, screen} from '@testing-library/react';
+import {act, screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {aPattern} from '../../fixtures/a-pattern.ts';
 import {aSongStore} from '../../fixtures/a-song-store.ts';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
@@ -28,32 +29,37 @@ function storedLength(): unknown[] {
   return [pattern?.unitCount, pattern?.unit];
 }
 
+async function enterLength(length: string): Promise<void> {
+  const field: HTMLElement = screen.getByLabelText('Length');
+  await userEvent.clear(field);
+  await userEvent.type(field, length);
+}
+
 describe('PatternLengthField', () => {
   beforeEach(() => {
     store = aSongStore({drumPatterns: sliceStateOf([verse])});
     renderWithStore(<PatternLengthField pattern={verse} />, store);
   });
 
-  it('sets the number and keeps the unit', () => {
-    fireEvent.change(screen.getByLabelText('Length'), {target: {value: '3'}});
+  it('sets the number and keeps the unit', async () => {
+    await enterLength('3');
 
     expect(storedLength()).toStrictEqual([3, 'bar']);
   });
 
-  it('sets the unit and keeps the number', () => {
-    fireEvent.change(screen.getByLabelText('Length, unit'), {
-      target: {value: 'beat'},
-    });
+  it('sets the unit and keeps the number', async () => {
+    await userEvent.selectOptions(
+      screen.getByLabelText('Length, unit'),
+      'beat',
+    );
 
     expect(storedLength()).toStrictEqual([2, 'beat']);
   });
 
-  it('makes one change to undo of a typed number, until the field is left', () => {
-    const field: HTMLElement = screen.getByLabelText('Length');
-    fireEvent.change(field, {target: {value: '1'}});
-    fireEvent.change(field, {target: {value: '16'}});
-    fireEvent.blur(field);
-    fireEvent.change(field, {target: {value: '5'}});
+  it('makes one change to undo of a typed number, until the field is left', async () => {
+    await enterLength('16');
+    await userEvent.tab();
+    await enterLength('5');
     act(() => {
       store.dispatch(undone());
     });

@@ -1,5 +1,5 @@
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
-import {fireEvent} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {selectBlocks} from '../../song/selectors.ts';
 import {BeatUnit, type TimeSignature} from '../../song/time-signature.ts';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
@@ -34,6 +34,18 @@ function middleOfColumn(position: number): number {
 let store: AppStore;
 let lane: Element;
 
+async function moveTo(clientX: number): Promise<void> {
+  await userEvent.pointer({target: lane, coords: {clientX}});
+}
+
+async function clickAt(clientX: number): Promise<void> {
+  await userEvent.pointer({
+    keys: '[MouseLeft]',
+    target: lane,
+    coords: {clientX},
+  });
+}
+
 describe('BlockLane', () => {
   fakePointerCapture();
 
@@ -60,20 +72,20 @@ describe('BlockLane', () => {
     jest.restoreAllMocks();
   });
 
-  it('places the picked pattern on the beat under the pointer', () => {
+  it('places the picked pattern on the beat under the pointer', async () => {
     store.dispatch(patternPicked('fill'));
 
-    fireEvent.click(lane, {clientX: middleOfColumn(9)});
+    await clickAt(middleOfColumn(9));
 
     expect(selectBlocks(store.getState())).toMatchObject([
       {patternId: 'fill', bar: 1, position: 8},
     ]);
   });
 
-  it('tells which column the pointer is on while a pattern is picked', () => {
+  it('tells which column the pointer is on while a pattern is picked', async () => {
     store.dispatch(patternPicked('fill'));
 
-    fireEvent.pointerMove(lane, {clientX: middleOfColumn(9)});
+    await moveTo(middleOfColumn(9));
 
     expect(selectPointedColumn(store.getState())).toStrictEqual({
       bar: 1,
@@ -81,8 +93,8 @@ describe('BlockLane', () => {
     });
   });
 
-  it('marks the clicked beat while no pattern is picked', () => {
-    fireEvent.click(lane, {clientX: middleOfColumn(9)});
+  it('marks the clicked beat while no pattern is picked', async () => {
+    await clickAt(middleOfColumn(9));
 
     expect(store.getState().placement.markedBeats).toStrictEqual({
       bar: 1,
@@ -91,11 +103,16 @@ describe('BlockLane', () => {
     });
   });
 
-  it('marks the beats of a drag, which ends at the edge of the bar', () => {
-    fireEvent.pointerDown(lane, {button: 0, clientX: middleOfColumn(9)});
-    fireEvent.pointerMove(lane, {clientX: middleOfColumn(40)});
-    fireEvent.pointerUp(lane);
-    fireEvent.click(lane, {clientX: middleOfColumn(40)});
+  it('marks the beats of a drag, which ends at the edge of the bar', async () => {
+    await userEvent.pointer([
+      {
+        keys: '[MouseLeft>]',
+        target: lane,
+        coords: {clientX: middleOfColumn(9)},
+      },
+      {target: lane, coords: {clientX: middleOfColumn(40)}},
+      {keys: '[/MouseLeft]', target: lane},
+    ]);
 
     expect(store.getState().placement.markedBeats).toStrictEqual({
       bar: 1,
@@ -104,9 +121,9 @@ describe('BlockLane', () => {
     });
   });
 
-  it('places nothing while no pattern is picked', () => {
-    fireEvent.pointerMove(lane, {clientX: middleOfColumn(9)});
-    fireEvent.click(lane, {clientX: middleOfColumn(9)});
+  it('places nothing while no pattern is picked', async () => {
+    await moveTo(middleOfColumn(9));
+    await clickAt(middleOfColumn(9));
 
     expect([
       selectPointedColumn(store.getState()),

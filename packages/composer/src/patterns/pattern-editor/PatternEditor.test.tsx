@@ -1,5 +1,6 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
-import {act, fireEvent, screen} from '@testing-library/react';
+import {act, screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {aPattern} from '../../fixtures/a-pattern.ts';
 import {aSongStore} from '../../fixtures/a-song-store.ts';
 import {
@@ -25,9 +26,7 @@ let store: AppStore;
 let page: RenderWithPlayerResult;
 
 async function click(name: string): Promise<void> {
-  await act(async () => {
-    fireEvent.click(screen.getByRole('button', {name}));
-  });
+  await userEvent.click(screen.getByRole('button', {name}));
 }
 
 describe('PatternEditor', () => {

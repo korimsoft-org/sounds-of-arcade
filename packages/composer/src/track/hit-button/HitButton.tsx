@@ -12,6 +12,8 @@ import './HitButton.css';
 
 type HitButtonProps = {
   label: string;
+  rowName: string;
+  bar: number;
   position: number;
   columnsPerBeat: number;
   hit: HitSound | undefined;
@@ -106,6 +108,9 @@ function HitButton(props: HitButtonProps) {
       type="button"
       className={buttonClassName(props)}
       aria-label={props.label}
+      data-row={props.rowName}
+      data-bar={props.bar + 1}
+      data-column={props.position + 1}
       aria-pressed={hit !== undefined}
       title={buttonTitle(props)}
       {...dragHandlers}

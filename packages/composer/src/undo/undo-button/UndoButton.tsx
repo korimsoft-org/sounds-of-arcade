@@ -1,5 +1,5 @@
 import {useWindowKeyDown} from 'sounds-of-arcade-ui';
-import {isTypingField} from '../../keyboard/is-typing-field.ts';
+import {isAFieldWithTypingInput} from '../../keyboard/is-a-field-with-typing-input.ts';
 import {selectCanUndo} from '../../song/selectors.ts';
 import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
 import type {AppDispatch} from '../../store/store.ts';
@@ -19,7 +19,7 @@ function UndoButton() {
   const dispatch: AppDispatch = useAppDispatch();
 
   function undoOnShortcut(event: KeyboardEvent): void {
-    if (isUndoShortcut(event) && !isTypingField(event.target)) {
+    if (isUndoShortcut(event) && !isAFieldWithTypingInput(event.target)) {
       event.preventDefault();
       dispatch(undone());
     }

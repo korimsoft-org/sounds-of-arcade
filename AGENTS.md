@@ -15,6 +15,8 @@ Each package has its own `jest.config.ts`, which spreads the settings all packag
 
 Tests import `describe`, `it` and `expect` from `@jest/globals`. The synth's tests run in Node's environment, the soundmaker's, the composer's and the ui's in jsdom with Testing Library (`@testing-library/react`).
 
+New and changed tests act with `userEvent` (`@testing-library/user-event`), not `fireEvent`, except for events it cannot send, such as scrolling and dropping a file. The root `PLAN.md` holds the plan for the tests that still use `fireEvent`. The composer's tests find a cell of a grid by its row, bar and column with `getCell` and `clickCell` from `src/fixtures/hit-cells.ts`.
+
 Code that only tests use, such as `aPattern` (a pattern to test with) or a fake audio output, goes in the package's `src/fixtures/`; `pnpm lint` fails if other code imports it.
 
 The synth's `package.json` exports `src/index.ts` under the `development` condition. The soundmaker's dev server, typecheck and tests read the synth's source through it, so a change to the synth shows without building it; `vite build` and published users get `dist/`.

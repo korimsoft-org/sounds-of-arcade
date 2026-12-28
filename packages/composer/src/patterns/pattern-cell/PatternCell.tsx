@@ -58,6 +58,8 @@ function PatternCell(props: PatternCellProps) {
   return (
     <HitButton
       label={`${line.name} in the pattern, bar ${bar + 1}, sixteenth ${position + 1}`}
+      rowName={line.name}
+      bar={bar}
       position={position}
       columnsPerBeat={props.columnsPerBeat}
       hit={hit}

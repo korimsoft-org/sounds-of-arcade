@@ -1,5 +1,7 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
-import {act, fireEvent, screen} from '@testing-library/react';
+import {act} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
+import {getCell} from '../../fixtures/hit-cells.ts';
 import {renderWithPlayer} from '../../fixtures/render-with-player.tsx';
 import {Dynamic} from '../../dynamics/dynamic.ts';
 import {dynamicPicked} from '../../dynamics/dynamicSlice.ts';
@@ -49,7 +51,7 @@ let store: AppStore;
 let output: FakeAudioOutput;
 
 function cell(): HTMLElement {
-  return screen.getByRole('button', {name: 'Snare, bar 2, sixteenth 5'});
+  return getCell('Snare', 2, 5);
 }
 
 function velocity(): number | undefined {
@@ -74,13 +76,20 @@ function undo(): void {
   });
 }
 
-function drag(...heights: number[]): void {
-  fireEvent.pointerDown(cell(), {button: 0, clientY: 100});
-  for (const clientY of heights) {
-    fireEvent.pointerMove(cell(), {clientY});
-  }
-  fireEvent.pointerUp(cell());
-  fireEvent.click(cell());
+async function drag(...heights: number[]): Promise<void> {
+  const target: HTMLElement = cell();
+  await userEvent.pointer([
+    {keys: '[MouseLeft>]', target, coords: {clientY: 100}},
+    ...heights.map((clientY: number) => ({target, coords: {clientY}})),
+    {keys: '[/MouseLeft]', target},
+  ]);
+}
+
+async function pressKeysOnCell(keys: string): Promise<void> {
+  act(() => {
+    cell().focus();
+  });
+  await userEvent.keyboard(keys);
 }
 
 describe('HitCell', () => {
@@ -104,15 +113,19 @@ describe('HitCell', () => {
     ).output;
   });
 
-  it('places a hit of the picked dynamic on a click, and removes it on a second', () => {
+  it('is labelled for screen readers by its drum, bar and sixteenth', () => {
+    expect(cell().getAttribute('aria-label')).toBe('Snare, bar 2, sixteenth 5');
+  });
+
+  it('places a hit of the picked dynamic on a click, and removes it on a second', async () => {
     pickDynamic(Dynamic.Ghost);
 
-    fireEvent.click(cell());
+    await userEvent.click(cell());
     const attributesAfterPlacing: (string | null)[] = [
       cell().getAttribute('aria-pressed'),
       cell().getAttribute('title'),
     ];
-    fireEvent.click(cell());
+    await userEvent.click(cell());
 
     expect([
       attributesAfterPlacing,
@@ -123,12 +136,8 @@ describe('HitCell', () => {
   it('plays its drum when a hit is placed, as loud as the hit, but not when it is removed', async () => {
     pickDynamic(Dynamic.Normal);
 
-    await act(async () => {
-      fireEvent.click(cell());
-    });
-    await act(async () => {
-      fireEvent.click(cell());
-    });
+    await userEvent.click(cell());
+    await userEvent.click(cell());
 
     expect(
       output.notes.map((note: FakeNote) => [note.key, note.gain]),
@@ -151,9 +160,7 @@ describe('HitCell', () => {
       act(() => {
         startPlaying();
       });
-      await act(async () => {
-        fireEvent.click(cell());
-      });
+      await userEvent.click(cell());
 
       expect([velocity(), output.notes]).toStrictEqual([normalVelocity, []]);
     },
@@ -174,54 +181,54 @@ describe('HitCell', () => {
     {direction: 'down', clientY: 120, draggedVelocity: 70},
   ])(
     'changes the velocity by one per pixel dragged $direction, and keeps the hit',
-    ({clientY, draggedVelocity}) => {
+    async ({clientY, draggedVelocity}) => {
       placeNormalHit();
 
-      drag(clientY);
+      await drag(clientY);
 
       expect(velocity()).toBe(draggedVelocity);
     },
   );
 
-  it('changes the velocity by whole steps when dragged by a fraction of a pixel', () => {
+  it('changes the velocity by whole steps when dragged by a fraction of a pixel', async () => {
     placeNormalHit();
 
-    drag(89.6);
+    await drag(89.6);
 
     expect(velocity()).toBe(100);
   });
 
-  it('takes a move of 2 pixels as a click, which removes the hit', () => {
+  it('takes a move of 2 pixels as a click, which removes the hit', async () => {
     placeNormalHit();
 
-    drag(98);
+    await drag(98);
 
     expect(velocity()).toBeUndefined();
   });
 
-  it('removes the hit on a click after a drag', () => {
+  it('removes the hit on a click after a drag', async () => {
     placeNormalHit();
 
-    drag(80);
-    drag();
+    await drag(80);
+    await drag();
 
     expect(velocity()).toBeUndefined();
   });
 
-  it('follows no pointer after a drag', () => {
+  it('follows no pointer after a drag', async () => {
     placeNormalHit();
 
-    drag(80);
-    fireEvent.pointerMove(cell(), {clientY: 50});
+    await drag(80);
+    await userEvent.pointer({target: cell(), coords: {clientY: 50}});
 
     expect(velocity()).toBe(110);
   });
 
-  it('makes one change to undo of each drag', () => {
+  it('makes one change to undo of each drag', async () => {
     placeNormalHit();
 
-    drag(90, 80);
-    drag(95, 90);
+    await drag(90, 80);
+    await drag(95, 90);
     undo();
 
     expect(velocity()).toBe(110);
@@ -232,23 +239,19 @@ describe('HitCell', () => {
     {key: 'ArrowDown', steppedVelocity: 89},
   ])(
     'steps the velocity to $steppedVelocity on $key',
-    ({key, steppedVelocity}) => {
+    async ({key, steppedVelocity}) => {
       placeNormalHit();
 
-      fireEvent.keyDown(cell(), {key});
+      await pressKeysOnCell(`{${key}}`);
 
       expect(velocity()).toBe(steppedVelocity);
     },
   );
 
-  it('makes one change to undo of an arrow key held down', () => {
+  it('makes one change to undo of an arrow key held down', async () => {
     placeNormalHit();
 
-    fireEvent.keyDown(cell(), {key: 'ArrowUp'});
-    fireEvent.keyUp(cell(), {key: 'ArrowUp'});
-    fireEvent.keyDown(cell(), {key: 'ArrowUp'});
-    fireEvent.keyDown(cell(), {key: 'ArrowUp'});
-    fireEvent.keyUp(cell(), {key: 'ArrowUp'});
+    await pressKeysOnCell('{ArrowUp}{ArrowUp>2/}');
     undo();
 
     expect(velocity()).toBe(91);
@@ -268,10 +271,10 @@ describe('HitCell', () => {
     });
   }
 
-  it('places the picked pattern on a click instead of a hit, and keeps it picked', () => {
+  it('places the picked pattern on a click instead of a hit, and keeps it picked', async () => {
     pickFill();
 
-    fireEvent.click(cell());
+    await userEvent.click(cell());
 
     expect([
       selectBlocks(store.getState()).length,
@@ -281,17 +284,20 @@ describe('HitCell', () => {
   });
 
   it.each([
-    {name: 'the pointer', pointAtCell: () => fireEvent.pointerEnter(cell())},
-    {name: 'the keyboard', pointAtCell: () => fireEvent.focus(cell())},
+    {name: 'the pointer', pointAtCell: () => userEvent.hover(cell())},
+    {name: 'the keyboard', pointAtCell: () => userEvent.tab()},
   ])(
     'tells where $name is, but only while a pattern is picked',
-    ({pointAtCell}) => {
-      pointAtCell();
+    async ({pointAtCell}) => {
+      await pointAtCell();
+      act(() => {
+        cell().blur();
+      });
       const columnBeforePicking: unknown = selectPointedColumn(
         store.getState(),
       );
       pickFill();
-      pointAtCell();
+      await pointAtCell();
 
       expect([
         columnBeforePicking,
@@ -309,27 +315,27 @@ describe('HitCell', () => {
     ]).toStrictEqual(['true', 'Accent, velocity 120, in the pattern Fill']);
   });
 
-  it('opens the pattern of its block on a double-click', () => {
+  it('opens the pattern of its block on a double-click', async () => {
     placeFill();
 
-    fireEvent.doubleClick(cell());
+    await userEvent.dblClick(cell());
 
     expect(selectOpenPattern(store.getState())?.id).toBe('fill');
   });
 
-  it('opens no pattern on a double-click that places the picked one', () => {
+  it('opens no pattern on a double-click that places the picked one', async () => {
     placeFill();
     pickFill();
 
-    fireEvent.doubleClick(cell());
+    await userEvent.dblClick(cell());
 
     expect(selectOpenPattern(store.getState())).toBeUndefined();
   });
 
-  it('selects its block on a click, and changes no hit', () => {
+  it('selects its block on a click, and changes no hit', async () => {
     placeFill();
 
-    fireEvent.click(cell());
+    await userEvent.click(cell());
 
     expect([
       selectSelectedBlock(store.getState())?.patternId,

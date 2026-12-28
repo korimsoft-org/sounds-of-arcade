@@ -1,9 +1,11 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
-import {act, fireEvent, screen} from '@testing-library/react';
+import {act} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {Dynamic} from '../../dynamics/dynamic.ts';
 import {dynamicPicked} from '../../dynamics/dynamicSlice.ts';
 import {aPattern} from '../../fixtures/a-pattern.ts';
 import {aSongStore} from '../../fixtures/a-song-store.ts';
+import {clickCell, getCell} from '../../fixtures/hit-cells.ts';
 import type {
   FakeAudioOutput,
   FakeNote,
@@ -21,16 +23,6 @@ let output: FakeAudioOutput;
 
 function hits(): PatternHit[] | undefined {
   return selectPatternById(store.getState(), 'verse')?.hits;
-}
-
-async function clickCell(): Promise<void> {
-  await act(async () => {
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Snare in the pattern, bar 2, sixteenth 5',
-      }),
-    );
-  });
 }
 
 describe('PatternCell', () => {
@@ -52,10 +44,16 @@ describe('PatternCell', () => {
     ).output;
   });
 
+  it('is labelled for screen readers by its drum, bar and sixteenth in the pattern', () => {
+    expect(getCell('Snare', 2, 5).getAttribute('aria-label')).toBe(
+      'Snare in the pattern, bar 2, sixteenth 5',
+    );
+  });
+
   it('places a hit of the picked dynamic at its column of the pattern, and removes it on a second click', async () => {
-    await clickCell();
+    await clickCell('Snare', 2, 5);
     const hitsAfterPlacing: PatternHit[] | undefined = hits();
-    await clickCell();
+    await clickCell('Snare', 2, 5);
 
     expect([hitsAfterPlacing, hits()]).toStrictEqual([
       [{key: 38, column: 20, dynamic: 'accent', velocity: 120}],
@@ -64,7 +62,7 @@ describe('PatternCell', () => {
   });
 
   it('sounds a placed hit once', async () => {
-    await clickCell();
+    await clickCell('Snare', 2, 5);
 
     expect(output.notes.map((note: FakeNote) => note.key)).toStrictEqual([38]);
   });
@@ -74,15 +72,15 @@ describe('PatternCell', () => {
       store.dispatch(patternStarted('verse'));
     });
 
-    await clickCell();
+    await clickCell('Snare', 2, 5);
 
     expect([hits()?.length, output.notes]).toStrictEqual([1, []]);
   });
 
   it('sets the velocity of its hit with the arrow keys', async () => {
-    await clickCell();
+    await clickCell('Snare', 2, 5);
 
-    fireEvent.keyDown(screen.getByRole('button'), {key: 'ArrowUp'});
+    await userEvent.keyboard('{ArrowUp}');
 
     expect(hits()?.[0].velocity).toBe(121);
   });

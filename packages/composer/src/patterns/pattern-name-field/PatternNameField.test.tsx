@@ -1,5 +1,6 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
-import {fireEvent, screen} from '@testing-library/react';
+import {screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {aPattern} from '../../fixtures/a-pattern.ts';
 import {aSongStore} from '../../fixtures/a-song-store.ts';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
@@ -21,6 +22,11 @@ function storedName(): string | undefined {
   return selectPatternById(store.getState(), 'verse')?.name;
 }
 
+async function enterName(name: string): Promise<void> {
+  await userEvent.clear(field());
+  await userEvent.type(field(), name);
+}
+
 describe('PatternNameField', () => {
   beforeEach(() => {
     store = aSongStore({drumPatterns: sliceStateOf([verse])});
@@ -28,22 +34,22 @@ describe('PatternNameField', () => {
   });
 
   it.each([
-    {name: 'Enter', commit: () => fireEvent.keyDown(field(), {key: 'Enter'})},
-    {name: 'leaving the field', commit: () => fireEvent.blur(field())},
-  ])('renames the pattern on $name, not while typing', ({commit}) => {
-    fireEvent.change(field(), {target: {value: 'Intro'}});
+    {name: 'Enter', commit: () => userEvent.keyboard('{Enter}')},
+    {name: 'leaving the field', commit: () => userEvent.tab()},
+  ])('renames the pattern on $name, not while typing', async ({commit}) => {
+    await enterName('Intro');
     const nameWhileTyping: string | undefined = storedName();
 
-    commit();
+    await commit();
 
     expect([nameWhileTyping, storedName()]).toStrictEqual(['Verse', 'Intro']);
   });
 
-  it('goes back to the name of the pattern on Escape', () => {
-    fireEvent.change(field(), {target: {value: 'Intro'}});
+  it('goes back to the name of the pattern on Escape', async () => {
+    await enterName('Intro');
 
-    fireEvent.keyDown(field(), {key: 'Escape'});
-    fireEvent.blur(field());
+    await userEvent.keyboard('{Escape}');
+    await userEvent.tab();
 
     expect([field().getAttribute('value'), storedName()]).toStrictEqual([
       'Verse',

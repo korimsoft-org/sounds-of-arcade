@@ -1,5 +1,6 @@
 import {describe, expect, it, jest} from '@jest/globals';
-import {fireEvent, screen} from '@testing-library/react';
+import {screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {Dynamic} from '../../dynamics/dynamic.ts';
 import {aPattern} from '../../fixtures/a-pattern.ts';
 import {fakePointerCapture} from '../../fixtures/fake-pointer-capture.ts';
@@ -20,6 +21,8 @@ function renderHit(changes: HitChanges): jest.Mock<(velocity: number) => void> {
   renderWithStore(
     <HitButton
       label="Kick"
+      rowName="Kick"
+      bar={0}
       position={4}
       columnsPerBeat={4}
       hit={{key: 36, dynamic: Dynamic.Normal, velocity: 90}}
@@ -32,41 +35,43 @@ function renderHit(changes: HitChanges): jest.Mock<(velocity: number) => void> {
   return onVelocitySet;
 }
 
-function dragUpBy(pixels: number): void {
+async function dragUpBy(pixels: number): Promise<void> {
   const button: HTMLElement = screen.getByRole('button');
-  fireEvent.pointerDown(button, {button: 0, clientY: 100});
-  fireEvent.pointerMove(button, {clientY: 100 - pixels});
+  await userEvent.pointer([
+    {keys: '[MouseLeft>]', target: button, coords: {clientY: 100}},
+    {target: button, coords: {clientY: 100 - pixels}},
+  ]);
 }
 
 describe('HitButton', () => {
   fakePointerCapture();
 
-  it('sets the velocity by a drag and by the arrow keys', () => {
+  it('sets the velocity by a drag and by the arrow keys', async () => {
     const onVelocitySet: jest.Mock<(velocity: number) => void> = renderHit({});
 
-    dragUpBy(10);
-    fireEvent.keyDown(screen.getByRole('button'), {key: 'ArrowDown'});
+    await dragUpBy(10);
+    await userEvent.keyboard('{ArrowDown}');
 
     expect(onVelocitySet.mock.calls).toStrictEqual([[100], [89]]);
   });
 
-  it('keeps the velocity of a hit in a block', () => {
+  it('keeps the velocity of a hit in a block', async () => {
     const onVelocitySet: jest.Mock<(velocity: number) => void> = renderHit({
       blockPattern: fill,
     });
 
-    dragUpBy(10);
-    fireEvent.keyDown(screen.getByRole('button'), {key: 'ArrowDown'});
+    await dragUpBy(10);
+    await userEvent.keyboard('{ArrowDown}');
 
     expect(onVelocitySet).not.toHaveBeenCalled();
   });
 
-  it('is not dragged while it must not be', () => {
+  it('is not dragged while it must not be', async () => {
     const onVelocitySet: jest.Mock<(velocity: number) => void> = renderHit({
       canDrag: () => false,
     });
 
-    dragUpBy(10);
+    await dragUpBy(10);
 
     expect(onVelocitySet).not.toHaveBeenCalled();
   });

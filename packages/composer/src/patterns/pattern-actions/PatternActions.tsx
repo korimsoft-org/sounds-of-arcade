@@ -1,11 +1,8 @@
 import {blockUnlinked, stretchSaved} from '../../song/songSlice.ts';
-import {
-  useAppDispatch,
-  useAppSelector,
-  useAppStore,
-} from '../../store/hooks.ts';
-import type {AppDispatch, AppStore} from '../../store/store.ts';
+import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
+import type {AppDispatch} from '../../store/store.ts';
 import type {Block} from '../block.ts';
+import type {Stretch} from '../stretch.ts';
 import {
   selectMarkedPieceText,
   selectMarkedStretch,
@@ -16,11 +13,11 @@ import './PatternActions.css';
 function PatternActions() {
   const markedPieceText: string = useAppSelector(selectMarkedPieceText);
   const selectedBlock: Block | undefined = useAppSelector(selectSelectedBlock);
-  const store: AppStore = useAppStore();
+  const markedStretch: Stretch = useAppSelector(selectMarkedStretch);
   const dispatch: AppDispatch = useAppDispatch();
 
   function saveStretch(): void {
-    dispatch(stretchSaved(selectMarkedStretch(store.getState())));
+    dispatch(stretchSaved(markedStretch));
   }
 
   function unlink(): void {

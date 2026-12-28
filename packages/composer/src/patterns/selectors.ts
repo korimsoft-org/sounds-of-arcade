@@ -1,13 +1,14 @@
+import {createSelector} from '@reduxjs/toolkit';
 import type {SelectorFn} from 'korimsoft-slizz';
-import {selectMarkedBars} from '../playback/selectors.ts';
-import type {BarRange} from '../playback/song-column.ts';
+import {selectMarkedBars, selectStartBar} from '../playback/selectors.ts';
 import {
+  selectBarCount,
   selectBlockPieces,
   selectBlocks,
+  selectColumnsPerBar,
   selectColumnsPerBeat,
   selectFittingPattern,
   selectPatternById,
-  selectSongSize,
 } from '../song/selectors.ts';
 import type {AppState} from '../store/store.ts';
 import type {SongColumn} from '../track/track.ts';
@@ -34,46 +35,68 @@ export const selectOpenPattern: SelectorFn<AppState, Pattern | undefined> = (
     : selectPatternById(state, openPatternId);
 };
 
-export const selectMarkedBeatsSpan: SelectorFn<
-  AppState,
-  BlockSpan | undefined
-> = (state: AppState): BlockSpan | undefined => {
-  const {markedBeats}: AppState['placement'] = state.placement;
-  if (markedBeats === null) {
-    return undefined;
-  }
+export const selectMarkedColumns: SelectorFn<AppState, BlockSpan | undefined> =
+  createSelector(
+    [
+      (state: AppState): MarkedBeats | null => state.placement.markedBeats,
+      selectColumnsPerBeat,
+      selectColumnsPerBar,
+      selectBarCount,
+    ],
+    (
+      markedBeats: MarkedBeats | null,
+      columnsPerBeat: number,
+      columnsPerBar: number,
+      barCount: number,
+    ): BlockSpan | undefined => {
+      if (markedBeats === null) {
+        return undefined;
+      }
 
-  const {bar, from, to}: MarkedBeats = markedBeats;
-  const columnsPerBeat: number = selectColumnsPerBeat(state);
-  const span: BlockSpan = {
-    bar,
-    position: Math.min(from, to) * columnsPerBeat,
-    barCount: 1,
-    columnCount: (Math.abs(to - from) + 1) * columnsPerBeat,
-  };
-  return fitsInSong(span, selectSongSize(state)) ? span : undefined;
-};
+      const {bar, from, to}: MarkedBeats = markedBeats;
+      const markedColumns: BlockSpan = {
+        bar,
+        position: Math.min(from, to) * columnsPerBeat,
+        barCount: 1,
+        columnCount: (Math.abs(to - from) + 1) * columnsPerBeat,
+      };
+      return fitsInSong(markedColumns, {columnsPerBar, barCount})
+        ? markedColumns
+        : undefined;
+    },
+  );
 
-// A new object each time: a component reads it on a click only.
-export function selectMarkedStretch(state: AppState): Stretch {
-  const beatsSpan: BlockSpan | undefined = selectMarkedBeatsSpan(state);
-  if (beatsSpan !== undefined) {
-    const {bar, position, columnCount}: BlockSpan = beatsSpan;
-    return {
-      length: {
-        unit: PatternUnit.Beat,
-        unitCount: columnCount / selectColumnsPerBeat(state),
-      },
-      start: {bar, position},
-    };
-  }
+export const selectMarkedStretch: SelectorFn<AppState, Stretch> =
+  createSelector(
+    [
+      selectMarkedColumns,
+      selectColumnsPerBeat,
+      selectStartBar,
+      (state: AppState): number => selectMarkedBars(state).last,
+    ],
+    (
+      markedColumns: BlockSpan | undefined,
+      columnsPerBeat: number,
+      firstBar: number,
+      lastBar: number,
+    ): Stretch => {
+      if (markedColumns !== undefined) {
+        const {bar, position, columnCount}: BlockSpan = markedColumns;
+        return {
+          length: {
+            unit: PatternUnit.Beat,
+            unitCount: columnCount / columnsPerBeat,
+          },
+          start: {bar, position},
+        };
+      }
 
-  const {first, last}: BarRange = selectMarkedBars(state);
-  return {
-    length: {unit: PatternUnit.Bar, unitCount: last - first + 1},
-    start: {bar: first, position: 0},
-  };
-}
+      return {
+        length: {unit: PatternUnit.Bar, unitCount: lastBar - firstBar + 1},
+        start: {bar: firstBar, position: 0},
+      };
+    },
+  );
 
 function rangeText(unitName: string, first: number, last: number): string {
   return first === last
@@ -106,7 +129,7 @@ export const selectPlacementHint: SelectorFn<AppState, string> = (
   if (pickedPattern !== undefined) {
     return `Click the grid to place ${pickedPattern.name}`;
   }
-  if (selectMarkedBeatsSpan(state) !== undefined) {
+  if (selectMarkedColumns(state) !== undefined) {
     return `Save as pattern makes one of ${selectMarkedPieceText(state)}`;
   }
   if (!selectAreBarsChosen(state)) {

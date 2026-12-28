@@ -1,5 +1,5 @@
 import {describe, expect, it} from '@jest/globals';
-import {isTypingField} from './is-typing-field.ts';
+import {isAFieldWithTypingInput} from './is-a-field-with-typing-input.ts';
 
 function anInput(type: string): HTMLInputElement {
   const input: HTMLInputElement = document.createElement('input');
@@ -7,7 +7,7 @@ function anInput(type: string): HTMLInputElement {
   return input;
 }
 
-describe('isTypingField', () => {
+describe('isAFieldWithTypingInput', () => {
   it.each([
     {element: 'a number field', target: anInput('number'), expected: true},
     {element: 'a text field', target: anInput('text'), expected: true},
@@ -18,6 +18,6 @@ describe('isTypingField', () => {
       expected: false,
     },
   ])('is $expected for $element', ({target, expected}) => {
-    expect(isTypingField(target)).toBe(expected);
+    expect(isAFieldWithTypingInput(target)).toBe(expected);
   });
 });

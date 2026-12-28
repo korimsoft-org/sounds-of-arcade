@@ -1,5 +1,6 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
-import {act, fireEvent, screen} from '@testing-library/react';
+import {act, screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {barClicked, barsDragged} from '../../playback/playbackSlice.ts';
 import {selectBlocks} from '../../song/selectors.ts';
 import {numeratorSet} from '../../song/songSlice.ts';
@@ -54,9 +55,9 @@ describe('PatternPicker', () => {
     renderWithStore(<PatternPicker />, store);
   });
 
-  it('picks one pattern at a time', () => {
-    fireEvent.click(patternButton('Verse'));
-    fireEvent.click(patternButton('Fill'));
+  it('picks one pattern at a time', async () => {
+    await userEvent.click(patternButton('Verse'));
+    await userEvent.click(patternButton('Fill'));
 
     expect([isPicked('Verse'), isPicked('Fill')]).toStrictEqual([false, true]);
   });
@@ -64,17 +65,17 @@ describe('PatternPicker', () => {
   it.each([
     {
       name: 'a second click',
-      unpick: () => fireEvent.click(patternButton('Fill')),
+      unpick: () => userEvent.click(patternButton('Fill')),
     },
     {
       name: 'Escape',
-      unpick: () => fireEvent.keyDown(document.body, {key: 'Escape'}),
+      unpick: () => userEvent.keyboard('{Escape}'),
     },
-  ])('unpicks a pattern on $name', ({unpick}) => {
-    fireEvent.click(patternButton('Fill'));
+  ])('unpicks a pattern on $name', async ({unpick}) => {
+    await userEvent.click(patternButton('Fill'));
     const isPickedAfterClick: boolean = isPicked('Fill');
 
-    unpick();
+    await unpick();
 
     expect([isPickedAfterClick, isPicked('Fill')]).toStrictEqual([true, false]);
   });
@@ -90,12 +91,12 @@ describe('PatternPicker', () => {
     ]).toStrictEqual([true, false]);
   });
 
-  it('opens a pattern to edit, also one that does not fit the time signature', () => {
+  it('opens a pattern to edit, also one that does not fit the time signature', async () => {
     act(() => {
       store.dispatch(numeratorSet(3));
     });
 
-    fireEvent.click(screen.getByRole('button', {name: 'Edit Verse'}));
+    await userEvent.click(screen.getByRole('button', {name: 'Edit Verse'}));
 
     expect(selectOpenPattern(store.getState())?.id).toBe('verse');
   });
@@ -118,8 +119,8 @@ describe('PatternPicker', () => {
     },
   );
 
-  it('makes and opens an empty pattern of 1 bar on +', () => {
-    fireEvent.click(screen.getByRole('button', {name: 'New pattern'}));
+  it('makes and opens an empty pattern of 1 bar on +', async () => {
+    await userEvent.click(screen.getByRole('button', {name: 'New pattern'}));
 
     expect(selectOpenPattern(store.getState())).toMatchObject({
       name: 'Pattern 3',
@@ -129,12 +130,12 @@ describe('PatternPicker', () => {
     });
   });
 
-  it('puts a clicked pattern into the bars chosen before it, and picks nothing', () => {
+  it('puts a clicked pattern into the bars chosen before it, and picks nothing', async () => {
     act(() => {
       store.dispatch(barsDragged({from: 3, to: 1}));
     });
 
-    fireEvent.click(patternButton('Verse'));
+    await userEvent.click(patternButton('Verse'));
 
     expect([
       selectBlocks(store.getState()).map((block: Block) => block.bar),
@@ -142,28 +143,28 @@ describe('PatternPicker', () => {
     ]).toStrictEqual([[1, 2, 3], false]);
   });
 
-  it('puts a clicked pattern into the marked bars while the picked one does not fit the time signature', () => {
-    fireEvent.click(patternButton('Verse'));
+  it('puts a clicked pattern into the marked bars while the picked one does not fit the time signature', async () => {
+    await userEvent.click(patternButton('Verse'));
     act(() => {
       store.dispatch(numeratorSet(3));
       store.dispatch(barsDragged({from: 1, to: 2}));
     });
 
-    fireEvent.click(patternButton('Fill'));
+    await userEvent.click(patternButton('Fill'));
 
     expect(selectBlocks(store.getState())).toMatchObject([
       {patternId: 'fill', bar: 1, position: 0},
     ]);
   });
 
-  it('says where the next click puts a pattern', () => {
+  it('says where the next click puts a pattern', async () => {
     function hint(): string | null {
       return screen.getByRole('status').textContent;
     }
     const openingHint: string | null = hint();
-    fireEvent.click(patternButton('Fill'));
+    await userEvent.click(patternButton('Fill'));
     const pickedHint: string | null = hint();
-    fireEvent.keyDown(document.body, {key: 'Escape'});
+    await userEvent.keyboard('{Escape}');
     act(() => {
       store.dispatch(barClicked(1));
     });

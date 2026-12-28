@@ -83,6 +83,8 @@ function HitCell(props: HitCellProps) {
   return (
     <HitButton
       label={`${props.line.name}, bar ${props.bar + 1}, sixteenth ${props.position + 1}`}
+      rowName={props.line.name}
+      bar={props.bar}
       position={props.position}
       columnsPerBeat={props.columnsPerBeat}
       hit={hit}

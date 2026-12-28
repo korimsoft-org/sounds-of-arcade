@@ -1,5 +1,6 @@
 import {describe, expect, it, jest} from '@jest/globals';
-import {fireEvent, render, screen} from '@testing-library/react';
+import {render, screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {IconName} from '../icon/Icon.tsx';
 import IconButton, {IconButtonColor} from './IconButton.tsx';
 
@@ -31,18 +32,18 @@ describe('IconButton', () => {
     );
   });
 
-  it('reports a click', () => {
+  it('reports a click', async () => {
     const onClick: jest.Mock = jest.fn();
     render(
       <IconButton icon={IconName.Export} label="Export" onClick={onClick} />,
     );
 
-    fireEvent.click(screen.getByRole('button', {name: 'Export'}));
+    await userEvent.click(screen.getByRole('button', {name: 'Export'}));
 
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it('reports no click while it is disabled', () => {
+  it('reports no click while it is disabled', async () => {
     const reportClick: jest.Mock = jest.fn();
     render(
       <IconButton
@@ -53,7 +54,7 @@ describe('IconButton', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('button', {name: 'Play'}));
+    await userEvent.click(screen.getByRole('button', {name: 'Play'}));
 
     expect(reportClick).not.toHaveBeenCalled();
   });

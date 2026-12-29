@@ -30,7 +30,6 @@ describe('PatternCell', () => {
     store = aSongStore({
       drumPatterns: sliceStateOf([aPattern({id: 'verse', hits: []})]),
     });
-    store.dispatch(dynamicPicked(Dynamic.Accent));
     output = renderWithPlayer(
       <PatternCell
         patternId="verse"
@@ -51,6 +50,10 @@ describe('PatternCell', () => {
   });
 
   it('places a hit of the picked dynamic at its column of the pattern, and removes it on a second click', async () => {
+    act(() => {
+      store.dispatch(dynamicPicked(Dynamic.Accent));
+    });
+
     await clickCell('Snare', 2, 5);
     const hitsAfterPlacing: PatternHit[] | undefined = hits();
     await clickCell('Snare', 2, 5);
@@ -78,6 +81,9 @@ describe('PatternCell', () => {
   });
 
   it('sets the velocity of its hit with the arrow keys', async () => {
+    act(() => {
+      store.dispatch(dynamicPicked(Dynamic.Accent));
+    });
     await clickCell('Snare', 2, 5);
 
     await userEvent.keyboard('{ArrowUp}');

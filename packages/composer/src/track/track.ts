@@ -18,7 +18,6 @@ export type SongColumn = {
   position: number;
 };
 
-// Counts all columns from the first one of bar 0, as the hits of a pattern do.
 export function columnNumber(
   {bar, position}: SongColumn,
   columnsPerBar: number,

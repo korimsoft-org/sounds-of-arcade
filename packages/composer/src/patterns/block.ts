@@ -118,7 +118,6 @@ export function placementOf(
   return {block, span, isFitting: fitsInSong(span, size)};
 }
 
-// Leaves out a block whose pattern is gone.
 export function linkedBlocks(
   blocks: SliceState<Block>,
   patterns: SliceState<Pattern>,

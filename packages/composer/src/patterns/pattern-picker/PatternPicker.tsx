@@ -104,7 +104,7 @@ function PatternPicker() {
         type="button"
         className="new-button"
         aria-label="New pattern"
-        title="New pattern: fill in its grid and set its length below the track"
+        title="New pattern: fill in its grid and set its length under the strip"
         onClick={createPattern}
       >
         +

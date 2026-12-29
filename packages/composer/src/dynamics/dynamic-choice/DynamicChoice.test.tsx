@@ -40,7 +40,7 @@ describe('DynamicChoice', () => {
     ]).toStrictEqual([Dynamic.Ghost, true]);
   });
 
-  it('shows the picked dynamic in the toolbar and in the pattern editor at once', async () => {
+  it('shows the picked dynamic in two choices on one page', async () => {
     renderWithStore(
       <>
         <DynamicChoice />

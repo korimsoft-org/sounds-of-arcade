@@ -67,7 +67,6 @@ export type Pattern = PatternLength & {
   hits: PatternHit[];
 };
 
-// What the track shows of a pattern, which stays the same while its hits are edited.
 export type PatternLook = Pick<Pattern, 'id' | 'name' | 'tint'>;
 
 export function patternById(

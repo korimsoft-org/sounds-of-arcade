@@ -1,6 +1,7 @@
 import {type PayloadAction, createSlice} from '@reduxjs/toolkit';
 import {clamp} from 'korimsoft-korimath';
 import type {SliceState} from 'korimsoft-slizz';
+import {byId, byProperty, extractId} from 'korimsoft-tyfun';
 import type {Dynamic} from '../dynamics/dynamic.ts';
 import {
   type Hit,
@@ -294,13 +295,10 @@ export const songSlice = createSlice({
       unlinkBlocks(
         state,
         itemsOf(state.drumBlocks)
-          .filter((block: Block) => block.patternId === patternId)
-          .map((block: Block) => block.id),
+          .filter(byProperty('patternId', patternId))
+          .map(extractId),
       );
-      state.drumPatterns = withoutItems(
-        state.drumPatterns,
-        (pattern: Pattern) => pattern.id === patternId,
-      );
+      state.drumPatterns = withoutItems(state.drumPatterns, byId(patternId));
     },
     patternHitToggled(
       state: SongState,

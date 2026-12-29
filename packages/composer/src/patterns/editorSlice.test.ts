@@ -1,6 +1,10 @@
 import {describe, expect, it} from '@jest/globals';
 import {aPattern} from '../fixtures/a-pattern.ts';
-import {patternCreated, stretchSaved} from '../song/songSlice.ts';
+import {
+  patternCreated,
+  patternDeleted,
+  stretchSaved,
+} from '../song/songSlice.ts';
 import {
   type PatternEditorState,
   editorClosed,
@@ -34,5 +38,22 @@ describe('editorSlice', () => {
     expect(
       editorSlice.reducer({openPatternId: 'fill'}, action).openPatternId,
     ).toBe('verse');
+  });
+
+  it.each([
+    {
+      outcome: 'forgets the open pattern when it is deleted',
+      deletedId: 'verse',
+      openPatternId: null,
+    },
+    {
+      outcome: 'keeps the open pattern when another one is deleted',
+      deletedId: 'fill',
+      openPatternId: 'verse',
+    },
+  ])('$outcome', ({deletedId, openPatternId}) => {
+    expect(
+      editorSlice.reducer({openPatternId: 'verse'}, patternDeleted(deletedId)),
+    ).toStrictEqual({openPatternId});
   });
 });

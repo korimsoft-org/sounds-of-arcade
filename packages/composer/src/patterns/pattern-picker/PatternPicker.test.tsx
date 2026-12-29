@@ -34,6 +34,8 @@ const beatFill: Pattern = aPattern({
   timeSignature: fourFour,
 });
 
+const nextPatternNumber = 4;
+
 let store: AppStore;
 
 function patternButton(name: string): HTMLButtonElement {
@@ -51,6 +53,7 @@ describe('PatternPicker', () => {
       bars: 4,
       drumBlocks: sliceStateOf<Block>([]),
       drumPatterns: sliceStateOf([barVerse, beatFill]),
+      nextPatternNumber,
     });
     renderWithStore(<PatternPicker />, store);
   });
@@ -123,7 +126,7 @@ describe('PatternPicker', () => {
     await userEvent.click(screen.getByRole('button', {name: 'New pattern'}));
 
     expect(selectOpenPattern(store.getState())).toMatchObject({
-      name: 'Pattern 1',
+      name: `Pattern ${nextPatternNumber}`,
       unit: 'bar',
       unitCount: 1,
       hits: [],

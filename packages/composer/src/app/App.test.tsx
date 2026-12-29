@@ -87,12 +87,21 @@ describe('App', () => {
     ]).toStrictEqual([true, null]);
   });
 
+  it('closes the editor on a tap on the page outside it', async () => {
+    await userEvent.click(
+      screen.getByRole('button', {name: 'Edit Basic beat'}),
+    );
+    const nameBeforeTap: string | null | undefined = editorName();
+
+    await userEvent.click(document.body);
+
+    expect([nameBeforeTap, editorName()]).toStrictEqual([
+      'Pattern Basic beat',
+      undefined,
+    ]);
+  });
+
   it.each([
-    {
-      place: 'the page outside it',
-      tappedElement: () => document.body,
-      nameAfterTap: undefined,
-    },
     {
       place: 'itself',
       tappedElement: () => screen.getByLabelText('Name'),

@@ -58,6 +58,16 @@ describe('withPatternVelocity', () => {
     },
   );
 
+  it('keeps the other hits the same objects, so that their cells do not redraw', () => {
+    const [keptHit]: PatternHit[] = withPatternVelocity(
+      aPattern({hits: [kickThere, ghostHit]}),
+      place,
+      77,
+    ).hits;
+
+    expect(keptHit).toBe(kickThere);
+  });
+
   it.each([
     {situation: 'the velocity is the same', hits: [ghostHit]},
     {situation: 'there is no hit', hits: []},

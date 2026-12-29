@@ -1,4 +1,5 @@
 import {clamp} from 'korimsoft-korimath';
+import {aBuilder} from 'korimsoft-tyfun';
 import {type Dynamic, velocityLimits} from '../dynamics/dynamic.ts';
 import {
   type Pattern,
@@ -37,10 +38,11 @@ export function withPatternVelocity(
   if (currentHit === undefined || currentHit.velocity === limitedVelocity) {
     return pattern;
   }
-  return {
-    ...pattern,
-    hits: pattern.hits.map((hit: PatternHit) =>
-      hit === currentHit ? {...hit, velocity: limitedVelocity} : hit,
-    ),
-  };
+  const updatedHits: PatternHit[] = pattern.hits.map((hit: PatternHit) =>
+    hit === currentHit
+      ? aBuilder<PatternHit>(hit).withVelocity(limitedVelocity).build()
+      : hit,
+  );
+  // aBuilder would copy every hit here, and a cell redraws when its hit is a new object.
+  return {...pattern, hits: updatedHits};
 }

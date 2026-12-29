@@ -8,6 +8,7 @@ import {
   sixteenthsPerBeat,
 } from '../song/time-signature.ts';
 import {type Dynamic, dynamicVelocities} from '../dynamics/dynamic.ts';
+import {pluralize} from '../text/pluralize.ts';
 import type {HitSound} from '../track/track.ts';
 
 export const PatternUnit = {
@@ -39,8 +40,7 @@ export function aPatternLength(
 }
 
 export function lengthText({unit, unitCount}: PatternLength): string {
-  const unitName: string = unit === PatternUnit.Bar ? 'bar' : 'beat';
-  return `${unitCount} ${unitName}${unitCount === 1 ? '' : 's'}`;
+  return pluralize(unitCount, unit === PatternUnit.Bar ? 'bar' : 'beat');
 }
 
 // The column counts from 0, in sixteenth notes from the start of the pattern.

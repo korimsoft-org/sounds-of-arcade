@@ -15,7 +15,7 @@ import {
   selectColumnsPerBeat,
   selectHitAt,
   selectHitsInColumn,
-  selectPatternAt,
+  selectPatternLookAt,
   selectSecondsPerColumn,
   selectTimeSignature,
 } from './selectors.ts';
@@ -137,7 +137,7 @@ describe('the song selectors', () => {
     expect([
       selectHitsInColumn(state, {bar: 0, position: 12}),
       selectHitsInColumn(state, {bar: 1, position: 12}),
-      selectPatternAt(state, {bar: 1, position: 12})?.id,
+      selectPatternLookAt(state, {bar: 1, position: 12})?.id,
     ]).toStrictEqual([[verseSnare], [fillKick], 'fill']);
   });
 });

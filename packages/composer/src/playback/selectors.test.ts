@@ -15,7 +15,7 @@ import {
   selectIsSoundMissing,
   selectJumpCount,
   selectLoopMode,
-  selectSongRoute,
+  selectPlayedRoute,
   selectStartBar,
 } from './selectors.ts';
 import type {BarRange} from './song-column.ts';
@@ -112,7 +112,7 @@ describe('playback selectors', () => {
       store.dispatch(barShiftClicked(5));
       setLoopMode(loopMode);
 
-      expect(selectSongRoute(store.getState())).toStrictEqual({
+      expect(selectPlayedRoute(store.getState())).toStrictEqual({
         columnsPerBar: 12,
         barCount,
         repeatedBars,

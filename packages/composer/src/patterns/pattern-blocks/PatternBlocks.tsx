@@ -1,5 +1,5 @@
 import {useWindowKeyDown} from 'sounds-of-arcade-ui';
-import {isNumberField} from '../../keyboard/is-number-field.ts';
+import {isAFieldWithTypingInput} from '../../keyboard/is-a-field-with-typing-input.ts';
 import {selectBlocks} from '../../song/selectors.ts';
 import {blockRemoved} from '../../song/songSlice.ts';
 import {
@@ -27,7 +27,7 @@ function PatternBlocks() {
     if (
       selectedBlock !== undefined &&
       deleteKeys.includes(event.key) &&
-      !isNumberField(event.target)
+      !isAFieldWithTypingInput(event.target)
     ) {
       dispatch(blockRemoved(selectedBlock.id));
     }

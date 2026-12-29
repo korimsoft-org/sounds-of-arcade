@@ -22,6 +22,7 @@ describe('createAppStore', () => {
           bars: 2,
           drumTrack: {byId: {}, allIds: []},
           drumPatterns: sliceStateOf(starterPatterns),
+          nextPatternNumber: 1,
           drumBlocks: {byId: {}, allIds: []},
         },
         openEdit: null,
@@ -32,9 +33,11 @@ describe('createAppStore', () => {
         pointedColumn: null,
         selectedBlockId: null,
         areBarsMarkedByHand: false,
+        markedBeats: null,
       },
+      editor: {openPatternId: null},
       playback: {
-        isPlaying: false,
+        playingPart: null,
         loopMode: 'song',
         clickedBar: 0,
         shiftClickedBar: 0,
@@ -51,6 +54,7 @@ describe('createAppStore', () => {
       bars: 8,
       drumTrack: emptyTrack,
       drumPatterns: sliceStateOf<Pattern>([]),
+      nextPatternNumber: 1,
       drumBlocks: sliceStateOf<Block>([]),
     };
     const store: AppStore = createAppStore({song: historyOf(waltz)});

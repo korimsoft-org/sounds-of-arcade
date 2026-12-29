@@ -6,7 +6,7 @@ Packages:
 
 - `packages/synth`: building blocks of the synthesiser (waveforms, oscillators, envelopes, seeded noise, the render of a sound into samples, the compressor, 16-bit PCM, WAV). Published to npm later.
 - `packages/soundmaker`: an app for designing sound effects, laid out like a synth. A web page for now (Vite, React, its state in Redux Toolkit); its README says how to run it, its PLAN.md holds the goal and the steps towards it.
-- `packages/composer`: an app for writing the songs, on the same stack as the soundmaker, with its own README and PLAN.md. So far the drum track: its grid, playing it with six drum sounds, and placing ready-made patterns on it.
+- `packages/composer`: an app for writing the songs, on the same stack as the soundmaker, with its own README and PLAN.md. So far the drum track: its grid, playing it with six drum sounds, and making, editing and placing patterns on it.
 - `packages/ui`: what the look of the apps shares, the theme, the page's styles and React components. A style or component that both apps need goes here, not into a copy in each. The apps read its source; it has no build.
 
 From the root: `pnpm test` (Jest in every package, `*.test.ts` and `*.test.tsx` next to the code), `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm build` (each package's `dist/`, without its tests). Node runs the `.ts` files directly; imports end in `.ts` or `.tsx`. `pnpm lint` runs Oxlint (`.oxlintrc.json`; its type-aware rules, such as no floating promises, run on TypeScript 7 through `oxlint-tsgolint`), then Prettier's check. Jest compiles with SWC (`@swc/jest`), which only removes types: `pnpm typecheck` (TypeScript 7) checks them.
@@ -14,6 +14,8 @@ From the root: `pnpm test` (Jest in every package, `*.test.ts` and `*.test.tsx` 
 Each package has its own `jest.config.ts`, which spreads the settings all packages share from the root `jest.base.ts`, or for a package with React components from `jest.react.ts` (jsdom, TSX, empty stylesheets), and adds its own.
 
 Tests import `describe`, `it` and `expect` from `@jest/globals`. The synth's tests run in Node's environment, the soundmaker's, the composer's and the ui's in jsdom with Testing Library (`@testing-library/react`).
+
+New and changed tests act with `userEvent` (`@testing-library/user-event`), not `fireEvent`, except for events it cannot send, such as scrolling and dropping a file. The root `PLAN.md` holds the plan for the tests that still use `fireEvent`. The composer's tests find a cell of a grid by its row, bar and column with `getCell` and `clickCell` from `src/fixtures/hit-cells.ts`.
 
 Code that only tests use, such as `aPattern` (a pattern to test with) or a fake audio output, goes in the package's `src/fixtures/`; `pnpm lint` fails if other code imports it.
 

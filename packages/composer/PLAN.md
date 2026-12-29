@@ -16,7 +16,7 @@ Example: kick on beats 1 and 3, snare on 2 and 4, closed hi-hat on every eighth 
 
 - **Grid:** one line per drum, one column per sixteenth note. A click sets a hit, a second click removes it (see Dynamics). Beats and bars are marked.
 - **Drums:** kick, snare, closed hi-hat, open hi-hat, low tom, crash. A click on a drum's name plays it alone.
-- **Dynamics:** the toolbar has three choices, **Accent**, **Normal** (on opening) and **Ghost** (a very quiet hit). A click on the grid places a hit of the chosen kind.
+- **Dynamics:** under **Velocity**, the toolbar and the pattern editor share three choices, **Accent**, **Normal** (on opening) and **Ghost** (a very quiet hit). A click on the grid places a hit of the chosen kind.
 - Clicking a hit of another kind changes it to the chosen one; clicking one of the same kind removes it. How full a cell is shows how loud its hit is.
 - **Fine-tuning:** a placed hit can be given any MIDI velocity from 1 to 127, by dragging up or down on it or with the arrow keys. The three choices are 120, 90 and 40. A fine-tuned hit counts as the kind it was placed as.
 - Loudness changes the volume of the drum, not its tone, on the curve SoundFont players use: the square of the velocity, so a ghost hit at 40 has about a tenth of the full amplitude. It works the same inside patterns, so an accent in a pattern is heard in all its blocks, and it is exported to the `.mid`.
@@ -28,19 +28,19 @@ Example: kick on beats 1 and 3, snare on 2 and 4, closed hi-hat on every eighth 
 - **Start bar:** a click on a bar's number marks the bar Play starts from; while the track plays, it jumps there at once.
 - **Loops:** two buttons, at most one on. **Loop song** (on when the app opens) goes on with bar 1 after the last bar. **Loop bars** repeats the marked bars: a drag over the bar numbers marks them, and so do a click on one number and a Shift-click on another. A drag does not make a playing track jump. With both off, the track plays to its end and stops.
 - **Scrolling:** when the playhead leaves the view, the grid jumps so that its bar is at the left edge. Once the user scrolls away, the grid stays put until the next Play or a jump to another bar.
-- **Placing a hit** plays its drum once, as loud as the hit, while the track is stopped.
+- **Placing a hit** plays its drum once, as loud as the hit, unless the track or a pattern plays.
 
 ### Patterns
 
-- **What it is:** a pattern is a named piece of a track: 1 or 2 beats, or 1, 2 or 4 bars long. Short ones are fills, long ones are whole beats, such as a verse beat and a chorus beat; both are in the same strip. Every track has its own patterns: here the drum track, later the bass and synth tracks in the same way.
-- **Making one:** click **New pattern**, pick its length and fill in a small grid like the track's; or select a stretch of one of these lengths on the track and click **Save as pattern**, which also links those beats to it.
+- **What it is:** a pattern is a named piece of a track, any number of beats up to a whole bar or any number of bars up to 128 long. Short ones are fills, long ones are whole beats, such as a verse beat and a chorus beat; both are in the same strip. Every track has its own patterns: here the drum track, later the bass and synth tracks in the same way.
+- **Making one:** click **+** at the end of the strip, which opens an empty pattern of 1 bar, set its length and fill in a small grid like the track's; or mark a stretch of the track, bars by their numbers and beats by a drag on the row of block names, and click **Save as pattern**, which also links those beats to it.
 - **Using one:** drag it from the strip above its track. A pattern counted in beats snaps to beats, one counted in bars to bars, and the place it will cover lights up. Clicking the pattern and then the place does the same, also by keyboard; the pattern stays picked for more places until it is clicked again or Escape is pressed. The row of block names takes a picked pattern too. The other order works as well: after bars are marked by their numbers, a clicked pattern goes into them, one of whole bars as often as it fits, one of beats at the start of the first bar. A line beside the strip says where the next click puts a pattern.
 - **Linked:** every drop stays tied to its pattern and shows as a coloured block with the pattern's name. Editing the pattern changes all its blocks at once, also while playing.
-- A click inside a block does not change single hits. Double-click opens the pattern for editing; **Unlink** turns that one block into ordinary hits.
+- A click inside a block does not change single hits. Double-click, or the pencil beside the pattern's name in the strip, opens the pattern for editing, in a box that floats under the strip; **Unlink** turns that one block into ordinary hits. Blocks it lies on are unlinked with it: they would cover its hits otherwise.
 - A drop **replaces** the ordinary hits it covers. Over part of another block it lies on top: only its own hits sound there, the rest of the block below stays linked, and deleting the top block brings the covered part back. A block dropped over a whole block replaces it.
 - The Delete key removes a selected block. A drop that would run past the end of the track is refused, and so is one counted in beats that would cross the end of a bar. **Undo** takes back the last changes.
-- A pattern can be played alone and renamed; its length is fixed once made. Deleting one that is in use turns its blocks into ordinary hits, so the beat sounds the same.
-- A pattern counted in bars fits only the time signature it was made in, one counted in beats fits signatures with the same beat length; the others grey it out for new drops. A 1-beat pattern from 4/4 also works in 3/4, but not in 6/8. Where the notes are not grouped in threes, a pattern's beat is one note of the bottom number: one eighth in 7/8.
+- A pattern can be played alone and renamed, and its length can be changed. Its blocks stay where they start and change with it: a longer one lies over the ordinary hits after it, and over other blocks by the order they were placed in. What has no room, in the pattern, its bar or the song, is hidden and returns when there is room again. Deleting one that is in use turns its blocks into ordinary hits, so the beat sounds the same.
+- A pattern counted in bars fits only the time signature it was made in, one counted in beats fits signatures with the same beat length and enough beats in a bar; the others grey it out for new drops. A 1-beat pattern from 4/4 also works in 3/4, but not in 6/8. Where the notes are not grouped in threes, a pattern's beat is one note of the bottom number: one eighth in 7/8.
 - A new song starts with a few: basic beat, eighth hi-hats, snare fill, tom fill.
 
 Example: a song of 16 bars is built from two patterns of 1 bar, "Verse" in bars 1 to 8 and "Chorus" in bars 9 to 16. The 1-beat pattern "Snare fill" lies on top of beat 4 of bars 8 and 16. Moving a kick in "Verse" changes bars 1 to 8 at once, and beat 4 of bar 8 still plays the fill.
@@ -64,9 +64,10 @@ Example: a song of 16 bars is built from two patterns of 1 bar, "Verse" in bars 
 2. **Grid:** drums, hits, dynamics, time signature, length, tempo and undo, still silent. The number field, the panel and the shared buttons and fields move from the soundmaker to `packages/ui`. Done.
 3. **Sound:** the six drums, dynamics, Play / Stop, playhead. The sound is judged by ear in a preview. Done.
 4. **Patterns, make and place:** the strip with the starter patterns, placing them by clicking or by keyboard, linked blocks that play, lie on top of each other and can be deleted. Done.
-5. **Patterns, edit:** New pattern with its own small grid, double-click to edit, Save as pattern, rename, play alone, delete, Unlink.
-6. **Patterns, drag and drop:** dragging a pattern from the strip, with the place it will cover lighting up.
-7. **Save, open and export:** the JSON song file, and the `.mid` with drums on channel 10, time signature, tempo and the loop markers `loopStart` / `loopEnd`. Checked by a save-and-reopen test and an independent MIDI parser.
+5. **Patterns, edit:** New pattern with its own small grid, double-click to edit, Save as pattern, rename, change the length, play alone, delete, Unlink. Done.
+6. **Patterns, mark beats by keyboard:** beats can only be marked with a pointer so far, by a click or a drag on the row of block names, so Save as pattern cannot make a pattern of beats without one. Which keys do it is decided at the start of this step.
+7. **Patterns, drag and drop:** dragging a pattern from the strip, with the place it will cover lighting up.
+8. **Save, open and export:** the JSON song file, and the `.mid` with drums on channel 10, time signature, tempo and the loop markers `loopStart` / `loopEnd`. Checked by a save-and-reopen test and an independent MIDI parser.
 
 ### Not in this step
 

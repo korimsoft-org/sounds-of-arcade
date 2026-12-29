@@ -6,6 +6,8 @@ An app imports `sounds-of-arcade-ui/theme.css`, then `sounds-of-arcade-ui/root.c
 
 `haveSameValues(first, second)` tells whether two values, such as two states of an app, hold the same, in whichever order their keys stand.
 
+`IconButton` is a button with an icon in place of its text: `<IconButton icon={IconName.Play} label="Play" onClick={play} />`. The label is its name for screen readers and its tooltip; `title` gives it a longer tooltip.
+
 `Switch` is a labelled on/off switch: `<Switch label="Loop" isOn={isLooping} onSwitch={switchLoop} />`, where `switchLoop` gets the new state.
 
 `useWindowKeyDown(onKeyDown)` calls the handler for every key pressed on the page, wherever the focus is, until the component is gone.

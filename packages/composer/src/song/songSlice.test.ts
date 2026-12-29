@@ -2,7 +2,12 @@ import {describe, expect, it} from '@jest/globals';
 import {Dynamic} from '../dynamics/dynamic.ts';
 import {aPattern} from '../fixtures/a-pattern.ts';
 import type {Block} from '../patterns/block.ts';
-import {type Pattern, PatternUnit} from '../patterns/pattern.ts';
+import {
+  type Pattern,
+  type PatternPlace,
+  PatternUnit,
+  aPatternLength,
+} from '../patterns/pattern.ts';
 import {itemsOf, sliceStateOf} from '../store/slice-state.ts';
 import {type Place, emptyTrack, hitAt} from '../track/track.ts';
 import {
@@ -11,10 +16,18 @@ import {
   barsFilled,
   blockPlaced,
   blockRemoved,
+  blockUnlinked,
   denominatorPicked,
   hitToggled,
   numeratorSet,
+  patternCreated,
+  patternDeleted,
+  patternHitToggled,
+  patternLengthSet,
+  patternRenamed,
+  patternVelocitySet,
   songSlice,
+  stretchSaved,
   tempoSet,
   velocitySet,
 } from './songSlice.ts';
@@ -26,6 +39,7 @@ const song: SongState = {
   bars: 2,
   drumTrack: emptyTrack,
   drumPatterns: sliceStateOf<Pattern>([]),
+  nextPatternNumber: 1,
   drumBlocks: sliceStateOf<Block>([]),
 };
 
@@ -235,5 +249,174 @@ describe('songSlice', () => {
         block.position,
       ]),
     ).toStrictEqual(filledBars.map((bar: number) => [bar, 0]));
+  });
+
+  it('adds a new pattern after the others, and raises the next number by one', () => {
+    const verse: Pattern = aPattern({id: 'verse', name: 'Verse'});
+    const newPattern: Pattern = aPattern({id: 'new', name: 'Pattern 4'});
+
+    const changedSong: SongState = songSlice.reducer(
+      {...song, drumPatterns: sliceStateOf([verse]), nextPatternNumber: 4},
+      patternCreated(newPattern),
+    );
+
+    expect([
+      itemsOf(changedSong.drumPatterns),
+      changedSong.nextPatternNumber,
+    ]).toStrictEqual([[verse, newPattern], 5]);
+  });
+
+  it('saves a stretch as a pattern of the hits heard there, and links it in their place', () => {
+    const songToSave: SongState = [
+      hitToggled({
+        place: {key: 36, bar: 1, position: 1},
+        dynamic: Dynamic.Accent,
+      }),
+      hitToggled({
+        place: {key: 36, bar: 1, position: 4},
+        dynamic: Dynamic.Accent,
+      }),
+      stretchSaved({
+        pattern: aPattern({
+          id: 'saved',
+          ...aPatternLength(1, PatternUnit.Beat),
+          timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
+        }),
+        start: {bar: 1, position: 4},
+      }),
+    ].reduce(songSlice.reducer, song);
+
+    expect([
+      songToSave.drumPatterns.byId.saved.hits,
+      itemsOf(songToSave.drumBlocks).map(
+        ({patternId, bar, position}: Block) => [patternId, bar, position],
+      ),
+      songToSave.drumTrack.allIds,
+    ]).toStrictEqual([
+      [{key: 36, dynamic: 'accent', velocity: 120, column: 0}],
+      [['saved', 1, 4]],
+      ['36-1-1'],
+    ]);
+  });
+
+  it('changes the hits of a pattern and their velocity', () => {
+    const place: PatternPlace = {key: 38, column: 3};
+    const changedSong: SongState = [
+      patternHitToggled({patternId: 'verse', place, dynamic: Dynamic.Ghost}),
+      patternVelocitySet({patternId: 'verse', place, velocity: 55}),
+    ].reduce(songSlice.reducer, songWithPatterns);
+
+    expect(changedSong.drumPatterns.byId.verse.hits).toStrictEqual([
+      {key: 38, column: 3, dynamic: 'ghost', velocity: 55},
+    ]);
+  });
+
+  it('renames a pattern, without the spaces around its name', () => {
+    expect(
+      songSlice.reducer(
+        songWithPatterns,
+        patternRenamed({patternId: 'verse', name: ' Intro '}),
+      ).drumPatterns.byId.verse.name,
+    ).toBe('Intro');
+  });
+
+  it('changes the length of a pattern, and keeps its hits and blocks', () => {
+    const withBlock: SongState = [
+      patternHitToggled({
+        patternId: 'verse',
+        place: {key: 36, column: 8},
+        dynamic: Dynamic.Normal,
+      }),
+      blockPlaced({patternId: 'verse', column: {bar: 0, position: 0}}),
+    ].reduce(songSlice.reducer, songWithPatterns);
+
+    const shortenedSong: SongState = songSlice.reducer(
+      withBlock,
+      patternLengthSet({
+        patternId: 'verse',
+        length: aPatternLength(1, PatternUnit.Beat),
+      }),
+    );
+
+    expect([
+      shortenedSong.drumPatterns.byId.verse,
+      shortenedSong.drumBlocks,
+    ]).toStrictEqual([
+      {...withBlock.drumPatterns.byId.verse, unit: 'beat', unitCount: 1},
+      withBlock.drumBlocks,
+    ]);
+  });
+
+  it('turns only the unlinked block into ordinary hits', () => {
+    const withBlocks: SongState = [
+      patternHitToggled({
+        patternId: 'verse',
+        place: {key: 36, column: 8},
+        dynamic: Dynamic.Normal,
+      }),
+      barsFilled({patternId: 'verse', first: 0, last: 1}),
+    ].reduce(songSlice.reducer, songWithPatterns);
+
+    const unlinkedSong: SongState = songSlice.reducer(
+      withBlocks,
+      blockUnlinked(withBlocks.drumBlocks.allIds[0]),
+    );
+
+    expect([
+      unlinkedSong.drumTrack.allIds,
+      itemsOf(unlinkedSong.drumBlocks).map((block: Block) => block.bar),
+    ]).toStrictEqual([['36-0-8'], [1]]);
+  });
+
+  it('deletes a pattern and turns all its blocks into ordinary hits', () => {
+    const deletedSong: SongState = [
+      patternHitToggled({
+        patternId: 'verse',
+        place: {key: 36, column: 8},
+        dynamic: Dynamic.Normal,
+      }),
+      barsFilled({patternId: 'verse', first: 0, last: 1}),
+      patternDeleted('verse'),
+    ].reduce(songSlice.reducer, songWithPatterns);
+
+    expect([
+      deletedSong.drumPatterns.allIds,
+      deletedSong.drumTrack.allIds,
+      deletedSong.drumBlocks.allIds,
+    ]).toStrictEqual([['long-fill', 'waltz'], ['36-0-8', '36-1-8'], []]);
+  });
+
+  it.each([
+    {
+      change: 'a name of only spaces',
+      action: patternRenamed({patternId: 'verse', name: '  '}),
+    },
+    {
+      change: 'the name it has',
+      action: patternRenamed({patternId: 'verse', name: 'Pattern'}),
+    },
+    {
+      change: 'the length it has',
+      action: patternLengthSet({
+        patternId: 'verse',
+        length: aPatternLength(1, PatternUnit.Bar),
+      }),
+    },
+    {change: 'an unknown pattern to delete', action: patternDeleted('unknown')},
+    {change: 'an unknown block to unlink', action: blockUnlinked('unknown')},
+  ])('stays the same for $change, leaving nothing to undo', ({action}) => {
+    const namedSong: SongState = {
+      ...song,
+      drumPatterns: sliceStateOf([
+        aPattern({
+          id: 'verse',
+          name: 'Pattern',
+          unit: PatternUnit.Bar,
+          unitCount: 1,
+        }),
+      ]),
+    };
+
+    expect(songSlice.reducer(namedSong, action)).toBe(namedSong);
   });
 });

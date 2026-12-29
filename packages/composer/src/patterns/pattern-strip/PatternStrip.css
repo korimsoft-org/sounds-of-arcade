@@ -1,0 +1,4 @@
+/* The pattern editor hangs from its bottom edge. */
+.pattern-strip {
+  position: relative;
+}

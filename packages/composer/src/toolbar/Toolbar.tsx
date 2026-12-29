@@ -6,7 +6,7 @@ import './Toolbar.css';
 
 function Toolbar() {
   return (
-    <div className="toolbar">
+    <div className="toolbar" data-keeps-editor-open>
       <PlayControls />
       <SongSettings />
       <DynamicChoice />

@@ -1,5 +1,5 @@
 import {keysCutOffBy} from '../drums/drums.ts';
-import {selectHitsInColumn, selectSecondsPerColumn} from '../song/selectors.ts';
+import {selectSecondsPerColumn} from '../song/selectors.ts';
 import type {AppStore} from '../store/store.ts';
 import type {HitSound, SongColumn} from '../track/track.ts';
 import type {
@@ -9,20 +9,29 @@ import type {
 import {type DrumMachine, createDrumMachine} from './drum-machine.ts';
 import {
   barClicked,
+  patternStarted,
   playbackEnded,
   playbackStarted,
   soundsFailed,
   soundsLoaded,
 } from './playbackSlice.ts';
-import {selectIsPlaying, selectSongRoute, selectStartBar} from './selectors.ts';
-import {columnAfter} from './song-column.ts';
+import {
+  selectIsAnythingPlaying,
+  selectIsPlaying,
+  selectPlayedHits,
+  selectPlayedRoute,
+  selectStartColumn,
+} from './selectors.ts';
+import {type SongRoute, columnAfter} from './song-column.ts';
 import {type SongPlayer, createSongPlayer} from './song-player.ts';
 
 export type Player = {
   play: () => void;
+  playPattern: (patternId: string) => void;
   stop: () => void;
   startFromBar: (bar: number) => void;
   playDrum: (key: number, velocity: number) => void;
+  soundPlacedHit: (hit: HitSound) => void;
   placeNow: () => SongColumn | null;
 };
 
@@ -44,13 +53,14 @@ export function createPlayer(
     const songPlayer: SongPlayer = createSongPlayer(
       () => output.currentTime(),
       {
-        columnAfter: (column: SongColumn) =>
-          columnAfter(column, selectSongRoute(store.getState())),
+        columnAfter: (column: SongColumn): SongColumn | null => {
+          const route: SongRoute | null = selectPlayedRoute(store.getState());
+          return route === null ? null : columnAfter(column, route);
+        },
         secondsPerColumn: () => selectSecondsPerColumn(store.getState()),
         playColumn: (column: SongColumn, time: number): void =>
-          selectHitsInColumn(store.getState(), column).forEach(
-            (hit: HitSound) =>
-              drumMachine.hit({key: hit.key, velocity: hit.velocity, time}),
+          selectPlayedHits(store.getState(), column).forEach((hit: HitSound) =>
+            drumMachine.hit({key: hit.key, velocity: hit.velocity, time}),
           ),
         onEnd: (): void => {
           store.dispatch(playbackEnded());
@@ -82,20 +92,40 @@ export function createPlayer(
     });
   }
 
-  function startSong(): void {
+  function startPlaying(): void {
     withInstruments(({drumMachine, songPlayer}: Instruments) => {
       // Stop can be pressed while the sounds still load.
-      if (selectIsPlaying(store.getState())) {
+      const startColumn: SongColumn | null = selectStartColumn(
+        store.getState(),
+      );
+      if (startColumn !== null) {
         drumMachine.silence();
-        songPlayer.start({bar: selectStartBar(store.getState()), position: 0});
+        songPlayer.start(startColumn);
       }
     });
   }
 
+  function playDrum(key: number, velocity: number): void {
+    withInstruments(({output, drumMachine}: Instruments) =>
+      drumMachine.hit({key, velocity, time: output.currentTime()}),
+    );
+  }
+
   return {
+    playDrum,
+    // While the song or a pattern plays, a sound outside its beat would only disturb it.
+    soundPlacedHit({key, velocity}: HitSound): void {
+      if (!selectIsAnythingPlaying(store.getState())) {
+        playDrum(key, velocity);
+      }
+    },
     play(): void {
       store.dispatch(playbackStarted());
-      startSong();
+      startPlaying();
+    },
+    playPattern(patternId: string): void {
+      store.dispatch(patternStarted(patternId));
+      startPlaying();
     },
     stop(): void {
       store.dispatch(playbackEnded());
@@ -105,13 +135,8 @@ export function createPlayer(
     startFromBar(bar: number): void {
       store.dispatch(barClicked(bar));
       if (selectIsPlaying(store.getState())) {
-        startSong();
+        startPlaying();
       }
-    },
-    playDrum(key: number, velocity: number): void {
-      withInstruments(({output, drumMachine}: Instruments) =>
-        drumMachine.hit({key, velocity, time: output.currentTime()}),
-      );
     },
     placeNow: (): SongColumn | null =>
       instruments?.songPlayer.placeNow() ?? null,

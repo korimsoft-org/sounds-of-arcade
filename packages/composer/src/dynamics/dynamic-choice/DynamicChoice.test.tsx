@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
 import {fireEvent, screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import {Dynamic} from '../dynamic.ts';
@@ -37,5 +38,23 @@ describe('DynamicChoice', () => {
       store.getState().dynamic,
       screen.getByLabelText<HTMLInputElement>('Ghost').checked,
     ]).toStrictEqual([Dynamic.Ghost, true]);
+  });
+
+  it('shows the picked dynamic in two choices on one page', async () => {
+    renderWithStore(
+      <>
+        <DynamicChoice />
+        <DynamicChoice />
+      </>,
+      createAppStore(),
+    );
+
+    await userEvent.click(screen.getAllByLabelText('Ghost')[0]);
+
+    expect(
+      screen
+        .getAllByLabelText<HTMLInputElement>('Ghost')
+        .map((input: HTMLInputElement) => input.checked),
+    ).toStrictEqual([true, true]);
   });
 });

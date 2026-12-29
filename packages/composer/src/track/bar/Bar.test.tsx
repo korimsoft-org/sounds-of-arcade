@@ -31,12 +31,12 @@ describe('Bar', () => {
       false,
       12,
       [
-        'hit-cell is-bar-start',
-        'hit-cell',
-        'hit-cell is-beat-start',
-        'hit-cell',
-        'hit-cell is-beat-start',
-        'hit-cell',
+        'hit-button is-bar-start',
+        'hit-button',
+        'hit-button is-beat-start',
+        'hit-button',
+        'hit-button is-beat-start',
+        'hit-button',
       ],
     ]);
   });

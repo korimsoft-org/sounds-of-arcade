@@ -1,8 +1,10 @@
 import {type RefObject, useEffect, useRef} from 'react';
+import type {SelectorFn} from 'korimsoft-slizz';
 import {useAppSelector} from '../../store/hooks.ts';
+import type {AppState} from '../../store/store.ts';
 import type {Player} from '../player.ts';
 import {usePlayer} from '../player-provider/PlayerContext.ts';
-import {selectIsPlaying, selectJumpCount} from '../selectors.ts';
+import {selectJumpCount} from '../selectors.ts';
 import {cellsWide} from '../../track/cells-wide.ts';
 import type {SongColumn} from '../../track/track.ts';
 import {
@@ -13,13 +15,14 @@ import {
 import './Playhead.css';
 
 type PlayheadProps = {
+  selectIsRunning: SelectorFn<AppState, boolean>;
   columnsPerBar: number;
   scroller: RefObject<HTMLDivElement | null>;
 };
 
 function Playhead(props: PlayheadProps) {
   const {columnsPerBar, scroller}: PlayheadProps = props;
-  const isPlaying: boolean = useAppSelector(selectIsPlaying);
+  const isPlaying: boolean = useAppSelector(props.selectIsRunning);
   const jumpCount: number = useAppSelector(selectJumpCount);
   const player: Player = usePlayer();
   const playheadElement = useRef<HTMLDivElement>(null);

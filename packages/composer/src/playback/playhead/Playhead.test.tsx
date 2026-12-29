@@ -3,9 +3,11 @@ import {act} from '@testing-library/react';
 import {type RefObject, createRef} from 'react';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import {barClicked, playbackEnded, playbackStarted} from '../playbackSlice.ts';
+import {selectIsPlaying} from '../selectors.ts';
 import type {Player} from '../player.ts';
 import {PlayerContext} from '../player-provider/PlayerContext.ts';
 import {renderWithPlayer} from '../../fixtures/render-with-player.tsx';
+import {silentPlayer} from '../../fixtures/silent-player.ts';
 import type {SongColumn} from '../../track/track.ts';
 import Playhead from './Playhead.tsx';
 
@@ -19,10 +21,7 @@ let scroller: RefObject<HTMLDivElement | null>;
 let container: HTMLElement;
 
 const playerAtPlace: Player = {
-  play: () => {},
-  stop: () => {},
-  startFromBar: () => {},
-  playDrum: () => {},
+  ...silentPlayer,
   placeNow: () => place,
 };
 
@@ -63,7 +62,11 @@ describe('Playhead', () => {
     container = renderWithPlayer(
       <PlayerContext value={playerAtPlace}>
         <div ref={scroller}>
-          <Playhead columnsPerBar={columnsPerBar} scroller={scroller} />
+          <Playhead
+            selectIsRunning={selectIsPlaying}
+            columnsPerBar={columnsPerBar}
+            scroller={scroller}
+          />
         </div>
       </PlayerContext>,
       store,

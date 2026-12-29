@@ -1,11 +1,12 @@
 import {DrumKey} from '../drums/drums.ts';
-import {Dynamic, dynamicVelocities} from '../dynamics/dynamic.ts';
+import {Dynamic} from '../dynamics/dynamic.ts';
 import {BeatUnit, type TimeSignature} from '../song/time-signature.ts';
 import {
   type Pattern,
   type PatternHit,
   PatternTint,
   PatternUnit,
+  aPatternHit,
 } from './pattern.ts';
 
 const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
@@ -15,12 +16,7 @@ function hits(
   dynamic: Dynamic,
   ...columns: number[]
 ): PatternHit[] {
-  return columns.map((column: number) => ({
-    key,
-    column,
-    dynamic,
-    velocity: dynamicVelocities[dynamic],
-  }));
+  return columns.map((column: number) => aPatternHit({key, column}, dynamic));
 }
 
 export const starterPatterns: Pattern[] = [

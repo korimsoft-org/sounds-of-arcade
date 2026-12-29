@@ -1,0 +1,26 @@
+.pattern-editor {
+  position: absolute;
+  top: calc(100% + var(--space-s));
+  left: 0;
+  z-index: var(--z-open-box);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--pattern-editor-width);
+  padding: var(--space-m);
+  border: var(--border) solid var(--pattern-color);
+  border-radius: var(--radius-l);
+  background: var(--dusk);
+  box-shadow: 0 0 var(--glow-l) var(--pattern-color);
+}
+
+.pattern-editor .editor-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s) var(--space-l);
+  margin-bottom: var(--space-m);
+}
+
+.pattern-editor .editor-controls > :last-child {
+  margin-left: auto;
+}

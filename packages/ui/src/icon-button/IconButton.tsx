@@ -12,6 +12,7 @@ export type IconButtonColor =
 type IconButtonProps = {
   icon: IconName;
   label: string;
+  title?: string;
   color?: IconButtonColor;
   disabled?: boolean;
   onClick: () => void;
@@ -26,7 +27,7 @@ function IconButton(props: IconButtonProps) {
       type="button"
       className={`glow-button${colorClass} icon-button`}
       aria-label={props.label}
-      title={props.label}
+      title={props.title ?? props.label}
       disabled={props.disabled}
       onClick={props.onClick}
     >

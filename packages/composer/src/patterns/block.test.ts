@@ -12,6 +12,7 @@ import {
   type BlockSpan,
   type SongSize,
   blockPieces,
+  doSpansOverlap,
   isInSpan,
   patternHitAt,
   placementOf,
@@ -278,4 +279,41 @@ describe('blockPieces', () => {
       );
     },
   );
+});
+
+describe('doSpansOverlap', () => {
+  const secondBeatOfBarTwo: BlockSpan = {
+    bar: 1,
+    position: 4,
+    barCount: 1,
+    columnCount: 4,
+  };
+
+  it.each([
+    {
+      place: 'two whole bars around it',
+      other: {bar: 0, position: 0, barCount: 2, columnCount: 16},
+      expected: true,
+    },
+    {
+      place: 'its last sixteenth',
+      other: {bar: 1, position: 7, barCount: 1, columnCount: 4},
+      expected: true,
+    },
+    {
+      place: 'the beat after it',
+      other: {bar: 1, position: 8, barCount: 1, columnCount: 4},
+      expected: false,
+    },
+    {
+      place: 'the same beat a bar earlier',
+      other: {bar: 0, position: 4, barCount: 1, columnCount: 4},
+      expected: false,
+    },
+  ])('is $expected for a beat and $place', ({other, expected}) => {
+    expect([
+      doSpansOverlap(secondBeatOfBarTwo, other),
+      doSpansOverlap(other, secondBeatOfBarTwo),
+    ]).toStrictEqual([expected, expected]);
+  });
 });

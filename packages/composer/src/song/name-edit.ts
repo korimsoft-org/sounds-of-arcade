@@ -1,11 +1,26 @@
 import type {UnknownAction} from '@reduxjs/toolkit';
 import {hitIdAt} from '../track/track.ts';
-import {barCountSet, numeratorSet, tempoSet, velocitySet} from './songSlice.ts';
+import {
+  barCountSet,
+  numeratorSet,
+  patternLengthSet,
+  patternVelocitySet,
+  tempoSet,
+  velocitySet,
+} from './songSlice.ts';
 
 // Typing "16" sets 1 and then 16, and a drag sets a velocity at every pixel: each is one edit to undo.
 export function nameSongEdit(action: UnknownAction): string | null {
   if (velocitySet.match(action)) {
     return `${action.type} ${hitIdAt(action.payload.place)}`;
+  }
+  if (patternVelocitySet.match(action)) {
+    const {patternId, place}: typeof action.payload = action.payload;
+    return `${action.type} ${patternId} ${place.key}-${place.column}`;
+  }
+  if (patternLengthSet.match(action)) {
+    const {patternId, length}: typeof action.payload = action.payload;
+    return `${action.type} ${patternId} ${length.unit}`;
   }
   if (
     numeratorSet.match(action) ||

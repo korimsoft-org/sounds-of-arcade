@@ -1,22 +1,17 @@
-import type {KeyboardEvent, PointerEvent} from 'react';
-import {
-  type Dynamic,
-  dynamicNames,
-  velocityLimits,
-} from '../../dynamics/dynamic.ts';
+import {haveSameValues} from 'sounds-of-arcade-ui';
+import type {Dynamic} from '../../dynamics/dynamic.ts';
 import {selectPickedDynamic} from '../../dynamics/selectors.ts';
 import type {Player} from '../../playback/player.ts';
 import {usePlayer} from '../../playback/player-provider/PlayerContext.ts';
-import {selectIsPlaying} from '../../playback/selectors.ts';
+import {patternOpened} from '../../patterns/editorSlice.ts';
 import {blockSelected, columnPointedAt} from '../../patterns/placementSlice.ts';
 import type {LinkedBlock} from '../../patterns/block.ts';
-import type {Pattern} from '../../patterns/pattern.ts';
-import {patternTintClass} from '../../patterns/pattern-tint.ts';
+import type {Pattern, PatternLook} from '../../patterns/pattern.ts';
 import {selectPickedPattern} from '../../patterns/selectors.ts';
 import {
   selectBlockAt,
   selectHitAt,
-  selectPatternAt,
+  selectPatternLookAt,
   selectSoundingHitAt,
 } from '../../song/selectors.ts';
 import {blockPlaced, hitToggled, velocitySet} from '../../song/songSlice.ts';
@@ -26,11 +21,8 @@ import {
   useAppStore,
 } from '../../store/hooks.ts';
 import type {AppDispatch, AppStore, AppState} from '../../store/store.ts';
-import {editEnded} from '../../undo/undoable.ts';
-import {type DragHandlers, useDrag} from '../drag/use-drag.ts';
+import HitButton from '../hit-button/HitButton.tsx';
 import type {Hit, HitSound, Place, SongColumn, TrackLine} from '../track.ts';
-import '../../patterns/pattern-tint.css';
-import './HitCell.css';
 
 type HitCellProps = {
   line: TrackLine;
@@ -39,60 +31,16 @@ type HitCellProps = {
   columnsPerBeat: number;
 };
 
-type DragStart = {
-  clientY: number;
-  velocity: number;
-};
-
-// A hand is never quite still while it clicks.
-const dragThresholdInPixels: number = 3;
-
-const arrowSteps: Partial<Record<string, number>> = {
-  ArrowUp: 1,
-  ArrowDown: -1,
-};
-
-function gridClassName(position: number, columnsPerBeat: number): string {
-  if (position === 0) {
-    return 'hit-cell is-bar-start';
-  }
-  return position % columnsPerBeat === 0
-    ? 'hit-cell is-beat-start'
-    : 'hit-cell';
-}
-
-function cellClassName(
-  {position, columnsPerBeat}: HitCellProps,
-  pattern: Pattern | undefined,
-): string {
-  const className: string = gridClassName(position, columnsPerBeat);
-  return pattern === undefined
-    ? className
-    : `${className} is-in-block ${patternTintClass(pattern)}`;
-}
-
-function cellTitle(
-  hit: HitSound | undefined,
-  pattern: Pattern | undefined,
-): string | undefined {
-  const descriptions: string[] = [
-    ...(hit ? [`${dynamicNames[hit.dynamic]}, velocity ${hit.velocity}`] : []),
-    ...(pattern ? [`in the pattern ${pattern.name}`] : []),
-  ];
-  return descriptions.join(', ') || undefined;
-}
-
 function HitCell(props: HitCellProps) {
   const column: SongColumn = {bar: props.bar, position: props.position};
   const place: Place = {key: props.line.key, ...column};
   const hit: HitSound | undefined = useAppSelector((state: AppState) =>
     selectSoundingHitAt(state, place),
   );
-  const pattern: Pattern | undefined = useAppSelector((state: AppState) =>
-    selectPatternAt(state, column),
+  const pattern: PatternLook | undefined = useAppSelector(
+    (state: AppState) => selectPatternLookAt(state, column),
+    haveSameValues,
   );
-  const editableHit: HitSound | undefined =
-    pattern === undefined ? hit : undefined;
   const store: AppStore = useAppStore();
   const dispatch: AppDispatch = useAppDispatch();
   const player: Player = usePlayer();
@@ -102,11 +50,9 @@ function HitCell(props: HitCellProps) {
     const pickedDynamic: Dynamic = selectPickedDynamic(store.getState());
     dispatch(hitToggled({place, dynamic: pickedDynamic}));
 
-    const stateAfterClick: AppState = store.getState();
-    const placedHit: Hit | undefined = selectHitAt(stateAfterClick, place);
-    // While the song plays, the loop brings the hit in time.
-    if (placedHit !== undefined && !selectIsPlaying(stateAfterClick)) {
-      player.playDrum(placedHit.key, placedHit.velocity);
+    const placedHit: Hit | undefined = selectHitAt(store.getState(), place);
+    if (placedHit !== undefined) {
+      player.soundPlacedHit(placedHit);
     }
   }
 
@@ -124,67 +70,31 @@ function HitCell(props: HitCellProps) {
     }
   }
 
-  function pointAtColumn(): void {
-    dispatch(columnPointedAt(column));
+  function isNoPatternPicked(): boolean {
+    return selectPickedPattern(store.getState()) === undefined;
   }
 
-  function pixelsUp(event: PointerEvent, start: DragStart): number {
-    return start.clientY - event.clientY;
-  }
-
-  const dragHandlers: DragHandlers = useDrag<DragStart>({
-    dragStart: event =>
-      editableHit !== undefined &&
-      selectPickedPattern(store.getState()) === undefined
-        ? {clientY: event.clientY, velocity: editableHit.velocity}
-        : null,
-    isDragged: (event, start) =>
-      Math.abs(pixelsUp(event, start)) >= dragThresholdInPixels,
-    onDrag: (event, start) =>
-      dispatch(
-        velocitySet({
-          place,
-          velocity: start.velocity + Math.round(pixelsUp(event, start)),
-        }),
-      ),
-    onDragEnd: () => dispatch(editEnded()),
-    onClick: clickCell,
-  });
-
-  function stepVelocity(event: KeyboardEvent<HTMLButtonElement>): void {
-    const step: number | undefined = arrowSteps[event.key];
-    if (editableHit !== undefined && step !== undefined) {
-      event.preventDefault();
-      dispatch(velocitySet({place, velocity: editableHit.velocity + step}));
-    }
-  }
-
-  function endStepping(event: KeyboardEvent<HTMLButtonElement>): void {
-    if (arrowSteps[event.key] !== undefined) {
-      dispatch(editEnded());
+  function openPattern(): void {
+    if (pattern !== undefined && isNoPatternPicked()) {
+      dispatch(patternOpened(pattern.id));
     }
   }
 
   return (
-    <button
-      type="button"
-      className={cellClassName(props, pattern)}
-      aria-label={`${props.line.name}, bar ${props.bar + 1}, sixteenth ${props.position + 1}`}
-      aria-pressed={hit !== undefined}
-      title={cellTitle(hit, pattern)}
-      {...dragHandlers}
-      onPointerEnter={pointAtColumn}
-      onFocus={pointAtColumn}
-      onKeyDown={stepVelocity}
-      onKeyUp={endStepping}
-    >
-      {hit && (
-        <span
-          className="hit-level"
-          style={{height: `${(hit.velocity / velocityLimits.upper) * 100}%`}}
-        />
-      )}
-    </button>
+    <HitButton
+      label={`${props.line.name}, bar ${props.bar + 1}, sixteenth ${props.position + 1}`}
+      rowName={props.line.name}
+      bar={props.bar}
+      position={props.position}
+      columnsPerBeat={props.columnsPerBeat}
+      hit={hit}
+      blockPattern={pattern}
+      canDrag={isNoPatternPicked}
+      onClick={clickCell}
+      onVelocitySet={velocity => dispatch(velocitySet({place, velocity}))}
+      onPointAt={() => dispatch(columnPointedAt(column))}
+      onDoubleClick={openPattern}
+    />
   );
 }
 

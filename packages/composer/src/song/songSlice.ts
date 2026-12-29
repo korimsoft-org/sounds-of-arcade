@@ -1,6 +1,7 @@
 import {type PayloadAction, createSlice} from '@reduxjs/toolkit';
 import {clamp} from 'korimsoft-korimath';
 import type {SliceState} from 'korimsoft-slizz';
+import {byId, byProperty, extractId} from 'korimsoft-tyfun';
 import type {Dynamic} from '../dynamics/dynamic.ts';
 import {
   type Hit,
@@ -10,22 +11,37 @@ import {
   emptyTrack,
   withHitToggled,
   withVelocity,
-  withoutHits,
 } from '../track/track.ts';
 import {
   type Block,
   type BlockPlacement,
+  type TopBlocks,
   isInSpan,
   placementOf,
+  topBlocksByColumn,
   withBlock,
 } from '../patterns/block.ts';
 import {
   type Pattern,
+  type PatternLength,
+  type PatternPlace,
   PatternUnit,
   fittingPattern,
+  patternById,
+  withLength,
 } from '../patterns/pattern.ts';
+import {
+  withPatternHitToggled,
+  withPatternVelocity,
+} from '../patterns/pattern-edit.ts';
+import {hitsOfStretch} from '../patterns/stretch.ts';
+import {
+  type TrackLayers,
+  withBlocksUnlinked,
+} from '../patterns/unlink-blocks.ts';
 import {starterPatterns} from '../patterns/starter-patterns.ts';
-import {sliceStateOf} from '../store/slice-state.ts';
+import {itemsOf, sliceStateOf, withoutItems} from '../store/slice-state.ts';
+import {soundingHitsInColumn} from './sounding-hits.ts';
 import {barCountLimits, numeratorLimits, tempoLimits} from './settings.ts';
 import {
   BeatUnit,
@@ -39,6 +55,7 @@ export type SongState = {
   bars: number;
   drumTrack: Track;
   drumPatterns: SliceState<Pattern>;
+  nextPatternNumber: number;
   drumBlocks: SliceState<Block>;
 };
 
@@ -63,12 +80,40 @@ type PlacedVelocity = {
   velocity: number;
 };
 
+type SavedStretch = {
+  pattern: Pattern;
+  start: SongColumn;
+};
+
+type NamedPattern = {
+  patternId: string;
+  name: string;
+};
+
+type PatternOfLength = {
+  patternId: string;
+  length: PatternLength;
+};
+
+type ToggledPatternHit = {
+  patternId: string;
+  place: PatternPlace;
+  dynamic: Dynamic;
+};
+
+type PatternVelocity = {
+  patternId: string;
+  place: PatternPlace;
+  velocity: number;
+};
+
 export const initialSong: SongState = {
   timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
   beatsPerMinute: 120,
   bars: 2,
   drumTrack: emptyTrack,
   drumPatterns: sliceStateOf(starterPatterns),
+  nextPatternNumber: 1,
   drumBlocks: sliceStateOf<Block>([]),
 };
 
@@ -92,10 +137,39 @@ function placeBlock(
     return;
   }
 
-  state.drumTrack = withoutHits(state.drumTrack, (hit: Hit) =>
+  state.drumTrack = withoutItems(state.drumTrack, (hit: Hit) =>
     isInSpan(placement.span, hit),
   );
   state.drumBlocks = withBlock(state.drumBlocks, placement, state.drumPatterns);
+}
+
+function addPattern(state: SongState, pattern: Pattern): void {
+  state.drumPatterns = sliceStateOf([...itemsOf(state.drumPatterns), pattern]);
+  state.nextPatternNumber += 1;
+}
+
+function changePattern(
+  state: SongState,
+  patternId: string,
+  change: (pattern: Pattern) => Pattern,
+): void {
+  const pattern: Pattern | undefined = patternById(
+    state.drumPatterns,
+    patternId,
+  );
+  if (pattern !== undefined) {
+    state.drumPatterns.byId[patternId] = change(pattern);
+  }
+}
+
+function unlinkBlocks(state: SongState, blockIds: string[]): void {
+  const {track, blocks}: TrackLayers = withBlocksUnlinked(
+    {track: state.drumTrack, blocks: state.drumBlocks},
+    state.drumPatterns,
+    blockIds,
+  );
+  state.drumTrack = track;
+  state.drumBlocks = blocks;
 }
 
 export const songSlice = createSlice({
@@ -166,6 +240,84 @@ export const songSlice = createSlice({
         state.drumBlocks.allIds = allIds.filter((id: string) => id !== blockId);
       }
     },
+    blockUnlinked(state: SongState, action: PayloadAction<string>): void {
+      if (state.drumBlocks.byId[action.payload] !== undefined) {
+        unlinkBlocks(state, [action.payload]);
+      }
+    },
+    patternCreated(state: SongState, action: PayloadAction<Pattern>): void {
+      addPattern(state, action.payload);
+    },
+    stretchSaved(state: SongState, action: PayloadAction<SavedStretch>): void {
+      const {pattern: emptyPattern, start}: SavedStretch = action.payload;
+      const topBlocks: TopBlocks = topBlocksByColumn(
+        state.drumBlocks,
+        state.drumPatterns,
+      );
+      const pattern: Pattern = {
+        ...emptyPattern,
+        hits: hitsOfStretch(
+          {length: emptyPattern, start},
+          state.timeSignature,
+          (column: SongColumn) =>
+            soundingHitsInColumn(state.drumTrack, topBlocks, column),
+        ),
+      };
+      addPattern(state, pattern);
+      placeBlock(state, pattern, start);
+    },
+    patternRenamed(
+      state: SongState,
+      action: PayloadAction<NamedPattern>,
+    ): void {
+      const name: string = action.payload.name.trim();
+      if (name !== '') {
+        changePattern(state, action.payload.patternId, (pattern: Pattern) =>
+          pattern.name === name ? pattern : {...pattern, name},
+        );
+      }
+    },
+    patternLengthSet(
+      state: SongState,
+      action: PayloadAction<PatternOfLength>,
+    ): void {
+      const {patternId, length}: PatternOfLength = action.payload;
+      changePattern(state, patternId, (pattern: Pattern) =>
+        withLength(pattern, length),
+      );
+    },
+    patternDeleted(state: SongState, action: PayloadAction<string>): void {
+      const patternId: string = action.payload;
+      if (patternById(state.drumPatterns, patternId) === undefined) {
+        return;
+      }
+
+      unlinkBlocks(
+        state,
+        itemsOf(state.drumBlocks)
+          .filter(byProperty('patternId', patternId))
+          .map(extractId),
+      );
+      state.drumPatterns = withoutItems(state.drumPatterns, byId(patternId));
+    },
+    patternHitToggled(
+      state: SongState,
+      action: PayloadAction<ToggledPatternHit>,
+    ): void {
+      const {patternId, place, dynamic}: ToggledPatternHit = action.payload;
+      changePattern(state, patternId, (pattern: Pattern) =>
+        withPatternHitToggled(pattern, place, dynamic),
+      );
+    },
+    patternVelocitySet(
+      state: SongState,
+      action: PayloadAction<PatternVelocity>,
+    ): void {
+      const {patternId, place, velocity}: PatternVelocity = action.payload;
+      changePattern(state, patternId, (pattern: Pattern) =>
+        withPatternVelocity(pattern, place, velocity),
+      );
+    },
   },
 });
 
@@ -179,4 +331,12 @@ export const {
   blockPlaced,
   barsFilled,
   blockRemoved,
+  blockUnlinked,
+  patternCreated,
+  stretchSaved,
+  patternRenamed,
+  patternLengthSet,
+  patternDeleted,
+  patternHitToggled,
+  patternVelocitySet,
 } = songSlice.actions;

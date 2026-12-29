@@ -1,5 +1,7 @@
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
 import {act, fireEvent, screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
+import {getCell, queryCell} from '../../fixtures/hit-cells.ts';
 import {renderWithPlayer} from '../../fixtures/render-with-player.tsx';
 import {
   barCountSet,
@@ -35,12 +37,6 @@ function barNames(): (string | null)[] {
     .map((bar: HTMLElement) => bar.getAttribute('aria-label'));
 }
 
-function cellNames(): (string | null)[] {
-  return screen
-    .getAllByRole('button')
-    .map((cell: HTMLElement) => cell.getAttribute('aria-label'));
-}
-
 describe('TrackGrid', () => {
   beforeEach(() => {
     store = createAppStore();
@@ -63,8 +59,7 @@ describe('TrackGrid', () => {
     store.dispatch(numeratorSet(4));
     store.dispatch(denominatorPicked(BeatUnit.Quarter));
     renderGrid();
-    const beatFour: string = 'Kick, bar 1, sixteenth 13';
-    const hasBeatFourInFourFour: boolean = cellNames().includes(beatFour);
+    const hasBeatFourInFourFour: boolean = queryCell('Kick', 1, 13) !== null;
 
     act(() => {
       store.dispatch(numeratorSet(3));
@@ -72,12 +67,12 @@ describe('TrackGrid', () => {
 
     expect([
       hasBeatFourInFourFour,
-      cellNames().includes(beatFour),
-      cellNames().includes('Kick, bar 1, sixteenth 12'),
+      queryCell('Kick', 1, 13) !== null,
+      queryCell('Kick', 1, 12) !== null,
     ]).toStrictEqual([true, false, true]);
   });
 
-  it('lights up the place of a picked pattern until the pointer leaves the grid', () => {
+  it('lights up the place of a picked pattern until the pointer leaves the grid', async () => {
     const fourFour: TimeSignature = {
       numerator: 4,
       denominator: BeatUnit.Quarter,
@@ -96,14 +91,12 @@ describe('TrackGrid', () => {
     });
     store.dispatch(patternPicked('verse'));
     const grid: HTMLElement = renderGrid();
-    const cell: HTMLElement = screen.getByRole('button', {
-      name: 'Kick, bar 1, sixteenth 1',
-    });
+    const cell: HTMLElement = getCell('Kick', 1, 1);
 
-    fireEvent.pointerEnter(cell);
+    await userEvent.hover(cell);
     const litPlaceCount: number =
       grid.querySelectorAll('.placement-preview').length;
-    fireEvent.pointerLeave(grid.querySelector('.track-bars') ?? grid);
+    await userEvent.unhover(cell);
 
     expect([
       litPlaceCount,

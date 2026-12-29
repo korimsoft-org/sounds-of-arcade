@@ -251,7 +251,7 @@ describe('songSlice', () => {
     ).toStrictEqual(filledBars.map((bar: number) => [bar, 0]));
   });
 
-  it('adds a new pattern after the others, and counts its number as taken', () => {
+  it('adds a new pattern after the others, and raises the next number by one', () => {
     const verse: Pattern = aPattern({id: 'verse', name: 'Verse'});
     const newPattern: Pattern = aPattern({id: 'new', name: 'Pattern 4'});
 
@@ -318,15 +318,6 @@ describe('songSlice', () => {
         patternRenamed({patternId: 'verse', name: ' Intro '}),
       ).drumPatterns.byId.verse.name,
     ).toBe('Intro');
-  });
-
-  it('goes on after the number of a pattern renamed to a higher one', () => {
-    expect(
-      songSlice.reducer(
-        {...songWithPatterns, nextPatternNumber: 4},
-        patternRenamed({patternId: 'verse', name: 'Pattern 15'}),
-      ).nextPatternNumber,
-    ).toBe(16);
   });
 
   it('changes the length of a pattern, and keeps its hits and blocks', () => {

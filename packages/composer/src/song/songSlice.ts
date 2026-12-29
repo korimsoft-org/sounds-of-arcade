@@ -29,7 +29,6 @@ import {
   patternById,
   withLength,
 } from '../patterns/pattern.ts';
-import {nextNumberAfter} from '../patterns/pattern-number.ts';
 import {
   withPatternHitToggled,
   withPatternVelocity,
@@ -143,13 +142,9 @@ function placeBlock(
   state.drumBlocks = withBlock(state.drumBlocks, placement, state.drumPatterns);
 }
 
-function countNumberIn(state: SongState, name: string): void {
-  state.nextPatternNumber = nextNumberAfter(name, state.nextPatternNumber);
-}
-
 function addPattern(state: SongState, pattern: Pattern): void {
   state.drumPatterns = sliceStateOf([...itemsOf(state.drumPatterns), pattern]);
-  countNumberIn(state, pattern.name);
+  state.nextPatternNumber += 1;
 }
 
 function changePattern(
@@ -279,7 +274,6 @@ export const songSlice = createSlice({
         changePattern(state, action.payload.patternId, (pattern: Pattern) =>
           pattern.name === name ? pattern : {...pattern, name},
         );
-        countNumberIn(state, name);
       }
     },
     patternLengthSet(

@@ -263,6 +263,9 @@ importers:
       jest-environment-jsdom:
         specifier: ^30.5.2
         version: 30.5.2
+      korimsoft-tyfun:
+        specifier: ^0.14.0
+        version: 0.14.0
       vite:
         specifier: ^8.4.2
         version: 8.4.2(@types/node@26.6.11)

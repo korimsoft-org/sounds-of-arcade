@@ -1,6 +1,7 @@
-import {beforeEach, describe, expect, it} from '@jest/globals';
+import {describe, expect, it} from '@jest/globals';
 import {act, screen} from '@testing-library/react';
 import {userEvent} from '@testing-library/user-event';
+import {aBuilder} from 'korimsoft-tyfun';
 import {aPattern} from '../../fixtures/a-pattern.ts';
 import {aSongStore} from '../../fixtures/a-song-store.ts';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
@@ -14,36 +15,38 @@ import {beatsMarked, blockSelected} from '../placementSlice.ts';
 import {selectOpenPattern} from '../selectors.ts';
 import PatternActions from './PatternActions.tsx';
 
-const verseBlock: Block = {
-  id: 'verse-block',
-  patternId: 'verse',
-  bar: 0,
-  position: 0,
-};
+const verseBlock: Block = aBuilder<Block>()
+  .withId('verse-block')
+  .withPatternId('verse')
+  .withBar(0)
+  .withPosition(0)
+  .build();
 
-let store: AppStore;
+function renderActions(): AppStore {
+  const store: AppStore = aSongStore({
+    timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
+    bars: 8,
+    drumPatterns: sliceStateOf([aPattern({id: 'verse'})]),
+    drumBlocks: sliceStateOf([verseBlock]),
+  });
+  renderWithStore(<PatternActions />, store);
+  return store;
+}
 
 function button(name: string): HTMLButtonElement {
   return screen.getByRole('button', {name});
 }
 
-function dispatch(action: Parameters<AppStore['dispatch']>[0]): void {
+function dispatch(
+  store: AppStore,
+  action: Parameters<AppStore['dispatch']>[0],
+): void {
   act(() => {
     store.dispatch(action);
   });
 }
 
 describe('PatternActions', () => {
-  beforeEach(() => {
-    store = aSongStore({
-      timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
-      bars: 8,
-      drumPatterns: sliceStateOf([aPattern({id: 'verse'})]),
-      drumBlocks: sliceStateOf([verseBlock]),
-    });
-    renderWithStore(<PatternActions />, store);
-  });
-
   it.each([
     {
       piece: 'bars 5 to 7',
@@ -60,7 +63,8 @@ describe('PatternActions', () => {
   ])(
     'saves $piece as a pattern and opens it',
     async ({mark, length, start}) => {
-      dispatch(mark);
+      const store: AppStore = renderActions();
+      dispatch(store, mark);
 
       await userEvent.click(button('Save as pattern'));
 
@@ -73,8 +77,9 @@ describe('PatternActions', () => {
   );
 
   it('unlinks the selected block, and only then', async () => {
+    const store: AppStore = renderActions();
     const isDisabledWithoutBlock: boolean = button('Unlink').disabled;
-    dispatch(blockSelected('verse-block'));
+    dispatch(store, blockSelected('verse-block'));
 
     await userEvent.click(button('Unlink'));
 

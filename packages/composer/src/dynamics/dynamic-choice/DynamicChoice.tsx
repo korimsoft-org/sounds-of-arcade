@@ -9,7 +9,6 @@ import {selectPickedDynamic} from '../selectors.ts';
 const dynamics: Dynamic[] = Object.values(Dynamic);
 
 function DynamicChoice() {
-  // The toolbar and the pattern editor each show one, and radio buttons of the same name would uncheck each other.
   const groupName: string = useId();
   const pickedDynamic: Dynamic = useAppSelector(selectPickedDynamic);
   const dispatch: AppDispatch = useAppDispatch();

@@ -1,3 +1,4 @@
+import {notNil} from 'korimsoft-tyfun';
 import {drums} from '../drums/drums.ts';
 import {
   type LinkedBlock,
@@ -34,5 +35,5 @@ export function soundingHitsInColumn(
     .map((drum: TrackLine) =>
       soundingHitAt(track, topBlocks, {key: drum.key, ...column}),
     )
-    .filter((hit: HitSound | undefined) => hit !== undefined);
+    .filter(notNil());
 }

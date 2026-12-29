@@ -230,8 +230,8 @@ importers:
         specifier: ^1.1.0
         version: 1.1.0(@types/react@19.3.3)(react-redux@9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1))(react@19.3.1)
       korimsoft-tyfun:
-        specifier: ^0.14.0
-        version: 0.14.0
+        specifier: ^0.15.1
+        version: 0.15.1
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -282,8 +282,8 @@ importers:
         specifier: ^1.1.0
         version: 1.1.0(@types/react@19.3.3)(react-redux@9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1))(react@19.3.1)
       korimsoft-tyfun:
-        specifier: ^0.14.0
-        version: 0.14.0
+        specifier: ^0.15.1
+        version: 0.15.1
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -2000,11 +2000,11 @@ packages:
   korimsoft-slizz@1.1.0:
     resolution: {integrity: sha512-GoUYqwzDBurk/We5StmPfwcWZV5UYdwQqW3DUw4NUIQ2bnbS9zpLyw2m86hmMXbFVTZyrN1F/gEQywdNb9I8Pw==}
 
-  korimsoft-tyfun@0.13.0:
-    resolution: {integrity: sha512-mfyUjsZtMcmXx7VwRnICRw86Rf+P5q0rdHNaRjaT87RK5ZF+xfRms1BUyuVjb2zPYPAHqkIwjpl8/5WEQKZrcA==}
+  korimsoft-tyfun@0.13.3:
+    resolution: {integrity: sha512-zGWg8tXNE7wrxEX1mxv2ftomt4hNfL2UErcgarDXd5yIWvjgZbS93eDsO8Zm1mijeaS6I7MJndvx43K6emHSwg==}
 
-  korimsoft-tyfun@0.14.0:
-    resolution: {integrity: sha512-B+N/7i/xgAl5pGBY2AvaEl3WqsxN0iOMqcxNK1SB+xmB5JLDi/K9/9KptVkqGrjeYAyDxhEk75NPnsf5rvkQkA==}
+  korimsoft-tyfun@0.15.1:
+    resolution: {integrity: sha512-YzY35RmDTJH+Eg7xsvZpF/CoY0DBGKuRBzjjUruT6Z41eX+8tDRNuM2LsZFdJ5TnBcBeKnu+kOBlI3s9iq6uGQ==}
 
   leven@3.1.0:
     resolution: {integrity: sha512-qsda+H8jTaUaN/x5vzW2rzc+8Rw4TAQ/4KjB46IwK5VH+IlVeeeje/EoZRpiXvIqjFgK84QffqPztGI3VBLG1A==}
@@ -4178,15 +4178,15 @@ snapshots:
   korimsoft-slizz@1.1.0(@types/react@19.3.3)(react-redux@9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1))(react@19.3.1):
     dependencies:
       '@reduxjs/toolkit': 2.16.0(@types/react@19.3.3)(react-redux@9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1))(react@19.3.1)
-      korimsoft-tyfun: 0.13.0
+      korimsoft-tyfun: 0.13.3
     transitivePeerDependencies:
       - '@types/react'
       - react
       - react-redux
 
-  korimsoft-tyfun@0.13.0: {}
+  korimsoft-tyfun@0.13.3: {}
 
-  korimsoft-tyfun@0.14.0: {}
+  korimsoft-tyfun@0.15.1: {}
 
   leven@3.1.0: {}
 

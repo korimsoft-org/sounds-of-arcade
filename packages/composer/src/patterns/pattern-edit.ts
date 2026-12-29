@@ -1,13 +1,10 @@
 import {clamp} from 'korimsoft-korimath';
-import {
-  type Dynamic,
-  dynamicVelocities,
-  velocityLimits,
-} from '../dynamics/dynamic.ts';
+import {type Dynamic, velocityLimits} from '../dynamics/dynamic.ts';
 import {
   type Pattern,
   type PatternHit,
   type PatternPlace,
+  aPatternHit,
   hitInPattern,
 } from './pattern.ts';
 
@@ -25,10 +22,7 @@ export function withPatternHitToggled(
     hits:
       currentHit?.dynamic === dynamic
         ? otherHits
-        : [
-            ...otherHits,
-            {...place, dynamic, velocity: dynamicVelocities[dynamic]},
-          ],
+        : [...otherHits, aPatternHit(place, dynamic)],
   };
 }
 

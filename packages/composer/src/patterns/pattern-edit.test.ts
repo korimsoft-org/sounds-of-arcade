@@ -1,4 +1,5 @@
 import {describe, expect, it} from '@jest/globals';
+import {aBuilder} from 'korimsoft-tyfun';
 import {Dynamic} from '../dynamics/dynamic.ts';
 import {aPattern} from '../fixtures/a-pattern.ts';
 import {withPatternHitToggled, withPatternVelocity} from './pattern-edit.ts';
@@ -6,18 +7,17 @@ import type {Pattern, PatternHit, PatternPlace} from './pattern.ts';
 
 const place: PatternPlace = {key: 38, column: 2};
 
-const ghostHit: PatternHit = {
-  ...place,
-  dynamic: Dynamic.Ghost,
-  velocity: 40,
-};
+const ghostHit: PatternHit = aBuilder<PatternHit>(place)
+  .withDynamic(Dynamic.Ghost)
+  .withVelocity(40)
+  .build();
 
-const kickThere: PatternHit = {
-  key: 36,
-  column: 2,
-  dynamic: Dynamic.Normal,
-  velocity: 90,
-};
+const kickThere: PatternHit = aBuilder<PatternHit>()
+  .withKey(36)
+  .withColumn(2)
+  .withDynamic(Dynamic.Normal)
+  .withVelocity(90)
+  .build();
 
 describe('withPatternHitToggled', () => {
   it.each([

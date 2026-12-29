@@ -1,10 +1,12 @@
 import {describe, expect, it} from '@jest/globals';
+import {Dynamic} from '../dynamics/dynamic.ts';
 import {BeatUnit, type TimeSignature} from '../song/time-signature.ts';
 import {aPattern} from '../fixtures/a-pattern.ts';
 import {sliceStateOf} from '../store/slice-state.ts';
 import {
   type Pattern,
   PatternUnit,
+  aPatternHit,
   aPatternLength,
   fitsTimeSignature,
   fittingPattern,
@@ -12,6 +14,24 @@ import {
 } from './pattern.ts';
 
 const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
+
+describe('aPatternHit', () => {
+  it.each([
+    {dynamic: Dynamic.Accent, velocity: 120},
+    {dynamic: Dynamic.Normal, velocity: 90},
+    {dynamic: Dynamic.Ghost, velocity: 40},
+  ])(
+    'makes a hit of the dynamic $dynamic with the velocity $velocity',
+    ({dynamic, velocity}: {dynamic: Dynamic; velocity: number}) => {
+      expect(aPatternHit({key: 38, column: 2}, dynamic)).toStrictEqual({
+        key: 38,
+        column: 2,
+        dynamic,
+        velocity,
+      });
+    },
+  );
+});
 
 type FitCase = {
   unit: PatternUnit;

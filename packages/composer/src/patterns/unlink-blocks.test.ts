@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
 import type {SliceState} from 'korimsoft-slizz';
+import {aBuilder} from 'korimsoft-tyfun';
 import {Dynamic} from '../dynamics/dynamic.ts';
 import {aPattern} from '../fixtures/a-pattern.ts';
 import {BeatUnit, type TimeSignature} from '../song/time-signature.ts';
@@ -37,26 +38,26 @@ const patterns: SliceState<Pattern> = sliceStateOf([
   }),
 ]);
 
-const verseBlock: Block = {
-  id: 'verse-block',
-  patternId: 'verse',
-  bar: 0,
-  position: 0,
-};
+const verseBlock: Block = aBuilder<Block>()
+  .withId('verse-block')
+  .withPatternId('verse')
+  .withBar(0)
+  .withPosition(0)
+  .build();
 
-const fillOnVerse: Block = {
-  id: 'fill-on-verse',
-  patternId: 'fill',
-  bar: 0,
-  position: 4,
-};
+const fillOnVerse: Block = aBuilder<Block>()
+  .withId('fill-on-verse')
+  .withPatternId('fill')
+  .withBar(0)
+  .withPosition(4)
+  .build();
 
-const laterVerse: Block = {
-  id: 'later-verse',
-  patternId: 'verse',
-  bar: 2,
-  position: 0,
-};
+const laterVerse: Block = aBuilder<Block>()
+  .withId('later-verse')
+  .withPatternId('verse')
+  .withBar(2)
+  .withPosition(0)
+  .build();
 
 function unlinked(blockId: string): TrackLayers {
   return withBlocksUnlinked(

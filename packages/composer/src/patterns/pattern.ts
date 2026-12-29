@@ -7,6 +7,7 @@ import {
   sixteenthsPerBar,
   sixteenthsPerBeat,
 } from '../song/time-signature.ts';
+import {type Dynamic, dynamicVelocities} from '../dynamics/dynamic.ts';
 import type {HitSound} from '../track/track.ts';
 
 export const PatternUnit = {
@@ -49,6 +50,13 @@ export type PatternPlace = {
 };
 
 export type PatternHit = HitSound & PatternPlace;
+
+export function aPatternHit(
+  {key, column}: PatternPlace,
+  dynamic: Dynamic,
+): PatternHit {
+  return {key, column, dynamic, velocity: dynamicVelocities[dynamic]};
+}
 
 export type Pattern = PatternLength & {
   id: string;

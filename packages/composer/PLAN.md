@@ -65,8 +65,9 @@ Example: a song of 16 bars is built from two patterns of 1 bar, "Verse" in bars 
 3. **Sound:** the six drums, dynamics, Play / Stop, playhead. The sound is judged by ear in a preview. Done.
 4. **Patterns, make and place:** the strip with the starter patterns, placing them by clicking or by keyboard, linked blocks that play, lie on top of each other and can be deleted. Done.
 5. **Patterns, edit:** New pattern with its own small grid, double-click to edit, Save as pattern, rename, change the length, play alone, delete, Unlink. Done.
-6. **Patterns, drag and drop:** dragging a pattern from the strip, with the place it will cover lighting up.
-7. **Save, open and export:** the JSON song file, and the `.mid` with drums on channel 10, time signature, tempo and the loop markers `loopStart` / `loopEnd`. Checked by a save-and-reopen test and an independent MIDI parser.
+6. **Patterns, mark beats by keyboard:** beats can only be marked with a pointer so far, by a click or a drag on the row of block names, so Save as pattern cannot make a pattern of beats without one. Which keys do it is decided at the start of this step.
+7. **Patterns, drag and drop:** dragging a pattern from the strip, with the place it will cover lighting up.
+8. **Save, open and export:** the JSON song file, and the `.mid` with drums on channel 10, time signature, tempo and the loop markers `loopStart` / `loopEnd`. Checked by a save-and-reopen test and an independent MIDI parser.
 
 ### Not in this step
 

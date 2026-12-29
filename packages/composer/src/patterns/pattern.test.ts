@@ -5,6 +5,7 @@ import {sliceStateOf} from '../store/slice-state.ts';
 import {
   type Pattern,
   PatternUnit,
+  aPatternLength,
   fitsTimeSignature,
   fittingPattern,
   withLength,
@@ -100,9 +101,9 @@ describe('withLength', () => {
           aPattern({
             timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
           }),
-          {unit, unitCount: givenCount},
+          aPatternLength(givenCount, unit),
         ),
-      ).toMatchObject({unit, unitCount: storedCount});
+      ).toMatchObject(aPatternLength(storedCount, unit));
     },
   );
 });

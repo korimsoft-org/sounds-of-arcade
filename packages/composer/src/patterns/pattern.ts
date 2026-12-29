@@ -30,6 +30,13 @@ export type PatternLength = {
   unitCount: number;
 };
 
+export function aPatternLength(
+  unitCount: number,
+  unit: PatternUnit,
+): PatternLength {
+  return {unit, unitCount};
+}
+
 export function lengthText({unit, unitCount}: PatternLength): string {
   const unitName: string = unit === PatternUnit.Bar ? 'bar' : 'beat';
   return `${unitCount} ${unitName}${unitCount === 1 ? '' : 's'}`;

@@ -6,6 +6,7 @@ import {
   type Pattern,
   type PatternPlace,
   PatternUnit,
+  aPatternLength,
 } from '../patterns/pattern.ts';
 import {itemsOf, sliceStateOf} from '../store/slice-state.ts';
 import {type Place, emptyTrack, hitAt} from '../track/track.ts';
@@ -38,6 +39,7 @@ const song: SongState = {
   bars: 2,
   drumTrack: emptyTrack,
   drumPatterns: sliceStateOf<Pattern>([]),
+  nextPatternNumber: 1,
   drumBlocks: sliceStateOf<Block>([]),
 };
 
@@ -249,34 +251,19 @@ describe('songSlice', () => {
     ).toStrictEqual(filledBars.map((bar: number) => [bar, 0]));
   });
 
-  function patternNamed(state: SongState, name: string): Pattern | undefined {
-    return itemsOf(state.drumPatterns).find(
-      (pattern: Pattern) => pattern.name === name,
+  it('adds a new pattern after the others, and counts its number as taken', () => {
+    const verse: Pattern = aPattern({id: 'verse', name: 'Verse'});
+    const newPattern: Pattern = aPattern({id: 'new', name: 'Pattern 4'});
+
+    const changedSong: SongState = songSlice.reducer(
+      {...song, drumPatterns: sliceStateOf([verse]), nextPatternNumber: 4},
+      patternCreated(newPattern),
     );
-  }
 
-  it('makes an empty pattern of the picked length in the time signature of the song', () => {
-    const waltz: SongState = {
-      ...song,
-      timeSignature: {numerator: 3, denominator: BeatUnit.Quarter},
-    };
-
-    expect(
-      itemsOf(
-        songSlice.reducer(
-          waltz,
-          patternCreated({unit: PatternUnit.Bar, unitCount: 2}),
-        ).drumPatterns,
-      ),
-    ).toMatchObject([
-      {
-        name: 'Pattern 1',
-        unit: 'bar',
-        unitCount: 2,
-        timeSignature: {numerator: 3, denominator: 4},
-        hits: [],
-      },
-    ]);
+    expect([
+      itemsOf(changedSong.drumPatterns),
+      changedSong.nextPatternNumber,
+    ]).toStrictEqual([[verse, newPattern], 5]);
   });
 
   it('saves a stretch as a pattern of the hits heard there, and links it in their place', () => {
@@ -290,25 +277,24 @@ describe('songSlice', () => {
         dynamic: Dynamic.Accent,
       }),
       stretchSaved({
-        length: {unit: PatternUnit.Beat, unitCount: 1},
+        pattern: aPattern({
+          id: 'saved',
+          ...aPatternLength(1, PatternUnit.Beat),
+          timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
+        }),
         start: {bar: 1, position: 4},
       }),
     ].reduce(songSlice.reducer, song);
-    const pattern: Pattern | undefined = patternNamed(songToSave, 'Pattern 1');
 
     expect([
-      pattern?.hits,
+      songToSave.drumPatterns.byId.saved.hits,
       itemsOf(songToSave.drumBlocks).map(
-        ({patternId, bar, position}: Block) => [
-          patternId === pattern?.id,
-          bar,
-          position,
-        ],
+        ({patternId, bar, position}: Block) => [patternId, bar, position],
       ),
       songToSave.drumTrack.allIds,
     ]).toStrictEqual([
       [{key: 36, dynamic: 'accent', velocity: 120, column: 0}],
-      [[true, 1, 4]],
+      [['saved', 1, 4]],
       ['36-1-1'],
     ]);
   });
@@ -334,6 +320,15 @@ describe('songSlice', () => {
     ).toBe('Intro');
   });
 
+  it('goes on after the number of a pattern renamed to a higher one', () => {
+    expect(
+      songSlice.reducer(
+        {...songWithPatterns, nextPatternNumber: 4},
+        patternRenamed({patternId: 'verse', name: 'Pattern 15'}),
+      ).nextPatternNumber,
+    ).toBe(16);
+  });
+
   it('changes the length of a pattern, and keeps its hits and blocks', () => {
     const withBlock: SongState = [
       patternHitToggled({
@@ -348,7 +343,7 @@ describe('songSlice', () => {
       withBlock,
       patternLengthSet({
         patternId: 'verse',
-        length: {unit: PatternUnit.Beat, unitCount: 1},
+        length: aPatternLength(1, PatternUnit.Beat),
       }),
     );
 
@@ -413,7 +408,7 @@ describe('songSlice', () => {
       change: 'the length it has',
       action: patternLengthSet({
         patternId: 'verse',
-        length: {unit: PatternUnit.Bar, unitCount: 1},
+        length: aPatternLength(1, PatternUnit.Bar),
       }),
     },
     {change: 'an unknown pattern to delete', action: patternDeleted('unknown')},

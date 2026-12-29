@@ -11,10 +11,11 @@ import {
   tempoSet,
 } from '../song/songSlice.ts';
 import {BeatUnit} from '../song/time-signature.ts';
-import {PatternUnit} from '../patterns/pattern.ts';
+import {PatternUnit, aPatternLength} from '../patterns/pattern.ts';
 import {undone} from '../undo/undoable.ts';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import type {Place} from '../track/track.ts';
+import {aPattern} from '../fixtures/a-pattern.ts';
 import {FakeAudioOutput, type FakeNote} from '../fixtures/fake-audio-output.ts';
 import {LoopMode, barClicked, loopModeToggled} from './playbackSlice.ts';
 import {type Player, createPlayer} from './player.ts';
@@ -174,17 +175,20 @@ describe('createPlayer', () => {
   });
 
   function createPatternWithSnare(): string {
-    const {id}: {id: string} = store.dispatch(
-      patternCreated({unit: PatternUnit.Beat, unitCount: 1}),
-    ).payload;
+    const patternId: string = 'snare';
+    store.dispatch(
+      patternCreated(
+        aPattern({id: patternId, ...aPatternLength(1, PatternUnit.Beat)}),
+      ),
+    );
     store.dispatch(
       patternHitToggled({
-        patternId: id,
+        patternId,
         place: {key: snare, column: 0},
         dynamic: Dynamic.Normal,
       }),
     );
-    return id;
+    return patternId;
   }
 
   it('repeats a pattern of one beat alone, every 0.5 s, in place of the song', async () => {
@@ -208,7 +212,7 @@ describe('createPlayer', () => {
     store.dispatch(
       patternLengthSet({
         patternId,
-        length: {unit: PatternUnit.Beat, unitCount: 2},
+        length: aPatternLength(2, PatternUnit.Beat),
       }),
     );
     letPass(1200);

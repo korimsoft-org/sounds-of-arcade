@@ -8,16 +8,19 @@ import {
   selectMarkedStretch,
   selectSelectedBlock,
 } from '../selectors.ts';
+import {type NewPatternMaker, useNewPattern} from '../use-new-pattern.ts';
 import './PatternActions.css';
 
 function PatternActions() {
   const markedPieceText: string = useAppSelector(selectMarkedPieceText);
   const selectedBlock: Block | undefined = useAppSelector(selectSelectedBlock);
   const markedStretch: Stretch = useAppSelector(selectMarkedStretch);
+  const newPattern: NewPatternMaker = useNewPattern();
   const dispatch: AppDispatch = useAppDispatch();
 
   function saveStretch(): void {
-    dispatch(stretchSaved(markedStretch));
+    const {length, start}: Stretch = markedStretch;
+    dispatch(stretchSaved({pattern: newPattern(length), start}));
   }
 
   function unlink(): void {

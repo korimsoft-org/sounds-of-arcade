@@ -77,6 +77,10 @@ export const selectPatterns: SelectorFn<AppState, Pattern[]> = createSelector(
   (patterns: SliceState<Pattern>): Pattern[] => itemsOf(patterns),
 );
 
+export const selectNextPatternNumber: SelectorFn<AppState, number> = (
+  state: AppState,
+): number => selectSong(state).nextPatternNumber;
+
 export const selectBlocks: SelectorFn<AppState, Block[]> = createSelector(
   [selectDrumBlocks],
   (blocks: SliceState<Block>): Block[] => itemsOf(blocks),

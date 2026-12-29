@@ -4,7 +4,12 @@ import {patternLengthSet} from '../../song/songSlice.ts';
 import {useAppDispatch} from '../../store/hooks.ts';
 import type {AppDispatch} from '../../store/store.ts';
 import {editEnded} from '../../undo/undoable.ts';
-import {type Pattern, PatternUnit, unitCountLimits} from '../pattern.ts';
+import {
+  type Pattern,
+  PatternUnit,
+  aPatternLength,
+  unitCountLimits,
+} from '../pattern.ts';
 import './PatternLengthField.css';
 
 type PatternLengthFieldProps = {
@@ -29,7 +34,7 @@ function PatternLengthField(props: PatternLengthFieldProps) {
 
   function setUnitCount(newCount: number): void {
     dispatch(
-      patternLengthSet({patternId, length: {unit, unitCount: newCount}}),
+      patternLengthSet({patternId, length: aPatternLength(newCount, unit)}),
     );
   }
 
@@ -39,7 +44,10 @@ function PatternLengthField(props: PatternLengthFieldProps) {
     );
     if (pickedUnit !== undefined) {
       dispatch(
-        patternLengthSet({patternId, length: {unit: pickedUnit, unitCount}}),
+        patternLengthSet({
+          patternId,
+          length: aPatternLength(unitCount, pickedUnit),
+        }),
       );
     }
   }

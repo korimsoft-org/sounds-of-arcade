@@ -1,4 +1,4 @@
-import {type PayloadAction, createSlice, isAnyOf} from '@reduxjs/toolkit';
+import {type PayloadAction, createSlice} from '@reduxjs/toolkit';
 import {patternCreated, stretchSaved} from '../song/songSlice.ts';
 
 export type PatternEditorState = {
@@ -22,12 +22,13 @@ export const editorSlice = createSlice({
     },
   },
   extraReducers: builder => {
-    builder.addMatcher(
-      isAnyOf(patternCreated, stretchSaved),
-      (state: PatternEditorState, action): void => {
+    builder
+      .addCase(patternCreated, (state: PatternEditorState, action): void => {
         state.openPatternId = action.payload.id;
-      },
-    );
+      })
+      .addCase(stretchSaved, (state: PatternEditorState, action): void => {
+        state.openPatternId = action.payload.pattern.id;
+      });
   },
 });
 

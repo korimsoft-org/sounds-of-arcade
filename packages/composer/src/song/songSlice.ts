@@ -1,4 +1,4 @@
-import {type PayloadAction, createSlice, nanoid} from '@reduxjs/toolkit';
+import {type PayloadAction, createSlice} from '@reduxjs/toolkit';
 import {clamp} from 'korimsoft-korimath';
 import type {SliceState} from 'korimsoft-slizz';
 import type {Dynamic} from '../dynamics/dynamic.ts';
@@ -29,12 +29,12 @@ import {
   patternById,
   withLength,
 } from '../patterns/pattern.ts';
-import {newPattern} from '../patterns/new-pattern.ts';
+import {nextNumberAfter} from '../patterns/pattern-number.ts';
 import {
   withPatternHitToggled,
   withPatternVelocity,
 } from '../patterns/pattern-edit.ts';
-import {type Stretch, hitsOfStretch} from '../patterns/stretch.ts';
+import {hitsOfStretch} from '../patterns/stretch.ts';
 import {
   type TrackLayers,
   withBlocksUnlinked,
@@ -55,6 +55,7 @@ export type SongState = {
   bars: number;
   drumTrack: Track;
   drumPatterns: SliceState<Pattern>;
+  nextPatternNumber: number;
   drumBlocks: SliceState<Block>;
 };
 
@@ -79,14 +80,9 @@ type PlacedVelocity = {
   velocity: number;
 };
 
-type CreatedPattern = {
-  id: string;
-  length: PatternLength;
-};
-
 type SavedStretch = {
-  id: string;
-  stretch: Stretch;
+  pattern: Pattern;
+  start: SongColumn;
 };
 
 type NamedPattern = {
@@ -117,6 +113,7 @@ export const initialSong: SongState = {
   bars: 2,
   drumTrack: emptyTrack,
   drumPatterns: sliceStateOf(starterPatterns),
+  nextPatternNumber: 1,
   drumBlocks: sliceStateOf<Block>([]),
 };
 
@@ -146,8 +143,13 @@ function placeBlock(
   state.drumBlocks = withBlock(state.drumBlocks, placement, state.drumPatterns);
 }
 
+function countNumberIn(state: SongState, name: string): void {
+  state.nextPatternNumber = nextNumberAfter(name, state.nextPatternNumber);
+}
+
 function addPattern(state: SongState, pattern: Pattern): void {
   state.drumPatterns = sliceStateOf([...itemsOf(state.drumPatterns), pattern]);
+  countNumberIn(state, pattern.name);
 }
 
 function changePattern(
@@ -247,43 +249,26 @@ export const songSlice = createSlice({
         unlinkBlocks(state, [action.payload]);
       }
     },
-    patternCreated: {
-      prepare: (length: PatternLength): {payload: CreatedPattern} => ({
-        payload: {id: nanoid(), length},
-      }),
-      reducer(state: SongState, action: PayloadAction<CreatedPattern>): void {
-        const pattern: Pattern = newPattern(itemsOf(state.drumPatterns), {
-          ...action.payload,
-          timeSignature: state.timeSignature,
-          hits: [],
-        });
-        addPattern(state, pattern);
-      },
+    patternCreated(state: SongState, action: PayloadAction<Pattern>): void {
+      addPattern(state, action.payload);
     },
-    stretchSaved: {
-      prepare: (stretch: Stretch): {payload: SavedStretch} => ({
-        payload: {id: nanoid(), stretch},
-      }),
-      reducer(state: SongState, action: PayloadAction<SavedStretch>): void {
-        const {id, stretch}: SavedStretch = action.payload;
-        const topBlocks: TopBlocks = topBlocksByColumn(
-          state.drumBlocks,
-          state.drumPatterns,
-        );
-        const pattern: Pattern = newPattern(itemsOf(state.drumPatterns), {
-          id,
-          length: stretch.length,
-          timeSignature: state.timeSignature,
-          hits: hitsOfStretch(
-            stretch,
-            state.timeSignature,
-            (column: SongColumn) =>
-              soundingHitsInColumn(state.drumTrack, topBlocks, column),
-          ),
-        });
-        addPattern(state, pattern);
-        placeBlock(state, pattern, stretch.start);
-      },
+    stretchSaved(state: SongState, action: PayloadAction<SavedStretch>): void {
+      const {pattern: emptyPattern, start}: SavedStretch = action.payload;
+      const topBlocks: TopBlocks = topBlocksByColumn(
+        state.drumBlocks,
+        state.drumPatterns,
+      );
+      const pattern: Pattern = {
+        ...emptyPattern,
+        hits: hitsOfStretch(
+          {length: emptyPattern, start},
+          state.timeSignature,
+          (column: SongColumn) =>
+            soundingHitsInColumn(state.drumTrack, topBlocks, column),
+        ),
+      };
+      addPattern(state, pattern);
+      placeBlock(state, pattern, start);
     },
     patternRenamed(
       state: SongState,
@@ -294,6 +279,7 @@ export const songSlice = createSlice({
         changePattern(state, action.payload.patternId, (pattern: Pattern) =>
           pattern.name === name ? pattern : {...pattern, name},
         );
+        countNumberIn(state, name);
       }
     },
     patternLengthSet(

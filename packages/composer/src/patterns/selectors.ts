@@ -13,7 +13,7 @@ import {
 import type {AppState} from '../store/store.ts';
 import type {SongColumn} from '../track/track.ts';
 import {type Block, type BlockSpan, fitsInSong} from './block.ts';
-import {type Pattern, PatternUnit} from './pattern.ts';
+import {type Pattern, PatternUnit, aPatternLength} from './pattern.ts';
 import type {MarkedBeats} from './placementSlice.ts';
 import type {Stretch} from './stretch.ts';
 
@@ -83,16 +83,16 @@ export const selectMarkedStretch: SelectorFn<AppState, Stretch> =
       if (markedColumns !== undefined) {
         const {bar, position, columnCount}: BlockSpan = markedColumns;
         return {
-          length: {
-            unit: PatternUnit.Beat,
-            unitCount: columnCount / columnsPerBeat,
-          },
+          length: aPatternLength(
+            columnCount / columnsPerBeat,
+            PatternUnit.Beat,
+          ),
           start: {bar, position},
         };
       }
 
       return {
-        length: {unit: PatternUnit.Bar, unitCount: lastBar - firstBar + 1},
+        length: aPatternLength(lastBar - firstBar + 1, PatternUnit.Bar),
         start: {bar: firstBar, position: 0},
       };
     },

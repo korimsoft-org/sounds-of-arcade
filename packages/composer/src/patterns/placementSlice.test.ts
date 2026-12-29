@@ -13,7 +13,7 @@ import {
   patternDeleted,
   stretchSaved,
 } from '../song/songSlice.ts';
-import {PatternUnit} from './pattern.ts';
+import {aPattern} from '../fixtures/a-pattern.ts';
 import {undone} from '../undo/undoable.ts';
 import {
   type MarkedBeats,
@@ -198,7 +198,7 @@ describe('placementSlice', () => {
       change: 'lets go of the marked beats when they are saved',
       before: someBeatsMarked,
       action: stretchSaved({
-        length: {unit: PatternUnit.Beat, unitCount: 2},
+        pattern: aPattern({id: 'verse'}),
         start: {bar: 1, position: 4},
       }),
       after: nothingPicked,

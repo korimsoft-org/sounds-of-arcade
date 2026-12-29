@@ -12,8 +12,8 @@ import type {AppDispatch, AppState, AppStore} from '../../store/store.ts';
 import {patternOpened} from '../editorSlice.ts';
 import {
   type Pattern,
-  type PatternLength,
   PatternUnit,
+  aPatternLength,
   fitsTimeSignature,
   lengthText,
 } from '../pattern.ts';
@@ -24,10 +24,9 @@ import {
   selectPickedPattern,
   selectPlacementHint,
 } from '../selectors.ts';
+import {type NewPatternMaker, useNewPattern} from '../use-new-pattern.ts';
 import '../pattern-tint.css';
 import './PatternPicker.css';
-
-const newPatternLength: PatternLength = {unit: PatternUnit.Bar, unitCount: 1};
 
 function fittingTitle(pattern: Pattern): string {
   return `${lengthText(pattern)}. Click it, then the grid, to place it; click it again or press Escape to stop. Or mark bars by their numbers first, then click it.`;
@@ -44,6 +43,7 @@ function PatternPicker() {
   const pickedPattern: Pattern | undefined =
     useAppSelector(selectPickedPattern);
   const hint: string = useAppSelector(selectPlacementHint);
+  const newPattern: NewPatternMaker = useNewPattern();
   const store: AppStore = useAppStore();
   const dispatch: AppDispatch = useAppDispatch();
 
@@ -65,7 +65,7 @@ function PatternPicker() {
   }
 
   function createPattern(): void {
-    dispatch(patternCreated(newPatternLength));
+    dispatch(patternCreated(newPattern(aPatternLength(1, PatternUnit.Bar))));
   }
 
   return (

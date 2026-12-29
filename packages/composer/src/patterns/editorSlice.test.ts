@@ -1,4 +1,5 @@
 import {describe, expect, it} from '@jest/globals';
+import {aPattern} from '../fixtures/a-pattern.ts';
 import {patternCreated, stretchSaved} from '../song/songSlice.ts';
 import {
   type PatternEditorState,
@@ -6,9 +7,9 @@ import {
   editorSlice,
   patternOpened,
 } from './editorSlice.ts';
-import {type PatternLength, PatternUnit} from './pattern.ts';
+import type {Pattern} from './pattern.ts';
 
-const oneBar: PatternLength = {unit: PatternUnit.Bar, unitCount: 1};
+const verse: Pattern = aPattern({id: 'verse'});
 
 describe('editorSlice', () => {
   it('opens a pattern and closes it', () => {
@@ -24,14 +25,14 @@ describe('editorSlice', () => {
   });
 
   it.each([
-    {origin: 'a created pattern', action: patternCreated(oneBar)},
+    {origin: 'a created pattern', action: patternCreated(verse)},
     {
       origin: 'a pattern saved from the track',
-      action: stretchSaved({length: oneBar, start: {bar: 0, position: 0}}),
+      action: stretchSaved({pattern: verse, start: {bar: 0, position: 0}}),
     },
   ])('opens $origin', ({action}) => {
     expect(
       editorSlice.reducer({openPatternId: 'fill'}, action).openPatternId,
-    ).toBe(action.payload.id);
+    ).toBe('verse');
   });
 });

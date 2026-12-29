@@ -1,6 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
 import {Dynamic} from '../dynamics/dynamic.ts';
-import {PatternUnit} from '../patterns/pattern.ts';
+import {PatternUnit, aPatternLength} from '../patterns/pattern.ts';
 import type {Place} from '../track/track.ts';
 import {nameSongEdit} from './name-edit.ts';
 import {
@@ -50,7 +50,10 @@ describe('nameSongEdit', () => {
   it('gives two lengths of a pattern the same name, but not in another unit', () => {
     function editName(unit: PatternUnit, unitCount: number): string | null {
       return nameSongEdit(
-        patternLengthSet({patternId: 'verse', length: {unit, unitCount}}),
+        patternLengthSet({
+          patternId: 'verse',
+          length: aPatternLength(unitCount, unit),
+        }),
       );
     }
 

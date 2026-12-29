@@ -64,26 +64,26 @@ describe('App', () => {
     const titleInBlock: string | null = kickOnTrack.getAttribute('title');
 
     const editor: HTMLElement = screen.getByRole('region', {
-      name: 'Pattern Pattern 5',
+      name: 'Pattern Pattern 1',
     });
     await clickCell('Kick', 1, 1, editor);
 
     expect([titleInBlock, kickOnTrack.getAttribute('title')]).toStrictEqual([
-      'Normal, velocity 90, in the pattern Pattern 5',
-      'in the pattern Pattern 5',
+      'Normal, velocity 90, in the pattern Pattern 1',
+      'in the pattern Pattern 1',
     ]);
   });
 
   it('closes the editor when an undo takes back the new pattern', async () => {
     await userEvent.click(screen.getByRole('button', {name: 'New pattern'}));
     const isOpenAfterCreation: boolean =
-      screen.queryByRole('region', {name: 'Pattern Pattern 5'}) !== null;
+      screen.queryByRole('region', {name: 'Pattern Pattern 1'}) !== null;
 
     await userEvent.click(screen.getByRole('button', {name: 'Undo'}));
 
     expect([
       isOpenAfterCreation,
-      screen.queryByRole('region', {name: 'Pattern Pattern 5'}),
+      screen.queryByRole('region', {name: 'Pattern Pattern 1'}),
     ]).toStrictEqual([true, null]);
   });
 

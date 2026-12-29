@@ -123,7 +123,7 @@ describe('PatternPicker', () => {
     await userEvent.click(screen.getByRole('button', {name: 'New pattern'}));
 
     expect(selectOpenPattern(store.getState())).toMatchObject({
-      name: 'Pattern 3',
+      name: 'Pattern 1',
       unit: 'bar',
       unitCount: 1,
       hits: [],

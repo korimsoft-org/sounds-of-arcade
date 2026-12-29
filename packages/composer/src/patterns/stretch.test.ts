@@ -2,7 +2,7 @@ import {describe, expect, it} from '@jest/globals';
 import {Dynamic} from '../dynamics/dynamic.ts';
 import {BeatUnit} from '../song/time-signature.ts';
 import type {SongColumn} from '../track/track.ts';
-import {type PatternHit, PatternUnit} from './pattern.ts';
+import {type PatternHit, PatternUnit, aPatternLength} from './pattern.ts';
 import {hitsOfStretch} from './stretch.ts';
 
 describe('hitsOfStretch', () => {
@@ -28,7 +28,7 @@ describe('hitsOfStretch', () => {
   ])('reads $stretch in 3/4, column by column', ({unit, start, columns}) => {
     const readColumns: SongColumn[] = [];
     const hits: PatternHit[] = hitsOfStretch(
-      {length: {unit, unitCount: 2}, start},
+      {length: aPatternLength(2, unit), start},
       {numerator: 3, denominator: BeatUnit.Quarter},
       (column: SongColumn) => {
         readColumns.push(column);

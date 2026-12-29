@@ -12,7 +12,7 @@ import type {AppStore} from '../store/store.ts';
 import {aPattern} from '../fixtures/a-pattern.ts';
 import {aSongStore} from '../fixtures/a-song-store.ts';
 import type {Block} from './block.ts';
-import {type Pattern, PatternUnit} from './pattern.ts';
+import {type Pattern, PatternUnit, aPatternLength} from './pattern.ts';
 import {beatsMarked, blockSelected, patternPicked} from './placementSlice.ts';
 import {
   selectAreBarsChosen,
@@ -90,7 +90,10 @@ describe('selectMarkedStretch', () => {
       selectMarkedStretch(store.getState()),
     ]).toStrictEqual([
       true,
-      {length: {unit: 'bar', unitCount: 1}, start: {bar: 0, position: 0}},
+      {
+        length: aPatternLength(1, PatternUnit.Bar),
+        start: {bar: 0, position: 0},
+      },
     ]);
   });
 });

@@ -9,11 +9,14 @@ import {
 import {
   blockRemoved,
   blockUnlinked,
+  denominatorPicked,
   hitToggled,
+  numeratorSet,
   patternDeleted,
   stretchSaved,
 } from '../song/songSlice.ts';
 import {aPattern} from '../fixtures/a-pattern.ts';
+import {BeatUnit} from '../song/time-signature.ts';
 import {undone} from '../undo/undoable.ts';
 import {
   type MarkedBeats,
@@ -46,7 +49,7 @@ const blockPicked: Placement = {...nothingPicked, selectedBlockId: 'block'};
 
 const barsMarked: Placement = {...nothingPicked, areBarsMarkedByHand: true};
 
-const beats: MarkedBeats = {bar: 1, from: 2, to: 1};
+const beats: MarkedBeats = {from: 6, to: 5};
 
 const someBeatsMarked: Placement = {...nothingPicked, markedBeats: beats};
 
@@ -193,6 +196,25 @@ describe('placementSlice', () => {
       before: someBeatsMarked,
       action: barClicked(1),
       after: barsMarked,
+    },
+    {
+      change: 'lets go of the marked beats when a bar gets another beat count',
+      before: someBeatsMarked,
+      action: numeratorSet(3),
+      after: nothingPicked,
+    },
+    {
+      change: 'lets go of the marked beats when the beats get another length',
+      before: someBeatsMarked,
+      action: denominatorPicked(BeatUnit.Eighth),
+      after: nothingPicked,
+    },
+    {
+      change:
+        'lets go of the marked beats on undo, which can change the time signature',
+      before: someBeatsMarked,
+      action: undone(),
+      after: nothingPicked,
     },
     {
       change: 'lets go of the marked beats when they are saved',

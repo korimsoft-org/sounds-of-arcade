@@ -129,8 +129,9 @@ function placeBlock(
   pattern: Pattern,
   column: SongColumn,
 ): void {
+  const columnsPerBar: number = sixteenthsPerBar(state.timeSignature);
   const placement: BlockPlacement = placementOf(pattern, column, {
-    columnsPerBar: sixteenthsPerBar(state.timeSignature),
+    columnsPerBar,
     barCount: state.bars,
   });
   if (!placement.isFitting) {
@@ -140,7 +141,12 @@ function placeBlock(
   state.drumTrack = withoutItems(state.drumTrack, (hit: Hit) =>
     isInSpan(placement.span, hit),
   );
-  state.drumBlocks = withBlock(state.drumBlocks, placement, state.drumPatterns);
+  state.drumBlocks = withBlock(
+    state.drumBlocks,
+    placement,
+    state.drumPatterns,
+    columnsPerBar,
+  );
 }
 
 function addPattern(state: SongState, pattern: Pattern): void {
@@ -167,6 +173,7 @@ function unlinkBlocks(state: SongState, blockIds: string[]): void {
     {track: state.drumTrack, blocks: state.drumBlocks},
     state.drumPatterns,
     blockIds,
+    sixteenthsPerBar(state.timeSignature),
   );
   state.drumTrack = track;
   state.drumBlocks = blocks;
@@ -253,6 +260,7 @@ export const songSlice = createSlice({
       const topBlocks: TopBlocks = topBlocksByColumn(
         state.drumBlocks,
         state.drumPatterns,
+        sixteenthsPerBar(state.timeSignature),
       );
       const pattern: Pattern = {
         ...emptyPattern,

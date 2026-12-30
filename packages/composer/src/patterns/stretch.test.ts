@@ -25,6 +25,15 @@ describe('hitsOfStretch', () => {
         position: 4 + column,
       })),
     },
+    {
+      stretch: '2 beats from the last beat of bar 3',
+      unit: PatternUnit.Beat,
+      start: {bar: 2, position: 8},
+      columns: Array.from({length: 8}, (_empty: unknown, column: number) => ({
+        bar: column < 4 ? 2 : 3,
+        position: (8 + column) % 12,
+      })),
+    },
   ])('reads $stretch in 3/4, column by column', ({unit, start, columns}) => {
     const readColumns: SongColumn[] = [];
     const hits: PatternHit[] = hitsOfStretch(

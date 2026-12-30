@@ -6,16 +6,14 @@ import {
   type SongColumn,
   type Track,
   hitIdAt,
-  songColumnAt,
 } from '../track/track.ts';
 import {
   type Block,
-  type BlockSpan,
   type LinkedBlock,
-  blockSpan,
   doSpansOverlap,
   isInSpan,
   linkedBlocks,
+  songColumnInSpan,
 } from './block.ts';
 import type {Pattern, PatternHit} from './pattern.ts';
 
@@ -24,29 +22,14 @@ export type TrackLayers = {
   blocks: SliceState<Block>;
 };
 
-function doBlocksOverlap(first: LinkedBlock, second: LinkedBlock): boolean {
-  return doSpansOverlap(
-    blockSpan(first.block, first.pattern),
-    blockSpan(second.block, second.pattern),
-  );
-}
-
-function withHitsOfBlock(track: Track, {block, pattern}: LinkedBlock): Track {
-  const span: BlockSpan = blockSpan(block, pattern);
+function withHitsOfBlock(track: Track, {pattern, span}: LinkedBlock): Track {
   // A shortened pattern keeps the hits past its end, which its blocks do not play.
   const playedHits: PatternHit[] = pattern.hits.filter(
-    (hit: PatternHit) => hit.column < span.barCount * span.columnCount,
+    (hit: PatternHit) => hit.column < span.columnCount,
   );
   const blockHits: Hit[] = playedHits.map((hit: PatternHit) => {
-    const {bar, position}: SongColumn = songColumnAt(
-      hit.column,
-      span.columnCount,
-    );
-    const place: Place = {
-      key: hit.key,
-      bar: block.bar + bar,
-      position: block.position + position,
-    };
+    const column: SongColumn = songColumnInSpan(span, hit.column);
+    const place: Place = {key: hit.key, ...column};
     return {
       ...place,
       id: hitIdAt(place),
@@ -69,7 +52,7 @@ function blocksToUnlink(
     (blocksAbove: LinkedBlock[], linkedBlock: LinkedBlock) =>
       blockIds.includes(linkedBlock.block.id) ||
       blocksAbove.some((blockAbove: LinkedBlock) =>
-        doBlocksOverlap(blockAbove, linkedBlock),
+        doSpansOverlap(blockAbove.span, linkedBlock.span),
       )
         ? [linkedBlock, ...blocksAbove]
         : blocksAbove,
@@ -81,9 +64,10 @@ export function withBlocksUnlinked(
   {track, blocks}: TrackLayers,
   patterns: SliceState<Pattern>,
   blockIds: string[],
+  columnsPerBar: number,
 ): TrackLayers {
   const unlinkedBlocks: LinkedBlock[] = blocksToUnlink(
-    linkedBlocks(blocks, patterns),
+    linkedBlocks(blocks, patterns, columnsPerBar),
     blockIds,
   );
   const unlinkedIds = new Set<string>(

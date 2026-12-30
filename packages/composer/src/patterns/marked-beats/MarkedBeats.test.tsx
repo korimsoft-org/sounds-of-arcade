@@ -26,7 +26,7 @@ describe('MarkedBeats', () => {
 
   it('covers the marked beats, whichever way they were dragged', () => {
     act(() => {
-      store.dispatch(beatsMarked({bar: 1, from: 2, to: 1}));
+      store.dispatch(beatsMarked({from: 6, to: 5}));
     });
 
     expect([mark()?.style.left, mark()?.style.width]).toStrictEqual([
@@ -38,7 +38,7 @@ describe('MarkedBeats', () => {
   it('shows nothing before beats are marked, or once a shorter song hides them', () => {
     const markOnOpening: HTMLElement | null = mark();
     act(() => {
-      store.dispatch(beatsMarked({bar: 1, from: 0, to: 0}));
+      store.dispatch(beatsMarked({from: 4, to: 4}));
       store.dispatch(barCountSet(1));
     });
 

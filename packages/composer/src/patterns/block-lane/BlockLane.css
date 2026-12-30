@@ -1,9 +1,29 @@
 /* PatternBlock.tsx draws the names of the blocks over it. */
 .block-lane {
+  position: relative;
+  display: block;
   box-sizing: border-box;
+  width: 100%;
   height: var(--cell-size);
+  padding: 0;
   border: 0 solid var(--magenta);
   border-left-width: var(--border);
+  background: transparent;
   cursor: pointer;
   touch-action: none;
+}
+
+.block-lane:focus-visible {
+  outline: none;
+}
+
+/* Over the names of the blocks, which would hide the ring, but not in the way of their clicks. */
+.block-lane:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--haze-cyan);
+  box-shadow: inset 0 0 0 var(--border) var(--cyan);
+  pointer-events: none;
 }

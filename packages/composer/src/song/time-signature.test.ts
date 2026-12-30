@@ -1,6 +1,7 @@
 import {describe, expect, it} from '@jest/globals';
 import {
   type TimeSignature,
+  beatsPerBar,
   sixteenthsPerBar,
   sixteenthsPerBeat,
   sixteenthsPerTempoBeat,
@@ -19,6 +20,19 @@ describe('sixteenthsPerBar', () => {
     'is $sixteenths in $numerator/$denominator',
     ({numerator, denominator, sixteenths}: SignatureCase) => {
       expect(sixteenthsPerBar({numerator, denominator})).toBe(sixteenths);
+    },
+  );
+});
+
+describe('beatsPerBar', () => {
+  it.each<TimeSignature & {beats: number}>([
+    {numerator: 3, denominator: 4, beats: 3},
+    {numerator: 7, denominator: 8, beats: 7},
+    {numerator: 6, denominator: 8, beats: 2},
+  ])(
+    'is $beats in $numerator/$denominator',
+    ({numerator, denominator, beats}) => {
+      expect(beatsPerBar({numerator, denominator})).toBe(beats);
     },
   );
 });

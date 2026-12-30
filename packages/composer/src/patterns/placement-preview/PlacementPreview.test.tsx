@@ -64,9 +64,9 @@ describe('PlacementPreview', () => {
     ]);
   });
 
-  it('marks a place where the pattern would cross the end of the bar as refused', () => {
+  it('marks a place where the pattern would cross the end of the song as refused', () => {
     store.dispatch(patternPicked(twoBeatFill.id));
-    pointAt({bar: 0, position: 12});
+    pointAt({bar: 1, position: 12});
 
     expect(preview()?.className).toBe('placement-preview is-refused');
   });

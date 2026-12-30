@@ -12,6 +12,8 @@ import {type TrackLayers, withBlocksUnlinked} from './unlink-blocks.ts';
 
 const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
 
+const columnsPerBar: number = 16;
+
 function kicksAt(...columns: number[]): PatternHit[] {
   return columns.map((column: number) => ({
     key: 36,
@@ -67,6 +69,7 @@ function unlinked(blockId: string): TrackLayers {
     },
     patterns,
     [blockId],
+    columnsPerBar,
   );
 }
 
@@ -112,8 +115,28 @@ describe('withBlocksUnlinked', () => {
         {track: emptyTrack, blocks: sliceStateOf([fillOnVerse])},
         sliceStateOf([shortFill]),
         ['fill-on-verse'],
+        columnsPerBar,
       ).track.allIds,
     ).toStrictEqual(['36-0-5']);
+  });
+
+  it('puts the hits of a block of beats that crosses a bar line into both bars', () => {
+    const longFill: Pattern = aPattern({
+      id: 'fill',
+      unit: PatternUnit.Beat,
+      unitCount: 4,
+      timeSignature: fourFour,
+      hits: kicksAt(1, 12),
+    });
+
+    expect(
+      withBlocksUnlinked(
+        {track: emptyTrack, blocks: sliceStateOf([fillOnVerse])},
+        sliceStateOf([longFill]),
+        ['fill-on-verse'],
+        columnsPerBar,
+      ).track.allIds,
+    ).toStrictEqual(['36-0-5', '36-1-0']);
   });
 
   it('keeps the dynamic and velocity of each hit', () => {

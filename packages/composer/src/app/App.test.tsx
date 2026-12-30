@@ -1,6 +1,7 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
 import {screen, within} from '@testing-library/react';
 import {userEvent} from '@testing-library/user-event';
+import {fakeScrollIntoView} from '../fixtures/fake-scroll-into-view.ts';
 import {clickCell, getCell, queryCell} from '../fixtures/hit-cells.ts';
 import {renderWithPlayer} from '../fixtures/render-with-player.tsx';
 import {createAppStore} from '../store/store.ts';
@@ -11,6 +12,8 @@ function editorName(): string | null | undefined {
 }
 
 describe('App', () => {
+  fakeScrollIntoView();
+
   beforeEach(() => {
     renderWithPlayer(<App />, createAppStore());
   });
@@ -71,6 +74,26 @@ describe('App', () => {
     expect([titleInBlock, kickOnTrack.getAttribute('title')]).toStrictEqual([
       'Normal, velocity 90, in the pattern Pattern 1',
       'in the pattern Pattern 1',
+    ]);
+  });
+
+  it('saves beat 2 of bar 1 to beat 2 of bar 2 as a pattern by the keyboard alone', async () => {
+    screen.getByRole('button', {name: 'Mark beats in bar 1'}).focus();
+    await userEvent.keyboard(
+      '{Enter}{ArrowRight}{Shift>}{ArrowRight>4/}{/Shift}',
+    );
+    const hint: string | null = screen.getByRole('status').textContent;
+    screen.getByRole('button', {name: 'Save as pattern'}).focus();
+    await userEvent.keyboard('{Enter}');
+
+    expect([
+      hint,
+      editorName(),
+      screen.queryByRole('button', {name: 'Pattern 1, bar 1'}) !== null,
+    ]).toStrictEqual([
+      'Save as pattern makes one of beat 2 of bar 1 to beat 2 of bar 2',
+      'Pattern Pattern 1',
+      true,
     ]);
   });
 

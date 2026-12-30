@@ -1,5 +1,6 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
-import {act, fireEvent, screen} from '@testing-library/react';
+import {act, screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {selectBarCount} from '../../song/selectors.ts';
 import {barCountSet} from '../../song/songSlice.ts';
@@ -40,30 +41,28 @@ describe('UndoButton', () => {
   });
 
   it.each([
-    {name: 'a click', undo: () => fireEvent.click(button())},
+    {name: 'a click', undo: () => userEvent.click(button())},
     {
       name: 'Ctrl+Z',
-      undo: () => fireEvent.keyDown(document.body, {key: 'z', ctrlKey: true}),
+      undo: () => userEvent.keyboard('{Control>}z{/Control}'),
     },
     {
       name: 'Cmd+Z',
-      undo: () => fireEvent.keyDown(document.body, {key: 'z', metaKey: true}),
+      undo: () => userEvent.keyboard('{Meta>}z{/Meta}'),
     },
-  ])('takes back the last change on $name', ({undo}) => {
+  ])('takes back the last change on $name', async ({undo}) => {
     changeBarCount();
 
-    undo();
+    await undo();
 
     expect(selectBarCount(store.getState())).toBe(openingBarCount);
   });
 
-  it('leaves Ctrl+Z in a number field to the field', () => {
+  it('leaves Ctrl+Z in a number field to the field', async () => {
     changeBarCount();
 
-    fireEvent.keyDown(screen.getByLabelText('A number'), {
-      key: 'z',
-      ctrlKey: true,
-    });
+    await userEvent.click(screen.getByLabelText('A number'));
+    await userEvent.keyboard('{Control>}z{/Control}');
 
     expect(selectBarCount(store.getState())).toBe(8);
   });

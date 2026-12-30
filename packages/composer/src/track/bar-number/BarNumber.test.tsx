@@ -1,5 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
-import {act, fireEvent, screen} from '@testing-library/react';
+import {act, screen} from '@testing-library/react';
+import {type UserEvent, userEvent} from '@testing-library/user-event';
 import {playbackStarted} from '../../playback/playbackSlice.ts';
 import {
   type RenderWithPlayerResult,
@@ -23,15 +24,19 @@ function markedBars(): (string | null)[] {
     .map((button: HTMLElement) => button.textContent);
 }
 
-// The browser ends a drag with a click on the number it started on.
-function drag(barNumber: string, ...pointerLefts: number[]): void {
+async function drag(
+  barNumber: string,
+  ...pointerLefts: number[]
+): Promise<void> {
   const button: HTMLElement = screen.getByText(barNumber);
-  fireEvent.pointerDown(button, {button: 0});
-  for (const clientX of pointerLefts) {
-    fireEvent.pointerMove(button, {clientX});
-  }
-  fireEvent.pointerUp(button);
-  fireEvent.click(button);
+  await userEvent.pointer([
+    {keys: '[MouseLeft>]', target: button},
+    ...pointerLefts.map((clientX: number) => ({
+      target: button,
+      coords: {clientX},
+    })),
+    {keys: '[/MouseLeft]', target: button},
+  ]);
 }
 
 // jsdom lays nothing out: each bar has the width above.
@@ -61,11 +66,13 @@ describe('BarNumber', () => {
     );
   });
 
-  it('marks its bar on a click, and the bars up to it on a Shift-click', () => {
+  it('marks its bar on a click, and the bars up to it on a Shift-click', async () => {
+    const user: UserEvent = userEvent.setup();
     const markedOnOpening: (string | null)[] = markedBars();
-    fireEvent.click(screen.getByText('3'));
+    await user.click(screen.getByText('3'));
     const markedAfterClick: (string | null)[] = markedBars();
-    fireEvent.click(screen.getByText('2'), {shiftKey: true});
+    await user.keyboard('{Shift>}');
+    await user.click(screen.getByText('2'));
 
     expect([markedOnOpening, markedAfterClick, markedBars()]).toStrictEqual([
       ['1'],
@@ -105,7 +112,7 @@ describe('BarNumber', () => {
     },
   ])(
     'marks the bars of a drag $title',
-    ({
+    async ({
       startNumber,
       pointerLefts,
       expectedNumbers,
@@ -114,17 +121,17 @@ describe('BarNumber', () => {
       pointerLefts: number[];
       expectedNumbers: string[];
     }) => {
-      drag(startNumber, ...pointerLefts);
+      await drag(startNumber, ...pointerLefts);
 
       expect(markedBars()).toStrictEqual(expectedNumbers);
     },
   );
 
-  it('counts a press that stays in its bar as a jump, and a drag over bars not', () => {
+  it('counts a press that stays in its bar as a jump, and a drag over bars not', async () => {
     const jumpsBefore: number = store.getState().playback.jumpCount;
-    drag('1', 1.2 * barWidth);
+    await drag('1', 1.2 * barWidth);
     const jumpsAfterDrag: number = store.getState().playback.jumpCount;
-    drag('2', 1.6 * barWidth);
+    await drag('2', 1.6 * barWidth);
 
     expect([
       jumpsAfterDrag - jumpsBefore,
@@ -143,9 +150,7 @@ describe('BarNumber', () => {
       store.dispatch(playbackStarted());
     });
 
-    await act(async () => {
-      fireEvent.click(screen.getByText('2'));
-    });
+    await userEvent.click(screen.getByText('2'));
 
     expect(renderResult.output.notes).toMatchObject([{key: 38}]);
   });

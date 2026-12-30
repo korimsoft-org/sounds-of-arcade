@@ -1,5 +1,6 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
-import {act, fireEvent, screen} from '@testing-library/react';
+import {act, screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import {soundsFailed} from '../playbackSlice.ts';
 import {renderWithPlayer} from '../../fixtures/render-with-player.tsx';
@@ -9,9 +10,7 @@ import PlayControls from './PlayControls.tsx';
 let store: AppStore;
 
 async function press(name: string): Promise<void> {
-  await act(async () => {
-    fireEvent.click(screen.getByRole('button', {name}));
-  });
+  await userEvent.click(screen.getByRole('button', {name}));
 }
 
 function pressedLoops(): (string | null)[] {

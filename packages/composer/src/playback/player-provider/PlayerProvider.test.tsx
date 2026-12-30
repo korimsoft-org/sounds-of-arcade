@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {act, fireEvent, screen} from '@testing-library/react';
+import {screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import type {Player} from '../player.ts';
 import {selectIsPlaying} from '../selectors.ts';
@@ -31,9 +32,7 @@ describe('PlayerProvider', () => {
       createAppStore(),
     );
 
-    await act(async () => {
-      fireEvent.click(screen.getByText('Snare'));
-    });
+    await userEvent.click(screen.getByText('Snare'));
 
     expect(output.notes).toMatchObject([{key: 38, gain: 1}]);
   });
@@ -44,9 +43,7 @@ describe('PlayerProvider', () => {
       <SnareButton />,
       store,
     );
-    await act(async () => {
-      fireEvent.click(screen.getByText('Play'));
-    });
+    await userEvent.click(screen.getByText('Play'));
     const wasPlaying: boolean = selectIsPlaying(store.getState());
 
     unmount();

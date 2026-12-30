@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {act, fireEvent, screen} from '@testing-library/react';
+import {screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {velocityGain} from '../../dynamics/velocity-gain.ts';
 import {
   type RenderWithPlayerResult,
@@ -17,9 +18,7 @@ describe('LineName', () => {
       createAppStore(),
     );
 
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', {name: 'Low tom'}));
-    });
+    await userEvent.click(screen.getByRole('button', {name: 'Low tom'}));
 
     expect(output.notes).toMatchObject([
       {key: 45, gain: velocityGain(normalVelocity)},

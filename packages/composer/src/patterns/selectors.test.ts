@@ -77,7 +77,7 @@ describe('selectAreBarsChosen', () => {
 describe('selectMarkedStretch', () => {
   it('gives the same object until something else is marked, so its component is not drawn again', () => {
     const store: AppStore = aFourFourStore();
-    store.dispatch(beatsMarked({from: 4, to: 5}));
+    store.dispatch(beatsMarked({bar: 1, from: 0, to: 1}));
     const markedStretch: Stretch = selectMarkedStretch(store.getState());
     store.dispatch(tempoSet(90));
     const stretchAfterOtherChange: Stretch = selectMarkedStretch(

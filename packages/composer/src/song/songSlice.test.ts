@@ -186,10 +186,10 @@ describe('songSlice', () => {
 
   it.each([
     {
-      refusal: 'a block that would cross the end of the song',
+      refusal: 'a block that would cross the end of the bar',
       action: blockPlaced({
         patternId: 'long-fill',
-        column: {bar: 3, position: 12},
+        column: {bar: 0, position: 12},
       }),
     },
     {

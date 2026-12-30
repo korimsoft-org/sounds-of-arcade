@@ -8,17 +8,15 @@ import {
 import {
   blockRemoved,
   blockUnlinked,
-  denominatorPicked,
   hitToggled,
-  numeratorSet,
   patternDeleted,
   stretchSaved,
 } from '../song/songSlice.ts';
 import type {SongColumn} from '../track/track.ts';
 import {undone} from '../undo/undoable.ts';
 
-// Beats counted from the start of the song. The drag or the arrow keys move the end "to", which can lie before "from".
 export type MarkedBeats = {
+  bar: number;
   from: number;
   to: number;
 };
@@ -82,12 +80,6 @@ export const placementSlice = createSlice({
       state.markedBeats = null;
     });
     builder.addCase(stretchSaved, (): Placement => initialState);
-    builder.addMatcher(
-      isAnyOf(numeratorSet, denominatorPicked, undone),
-      (state: Placement): void => {
-        state.markedBeats = null;
-      },
-    );
     builder.addMatcher(
       isAnyOf(barClicked, barShiftClicked, barsDragged),
       (state: Placement): void => {

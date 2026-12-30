@@ -2,14 +2,11 @@ import {useRef} from 'react';
 import {VirtualRow} from 'sounds-of-arcade-ui';
 import Playhead from '../../playback/playhead/Playhead.tsx';
 import {selectPlayingPatternId} from '../../playback/selectors.ts';
-import {
-  sixteenthsPerBar,
-  sixteenthsPerBeat,
-} from '../../song/time-signature.ts';
+import {sixteenthsPerBeat} from '../../song/time-signature.ts';
 import type {AppState} from '../../store/store.ts';
 import {cellsWide} from '../../track/cells-wide.ts';
 import LineName from '../../track/line-name/LineName.tsx';
-import {type TrackLine, columnNumber, songColumnAt} from '../../track/track.ts';
+import type {TrackLine} from '../../track/track.ts';
 import {type SongSize, patternSize} from '../block.ts';
 import type {Pattern} from '../pattern.ts';
 import PatternCell from '../pattern-cell/PatternCell.tsx';
@@ -22,11 +19,9 @@ type PatternGridProps = {
 
 function PatternGrid(props: PatternGridProps) {
   const {pattern, lines}: PatternGridProps = props;
-  const {columnsPerBar: columnsPerUnit, barCount: unitCount}: SongSize =
-    patternSize(pattern);
-  const columnsPerBar: number = sixteenthsPerBar(pattern.timeSignature);
+  const {columnsPerBar, barCount}: SongSize = patternSize(pattern);
   const columnsPerBeat: number = sixteenthsPerBeat(pattern.timeSignature);
-  const positions: number[] = [...Array(columnsPerUnit).keys()];
+  const positions: number[] = [...Array(columnsPerBar).keys()];
   const scroller = useRef<HTMLDivElement>(null);
 
   return (
@@ -39,9 +34,9 @@ function PatternGrid(props: PatternGridProps) {
       <div className="pattern-bars">
         <VirtualRow
           scroller={scroller}
-          itemCount={unitCount}
-          itemWidth={cellsWide(columnsPerUnit)}
-          renderItem={(unit: number) =>
+          itemCount={barCount}
+          itemWidth={cellsWide(columnsPerBar)}
+          renderItem={(bar: number) =>
             lines.map((line: TrackLine) => (
               <div key={line.key} className="pattern-line">
                 {positions.map((position: number) => (
@@ -49,10 +44,8 @@ function PatternGrid(props: PatternGridProps) {
                     key={position}
                     patternId={pattern.id}
                     line={line}
-                    {...songColumnAt(
-                      columnNumber({bar: unit, position}, columnsPerUnit),
-                      columnsPerBar,
-                    )}
+                    bar={bar}
+                    position={position}
                     columnsPerBar={columnsPerBar}
                     columnsPerBeat={columnsPerBeat}
                   />
@@ -65,7 +58,7 @@ function PatternGrid(props: PatternGridProps) {
               selectIsRunning={(state: AppState) =>
                 selectPlayingPatternId(state) === pattern.id
               }
-              columnsPerBar={columnsPerUnit}
+              columnsPerBar={columnsPerBar}
               scroller={scroller}
             />
           }

@@ -33,7 +33,6 @@ const snareOnSecondBeat: TopBlocks = topBlocksByColumn(
       hits: [{key: snare, column: 0, dynamic: Dynamic.Accent, velocity: 120}],
     }),
   ]),
-  16,
 );
 
 describe('soundingHitAt', () => {

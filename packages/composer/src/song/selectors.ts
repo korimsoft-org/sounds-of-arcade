@@ -105,7 +105,7 @@ export function selectFittingPattern(
 }
 
 const selectTopBlocks: SelectorFn<AppState, TopBlocks> = createSelector(
-  [selectDrumBlocks, selectDrumPatterns, selectColumnsPerBar],
+  [selectDrumBlocks, selectDrumPatterns],
   topBlocksByColumn,
 );
 
@@ -137,10 +137,9 @@ export function selectBlockPieces(state: AppState, block: Block): BlockPiece[] {
     state,
     block.patternId,
   );
-  const size: SongSize = selectSongSize(state);
   return pattern === undefined
     ? []
-    : blockPieces(blockSpan(block, pattern, size.columnsPerBar), size);
+    : blockPieces(blockSpan(block, pattern), selectSongSize(state));
 }
 
 export function selectSoundingHitAt(

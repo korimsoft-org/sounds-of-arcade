@@ -120,25 +120,7 @@ describe('TrackGrid', () => {
     expect([
       document.activeElement?.getAttribute('aria-label'),
       store.getState().placement.markedBeats,
-    ]).toStrictEqual(['Mark beats in bar 2', {from: 7, to: 7}]);
-  });
-
-  it('takes the focus along when Shift+Right marks beats of the next bar too', async () => {
-    store = aSongStore({
-      timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
-      bars: 2,
-    });
-    renderGrid();
-    screen.getByRole('button', {name: 'Mark beats in bar 1'}).focus();
-
-    await userEvent.keyboard(
-      '{Enter}{ArrowRight}{Shift>}{ArrowRight>4/}{/Shift}',
-    );
-
-    expect([
-      document.activeElement?.getAttribute('aria-label'),
-      store.getState().placement.markedBeats,
-    ]).toStrictEqual(['Mark beats in bar 2', {from: 1, to: 5}]);
+    ]).toStrictEqual(['Mark beats in bar 2', {bar: 1, from: 0, to: 0}]);
   });
 
   it('follows the length of the song', () => {

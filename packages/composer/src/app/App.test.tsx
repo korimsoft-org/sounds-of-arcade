@@ -77,10 +77,10 @@ describe('App', () => {
     ]);
   });
 
-  it('saves beat 2 of bar 1 to beat 2 of bar 2 as a pattern by the keyboard alone', async () => {
-    screen.getByRole('button', {name: 'Mark beats in bar 1'}).focus();
+  it('saves beats 3 and 4 of bar 2 as a pattern by the keyboard alone', async () => {
+    screen.getByRole('button', {name: 'Mark beats in bar 2'}).focus();
     await userEvent.keyboard(
-      '{Enter}{ArrowRight}{Shift>}{ArrowRight>4/}{/Shift}',
+      '{Enter}{ArrowRight}{ArrowRight}{Shift>}{ArrowRight}{/Shift}',
     );
     const hint: string | null = screen.getByRole('status').textContent;
     screen.getByRole('button', {name: 'Save as pattern'}).focus();
@@ -89,9 +89,9 @@ describe('App', () => {
     expect([
       hint,
       editorName(),
-      screen.queryByRole('button', {name: 'Pattern 1, bar 1'}) !== null,
+      screen.queryByRole('button', {name: 'Pattern 1, bar 2'}) !== null,
     ]).toStrictEqual([
-      'Save as pattern makes one of beat 2 of bar 1 to beat 2 of bar 2',
+      'Save as pattern makes one of beats 3 to 4 of bar 2',
       'Pattern Pattern 1',
       true,
     ]);

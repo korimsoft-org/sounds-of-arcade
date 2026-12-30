@@ -1,5 +1,6 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
-import {fireEvent, render, screen} from '@testing-library/react';
+import {render, screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import RadioChoice from './RadioChoice.tsx';
 
 let pickedSpeeds: number[];
@@ -27,8 +28,8 @@ describe('RadioChoice', () => {
     ]).toStrictEqual(['FIELDSET', true, false]);
   });
 
-  it('gives the option itself, not its text, when one is picked', () => {
-    fireEvent.click(screen.getByLabelText('Fast'));
+  it('gives the option itself, not its text, when one is picked', async () => {
+    await userEvent.click(screen.getByLabelText('Fast'));
 
     expect(pickedSpeeds).toStrictEqual([2]);
   });

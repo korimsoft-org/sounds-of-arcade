@@ -61,24 +61,18 @@ describe('fitsTimeSignature', () => {
 });
 
 describe('fitsTimeSignature for a pattern of 4 beats', () => {
-  it.each([
-    {numerator: 5, isFitting: true},
-    {numerator: 3, isFitting: false},
-  ])(
-    'is $isFitting in $numerator/4, whose bar has $numerator beats',
-    ({numerator, isFitting}) => {
-      expect(
-        fitsTimeSignature(
-          aPattern({
-            unit: PatternUnit.Beat,
-            unitCount: 4,
-            timeSignature: fourFour,
-          }),
-          {numerator, denominator: BeatUnit.Quarter},
-        ),
-      ).toBe(isFitting);
-    },
-  );
+  it('is true in 3/4, where it goes on over the end of a bar', () => {
+    expect(
+      fitsTimeSignature(
+        aPattern({
+          unit: PatternUnit.Beat,
+          unitCount: 4,
+          timeSignature: fourFour,
+        }),
+        {numerator: 3, denominator: BeatUnit.Quarter},
+      ),
+    ).toBe(true);
+  });
 });
 
 describe('fittingPattern', () => {
@@ -107,8 +101,8 @@ describe('fittingPattern', () => {
 
 describe('withLength', () => {
   it.each([
-    {unit: PatternUnit.Beat, givenCount: 3, storedCount: 3},
-    {unit: PatternUnit.Beat, givenCount: 5, storedCount: 4},
+    {unit: PatternUnit.Beat, givenCount: 5, storedCount: 5},
+    {unit: PatternUnit.Beat, givenCount: 513, storedCount: 512},
     {unit: PatternUnit.Bar, givenCount: 5, storedCount: 5},
     {unit: PatternUnit.Bar, givenCount: 129, storedCount: 128},
     {unit: PatternUnit.Bar, givenCount: 0, storedCount: 1},

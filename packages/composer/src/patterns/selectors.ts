@@ -11,7 +11,7 @@ import {
   selectPatternById,
 } from '../song/selectors.ts';
 import type {AppState} from '../store/store.ts';
-import type {SongColumn} from '../track/track.ts';
+import {type SongColumn, songColumnAt} from '../track/track.ts';
 import {type Block, type BlockSpan, fitsInSong} from './block.ts';
 import {type Pattern, PatternUnit, aPatternLength} from './pattern.ts';
 import type {MarkedBeats} from './placementSlice.ts';
@@ -53,12 +53,11 @@ export const selectMarkedColumns: SelectorFn<AppState, BlockSpan | undefined> =
         return undefined;
       }
 
-      const {bar, from, to}: MarkedBeats = markedBeats;
+      const {from, to}: MarkedBeats = markedBeats;
       const markedColumns: BlockSpan = {
-        bar,
-        position: Math.min(from, to) * columnsPerBeat,
-        barCount: 1,
+        ...songColumnAt(Math.min(from, to) * columnsPerBeat, columnsPerBar),
         columnCount: (Math.abs(to - from) + 1) * columnsPerBeat,
+        columnsPerBar,
       };
       return fitsInSong(markedColumns, {columnsPerBar, barCount})
         ? markedColumns
@@ -111,8 +110,16 @@ export const selectMarkedPieceText: SelectorFn<AppState, string> = (
   if (length.unit === PatternUnit.Bar) {
     return rangeText('bar', start.bar + 1, start.bar + length.unitCount);
   }
-  const firstBeat: number = start.position / selectColumnsPerBeat(state) + 1;
-  return `${rangeText('beat', firstBeat, firstBeat + length.unitCount - 1)} of bar ${start.bar + 1}`;
+  const columnsPerBeat: number = selectColumnsPerBeat(state);
+  const beatsPerBar: number = selectColumnsPerBar(state) / columnsPerBeat;
+  const firstBeat: number = start.position / columnsPerBeat;
+  const lastBeat: SongColumn = songColumnAt(
+    firstBeat + length.unitCount - 1,
+    beatsPerBar,
+  );
+  return lastBeat.bar === 0
+    ? `${rangeText('beat', firstBeat + 1, lastBeat.position + 1)} of bar ${start.bar + 1}`
+    : `beat ${firstBeat + 1} of bar ${start.bar + 1} to beat ${lastBeat.position + 1} of bar ${start.bar + lastBeat.bar + 1}`;
 };
 
 // Bars marked while a pattern is picked are only a jump: the next click places that pattern on the grid.

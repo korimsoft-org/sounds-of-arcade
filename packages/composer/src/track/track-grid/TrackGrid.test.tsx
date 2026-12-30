@@ -1,6 +1,7 @@
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
 import {act, fireEvent, screen} from '@testing-library/react';
 import {userEvent} from '@testing-library/user-event';
+import {fakeScrollIntoView} from '../../fixtures/fake-scroll-into-view.ts';
 import {getCell, queryCell} from '../../fixtures/hit-cells.ts';
 import {renderWithPlayer} from '../../fixtures/render-with-player.tsx';
 import {
@@ -38,6 +39,8 @@ function barNames(): (string | null)[] {
 }
 
 describe('TrackGrid', () => {
+  fakeScrollIntoView();
+
   beforeEach(() => {
     store = createAppStore();
   });
@@ -102,6 +105,40 @@ describe('TrackGrid', () => {
       litPlaceCount,
       grid.querySelectorAll('.placement-preview').length,
     ]).toStrictEqual([1, 0]);
+  });
+
+  it('takes the focus along when the arrow keys mark a beat of the next bar: in 7/8 the eighth beat of the song is in bar 2', async () => {
+    store = aSongStore({
+      timeSignature: {numerator: 7, denominator: BeatUnit.Eighth},
+      bars: 2,
+    });
+    renderGrid();
+    screen.getByRole('button', {name: 'Mark beats in bar 1'}).focus();
+
+    await userEvent.keyboard('{Enter}{ArrowRight>7/}');
+
+    expect([
+      document.activeElement?.getAttribute('aria-label'),
+      store.getState().placement.markedBeats,
+    ]).toStrictEqual(['Mark beats in bar 2', {from: 7, to: 7}]);
+  });
+
+  it('takes the focus along when Shift+Right marks beats of the next bar too', async () => {
+    store = aSongStore({
+      timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
+      bars: 2,
+    });
+    renderGrid();
+    screen.getByRole('button', {name: 'Mark beats in bar 1'}).focus();
+
+    await userEvent.keyboard(
+      '{Enter}{ArrowRight}{Shift>}{ArrowRight>4/}{/Shift}',
+    );
+
+    expect([
+      document.activeElement?.getAttribute('aria-label'),
+      store.getState().placement.markedBeats,
+    ]).toStrictEqual(['Mark beats in bar 2', {from: 1, to: 5}]);
   });
 
   it('follows the length of the song', () => {

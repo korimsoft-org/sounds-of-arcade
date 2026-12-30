@@ -34,7 +34,7 @@ function PatternActions() {
       <button
         type="button"
         className="glow-button"
-        title={`Make a pattern of ${markedPieceText}, and link it there. Mark another piece by the bar numbers, or by the row below them for beats.`}
+        title={`Make a pattern of ${markedPieceText}, and link it there. Mark another piece by the bar numbers, or by the row below them for beats, with a click, a drag or the arrow keys.`}
         onClick={saveStretch}
       >
         Save as pattern

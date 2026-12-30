@@ -120,14 +120,13 @@ function beatsPerBar(timeSignature: TimeSignature): number {
   return sixteenthsPerBar(timeSignature) / sixteenthsPerBeat(timeSignature);
 }
 
-// A block of beats never crosses the end of a bar, so more beats than a bar has could not be placed.
 export function unitCountLimits(
   unit: PatternUnit,
   timeSignature: TimeSignature,
 ): Interval {
   return unit === PatternUnit.Bar
     ? barCountLimits
-    : {lower: 1, upper: beatsPerBar(timeSignature)};
+    : {lower: 1, upper: barCountLimits.upper * beatsPerBar(timeSignature)};
 }
 
 export function withLength(
@@ -149,8 +148,7 @@ export function fitsTimeSignature(
 ): boolean {
   return pattern.unit === PatternUnit.Bar
     ? haveSameValues(pattern.timeSignature, timeSignature)
-    : columnsPerUnit(pattern) === sixteenthsPerBeat(timeSignature) &&
-        pattern.unitCount <= beatsPerBar(timeSignature);
+    : columnsPerUnit(pattern) === sixteenthsPerBeat(timeSignature);
 }
 
 export function fittingPattern(

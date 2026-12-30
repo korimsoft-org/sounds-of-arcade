@@ -56,9 +56,15 @@ describe('PatternActions', () => {
     },
     {
       piece: 'beats 2 to 4 of bar 2',
-      mark: beatsMarked({bar: 1, from: 1, to: 3}),
+      mark: beatsMarked({from: 5, to: 7}),
       length: ['beat', 3],
       start: {bar: 1, position: 4},
+    },
+    {
+      piece: 'beat 2 of bar 1 to beat 3 of bar 3',
+      mark: beatsMarked({from: 1, to: 10}),
+      length: ['beat', 10],
+      start: {bar: 0, position: 4},
     },
   ])(
     'saves $piece as a pattern and opens it',

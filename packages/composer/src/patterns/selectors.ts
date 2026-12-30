@@ -3,6 +3,7 @@ import type {SelectorFn} from 'korimsoft-slizz';
 import {selectMarkedBars, selectStartBar} from '../playback/selectors.ts';
 import {
   selectBarCount,
+  selectBeatsPerBar,
   selectBlockPieces,
   selectBlocks,
   selectColumnsPerBar,
@@ -110,12 +111,10 @@ export const selectMarkedPieceText: SelectorFn<AppState, string> = (
   if (length.unit === PatternUnit.Bar) {
     return rangeText('bar', start.bar + 1, start.bar + length.unitCount);
   }
-  const columnsPerBeat: number = selectColumnsPerBeat(state);
-  const beatsPerBar: number = selectColumnsPerBar(state) / columnsPerBeat;
-  const firstBeat: number = start.position / columnsPerBeat;
+  const firstBeat: number = start.position / selectColumnsPerBeat(state);
   const lastBeat: SongColumn = songColumnAt(
     firstBeat + length.unitCount - 1,
-    beatsPerBar,
+    selectBeatsPerBar(state),
   );
   return lastBeat.bar === 0
     ? `${rangeText('beat', firstBeat + 1, lastBeat.position + 1)} of bar ${start.bar + 1}`

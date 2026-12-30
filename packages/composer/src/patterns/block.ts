@@ -1,3 +1,4 @@
+import {BoundType, isInInterval} from 'korimsoft-korimath';
 import type {SliceState} from 'korimsoft-slizz';
 import {itemsOf, sliceStateOf} from '../store/slice-state.ts';
 import {
@@ -117,7 +118,12 @@ function columnOfSpanAt(
     columnNumber({bar: bar - span.bar, position}, span.columnsPerBar) -
     span.position;
   const isInside: boolean =
-    position < span.columnsPerBar && column >= 0 && column < span.columnCount;
+    position < span.columnsPerBar &&
+    isInInterval(column, {
+      lower: 0,
+      upper: span.columnCount,
+      upperBoundType: BoundType.Exclusive,
+    });
   return isInside ? column : undefined;
 }
 

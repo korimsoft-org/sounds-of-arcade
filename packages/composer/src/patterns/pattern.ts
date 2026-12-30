@@ -4,6 +4,7 @@ import {clamp, type Interval} from 'korimsoft-korimath';
 import {barCountLimits} from '../song/settings.ts';
 import {
   type TimeSignature,
+  beatsPerBar,
   sixteenthsPerBar,
   sixteenthsPerBeat,
 } from '../song/time-signature.ts';
@@ -114,10 +115,6 @@ export function columnsPerUnit(
   return pattern.unit === PatternUnit.Bar
     ? sixteenthsPerBar(pattern.timeSignature)
     : sixteenthsPerBeat(pattern.timeSignature);
-}
-
-function beatsPerBar(timeSignature: TimeSignature): number {
-  return sixteenthsPerBar(timeSignature) / sixteenthsPerBeat(timeSignature);
 }
 
 export function unitCountLimits(

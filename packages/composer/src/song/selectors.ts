@@ -31,6 +31,7 @@ import type {SongState} from './songSlice.ts';
 import {soundingHitAt, soundingHitsInColumn} from './sounding-hits.ts';
 import {
   type TimeSignature,
+  beatsPerBar,
   sixteenthsPerBar,
   sixteenthsPerBeat,
   sixteenthsPerTempoBeat,
@@ -59,6 +60,10 @@ export const selectColumnsPerBar: SelectorFn<AppState, number> = (
 export const selectColumnsPerBeat: SelectorFn<AppState, number> = (
   state: AppState,
 ): number => sixteenthsPerBeat(selectTimeSignature(state));
+
+export const selectBeatsPerBar: SelectorFn<AppState, number> = (
+  state: AppState,
+): number => beatsPerBar(selectTimeSignature(state));
 
 export function selectHitAt(state: AppState, place: Place): Hit | undefined {
   return hitAt(selectSong(state).drumTrack, place);

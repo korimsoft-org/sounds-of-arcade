@@ -41,3 +41,7 @@ export function sixteenthsPerBeat(timeSignature: TimeSignature): number {
   const unitsPerBeat: number = isGroupedInThrees(timeSignature) ? 3 : 1;
   return unitsPerBeat * sixteenthsPerUnit(timeSignature);
 }
+
+export function beatsPerBar(timeSignature: TimeSignature): number {
+  return sixteenthsPerBar(timeSignature) / sixteenthsPerBeat(timeSignature);
+}

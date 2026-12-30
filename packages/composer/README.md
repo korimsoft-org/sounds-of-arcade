@@ -18,7 +18,7 @@ An app for writing the songs of arcade games. So far it holds the drum track, wh
 - **Play** starts at the marked bar, and changes are heard while the song plays. The grid follows the playhead page by page; once you scroll away from it, it stays put until the next Play or a click on a bar's number.
 - A click on a bar's number marks that bar, and jumps to it while the song plays. To mark several bars, drag over their numbers, or click the first and Shift-click the last.
 - **Loop song** repeats the whole song, **Loop bars** the marked bars. With both off, the song stops at its end.
-- The time signature, the tempo and the length are for the whole song. Hits that a shorter bar or song leaves no room for are hidden, and return when there is room again.
+- The time signature, the tempo and the length are for the whole song. Hits that a shorter bar or song leaves no room for are hidden, and return when there is room again. A block of beats goes on in the next bar instead: a 2-beat fill on beats 3 and 4 of 4/4 plays in 3/4 on beat 3 and on beat 1 of the next bar. Only when the beat it starts on is gone is the whole block hidden. If its pattern is deleted while it is hidden, hits that went on into the next bar do not return.
 - **Undo** or Ctrl+Z (Cmd+Z on a Mac) takes back the last changes, one at a time.
 
 ## Changing a drum

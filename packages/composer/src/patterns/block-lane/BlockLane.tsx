@@ -1,8 +1,12 @@
 import type {FocusEvent, KeyboardEvent, MouseEvent, PointerEvent} from 'react';
 import {clamp, inverseLinearInterpolation} from 'korimsoft-korimath';
-import {selectBarCount} from '../../song/selectors.ts';
+import {selectBarCount, selectBeatsPerBar} from '../../song/selectors.ts';
 import {blockPlaced} from '../../song/songSlice.ts';
-import {useAppDispatch, useAppStore} from '../../store/hooks.ts';
+import {
+  useAppDispatch,
+  useAppSelector,
+  useAppStore,
+} from '../../store/hooks.ts';
 import type {AppDispatch, AppState, AppStore} from '../../store/store.ts';
 import {type DragHandlers, useDrag} from '../../track/drag/use-drag.ts';
 import type {SongColumn} from '../../track/track.ts';
@@ -44,7 +48,7 @@ function BlockLane(props: BlockLaneProps) {
   const {bar, columnsPerBar, columnsPerBeat}: BlockLaneProps = props;
   const store: AppStore = useAppStore();
   const dispatch: AppDispatch = useAppDispatch();
-  const beatsPerBar: number = columnsPerBar / columnsPerBeat;
+  const beatsPerBar: number = useAppSelector(selectBeatsPerBar);
   const firstBeat: number = bar * beatsPerBar;
 
   function positionUnderPointer(event: MouseEvent<HTMLElement>): number {
@@ -83,6 +87,16 @@ function BlockLane(props: BlockLaneProps) {
     dispatch(beatsMarked({from, to}));
   }
 
+  function markBeatsByPointer(
+    event: MouseEvent<HTMLElement>,
+    from: number,
+    to: number,
+  ): void {
+    // Safari does not focus a clicked button, and the arrow keys carry on from the mark.
+    event.currentTarget.focus({preventScroll: true});
+    markBeats(from, to);
+  }
+
   function isMarkInThisBar({from, to}: MarkedBeats): boolean {
     return (
       Math.max(from, to) >= firstBeat &&
@@ -95,7 +109,7 @@ function BlockLane(props: BlockLaneProps) {
     if (pattern === undefined) {
       const beat: number =
         firstBeat + Math.floor(clickedColumn(event).position / columnsPerBeat);
-      markBeats(beat, beat);
+      markBeatsByPointer(event, beat, beat);
     } else {
       dispatch(
         blockPlaced({
@@ -112,7 +126,8 @@ function BlockLane(props: BlockLaneProps) {
         ? beatUnderPointer(event)
         : null,
     isDragged: (event, startBeat) => beatUnderPointer(event) !== startBeat,
-    onDrag: (event, startBeat) => markBeats(startBeat, beatUnderPointer(event)),
+    onDrag: (event, startBeat) =>
+      markBeatsByPointer(event, startBeat, beatUnderPointer(event)),
     onClick: placePatternOrMarkBeat,
   });
 
@@ -158,13 +173,23 @@ function BlockLane(props: BlockLaneProps) {
       {step, change: event.shiftKey ? MarkChange.Resize : MarkChange.Move},
       songBeatCount(),
     );
-    const nextLane: HTMLElement | null = laneOfBar(
-      Math.floor(nextMark.to / beatsPerBar),
-    );
-    // Only the bars around the view are drawn: with this one back in view, the next key press finds its neighbour.
+    const nextBar: number = Math.floor(nextMark.to / beatsPerBar);
+    const nextLane: HTMLElement | null = laneOfBar(nextBar);
     if (nextLane !== null) {
       dispatch(beatsMarked(nextMark));
       nextLane.focus();
+      return;
+    }
+
+    // Only the bars around the view are drawn: with this one back in view, the next key press finds its neighbour, but never a bar farther away.
+    const isNeighbour: boolean = Math.abs(nextBar - bar) <= 1;
+    if (isNeighbour) {
+      return;
+    }
+    if (event.shiftKey) {
+      dispatch(beatsMarked(nextMark));
+    } else {
+      markBeats(firstBeat, firstBeat);
     }
   }
 

@@ -2,6 +2,7 @@ import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
 import {screen} from '@testing-library/react';
 import {userEvent} from '@testing-library/user-event';
 import {selectBlocks} from '../../song/selectors.ts';
+import {barCountSet} from '../../song/songSlice.ts';
 import {BeatUnit, type TimeSignature} from '../../song/time-signature.ts';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {fakeScrollIntoView} from '../../fixtures/fake-scroll-into-view.ts';
@@ -13,7 +14,11 @@ import {aSongStore} from '../../fixtures/a-song-store.ts';
 import type {SongColumn} from '../../track/track.ts';
 import type {Block} from '../block.ts';
 import {type Pattern, PatternUnit} from '../pattern.ts';
-import {beatsMarked, patternPicked} from '../placementSlice.ts';
+import {
+  type MarkedBeats,
+  beatsMarked,
+  patternPicked,
+} from '../placementSlice.ts';
 import {selectPointedColumn} from '../selectors.ts';
 import BlockLane from './BlockLane.tsx';
 
@@ -234,6 +239,43 @@ describe('BlockLane', () => {
       jest.mocked(lane.scrollIntoView).mock.contexts,
       store.getState().placement.markedBeats,
     ]).toStrictEqual([[lane], {from: 4, to: 4}]);
+  });
+
+  it.each<{keyName: string; keys: string; expected: MarkedBeats}>([
+    {
+      keyName: 'Shift+Left takes one beat off its far end',
+      keys: '{Shift>}{ArrowLeft}{/Shift}',
+      expected: {from: 4, to: 79},
+    },
+    {
+      keyName: 'Right starts again at the first beat of this bar',
+      keys: '{ArrowRight}',
+      expected: {from: 4, to: 4},
+    },
+  ])(
+    'with a mark from this bar to bar 21, which is not drawn: $keyName',
+    async ({keys, expected}) => {
+      store.dispatch(barCountSet(30));
+      store.dispatch(beatsMarked({from: 4, to: 80}));
+
+      await userEvent.tab();
+      await userEvent.keyboard(keys);
+
+      expect([
+        document.activeElement,
+        store.getState().placement.markedBeats,
+      ]).toStrictEqual([lane, expected]);
+    },
+  );
+
+  it('takes the focus on a click in a browser that does not focus a clicked button, as Safari', async () => {
+    lane.addEventListener('mousedown', (event: MouseEvent) =>
+      event.preventDefault(),
+    );
+
+    await clickAt(middleOfColumn(9));
+
+    expect(document.activeElement).toBe(lane);
   });
 
   it('lights up the start of the bar for a picked pattern when the Tab key reaches it, and Enter places it there', async () => {

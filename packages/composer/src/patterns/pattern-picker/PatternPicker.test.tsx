@@ -105,17 +105,22 @@ describe('PatternPicker', () => {
   });
 
   it.each([
-    {from: 1, to: 1, hint: 'Save as pattern makes one of beat 2 of bar 3'},
+    {from: 9, to: 9, hint: 'Save as pattern makes one of beat 2 of bar 3'},
     {
-      from: 2,
-      to: 1,
+      from: 10,
+      to: 9,
       hint: 'Save as pattern makes one of beats 2 to 3 of bar 3',
+    },
+    {
+      from: 1,
+      to: 6,
+      hint: 'Save as pattern makes one of beat 2 of bar 1 to beat 3 of bar 2',
     },
   ])(
     'says "$hint" for the marked beats $from to $to, counted from 0',
     ({from, to, hint}) => {
       act(() => {
-        store.dispatch(beatsMarked({bar: 2, from, to}));
+        store.dispatch(beatsMarked({from, to}));
       });
 
       expect(screen.getByRole('status').textContent).toBe(hint);

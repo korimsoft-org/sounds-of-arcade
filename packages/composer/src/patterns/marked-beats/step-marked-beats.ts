@@ -20,25 +20,14 @@ export type MarkStep = {
   change: MarkChange;
 };
 
-export type SongBeats = {
-  barCount: number;
-  beatsPerBar: number;
-};
-
 export function stepMarkedBeats(
-  {bar, from, to}: MarkedBeats,
+  {from, to}: MarkedBeats,
   {step, change}: MarkStep,
-  {barCount, beatsPerBar}: SongBeats,
+  beatCount: number,
 ): MarkedBeats {
-  if (change === MarkChange.Resize) {
-    return {bar, from, to: clamp(to + step, 0, beatsPerBar - 1)};
-  }
-
-  const beatOfSong: number = clamp(
-    bar * beatsPerBar + to + step,
-    0,
-    barCount * beatsPerBar - 1,
-  );
-  const beat: number = beatOfSong % beatsPerBar;
-  return {bar: Math.floor(beatOfSong / beatsPerBar), from: beat, to: beat};
+  const steppedBeat: number = clamp(to + step, 0, beatCount - 1);
+  return {
+    from: change === MarkChange.Resize ? from : steppedBeat,
+    to: steppedBeat,
+  };
 }

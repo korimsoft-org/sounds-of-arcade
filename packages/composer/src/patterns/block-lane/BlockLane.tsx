@@ -44,15 +44,23 @@ function BlockLane(props: BlockLaneProps) {
   const {bar, columnsPerBar, columnsPerBeat}: BlockLaneProps = props;
   const store: AppStore = useAppStore();
   const dispatch: AppDispatch = useAppDispatch();
+  const beatsPerBar: number = columnsPerBar / columnsPerBeat;
+  const firstBeat: number = bar * beatsPerBar;
 
-  function columnUnderPointer(event: MouseEvent<HTMLElement>): SongColumn {
+  function positionUnderPointer(event: MouseEvent<HTMLElement>): number {
     const {left, width}: DOMRect = event.currentTarget.getBoundingClientRect();
     const shareOfBar: number = inverseLinearInterpolation(
       {lower: left, upper: left + width},
       event.clientX,
     );
-    const position: number = Math.floor(shareOfBar * columnsPerBar);
-    return {bar, position: clamp(position, 0, columnsPerBar - 1)};
+    return Math.floor(shareOfBar * columnsPerBar);
+  }
+
+  function columnUnderPointer(event: MouseEvent<HTMLElement>): SongColumn {
+    return {
+      bar,
+      position: clamp(positionUnderPointer(event), 0, columnsPerBar - 1),
+    };
   }
 
   function clickedColumn(event: MouseEvent<HTMLElement>): SongColumn {
@@ -60,20 +68,33 @@ function BlockLane(props: BlockLaneProps) {
     return isClickByKeyboard ? {bar, position: 0} : columnUnderPointer(event);
   }
 
+  function songBeatCount(): number {
+    return selectBarCount(store.getState()) * beatsPerBar;
+  }
+
   function beatUnderPointer(event: MouseEvent<HTMLElement>): number {
-    return Math.floor(columnUnderPointer(event).position / columnsPerBeat);
+    const beatsAway: number = Math.floor(
+      positionUnderPointer(event) / columnsPerBeat,
+    );
+    return clamp(firstBeat + beatsAway, 0, songBeatCount() - 1);
   }
 
   function markBeats(from: number, to: number): void {
-    dispatch(beatsMarked({bar, from, to}));
+    dispatch(beatsMarked({from, to}));
+  }
+
+  function isMarkInThisBar({from, to}: MarkedBeats): boolean {
+    return (
+      Math.max(from, to) >= firstBeat &&
+      Math.min(from, to) < firstBeat + beatsPerBar
+    );
   }
 
   function placePatternOrMarkBeat(event: MouseEvent<HTMLElement>): void {
     const pattern: Pattern | undefined = selectPickedPattern(store.getState());
     if (pattern === undefined) {
-      const beat: number = Math.floor(
-        clickedColumn(event).position / columnsPerBeat,
-      );
+      const beat: number =
+        firstBeat + Math.floor(clickedColumn(event).position / columnsPerBeat);
       markBeats(beat, beat);
     } else {
       dispatch(
@@ -123,20 +144,23 @@ function BlockLane(props: BlockLaneProps) {
     scrollWholeBarIntoView(event.currentTarget);
 
     const {markedBeats}: AppState['placement'] = state.placement;
-    if (markedBeats?.bar !== bar || selectMarkedColumns(state) === undefined) {
-      markBeats(0, 0);
+    if (
+      markedBeats === null ||
+      !isMarkInThisBar(markedBeats) ||
+      selectMarkedColumns(state) === undefined
+    ) {
+      markBeats(firstBeat, firstBeat);
       return;
     }
 
     const nextMark: MarkedBeats = stepMarkedBeats(
       markedBeats,
       {step, change: event.shiftKey ? MarkChange.Resize : MarkChange.Move},
-      {
-        barCount: selectBarCount(state),
-        beatsPerBar: columnsPerBar / columnsPerBeat,
-      },
+      songBeatCount(),
     );
-    const nextLane: HTMLElement | null = laneOfBar(nextMark.bar);
+    const nextLane: HTMLElement | null = laneOfBar(
+      Math.floor(nextMark.to / beatsPerBar),
+    );
     // Only the bars around the view are drawn: with this one back in view, the next key press finds its neighbour.
     if (nextLane !== null) {
       dispatch(beatsMarked(nextMark));

@@ -101,27 +101,25 @@ describe('BlockLane', () => {
     await clickAt(middleOfColumn(9));
 
     expect(store.getState().placement.markedBeats).toStrictEqual({
-      bar: 1,
-      from: 2,
-      to: 2,
+      from: 6,
+      to: 6,
     });
   });
 
-  it('marks the beats of a drag, which ends at the edge of the bar', async () => {
+  it('marks the beats of a drag into the bar before: from beat 3 of bar 2 back to beat 3 of bar 1', async () => {
     await userEvent.pointer([
       {
         keys: '[MouseLeft>]',
         target: lane,
         coords: {clientX: middleOfColumn(9)},
       },
-      {target: lane, coords: {clientX: middleOfColumn(40)}},
+      {target: lane, coords: {clientX: middleOfColumn(-6)}},
       {keys: '[/MouseLeft]', target: lane},
     ]);
 
     expect(store.getState().placement.markedBeats).toStrictEqual({
-      bar: 1,
-      from: 2,
-      to: 3,
+      from: 6,
+      to: 2,
     });
   });
 
@@ -154,22 +152,20 @@ describe('BlockLane', () => {
     await userEvent.keyboard(keys);
 
     expect(store.getState().placement.markedBeats).toStrictEqual({
-      bar: 1,
-      from: 0,
-      to: 0,
+      from: 4,
+      to: 4,
     });
   });
 
   it('starts at its first beat when another bar has the mark', async () => {
-    store.dispatch(beatsMarked({bar: 0, from: 2, to: 2}));
+    store.dispatch(beatsMarked({from: 2, to: 2}));
 
     await userEvent.tab();
     await userEvent.keyboard('{ArrowRight}');
 
     expect(store.getState().placement.markedBeats).toStrictEqual({
-      bar: 1,
-      from: 0,
-      to: 0,
+      from: 4,
+      to: 4,
     });
   });
 
@@ -178,9 +174,37 @@ describe('BlockLane', () => {
     await userEvent.keyboard('{Shift>}{ArrowLeft}{/Shift}');
 
     expect(store.getState().placement.markedBeats).toStrictEqual({
-      bar: 1,
-      from: 2,
-      to: 1,
+      from: 6,
+      to: 5,
+    });
+  });
+
+  it('ends a drag past the end of the song at its last beat', async () => {
+    await userEvent.pointer([
+      {
+        keys: '[MouseLeft>]',
+        target: lane,
+        coords: {clientX: middleOfColumn(9)},
+      },
+      {target: lane, coords: {clientX: middleOfColumn(40)}},
+      {keys: '[/MouseLeft]', target: lane},
+    ]);
+
+    expect(store.getState().placement.markedBeats).toStrictEqual({
+      from: 6,
+      to: 7,
+    });
+  });
+
+  it('carries on from a mark that began in the bar before and reaches this one', async () => {
+    store.dispatch(beatsMarked({from: 1, to: 4}));
+
+    await userEvent.tab();
+    await userEvent.keyboard('{Shift>}{ArrowRight}{/Shift}');
+
+    expect(store.getState().placement.markedBeats).toStrictEqual({
+      from: 1,
+      to: 5,
     });
   });
 
@@ -200,7 +224,7 @@ describe('BlockLane', () => {
   });
 
   it('scrolls back to its own bar and keeps the mark when the bar to go to is not drawn', async () => {
-    store.dispatch(beatsMarked({bar: 1, from: 0, to: 0}));
+    store.dispatch(beatsMarked({from: 4, to: 4}));
     await userEvent.tab();
     jest.mocked(lane.scrollIntoView).mockClear();
 
@@ -209,7 +233,7 @@ describe('BlockLane', () => {
     expect([
       jest.mocked(lane.scrollIntoView).mock.contexts,
       store.getState().placement.markedBeats,
-    ]).toStrictEqual([[lane], {bar: 1, from: 0, to: 0}]);
+    ]).toStrictEqual([[lane], {from: 4, to: 4}]);
   });
 
   it('lights up the start of the bar for a picked pattern when the Tab key reaches it, and Enter places it there', async () => {

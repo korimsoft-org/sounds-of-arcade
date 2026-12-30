@@ -13,46 +13,6 @@
   letter-spacing: var(--letter-spacing-m);
 }
 
-.pattern-picker .pattern-chip {
-  display: flex;
-}
-
-.pattern-picker .pattern-button,
-.pattern-picker .edit-button {
-  padding: var(--space-2xs) var(--space-m);
-  border: var(--border) solid var(--pattern-color);
-  border-radius: var(--radius-s) 0 0 var(--radius-s);
-  background: var(--pattern-haze);
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
-}
-
-.pattern-picker .edit-button {
-  padding: var(--space-2xs) var(--space-xs);
-  border-left: none;
-  border-radius: 0 var(--radius-s) var(--radius-s) 0;
-}
-
-.pattern-picker .pattern-button:hover:enabled,
-.pattern-picker .pattern-button:focus-visible,
-.pattern-picker .edit-button:hover,
-.pattern-picker .edit-button:focus-visible {
-  outline: none;
-  box-shadow: 0 0 var(--glow-m) var(--pattern-color);
-}
-
-.pattern-picker .pattern-button[aria-pressed='true'] {
-  background: var(--pattern-color);
-  color: var(--night);
-  box-shadow: 0 0 var(--glow-m) var(--pattern-color);
-}
-
-.pattern-picker .pattern-button:disabled {
-  opacity: var(--opacity-disabled);
-  cursor: not-allowed;
-}
-
 .pattern-picker .new-button {
   padding: var(--space-2xs) var(--space-m);
   border: var(--border) solid var(--cyan);

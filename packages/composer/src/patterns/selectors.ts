@@ -27,6 +27,10 @@ export const selectPickedPattern: SelectorFn<AppState, Pattern | undefined> = (
     : selectFittingPattern(state, pickedPatternId);
 };
 
+export const selectIsDragging: SelectorFn<AppState, boolean> = (
+  state: AppState,
+): boolean => state.placement.isDragging;
+
 export const selectOpenPattern: SelectorFn<AppState, Pattern | undefined> = (
   state: AppState,
 ): Pattern | undefined => {
@@ -133,7 +137,9 @@ export const selectPlacementHint: SelectorFn<AppState, string> = (
 ): string => {
   const pickedPattern: Pattern | undefined = selectPickedPattern(state);
   if (pickedPattern !== undefined) {
-    return `Click the grid to place ${pickedPattern.name}`;
+    return selectIsDragging(state)
+      ? `Drop ${pickedPattern.name} on the grid`
+      : `Click the grid to place ${pickedPattern.name}`;
   }
   if (selectMarkedColumns(state) !== undefined) {
     return `Save as pattern makes one of ${selectMarkedPieceText(state)}`;

@@ -4,6 +4,7 @@ import {
   patternDeleted,
   stretchSaved,
 } from '../song/songSlice.ts';
+import {patternDragged} from './placementSlice.ts';
 
 export type PatternEditorState = {
   openPatternId: string | null;
@@ -32,6 +33,9 @@ export const editorSlice = createSlice({
       })
       .addCase(stretchSaved, (state: PatternEditorState, action): void => {
         state.openPatternId = action.payload.pattern.id;
+      })
+      .addCase(patternDragged, (state: PatternEditorState): void => {
+        state.openPatternId = null;
       })
       .addCase(patternDeleted, (state: PatternEditorState, action): void => {
         if (state.openPatternId === action.payload) {

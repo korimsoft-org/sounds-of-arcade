@@ -2,6 +2,10 @@ import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
 import {act} from '@testing-library/react';
 import {type RefObject, createRef} from 'react';
 import {type AppStore, createAppStore} from '../../store/store.ts';
+import {
+  patternDragged,
+  placementCancelled,
+} from '../../patterns/placementSlice.ts';
 import {barClicked, playbackEnded, playbackStarted} from '../playbackSlice.ts';
 import {selectIsPlaying} from '../selectors.ts';
 import type {Player} from '../player.ts';
@@ -107,6 +111,32 @@ describe('Playhead', () => {
     drawAt({bar: 1, position: 4});
 
     expect([scrollInView, scrollLeft()]).toStrictEqual([0, 160]);
+  });
+
+  it('does not turn the page during a drag, and does so after it', () => {
+    dispatch(playbackStarted());
+    drawAt({bar: 0, position: 0});
+    dispatch(patternDragged('fill'));
+    drawAt({bar: 1, position: 4});
+    const scrollDuringDrag: number | undefined = scrollLeft();
+    dispatch(placementCancelled());
+    drawAt({bar: 1, position: 5});
+
+    expect([scrollDuringDrag, scrollLeft()]).toStrictEqual([0, 160]);
+  });
+
+  it('stays where a drag scrolled to', () => {
+    dispatch(playbackStarted());
+    drawAt({bar: 0, position: 0});
+    dispatch(patternDragged('fill'));
+    if (scroller.current !== null) {
+      scroller.current.scrollLeft = 480;
+    }
+    drawAt({bar: 0, position: 1});
+    dispatch(placementCancelled());
+    drawAt({bar: 0, position: 2});
+
+    expect(scrollLeft()).toBe(480);
   });
 
   it('stays where the user scrolled to, until another bar is clicked', () => {

@@ -61,6 +61,7 @@
   --z-backdrop: 2;
   --z-open-box: 3;
   --z-file-drop: 4;
+  --z-drag-label: 5;
 
   --app-width: 120rem;
   --label-width: 9rem;

@@ -24,6 +24,7 @@ import {
   beatsMarked,
   blockSelected,
   columnPointedAt,
+  patternDragged,
   patternPicked,
   placementCancelled,
   placementSlice,
@@ -31,6 +32,7 @@ import {
 
 const nothingPicked: Placement = {
   pickedPatternId: null,
+  isDragging: false,
   pointedColumn: null,
   selectedBlockId: null,
   areBarsMarkedByHand: false,
@@ -39,11 +41,14 @@ const nothingPicked: Placement = {
 
 const fillPicked: Placement = {
   pickedPatternId: 'fill',
+  isDragging: false,
   pointedColumn: {bar: 0, position: 4},
   selectedBlockId: null,
   areBarsMarkedByHand: false,
   markedBeats: null,
 };
+
+const fillDragged: Placement = {...fillPicked, isDragging: true};
 
 const blockPicked: Placement = {...nothingPicked, selectedBlockId: 'block'};
 
@@ -79,6 +84,36 @@ describe('placementSlice', () => {
       before: fillPicked,
       action: placementCancelled(),
       after: nothingPicked,
+    },
+    {
+      change: 'drags a pattern and lets go of the marked bars',
+      before: barsMarked,
+      action: patternDragged('fill'),
+      after: {...nothingPicked, pickedPatternId: 'fill', isDragging: true},
+    },
+    {
+      change: 'drags the picked pattern without unpicking it',
+      before: fillPicked,
+      action: patternDragged('fill'),
+      after: {...nothingPicked, pickedPatternId: 'fill', isDragging: true},
+    },
+    {
+      change: 'ends the drag on a cancel',
+      before: fillDragged,
+      action: placementCancelled(),
+      after: nothingPicked,
+    },
+    {
+      change: 'ends the drag on undo, which can remove the pattern',
+      before: fillDragged,
+      action: undone(),
+      after: nothingPicked,
+    },
+    {
+      change: 'keeps the picked pattern on undo',
+      before: fillPicked,
+      action: undone(),
+      after: fillPicked,
     },
     {
       change: 'selects a block and lets go of the picked pattern',

@@ -85,7 +85,7 @@ Example: for three quick snares in the last sixteenth of beat 1, pick Triplet an
 4. **Patterns, make and place:** the strip with the starter patterns, placing them by clicking or by keyboard, linked blocks that play, lie on top of each other and can be deleted. Done.
 5. **Patterns, edit:** New pattern with its own small grid, double-click to edit, Save as pattern, rename, change the length, play alone, delete, Unlink. Done.
 6. **Patterns, mark beats by keyboard:** the row of block names takes the focus; Enter marks the first beat of the bar, the arrow keys move the mark, and with Shift they change its length. Marks, patterns and blocks of beats go on over bar lines. Done.
-7. **Patterns, drag and drop:** dragging a pattern from the strip, with the place it will cover lighting up.
+7. **Patterns, drag and drop:** dragging a pattern from the strip, with the place it will cover lighting up. Done.
 8. **Patterns, beats only:** the choice between beats and bars goes; the length of a pattern is a number of beats, and every pattern snaps to beats. The four starter patterns and Save as pattern count in beats too. Drag and drop then snaps to beats only as well. About 10 files without tests.
 9. **Zoom:** 1×, 2× and 4× for the track and the pattern editor, with their blocks and the playhead. First, as the notes of a short split are too narrow to click without it. About 10 files without tests.
 10. **Triplets and quintuplets on the track:** the Notes and Length choices in the toolbar; inserting, editing, removing and playing them. Save as pattern is greyed out while the marked piece holds one, so none is lost silently. About 22 files without tests.

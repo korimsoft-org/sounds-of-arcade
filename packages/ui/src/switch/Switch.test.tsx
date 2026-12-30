@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {fireEvent, render, screen} from '@testing-library/react';
+import {render, screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import Switch from './Switch.tsx';
 
 function theSwitch(): HTMLInputElement {
@@ -19,18 +20,21 @@ describe('Switch', () => {
   it.each([
     {isOn: false, reported: true},
     {isOn: true, reported: false},
-  ])('reports $reported on a click while it is $isOn', ({isOn, reported}) => {
-    const reports: boolean[] = [];
-    render(
-      <Switch
-        label="Loop"
-        isOn={isOn}
-        onSwitch={(isNowOn: boolean) => reports.push(isNowOn)}
-      />,
-    );
+  ])(
+    'reports $reported on a click while it is $isOn',
+    async ({isOn, reported}) => {
+      const reports: boolean[] = [];
+      render(
+        <Switch
+          label="Loop"
+          isOn={isOn}
+          onSwitch={(isNowOn: boolean) => reports.push(isNowOn)}
+        />,
+      );
 
-    fireEvent.click(theSwitch());
+      await userEvent.click(theSwitch());
 
-    expect(reports).toStrictEqual([reported]);
-  });
+      expect(reports).toStrictEqual([reported]);
+    },
+  );
 });

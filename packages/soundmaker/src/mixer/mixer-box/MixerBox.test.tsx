@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {act, fireEvent, screen, within} from '@testing-library/react';
+import {act, screen, within} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {typeAndLeave} from '../../fixtures/type-into.ts';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {rowAdded} from '../../row/rowsSlice.ts';
@@ -46,7 +47,7 @@ describe('MixerBox', () => {
     expect(lineNames()).toStrictEqual(['Row 1', 'Row 2']);
   });
 
-  it('removes its row on ×, and the rows below move up and take the next lower number: row 3 becomes row 2', () => {
+  it('removes its row on ×, and the rows below move up and take the next lower number: row 3 becomes row 2', async () => {
     const store: AppStore = createAppStore({
       rows: rowsOf([
         openingRow('first'),
@@ -56,7 +57,7 @@ describe('MixerBox', () => {
     });
     renderMixer(store);
 
-    fireEvent.click(screen.getByRole('button', {name: 'Remove row 2'}));
+    await userEvent.click(screen.getByRole('button', {name: 'Remove row 2'}));
 
     expect({
       ids: store.getState().rows.allIds,
@@ -87,11 +88,11 @@ describe('MixerBox', () => {
     {typedText: '2', storedValue: 1},
   ])(
     'sets the master level: $typedText typed gives $storedValue',
-    ({typedText, storedValue}) => {
+    async ({typedText, storedValue}) => {
       const store: AppStore = createAppStore();
       renderMixer(store);
 
-      typeAndLeave('Master level', typedText);
+      await typeAndLeave('Master level', typedText);
 
       expect(store.getState().masterLevel).toBe(storedValue);
     },

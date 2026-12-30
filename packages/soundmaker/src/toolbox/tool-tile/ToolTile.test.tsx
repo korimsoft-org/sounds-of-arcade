@@ -1,5 +1,6 @@
 import {describe, expect, it, jest} from '@jest/globals';
 import {fireEvent, screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {
   type Row,
@@ -27,17 +28,22 @@ function tile(): HTMLElement {
   return screen.getByRole('button', {name: 'Add Pitch'});
 }
 
-const waysToPress: {name: string; press: () => void}[] = [
-  {name: 'a click', press: () => fireEvent.click(tile())},
-  {name: 'Enter', press: () => fireEvent.keyDown(tile(), {key: 'Enter'})},
-  {name: 'Space', press: () => fireEvent.keyDown(tile(), {key: ' '})},
+async function pressOnTile(key: string): Promise<void> {
+  await userEvent.tab();
+  await userEvent.keyboard(key);
+}
+
+const waysToPress: {name: string; press: () => Promise<void>}[] = [
+  {name: 'a click', press: () => userEvent.click(tile())},
+  {name: 'Enter', press: () => pressOnTile('{Enter}')},
+  {name: 'Space', press: () => pressOnTile(' ')},
 ];
 
 describe('ToolTile', () => {
-  it.each(waysToPress)('holds its tool on $name', ({press}) => {
+  it.each(waysToPress)('holds its tool on $name', async ({press}) => {
     const store: AppStore = renderTile(withoutPitch, null);
 
-    press();
+    await press();
 
     expect([
       store.getState().toolbox.heldTool,
@@ -45,10 +51,10 @@ describe('ToolTile', () => {
     ]).toStrictEqual([Tool.Pitch, 'true']);
   });
 
-  it('releases its held tool on a second click', () => {
+  it('releases its held tool on a second click', async () => {
     const store: AppStore = renderTile(withoutPitch, Tool.Pitch);
 
-    fireEvent.click(tile());
+    await userEvent.click(tile());
 
     expect(store.getState().toolbox.heldTool).toBeNull();
   });
@@ -65,13 +71,13 @@ describe('ToolTile', () => {
     );
   });
 
-  it('is greyed out once every row has its tool: it cannot be dragged and a click holds nothing', () => {
+  it('is greyed out once every row has its tool: it cannot be dragged and a click holds nothing', async () => {
     const store: AppStore = renderTile(
       withTool(openingRow('first'), Tool.Pitch),
       null,
     );
 
-    fireEvent.click(tile());
+    await userEvent.click(tile());
 
     expect([
       tile().getAttribute('aria-disabled'),
@@ -83,10 +89,10 @@ describe('ToolTile', () => {
   describe('while its tool is held and every row has it', () => {
     const withPitch: Row = withTool(openingRow('first'), Tool.Pitch);
 
-    it.each(waysToPress)('releases the tool on $name', ({press}) => {
+    it.each(waysToPress)('releases the tool on $name', async ({press}) => {
       const store: AppStore = renderTile(withPitch, Tool.Pitch);
 
-      press();
+      await press();
 
       expect(store.getState().toolbox.heldTool).toBeNull();
     });

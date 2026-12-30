@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {fireEvent, screen} from '@testing-library/react';
+import {screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {renderWithStore} from '../fixtures/render-with-store.tsx';
 import {initialSettings} from '../envelope-box/settings.ts';
 import PreviewPlayerProvider from '../preview-player/PreviewPlayerProvider.tsx';
@@ -59,16 +60,15 @@ describe('RowBoxes', () => {
     ).toContain('S: 0.2');
   });
 
-  it('changes its own row in the open box: a slide time set in the second row leaves the first', () => {
+  it('changes its own row in the open box: a slide time set in the second row leaves the first', async () => {
     const store: AppStore = createAppStore({
       rows: rowsOf([rowWithPitch, {...rowWithPitch, id: 'second'}]),
     });
     renderRow(store, 'second');
-    fireEvent.click(screen.getByRole('button', {name: /^Pitch/}));
+    await userEvent.click(screen.getByRole('button', {name: /^Pitch/}));
 
-    fireEvent.change(screen.getByLabelText('Slide time (s)'), {
-      target: {value: '2'},
-    });
+    await userEvent.clear(screen.getByLabelText('Slide time (s)'));
+    await userEvent.type(screen.getByLabelText('Slide time (s)'), '2');
 
     expect([
       store.getState().rows.byId.first,
@@ -81,10 +81,12 @@ describe('RowBoxes', () => {
     {title: 'Envelope', left: ['Oscillator', 'Pitch']},
   ])(
     'takes the $title box away on its ×',
-    ({title, left}: {title: string; left: string[]}) => {
+    async ({title, left}: {title: string; left: string[]}) => {
       renderRow(createAppStore({rows: rowsOf([rowWithEveryTool])}), 'first');
 
-      fireEvent.click(screen.getByRole('button', {name: `Remove ${title}`}));
+      await userEvent.click(
+        screen.getByRole('button', {name: `Remove ${title}`}),
+      );
 
       expect(smallBoxTitles()).toStrictEqual(left);
     },

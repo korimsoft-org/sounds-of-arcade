@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {fireEvent, screen} from '@testing-library/react';
+import {screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import {type Row, openingRow, rowsOf} from '../settings.ts';
@@ -16,11 +17,11 @@ function rowsWithIds(ids: string[]): AppStore {
 }
 
 describe('AddRowButton', () => {
-  it('adds a row at the opening values, level 1, delay 0 and not muted, at the end', () => {
+  it('adds a row at the opening values, level 1, delay 0 and not muted, at the end', async () => {
     const store: AppStore = rowsWithIds(['first']);
     renderButton(store);
 
-    fireEvent.click(screen.getByRole('button', {name: 'Add row'}));
+    await userEvent.click(screen.getByRole('button', {name: 'Add row'}));
 
     const [, addedId]: string[] = store.getState().rows.allIds;
     expect(store.getState().rows).toStrictEqual(

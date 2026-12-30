@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {act, fireEvent} from '@testing-library/react';
+import {act} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {extractAProperty} from 'korimsoft-tyfun';
 import {
   button,
@@ -54,8 +55,8 @@ function fileNames(downloads: DownloadedFile[]): string[] {
   return downloads.map(extractAProperty<DownloadedFile, string>('fileName'));
 }
 
-function openDialog(): void {
-  fireEvent.click(button('Export'));
+async function openDialog(): Promise<void> {
+  await userEvent.click(button('Export'));
 }
 
 describe('ExportControls', () => {
@@ -68,10 +69,10 @@ describe('ExportControls', () => {
     ]).toStrictEqual(['export', false]);
   });
 
-  it('opens the dialog on Export, with the name "sound" and both WAV and JSON ticked', () => {
+  it('opens the dialog on Export, with the name "sound" and both WAV and JSON ticked', async () => {
     renderControls([]);
 
-    openDialog();
+    await openDialog();
 
     expect([
       exportDialog().open,
@@ -81,12 +82,12 @@ describe('ExportControls', () => {
     ]).toStrictEqual([true, 'sound', true, true]);
   });
 
-  it('downloads sound.wav and sound.json on Download, and closes the dialog', () => {
+  it('downloads sound.wav and sound.json on Download, and closes the dialog', async () => {
     const downloads: DownloadedFile[] = [];
     renderControls(downloads);
-    openDialog();
+    await openDialog();
 
-    fireEvent.click(button('Download'));
+    await userEvent.click(button('Download'));
 
     expect([
       downloads.map((file: DownloadedFile) => [file.fileName, file.mimeType]),
@@ -100,7 +101,7 @@ describe('ExportControls', () => {
     ]);
   });
 
-  it('writes the WAV of a 0.5 s tone and a 0.3 s release at 22 050 Hz: 44 header bytes and 17 640 samples of 2 bytes', () => {
+  it('writes the WAV of a 0.5 s tone and a 0.3 s release at 22 050 Hz: 44 header bytes and 17 640 samples of 2 bytes', async () => {
     const downloads: DownloadedFile[] = [];
     renderControls(
       downloads,
@@ -114,9 +115,9 @@ describe('ExportControls', () => {
         ]),
       }),
     );
-    openDialog();
+    await openDialog();
 
-    fireEvent.click(button('Download'));
+    await userEvent.click(button('Download'));
 
     expect(downloads[0]?.contents.length).toBe(44 + 17640 * 2);
   });
@@ -126,25 +127,26 @@ describe('ExportControls', () => {
     ['JSON', ['sound.wav']],
   ])(
     'downloads only the other file with %s unticked',
-    (unticked: string, downloaded: string[]) => {
+    async (unticked: string, downloaded: string[]) => {
       const downloads: DownloadedFile[] = [];
       renderControls(downloads);
-      openDialog();
+      await openDialog();
 
-      fireEvent.click(checkbox(unticked));
-      fireEvent.click(button('Download'));
+      await userEvent.click(checkbox(unticked));
+      await userEvent.click(button('Download'));
 
       expect(fileNames(downloads)).toStrictEqual(downloaded);
     },
   );
 
-  it('names the files after the typed name, with characters a file name cannot hold as -, and keeps the name as typed in the JSON: " hit/2 "', () => {
+  it('names the files after the typed name, with characters a file name cannot hold as -, and keeps the name as typed in the JSON: " hit/2 "', async () => {
     const downloads: DownloadedFile[] = [];
     renderControls(downloads);
-    openDialog();
+    await openDialog();
 
-    fireEvent.change(nameField(), {target: {value: ' hit/2 '}});
-    fireEvent.click(button('Download'));
+    await userEvent.clear(nameField());
+    await userEvent.type(nameField(), ' hit/2 ');
+    await userEvent.click(button('Download'));
 
     expect([
       fileNames(downloads),
@@ -155,36 +157,41 @@ describe('ExportControls', () => {
   it.each([
     [
       'the name is only spaces',
-      (): void => {
-        fireEvent.change(nameField(), {target: {value: '   '}});
+      async (): Promise<void> => {
+        await userEvent.clear(nameField());
+        await userEvent.type(nameField(), '   ');
       },
     ],
     [
       'neither WAV nor JSON is ticked',
-      (): void => {
-        fireEvent.click(checkbox('WAV'));
-        fireEvent.click(checkbox('JSON'));
+      async (): Promise<void> => {
+        await userEvent.click(checkbox('WAV'));
+        await userEvent.click(checkbox('JSON'));
       },
     ],
-  ])('greys out Download while %s', (_case: string, change: () => void) => {
-    renderControls([]);
-    openDialog();
+  ])(
+    'greys out Download while %s',
+    async (_case: string, change: () => Promise<void>) => {
+      renderControls([]);
+      await openDialog();
 
-    change();
+      await change();
 
-    expect(button('Download').disabled).toBe(true);
-  });
+      expect(button('Download').disabled).toBe(true);
+    },
+  );
 
-  it('closes the dialog on Cancel without downloading, and keeps the name and the ticks for the next time', () => {
+  it('closes the dialog on Cancel without downloading, and keeps the name and the ticks for the next time', async () => {
     const downloads: DownloadedFile[] = [];
     renderControls(downloads);
-    openDialog();
-    fireEvent.change(nameField(), {target: {value: 'jump'}});
-    fireEvent.click(checkbox('JSON'));
+    await openDialog();
+    await userEvent.clear(nameField());
+    await userEvent.type(nameField(), 'jump');
+    await userEvent.click(checkbox('JSON'));
 
-    fireEvent.click(button('Cancel'));
+    await userEvent.click(button('Cancel'));
     const isOpenAfterCancel: boolean = exportDialog().open;
-    openDialog();
+    await openDialog();
 
     expect([
       isOpenAfterCancel,
@@ -194,12 +201,12 @@ describe('ExportControls', () => {
     ]).toStrictEqual([false, 0, 'jump', false]);
   });
 
-  it('closes the dialog when the browser closes it, as on Escape', () => {
+  it('closes the dialog when the browser closes it, as on Escape', async () => {
     renderControls([]);
-    openDialog();
+    await openDialog();
 
     act(() => exportDialog().close());
-    openDialog();
+    await openDialog();
 
     expect(exportDialog().open).toBe(true);
   });

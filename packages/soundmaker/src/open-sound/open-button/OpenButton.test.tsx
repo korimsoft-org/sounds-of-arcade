@@ -1,10 +1,6 @@
 import {describe, expect, it, jest} from '@jest/globals';
-import {
-  type RenderResult,
-  fireEvent,
-  screen,
-  waitFor,
-} from '@testing-library/react';
+import {type RenderResult, screen, waitFor} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {aSoundFile} from '../../fixtures/a-sound-file.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
@@ -21,14 +17,14 @@ function renderButton(store: AppStore): HTMLInputElement {
 }
 
 describe('OpenButton', () => {
-  it('shows the import icon, and the file picker for one JSON file on a click', () => {
+  it('shows the import icon, and the file picker for one JSON file on a click', async () => {
     const picker: HTMLInputElement = renderButton(createAppStore());
     const showPicker: jest.SpiedFunction<HTMLInputElement['click']> = jest
       .spyOn(picker, 'click')
       .mockReturnValue(undefined);
     const button: HTMLElement = screen.getByRole('button', {name: 'Open'});
 
-    fireEvent.click(button);
+    await userEvent.click(button);
 
     expect([
       button.querySelector('svg')?.dataset.icon,
@@ -42,9 +38,7 @@ describe('OpenButton', () => {
     const store: AppStore = createAppStore();
     const picker: HTMLInputElement = renderButton(store);
 
-    fireEvent.change(picker, {
-      target: {files: [aSoundFile({masterLevel: 0.3})]},
-    });
+    await userEvent.upload(picker, aSoundFile({masterLevel: 0.3}));
 
     await waitFor(() => expect(store.getState().masterLevel).toBe(0.3));
   });

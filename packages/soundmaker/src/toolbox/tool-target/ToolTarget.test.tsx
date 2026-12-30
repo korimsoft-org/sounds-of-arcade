@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
 import {fireEvent, screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {
   type Row,
@@ -30,12 +31,12 @@ function target(): HTMLElement {
 
 describe('ToolTarget', () => {
   it.each([
-    {name: 'a click', place: () => fireEvent.click(target())},
-    {name: 'a drop', place: () => fireEvent.drop(target())},
-  ])('adds the held tool to its own row on $name', ({place}) => {
+    {name: 'a click', place: () => userEvent.click(target())},
+    {name: 'a drop', place: async () => fireEvent.drop(target())},
+  ])('adds the held tool to its own row on $name', async ({place}) => {
     const store: AppStore = renderTarget(secondRow, Tool.Envelope);
 
-    place();
+    await place();
 
     expect([store.getState().rows, screen.queryByRole('button')]).toStrictEqual(
       [rowsOf([firstRow, withTool(secondRow, Tool.Envelope)]), null],

@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
 import {act, fireEvent, screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {extractAProperty} from 'korimsoft-tyfun';
 import {
   button,
@@ -60,12 +61,13 @@ describe('ExportDialog', () => {
     ]).toStrictEqual([true, 'Export', 'jump', true, false]);
   });
 
-  it('puts the typed name and the ticks into the store', () => {
+  it('puts the typed name and the ticks into the store', async () => {
     const store: AppStore = renderDialog(openJump);
 
-    fireEvent.change(nameField(), {target: {value: 'laser'}});
-    fireEvent.click(checkbox('WAV'));
-    fireEvent.click(checkbox('JSON'));
+    await userEvent.clear(nameField());
+    await userEvent.type(nameField(), 'laser');
+    await userEvent.click(checkbox('WAV'));
+    await userEvent.click(checkbox('JSON'));
 
     expect(store.getState().export).toStrictEqual({
       isDialogOpen: true,
@@ -75,11 +77,11 @@ describe('ExportDialog', () => {
     });
   });
 
-  it('downloads the picked jump.wav on Download and closes', () => {
+  it('downloads the picked jump.wav on Download and closes', async () => {
     const downloads: DownloadedFile[] = [];
     renderDialog(openJump, downloads);
 
-    fireEvent.click(button('Download'));
+    await userEvent.click(button('Download'));
 
     expect([
       downloads.map(extractAProperty('fileName')),
@@ -107,7 +109,7 @@ describe('ExportDialog', () => {
     {isJsonPicked: false, hasUnsavedChanges: true},
   ])(
     'after a changed design is exported with JSON picked $isJsonPicked, it has unsaved changes: $hasUnsavedChanges',
-    ({
+    async ({
       isJsonPicked,
       hasUnsavedChanges,
     }: {
@@ -119,17 +121,17 @@ describe('ExportDialog', () => {
         store.dispatch(masterLevelSet(0.2));
       });
 
-      fireEvent.click(button('Download'));
+      await userEvent.click(button('Download'));
 
       expect(selectHasUnsavedChanges(store.getState())).toBe(hasUnsavedChanges);
     },
   );
 
-  it('closes on Cancel without downloading', () => {
+  it('closes on Cancel without downloading', async () => {
     const downloads: DownloadedFile[] = [];
     const store: AppStore = renderDialog(openJump, downloads);
 
-    fireEvent.click(button('Cancel'));
+    await userEvent.click(button('Cancel'));
 
     expect([
       exportDialog().open,

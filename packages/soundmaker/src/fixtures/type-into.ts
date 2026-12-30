@@ -1,13 +1,21 @@
-import {fireEvent, screen} from '@testing-library/react';
+import {screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 
-export function typeAndPressEnter(label: string, text: string): void {
+async function typeInto(label: string, text: string): Promise<void> {
   const field: HTMLElement = screen.getByLabelText(label);
-  fireEvent.change(field, {target: {value: text}});
-  fireEvent.keyDown(field, {key: 'Enter'});
+  await userEvent.clear(field);
+  await userEvent.type(field, text);
 }
 
-export function typeAndLeave(label: string, text: string): void {
-  const field: HTMLElement = screen.getByLabelText(label);
-  fireEvent.change(field, {target: {value: text}});
-  fireEvent.blur(field);
+export async function typeAndPressEnter(
+  label: string,
+  text: string,
+): Promise<void> {
+  await typeInto(label, text);
+  await userEvent.keyboard('{Enter}');
+}
+
+export async function typeAndLeave(label: string, text: string): Promise<void> {
+  await typeInto(label, text);
+  await userEvent.tab();
 }

@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {fireEvent, screen, within} from '@testing-library/react';
+import {screen, within} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {renderWithStore} from '../fixtures/render-with-store.tsx';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import {Tool} from './tool.ts';
@@ -20,11 +21,11 @@ describe('Toolbox', () => {
     ).toStrictEqual(['Pitch', 'Envelope']);
   });
 
-  it('releases the held tool on Escape, wherever the focus is', () => {
+  it('releases the held tool on Escape, wherever the focus is', async () => {
     const store: AppStore = createAppStore({toolbox: {heldTool: Tool.Pitch}});
     renderToolbox(store);
 
-    fireEvent.keyDown(document.body, {key: 'Escape'});
+    await userEvent.keyboard('{Escape}');
 
     expect(store.getState().toolbox.heldTool).toBeNull();
   });

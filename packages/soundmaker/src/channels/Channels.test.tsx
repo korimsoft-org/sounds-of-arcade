@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {fireEvent, screen} from '@testing-library/react';
+import {screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {renderWithStore} from '../fixtures/render-with-store.tsx';
 import {openingRow, rowsOf} from '../row/settings.ts';
 import {type AppStore, createAppStore} from '../store/store.ts';
@@ -10,15 +11,15 @@ function renderChannels(store: AppStore): void {
 }
 
 describe('Channels', () => {
-  it('adds a row of small boxes and a line in the mixer on +, and takes both away on ×', () => {
+  it('adds a row of small boxes and a line in the mixer on +, and takes both away on ×', async () => {
     renderChannels(createAppStore({rows: rowsOf([openingRow('first')])}));
 
-    fireEvent.click(screen.getByRole('button', {name: 'Add row'}));
+    await userEvent.click(screen.getByRole('button', {name: 'Add row'}));
     const countsAfterAdding: number[] = [
       screen.getAllByRole('button', {name: /^Oscillator/}).length,
       screen.getAllByRole('group', {name: /^Row/}).length,
     ];
-    fireEvent.click(screen.getByRole('button', {name: 'Remove row 1'}));
+    await userEvent.click(screen.getByRole('button', {name: 'Remove row 1'}));
 
     expect({
       added: countsAfterAdding,

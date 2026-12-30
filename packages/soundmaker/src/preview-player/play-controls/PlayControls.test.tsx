@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {act, fireEvent, screen} from '@testing-library/react';
+import {act, screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {extractAProperty} from 'korimsoft-tyfun';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {muteSwitched} from '../../row/rowsSlice.ts';
@@ -63,11 +64,11 @@ describe('PlayControls', () => {
     ]).toStrictEqual([playFace, false, '0.25']);
   });
 
-  it('plays the sound on Play, and the button turns into Stop (the stop icon)', () => {
+  it('plays the sound on Play, and the button turns into Stop (the stop icon)', async () => {
     const output: FakeOutput = new FakeOutput();
     renderControls(output);
 
-    fireEvent.click(playButton());
+    await userEvent.click(playButton());
 
     expect([playButtonFace(), output.rounds.length]).toStrictEqual([
       stopFace,
@@ -75,12 +76,12 @@ describe('PlayControls', () => {
     ]);
   });
 
-  it('silences the sound on Stop, and the button turns back into Play', () => {
+  it('silences the sound on Stop, and the button turns back into Play', async () => {
     const output: FakeOutput = new FakeOutput();
     renderControls(output);
-    fireEvent.click(playButton());
+    await userEvent.click(playButton());
 
-    fireEvent.click(playButton());
+    await userEvent.click(playButton());
 
     expect([playButtonFace(), output.rounds[0]?.isStopped]).toStrictEqual([
       playFace,
@@ -97,12 +98,12 @@ describe('PlayControls', () => {
     expect(playButton().disabled).toBe(true);
   });
 
-  it('keeps Stop usable when every row is muted while the sound plays', () => {
+  it('keeps Stop usable when every row is muted while the sound plays', async () => {
     const store: AppStore = createAppStore({
       rows: rowsOf([openingRow('first')]),
     });
     renderControls(new FakeOutput(), store);
-    fireEvent.click(playButton());
+    await userEvent.click(playButton());
 
     act(() => {
       store.dispatch(muteSwitched({rowId: 'first', value: true}));
@@ -114,21 +115,21 @@ describe('PlayControls', () => {
     ]);
   });
 
-  it('turns back into Play when the sound ends', () => {
+  it('turns back into Play when the sound ends', async () => {
     const output: FakeOutput = new FakeOutput();
     renderControls(output);
-    fireEvent.click(playButton());
+    await userEvent.click(playButton());
 
     act(() => output.rounds[0]?.end());
 
     expect(playButtonFace()).toStrictEqual(playFace);
   });
 
-  it('switches the loop on', () => {
+  it('switches the loop on', async () => {
     const store: AppStore = createAppStore();
     renderControls(new FakeOutput(), store);
 
-    fireEvent.click(loopSwitch());
+    await userEvent.click(loopSwitch());
 
     expect([
       loopSwitch().checked,
@@ -136,11 +137,11 @@ describe('PlayControls', () => {
     ]).toStrictEqual([true, true]);
   });
 
-  it('greys out the pause while the loop is off, and lets it be set once the loop is on', () => {
+  it('greys out the pause while the loop is off, and lets it be set once the loop is on', async () => {
     renderControls(new FakeOutput());
     const greyedWhileOff: boolean = pauseField().disabled;
 
-    fireEvent.click(loopSwitch());
+    await userEvent.click(loopSwitch());
 
     expect([greyedWhileOff, pauseField().disabled]).toStrictEqual([
       true,
@@ -148,21 +149,22 @@ describe('PlayControls', () => {
     ]);
   });
 
-  it('sets the loop pause as it is typed', () => {
+  it('sets the loop pause as it is typed', async () => {
     const store: AppStore = createAppStore();
     renderControls(new FakeOutput(), store);
-    fireEvent.click(loopSwitch());
+    await userEvent.click(loopSwitch());
 
-    fireEvent.change(pauseField(), {target: {value: '0.5'}});
+    await userEvent.clear(pauseField());
+    await userEvent.type(pauseField(), '0.5');
 
     expect(store.getState().playback.loopPause).toBe(0.5);
   });
 
-  it('plays nothing on a key outside the button: Space on the page', () => {
+  it('plays nothing on a key outside the button: Space on the page', async () => {
     const output: FakeOutput = new FakeOutput();
     renderControls(output);
 
-    fireEvent.keyDown(document.body, {key: ' '});
+    await userEvent.keyboard(' ');
 
     expect(output.rounds.length).toBe(0);
   });
@@ -182,7 +184,7 @@ describe('PlayControls', () => {
     ]).toStrictEqual([playFace, false, null]);
   });
 
-  it('plays one sound for every set of controls: Stop in the small ones silences what Play in the full ones started', () => {
+  it('plays one sound for every set of controls: Stop in the small ones silences what Play in the full ones started', async () => {
     const output: FakeOutput = new FakeOutput();
     renderWithStore(
       <AudioOutputContext value={(): AudioOutput => output}>
@@ -196,8 +198,8 @@ describe('PlayControls', () => {
     const [fullButton, smallButton]: HTMLElement[] =
       screen.getAllByRole('button');
 
-    fireEvent.click(fullButton as HTMLElement);
-    fireEvent.click(smallButton as HTMLElement);
+    await userEvent.click(fullButton as HTMLElement);
+    await userEvent.click(smallButton as HTMLElement);
 
     expect(output.rounds.map(extractAProperty('isStopped'))).toStrictEqual([
       true,

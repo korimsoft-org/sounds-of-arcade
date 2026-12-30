@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {act, fireEvent, screen} from '@testing-library/react';
+import {act, screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {typeAndLeave} from '../../fixtures/type-into.ts';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {rowRemoved} from '../../row/rowsSlice.ts';
@@ -57,14 +58,14 @@ describe('MixerLine', () => {
     {label: 'Delay (s)', typedText: '9', property: 'delay', storedValue: 5},
   ] as const)(
     'sets the $property of its own row: $typedText typed in row 2 gives $storedValue, row 1 stays at 0.5',
-    ({label, typedText, property, storedValue}) => {
+    async ({label, typedText, property, storedValue}) => {
       const store: AppStore = storeOfRows([
         {...openingRow('first'), level: 0.5, delay: 0.5},
         openingRow('second'),
       ]);
       renderLine(store, 'second');
 
-      typeAndLeave(label, typedText);
+      await typeAndLeave(label, typedText);
 
       expect([
         store.getState().rows.byId.first[property],
@@ -73,14 +74,14 @@ describe('MixerLine', () => {
     },
   );
 
-  it('mutes its own row and keeps its level: row 2 at 0.7', () => {
+  it('mutes its own row and keeps its level: row 2 at 0.7', async () => {
     const store: AppStore = storeOfRows([
       {...openingRow('first'), muted: false},
       {...openingRow('second'), level: 0.7, muted: false},
     ]);
     renderLine(store, 'second');
 
-    fireEvent.click(muteSwitch());
+    await userEvent.click(muteSwitch());
 
     expect([
       store.getState().rows.byId.first.muted,
@@ -106,14 +107,14 @@ describe('MixerLine', () => {
     },
   );
 
-  it('removes its own row on ×', () => {
+  it('removes its own row on ×', async () => {
     const store: AppStore = storeOfRows([
       openingRow('first'),
       openingRow('second'),
     ]);
     renderLine(store, 'second');
 
-    fireEvent.click(screen.getByRole('button', {name: 'Remove row 2'}));
+    await userEvent.click(screen.getByRole('button', {name: 'Remove row 2'}));
 
     expect(store.getState().rows.allIds).toStrictEqual(['first']);
   });

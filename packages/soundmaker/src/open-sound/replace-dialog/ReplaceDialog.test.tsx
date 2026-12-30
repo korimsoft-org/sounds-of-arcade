@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {act, fireEvent, screen} from '@testing-library/react';
+import {act, screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {selectSoundConfig} from '../../save-export/selectors.ts';
 import type {SoundConfig} from '../../save-export/sound-config.ts';
@@ -49,10 +50,10 @@ describe('ReplaceDialog', () => {
     ).toBe(true);
   });
 
-  it('opens the waiting config on Replace', () => {
+  it('opens the waiting config on Replace', async () => {
     const store: AppStore = renderDialog(quiet);
 
-    fireEvent.click(screen.getByRole('button', {name: 'Replace'}));
+    await userEvent.click(screen.getByRole('button', {name: 'Replace'}));
 
     expect(outcome(store)).toStrictEqual([false, 0.3, null]);
   });
@@ -60,19 +61,21 @@ describe('ReplaceDialog', () => {
   it.each([
     {
       way: 'Cancel',
-      leave: (): void => {
-        fireEvent.click(screen.getByRole('button', {name: 'Cancel'}));
-      },
+      leave: (): Promise<void> =>
+        userEvent.click(screen.getByRole('button', {name: 'Cancel'})),
     },
     {
       way: 'Escape, on which the browser closes it',
-      leave: (): void => act(() => dialog().close()),
+      leave: (): Promise<void> => act(async () => dialog().close()),
     },
-  ])('keeps the design on $way', ({leave}: {leave: () => void}) => {
-    const store: AppStore = renderDialog(quiet);
+  ])(
+    'keeps the design on $way',
+    async ({leave}: {leave: () => Promise<void>}) => {
+      const store: AppStore = renderDialog(quiet);
 
-    leave();
+      await leave();
 
-    expect(outcome(store)).toStrictEqual([false, 0.9, null]);
-  });
+      expect(outcome(store)).toStrictEqual([false, 0.9, null]);
+    },
+  );
 });

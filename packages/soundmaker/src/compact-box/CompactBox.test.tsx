@@ -1,5 +1,6 @@
 import {afterEach, describe, expect, it, jest} from '@jest/globals';
-import {act, fireEvent, screen} from '@testing-library/react';
+import {act, screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {summaryLines} from '../fixtures/summary-lines.ts';
 import {renderWithStore} from '../fixtures/render-with-store.tsx';
 import {type AppStore, createAppStore} from '../store/store.ts';
@@ -74,9 +75,9 @@ function shrinkingBox(): Element | null {
 }
 
 // jsdom has no hit testing: the test says which elements lie under a press.
-function pressBackdropOver(elements: Element[]): void {
+async function pressBackdropOver(elements: Element[]): Promise<void> {
   document.elementsFromPoint = (): Element[] => [backdrop(), ...elements];
-  fireEvent.mouseDown(backdrop());
+  await userEvent.click(backdrop());
 }
 
 function preferReducedMotion(): void {
@@ -117,7 +118,7 @@ function openBox(): HTMLElement | null {
 }
 
 describe('CompactBox', () => {
-  it('has a × only when it can be removed, which reports the click and opens nothing', () => {
+  it('has a × only when it can be removed, which reports the click and opens nothing', async () => {
     const onRemove: jest.Mock = jest.fn();
     renderWithStore(
       <PreviewPlayerProvider>
@@ -142,7 +143,7 @@ describe('CompactBox', () => {
       storeOfRows(),
     );
 
-    fireEvent.click(screen.getByRole('button', {name: /^Remove/}));
+    await userEvent.click(screen.getByRole('button', {name: /^Remove/}));
 
     expect([onRemove.mock.calls.length, openBox()]).toStrictEqual([1, null]);
   });
@@ -161,11 +162,11 @@ describe('CompactBox', () => {
     });
   });
 
-  it('opens on a click, named by its title, and keeps it in the state', () => {
+  it('opens on a click, named by its title, and keeps it in the state', async () => {
     const store: AppStore = storeOfRows();
     renderBoxes(store);
 
-    fireEvent.click(smallBox('Pitch'));
+    await userEvent.click(smallBox('Pitch'));
 
     expect([
       openBox()?.getAttribute('aria-label'),
@@ -174,20 +175,20 @@ describe('CompactBox', () => {
     ]).toStrictEqual(['Pitch', 'true', {rowId: 'first', box: BoxName.Pitch}]);
   });
 
-  it('moves the focus to the first field, entering a radio group at its picked radio', () => {
+  it('moves the focus to the first field, entering a radio group at its picked radio', async () => {
     renderBoxes(storeOfRows());
 
-    fireEvent.click(smallBox('Pitch'));
+    await userEvent.click(smallBox('Pitch'));
 
     expect(document.activeElement).toBe(
       screen.getByRole('radio', {name: 'Square'}),
     );
   });
 
-  it('opens a box of one row alone: the pitch box of the second row opens, the first row keeps its pitch box closed', () => {
+  it('opens a box of one row alone: the pitch box of the second row opens, the first row keeps its pitch box closed', async () => {
     renderBoxes(storeOfRows());
 
-    fireEvent.click(smallBox('Second pitch'));
+    await userEvent.click(smallBox('Second pitch'));
 
     expect([
       screen
@@ -197,10 +198,10 @@ describe('CompactBox', () => {
     ]).toStrictEqual([['Second pitch'], 'false']);
   });
 
-  it('keeps only one box open: opening another closes the first', () => {
+  it('keeps only one box open: opening another closes the first', async () => {
     renderBoxes(storeOfRows({rowId: 'first', box: BoxName.Pitch}));
 
-    fireEvent.click(smallBox('Envelope'));
+    await userEvent.click(smallBox('Envelope'));
 
     expect(
       screen
@@ -209,13 +210,11 @@ describe('CompactBox', () => {
     ).toStrictEqual(['Envelope']);
   });
 
-  it('closes on Escape and gives the focus back to its small box', () => {
+  it('closes on Escape and gives the focus back to its small box', async () => {
     renderBoxes(storeOfRows());
-    fireEvent.click(smallBox('Pitch'));
+    await userEvent.click(smallBox('Pitch'));
 
-    fireEvent.keyDown(screen.getByLabelText('Slide time (s)'), {
-      key: 'Escape',
-    });
+    await userEvent.keyboard('{Escape}');
 
     expect([openBox(), document.activeElement]).toStrictEqual([
       null,
@@ -223,27 +222,27 @@ describe('CompactBox', () => {
     ]);
   });
 
-  it('closes on a press outside it', () => {
+  it('closes on a press outside it', async () => {
     renderBoxes(storeOfRows());
-    fireEvent.click(smallBox('Pitch'));
+    await userEvent.click(smallBox('Pitch'));
 
-    fireEvent.mouseDown(backdrop());
+    await userEvent.click(backdrop());
 
     expect(openBox()).toBeNull();
   });
 
-  it('closes when the keyboard focus leaves it', () => {
+  it('closes when the keyboard focus leaves it', async () => {
     renderBoxes(storeOfRows());
-    fireEvent.click(smallBox('Pitch'));
+    await userEvent.click(smallBox('Pitch'));
 
     act(() => smallBox('Envelope').focus());
 
     expect(openBox()).toBeNull();
   });
 
-  it('stays open while the focus moves inside it, to a field or to the box itself', () => {
+  it('stays open while the focus moves inside it, to a field or to the box itself', async () => {
     renderBoxes(storeOfRows());
-    fireEvent.click(smallBox('Pitch'));
+    await userEvent.click(smallBox('Pitch'));
 
     act(() => screen.getByLabelText('Slide time (s)').focus());
     act(() => openBox()?.focus());
@@ -251,28 +250,28 @@ describe('CompactBox', () => {
     expect(openBox()?.getAttribute('aria-label')).toBe('Pitch');
   });
 
-  it('stays open when the focus goes to no element, as when the window is left', () => {
+  it('stays open when the focus goes to no element, as when the window is left', async () => {
     renderBoxes(storeOfRows());
-    fireEvent.click(smallBox('Pitch'));
+    await userEvent.click(smallBox('Pitch'));
 
     act(() => screen.getByLabelText('Slide time (s)').blur());
 
     expect(openBox()?.getAttribute('aria-label')).toBe('Pitch');
   });
 
-  it('stays open while a key other than Escape is pressed in it', () => {
+  it('stays open while a key other than Escape is pressed in it', async () => {
     renderBoxes(storeOfRows());
-    fireEvent.click(smallBox('Pitch'));
+    await userEvent.click(smallBox('Pitch'));
 
-    fireEvent.keyDown(screen.getByLabelText('Slide time (s)'), {key: 'Enter'});
+    await userEvent.type(screen.getByLabelText('Slide time (s)'), 'a');
 
     expect(openBox()?.getAttribute('aria-label')).toBe('Pitch');
   });
 
-  it('shows the Play button and the Loop switch beside the open box, inside it', () => {
+  it('shows the Play button and the Loop switch beside the open box, inside it', async () => {
     renderBoxes(storeOfRows());
 
-    fireEvent.click(smallBox('Pitch'));
+    await userEvent.click(smallBox('Pitch'));
 
     expect([
       openBox()?.contains(screen.getByRole('button', {name: 'Play'})),
@@ -280,21 +279,21 @@ describe('CompactBox', () => {
     ]).toStrictEqual([true, true]);
   });
 
-  it('stays open when the focus moves to its Play button', () => {
+  it('stays open when the focus moves to its Play button', async () => {
     renderBoxes(storeOfRows());
-    fireEvent.click(smallBox('Pitch'));
+    await userEvent.click(smallBox('Pitch'));
 
     act(() => screen.getByRole('button', {name: 'Play'}).focus());
 
     expect(openBox()?.getAttribute('aria-label')).toBe('Pitch');
   });
 
-  it('opens another small box pressed through the darkened app, closing its own', () => {
+  it('opens another small box pressed through the darkened app, closing its own', async () => {
     const store: AppStore = storeOfRows();
     renderBoxes(store);
-    fireEvent.click(smallBox('Pitch'));
+    await userEvent.click(smallBox('Pitch'));
 
-    pressBackdropOver([smallBox('Envelope')]);
+    await pressBackdropOver([smallBox('Envelope')]);
 
     expect([
       screen
@@ -309,12 +308,12 @@ describe('CompactBox', () => {
     ]);
   });
 
-  it('opens the same box of another row pressed through the darkened app: the pitch box of the second row', () => {
+  it('opens the same box of another row pressed through the darkened app: the pitch box of the second row', async () => {
     const store: AppStore = storeOfRows();
     renderBoxes(store);
-    fireEvent.click(smallBox('Pitch'));
+    await userEvent.click(smallBox('Pitch'));
 
-    pressBackdropOver([smallBox('Second pitch')]);
+    await pressBackdropOver([smallBox('Second pitch')]);
 
     expect([
       screen
@@ -324,22 +323,20 @@ describe('CompactBox', () => {
     ]).toStrictEqual([['Second pitch'], {rowId: 'second', box: BoxName.Pitch}]);
   });
 
-  it('closes on a press on its own small box through the darkened app', () => {
+  it('closes on a press on its own small box through the darkened app', async () => {
     renderBoxes(storeOfRows());
-    fireEvent.click(smallBox('Pitch'));
+    await userEvent.click(smallBox('Pitch'));
 
-    pressBackdropOver([smallBox('Pitch')]);
+    await pressBackdropOver([smallBox('Pitch')]);
 
     expect(openBox()).toBeNull();
   });
 
-  it('shrinks back into its small box as a picture only, then is gone', () => {
+  it('shrinks back into its small box as a picture only, then is gone', async () => {
     const endAnimations: () => void = holdAnimations();
     renderBoxes(storeOfRows());
-    fireEvent.click(smallBox('Pitch'));
-    fireEvent.keyDown(screen.getByLabelText('Slide time (s)'), {
-      key: 'Escape',
-    });
+    await userEvent.click(smallBox('Pitch'));
+    await userEvent.keyboard('{Escape}');
     const whileShrinking: (string | null)[] = [
       openBox()?.getAttribute('aria-label') ?? null,
       shrinkingBox()?.getAttribute('aria-hidden') ?? null,
@@ -353,14 +350,12 @@ describe('CompactBox', () => {
     ]);
   });
 
-  it('is gone at once when it closes with the system set to reduce motion', () => {
+  it('is gone at once when it closes with the system set to reduce motion', async () => {
     preferReducedMotion();
     renderBoxes(storeOfRows());
-    fireEvent.click(smallBox('Pitch'));
+    await userEvent.click(smallBox('Pitch'));
 
-    fireEvent.keyDown(screen.getByLabelText('Slide time (s)'), {
-      key: 'Escape',
-    });
+    await userEvent.keyboard('{Escape}');
 
     expect(document.querySelector('.open-box')).toBeNull();
   });

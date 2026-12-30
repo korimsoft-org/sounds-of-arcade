@@ -1,5 +1,6 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
-import {act, fireEvent, screen} from '@testing-library/react';
+import {act, screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {barCountSet} from '../../song/songSlice.ts';
 import {BeatUnit, type TimeSignature} from '../../song/time-signature.ts';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
@@ -65,17 +66,18 @@ describe('PatternBlocks', () => {
 
   it.each(['Delete', 'Backspace'])(
     'removes only the clicked block on %s',
-    (key: string) => {
-      fireEvent.click(screen.getByRole('button', {name: 'Verse, bar 1'}));
-      fireEvent.keyDown(document.body, {key});
+    async (key: string) => {
+      await userEvent.click(screen.getByRole('button', {name: 'Verse, bar 1'}));
+      await userEvent.keyboard(`{${key}}`);
 
       expect(blockNames()).toStrictEqual(['Verse, bar 2']);
     },
   );
 
-  it('keeps the clicked block on Delete in a number field', () => {
-    fireEvent.click(screen.getByRole('button', {name: 'Verse, bar 1'}));
-    fireEvent.keyDown(screen.getByLabelText('A number'), {key: 'Delete'});
+  it('keeps the clicked block on Delete in a number field', async () => {
+    await userEvent.click(screen.getByRole('button', {name: 'Verse, bar 1'}));
+    await userEvent.click(screen.getByLabelText('A number'));
+    await userEvent.keyboard('{Delete}');
 
     expect(blockNames()).toStrictEqual(['Verse, bar 1', 'Verse, bar 2']);
   });

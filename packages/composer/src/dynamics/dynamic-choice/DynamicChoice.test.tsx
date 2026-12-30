@@ -1,5 +1,5 @@
 import {describe, expect, it} from '@jest/globals';
-import {fireEvent, screen} from '@testing-library/react';
+import {screen} from '@testing-library/react';
 import {userEvent} from '@testing-library/user-event';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {type AppStore, createAppStore} from '../../store/store.ts';
@@ -28,11 +28,11 @@ describe('DynamicChoice', () => {
     ]);
   });
 
-  it('picks another dynamic', () => {
+  it('picks another dynamic', async () => {
     const store: AppStore = createAppStore();
     renderChoice(store);
 
-    fireEvent.click(screen.getByLabelText('Ghost'));
+    await userEvent.click(screen.getByLabelText('Ghost'));
 
     expect([
       store.getState().dynamic,

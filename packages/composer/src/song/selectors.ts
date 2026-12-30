@@ -7,7 +7,7 @@ import {
   type SongSize,
   type TopBlocks,
   blockPieces,
-  blockSpan,
+  linkedBlocks,
   topBlockAt,
   topBlocksByColumn,
 } from '../patterns/block.ts';
@@ -137,15 +137,31 @@ export const selectSongSize: SelectorFn<AppState, SongSize> = (
   barCount: selectBarCount(state),
 });
 
+// Every block asks for its pieces at every change, too often to work out all blocks each time.
+const selectLinkedBlocksById: SelectorFn<
+  AppState,
+  ReadonlyMap<string, LinkedBlock>
+> = createSelector(
+  [selectDrumBlocks, selectDrumPatterns, selectColumnsPerBar],
+  (
+    blocks: SliceState<Block>,
+    patterns: SliceState<Pattern>,
+    columnsPerBar: number,
+  ): ReadonlyMap<string, LinkedBlock> =>
+    new Map(
+      linkedBlocks(blocks, patterns, columnsPerBar).map(
+        (linkedBlock: LinkedBlock) => [linkedBlock.block.id, linkedBlock],
+      ),
+    ),
+);
+
 export function selectBlockPieces(state: AppState, block: Block): BlockPiece[] {
-  const pattern: Pattern | undefined = selectPatternById(
+  const linkedBlock: LinkedBlock | undefined = selectLinkedBlocksById(
     state,
-    block.patternId,
-  );
-  const size: SongSize = selectSongSize(state);
-  return pattern === undefined
+  ).get(block.id);
+  return linkedBlock === undefined
     ? []
-    : blockPieces(blockSpan(block, pattern, size.columnsPerBar), size);
+    : blockPieces(linkedBlock.span, selectSongSize(state));
 }
 
 export function selectSoundingHitAt(

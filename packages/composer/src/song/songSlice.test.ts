@@ -419,4 +419,63 @@ describe('songSlice', () => {
 
     expect(songSlice.reducer(namedSong, action)).toBe(namedSong);
   });
+
+  describe('with a pattern of 2 bars', () => {
+    const twoBarSong: SongState = {
+      ...song,
+      bars: 6,
+      drumPatterns: sliceStateOf([
+        aPattern({
+          id: 'verse',
+          unit: PatternUnit.Bar,
+          unitCount: 2,
+          timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
+        }),
+      ]),
+    };
+
+    function barsOfBlocks(state: SongState): number[] {
+      return itemsOf(state.drumBlocks).map(({bar}: Block) => bar);
+    }
+
+    it('refuses a block half over another of its pattern, leaving nothing to undo', () => {
+      const withBlock: SongState = songSlice.reducer(
+        twoBarSong,
+        blockPlaced({patternId: 'verse', column: {bar: 0, position: 0}}),
+      );
+
+      expect(
+        songSlice.reducer(
+          withBlock,
+          blockPlaced({patternId: 'verse', column: {bar: 1, position: 0}}),
+        ),
+      ).toBe(withBlock);
+    });
+
+    it('fills the marked bars around a block of the pattern', () => {
+      const filledSong: SongState = [
+        blockPlaced({patternId: 'verse', column: {bar: 1, position: 0}}),
+        barsFilled({patternId: 'verse', first: 0, last: 5}),
+      ].reduce(songSlice.reducer, twoBarSong);
+
+      expect(barsOfBlocks(filledSong)).toStrictEqual([1, 4]);
+    });
+
+    it('brings a shortened block to the top without removing the next ones', () => {
+      const placedAgain: SongState = [
+        patternLengthSet({
+          patternId: 'verse',
+          length: aPatternLength(1, PatternUnit.Bar),
+        }),
+        barsFilled({patternId: 'verse', first: 0, last: 2}),
+        patternLengthSet({
+          patternId: 'verse',
+          length: aPatternLength(2, PatternUnit.Bar),
+        }),
+        blockPlaced({patternId: 'verse', column: {bar: 0, position: 0}}),
+      ].reduce(songSlice.reducer, twoBarSong);
+
+      expect(barsOfBlocks(placedAgain)).toStrictEqual([1, 2, 0]);
+    });
+  });
 });

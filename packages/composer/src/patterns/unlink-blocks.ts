@@ -12,6 +12,7 @@ import {
   type LinkedBlock,
   doSpansOverlap,
   isInSpan,
+  isShortenedBy,
   linkedBlocks,
   songColumnInSpan,
 } from './block.ts';
@@ -23,7 +24,7 @@ export type TrackLayers = {
 };
 
 function withHitsOfBlock(track: Track, {pattern, span}: LinkedBlock): Track {
-  // A shortened pattern keeps the hits past its end, which its blocks do not play.
+  // A shortened pattern or block keeps the hits past its end, which are not played.
   const playedHits: PatternHit[] = pattern.hits.filter(
     (hit: PatternHit) => hit.column < span.columnCount,
   );
@@ -43,20 +44,28 @@ function withHitsOfBlock(track: Track, {pattern, span}: LinkedBlock): Track {
   return sliceStateOf([...itemsOf(uncoveredTrack), ...blockHits]);
 }
 
-// A block covers the ordinary hits of its place, so one left below an unlinked block would silence the unlinked hits: it is unlinked too.
+// A block covers the ordinary hits of its place, so one left below an unlinked block, or one that grows into its place, would silence the unlinked hits: it is unlinked too.
 function blocksToUnlink(
   allBlocks: LinkedBlock[],
   blockIds: string[],
 ): LinkedBlock[] {
-  return allBlocks.reduceRight(
-    (blocksAbove: LinkedBlock[], linkedBlock: LinkedBlock) =>
-      blockIds.includes(linkedBlock.block.id) ||
-      blocksAbove.some((blockAbove: LinkedBlock) =>
-        doSpansOverlap(blockAbove.span, linkedBlock.span),
+  const unlinkedBlocks = new Set<LinkedBlock>(
+    allBlocks.filter(({block}: LinkedBlock) => blockIds.includes(block.id)),
+  );
+  for (const unlinkedBlock of unlinkedBlocks) {
+    const layer: number = allBlocks.indexOf(unlinkedBlock);
+    allBlocks
+      .filter(
+        (linkedBlock: LinkedBlock, index: number) =>
+          !unlinkedBlocks.has(linkedBlock) &&
+          (isShortenedBy(linkedBlock, unlinkedBlock) ||
+            (index < layer &&
+              doSpansOverlap(unlinkedBlock.span, linkedBlock.span))),
       )
-        ? [linkedBlock, ...blocksAbove]
-        : blocksAbove,
-    [],
+      .forEach((linkedBlock: LinkedBlock) => unlinkedBlocks.add(linkedBlock));
+  }
+  return allBlocks.filter((linkedBlock: LinkedBlock) =>
+    unlinkedBlocks.has(linkedBlock),
   );
 }
 

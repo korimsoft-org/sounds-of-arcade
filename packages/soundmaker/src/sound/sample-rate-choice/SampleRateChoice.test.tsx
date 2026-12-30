@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {fireEvent, screen, within} from '@testing-library/react';
+import {screen, within} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import {SampleRate} from '../sampleRateSlice.ts';
@@ -32,11 +33,11 @@ describe('SampleRateChoice', () => {
     ]);
   });
 
-  it('picks another sample rate', () => {
+  it('picks another sample rate', async () => {
     const store: AppStore = createAppStore();
     renderChoice(store);
 
-    fireEvent.click(radio('44 100 Hz'));
+    await userEvent.click(radio('44 100 Hz'));
 
     expect([
       store.getState().sampleRate,

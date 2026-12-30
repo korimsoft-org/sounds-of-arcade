@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {type RenderResult, fireEvent, screen} from '@testing-library/react';
+import {type RenderResult, screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {extractAProperty} from 'korimsoft-tyfun';
 import {FakeOutput} from '../fixtures/fake-audio-output.ts';
 import {renderWithStore} from '../fixtures/render-with-store.tsx';
@@ -32,21 +33,21 @@ function renderPlayButton(output: FakeOutput): RenderResult {
 }
 
 describe('PreviewPlayerProvider', () => {
-  it('gives the components below it a player on its audio output', () => {
+  it('gives the components below it a player on its audio output', async () => {
     const output: FakeOutput = new FakeOutput();
     renderPlayButton(output);
 
-    fireEvent.click(screen.getByText('Play'));
+    await userEvent.click(screen.getByText('Play'));
 
     expect(output.rounds.map(extractAProperty('isStopped'))).toStrictEqual([
       false,
     ]);
   });
 
-  it('stops the sound when it is taken off the page', () => {
+  it('stops the sound when it is taken off the page', async () => {
     const output: FakeOutput = new FakeOutput();
     const {unmount}: RenderResult = renderPlayButton(output);
-    fireEvent.click(screen.getByText('Play'));
+    await userEvent.click(screen.getByText('Play'));
 
     unmount();
 

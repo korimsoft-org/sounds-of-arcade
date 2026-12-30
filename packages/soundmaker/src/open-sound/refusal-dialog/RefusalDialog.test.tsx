@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {fireEvent, screen} from '@testing-library/react';
+import {screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {type AppStore, createAppStore} from '../../store/store.ts';
 import RefusalDialog from './RefusalDialog.tsx';
@@ -23,7 +24,7 @@ describe('RefusalDialog', () => {
     expect(dialog().open).toBe(false);
   });
 
-  it('shows why the file is refused, until OK', () => {
+  it('shows why the file is refused, until OK', async () => {
     const store: AppStore = renderDialog('Row 2 has no delay');
     const wasOpen: boolean = screen.getByRole<HTMLDialogElement>('dialog', {
       name: 'The file was not opened',
@@ -31,7 +32,7 @@ describe('RefusalDialog', () => {
     const message: string | undefined =
       screen.getByText('Row 2 has no delay').textContent;
 
-    fireEvent.click(screen.getByRole('button', {name: 'OK'}));
+    await userEvent.click(screen.getByRole('button', {name: 'OK'}));
 
     expect([
       wasOpen,

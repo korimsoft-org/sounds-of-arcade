@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
 import {fireEvent, screen, waitFor} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {summaryLines} from '../fixtures/summary-lines.ts';
 import {renderWithStore} from '../fixtures/render-with-store.tsx';
 import {BoxName} from '../compact-box/openBoxSlice.ts';
@@ -60,10 +61,10 @@ describe('App', () => {
 
   it.each(['Oscillator', 'Pitch', 'Envelope'])(
     'opens the full %s box on a click',
-    (title: string) => {
+    async (title: string) => {
       renderApp(createAppStore({rows: rowsOf([fullRow])}));
 
-      fireEvent.click(
+      await userEvent.click(
         screen.getByRole('button', {name: new RegExp(`^${title}`)}),
       );
 
@@ -74,7 +75,7 @@ describe('App', () => {
     },
   );
 
-  it('updates the small box with a value changed in the open box', () => {
+  it('updates the small box with a value changed in the open box', async () => {
     renderApp(
       createAppStore({
         rows: rowsOf([
@@ -91,9 +92,8 @@ describe('App', () => {
       }),
     );
 
-    fireEvent.change(screen.getByLabelText('Slide to (Hz)'), {
-      target: {value: '220'},
-    });
+    await userEvent.clear(screen.getByLabelText('Slide to (Hz)'));
+    await userEvent.type(screen.getByLabelText('Slide to (Hz)'), '220');
 
     expect(
       summaryLines(screen.getByRole('button', {name: /^Pitch/})),
@@ -110,7 +110,7 @@ describe('App', () => {
     await waitFor(() =>
       screen.getByRole('dialog', {name: 'Replace the current sound?'}),
     );
-    fireEvent.click(screen.getByRole('button', {name: 'Replace'}));
+    await userEvent.click(screen.getByRole('button', {name: 'Replace'}));
 
     expect(store.getState().masterLevel).toBe(0.3);
   });

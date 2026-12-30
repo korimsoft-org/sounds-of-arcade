@@ -59,13 +59,13 @@ describe('PitchBox', () => {
     },
   );
 
-  it('slides to 55 Hz over 0.08 s with a bend of 0.5 once they are typed in', () => {
+  it('slides to 55 Hz over 0.08 s with a bend of 0.5 once they are typed in', async () => {
     const store: AppStore = slidingStore();
     renderBox(store);
 
-    typeAndPressEnter('Slide to (Hz)', '55');
-    typeAndPressEnter('Slide time (s)', '0.08');
-    typeAndPressEnter('Slide bend', '0.5');
+    await typeAndPressEnter('Slide to (Hz)', '55');
+    await typeAndPressEnter('Slide time (s)', '0.08');
+    await typeAndPressEnter('Slide bend', '0.5');
 
     expect(store.getState().rows.byId.first.oscillator.slide).toStrictEqual({
       frequency: 55,
@@ -74,10 +74,10 @@ describe('PitchBox', () => {
     });
   });
 
-  it('pulls a typed slide target above the upper bound of 4000 Hz down to it', () => {
+  it('pulls a typed slide target above the upper bound of 4000 Hz down to it', async () => {
     renderBox(slidingStore());
 
-    typeAndPressEnter('Slide to (Hz)', '9000');
+    await typeAndPressEnter('Slide to (Hz)', '9000');
 
     expect(input('Slide to (Hz)').value).toBe('4000');
   });

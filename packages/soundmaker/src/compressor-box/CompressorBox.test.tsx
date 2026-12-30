@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {fireEvent, screen} from '@testing-library/react';
+import {screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {renderWithStore} from '../fixtures/render-with-store.tsx';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import CompressorBox from './CompressorBox.tsx';
@@ -69,10 +70,10 @@ describe('CompressorBox', () => {
     expect(screen.getByTitle('Lit while the mix clips')).not.toBeNull();
   });
 
-  it('switches the compressor on', () => {
+  it('switches the compressor on', async () => {
     const store: AppStore = renderBox({...switchedOn, active: false});
 
-    fireEvent.click(compressSwitch());
+    await userEvent.click(compressSwitch());
 
     expect(store.getState().compressor.active).toBe(true);
   });
@@ -100,11 +101,12 @@ describe('CompressorBox', () => {
     },
   ])(
     'sets the $property and leaves the rest: $typedText typed gives $storedValue',
-    ({label, typedText, property, storedValue}) => {
+    async ({label, typedText, property, storedValue}) => {
       const store: AppStore = renderBox(switchedOn);
 
-      fireEvent.change(field(label), {target: {value: typedText}});
-      fireEvent.blur(field(label));
+      await userEvent.clear(field(label));
+      await userEvent.type(field(label), typedText);
+      await userEvent.tab();
 
       expect(store.getState().compressor).toStrictEqual({
         ...switchedOn,

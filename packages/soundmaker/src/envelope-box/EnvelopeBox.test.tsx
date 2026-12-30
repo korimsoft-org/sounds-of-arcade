@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {type RenderResult, fireEvent, screen} from '@testing-library/react';
+import {type RenderResult, screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 
 import {typeAndPressEnter} from '../fixtures/type-into.ts';
 import {renderWithStore} from '../fixtures/render-with-store.tsx';
@@ -63,7 +64,7 @@ describe('EnvelopeBox', () => {
     {field: 'Release bend', typedText: '-1.5', expected: '-1'},
   ])(
     'shows $expected after $typedText is typed into $field',
-    ({
+    async ({
       field,
       typedText,
       expected,
@@ -74,7 +75,7 @@ describe('EnvelopeBox', () => {
     }) => {
       renderBox();
 
-      typeAndPressEnter(field, typedText);
+      await typeAndPressEnter(field, typedText);
 
       expect(input(field).value).toBe(expected);
     },
@@ -112,20 +113,21 @@ describe('EnvelopeBox', () => {
     ]).toStrictEqual(['-1', '1', '0.1']);
   });
 
-  it('applies a release of 1.2 s as soon as it is typed, before Enter', () => {
+  it('applies a release of 1.2 s as soon as it is typed, before Enter', async () => {
     const store: AppStore = createAppStore({
       rows: rowsOf([rowWithEnvelope]),
     });
     renderBox(store);
 
-    fireEvent.change(input('Release (s)'), {target: {value: '1.2'}});
+    await userEvent.clear(input('Release (s)'));
+    await userEvent.type(input('Release (s)'), '1.2');
 
     expect(store.getState().rows.byId.first.envelope?.release.seconds).toBe(
       1.2,
     );
   });
 
-  it('bends the attack to start slowly without changing the bends of the decay and release', () => {
+  it('bends the attack to start slowly without changing the bends of the decay and release', async () => {
     const store: AppStore = createAppStore({
       rows: rowsOf([
         {
@@ -141,7 +143,7 @@ describe('EnvelopeBox', () => {
     });
     renderBox(store);
 
-    typeAndPressEnter('Attack bend', '-0.8');
+    await typeAndPressEnter('Attack bend', '-0.8');
 
     expect([
       store.getState().rows.byId.first.envelope?.attack.bend,
@@ -150,7 +152,7 @@ describe('EnvelopeBox', () => {
     ]).toStrictEqual([-0.8, 1, 1]);
   });
 
-  it('changes its own row only: a sustain set in the second row leaves the first at 0.6', () => {
+  it('changes its own row only: a sustain set in the second row leaves the first at 0.6', async () => {
     const envelope: EnvelopeSettings = {...initialSettings, sustain: 0.6};
     const store: AppStore = createAppStore({
       rows: rowsOf([
@@ -160,7 +162,7 @@ describe('EnvelopeBox', () => {
     });
     renderBox(store, 'second');
 
-    typeAndPressEnter('Sustain level', '0.3');
+    await typeAndPressEnter('Sustain level', '0.3');
 
     expect([
       store.getState().rows.byId.first.envelope?.sustain,

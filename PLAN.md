@@ -67,22 +67,6 @@ Each step is one or more pull requests.
 7. **Harmonic helper.** In the composer: the chord tones and the scale highlighted while placing notes, and the usual next chords suggested.
 8. **Export for games.** The song and its instrument set as files a game loads with the player.
 
-## Tests: from `fireEvent` to `userEvent`
-
-Testing Library advises `userEvent` over `fireEvent`: it sends every event a real click or key press causes, and does nothing on a disabled button. The tests of the composer's pattern editing use it already. 39 test files and fixtures still call `fireEvent`; 36 of them move over, in one pull request per package:
-
-1. **composer**, 9 files: `PlayerProvider`, `PlayControls`, `DynamicChoice`, `BarNumber`, `PatternBlocks`, `SongSettings`, `LineName`, `UndoButton` and `use-drag`.
-2. **ui**, 4 files: `NumberField`, `RadioChoice`, `Switch` and `use-window-key-down`.
-3. **soundmaker**, 23 files, after adding `@testing-library/user-event` to it. First the shared fixture `type-into.ts`, whose callers then have to await it, then the rest folder by folder.
-
-What changes in a test:
-
-- A click, a double-click, a key and a hover become `await userEvent.click`, `dblClick`, `keyboard` and `hover`; a drag with the pointer becomes one `userEvent.pointer` call.
-- A changed field becomes `clear` and `type`, which sends one change per character. A test that counts changes needs a look.
-- Leaving a field becomes `userEvent.tab()`, and choosing a file `userEvent.upload`.
-
-What stays on `fireEvent`, as `userEvent` has no equivalent: scrolling (`TrackGrid`, `VirtualRow`), dragging and dropping files and tiles (`FileDropArea`, and those events in `App`, `ToolTile` and `ToolTarget` of the soundmaker), and a cancelled pointer (`use-drag`).
-
 ## Open questions
 
 - Do games play music live (`.mid` + `.sf2` through the player), or as audio rendered by the composer (OGG or WAV)? Live keeps files small and lets a game change the music while it runs; rendered audio needs no player library. The composer could offer both.

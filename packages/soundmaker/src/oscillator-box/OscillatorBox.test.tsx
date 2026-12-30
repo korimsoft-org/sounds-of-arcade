@@ -1,10 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {
-  type RenderResult,
-  fireEvent,
-  screen,
-  within,
-} from '@testing-library/react';
+import {type RenderResult, screen, within} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {Wave} from 'sounds-of-arcade-synth';
 import {typeAndPressEnter} from '../fixtures/type-into.ts';
 import {renderWithStore} from '../fixtures/render-with-store.tsx';
@@ -81,11 +77,11 @@ describe('OscillatorBox', () => {
     ).toStrictEqual(['Sine', 'Triangle', 'Sawtooth', 'Square', 'Noise']);
   });
 
-  it('shows the duty field, at 0.5, greyed out for the sine and open to edits for the square', () => {
+  it('shows the duty field, at 0.5, greyed out for the sine and open to edits for the square', async () => {
     renderBox(storeWith(sineAt440));
     const disabledForSine: boolean = input('Duty').disabled;
 
-    fireEvent.click(input('Square'));
+    await userEvent.click(input('Square'));
 
     expect([
       disabledForSine,
@@ -94,20 +90,20 @@ describe('OscillatorBox', () => {
     ]).toStrictEqual([true, false, '0.5']);
   });
 
-  it('greys the duty field out again when another wave is picked', () => {
+  it('greys the duty field out again when another wave is picked', async () => {
     renderBox(storeWith(sineAt440));
 
-    fireEvent.click(input('Square'));
-    fireEvent.click(input('Triangle'));
+    await userEvent.click(input('Square'));
+    await userEvent.click(input('Triangle'));
 
     expect(input('Duty').disabled).toBe(true);
   });
 
-  it('sets the length of its row to 1.2 s once it is typed', () => {
+  it('sets the length of its row to 1.2 s once it is typed', async () => {
     const store: AppStore = storeWith(sineAt440);
     renderBox(store);
 
-    typeAndPressEnter('Length (s)', '1.2');
+    await typeAndPressEnter('Length (s)', '1.2');
 
     expect(store.getState().rows.byId.first.oscillator.length).toBe(1.2);
   });
@@ -148,10 +144,10 @@ describe('OscillatorBox', () => {
     },
   );
 
-  it('lets the duty step from 0 to 1 by 0.005', () => {
+  it('lets the duty step from 0 to 1 by 0.005', async () => {
     renderBox(storeWith(sineAt440));
 
-    fireEvent.click(input('Square'));
+    await userEvent.click(input('Square'));
 
     expect([
       input('Duty').min,
@@ -160,10 +156,10 @@ describe('OscillatorBox', () => {
     ]).toStrictEqual(['0', '1', '0.005']);
   });
 
-  it('lets the frequency step only between its bounds: up to 300 Hz once the upper bound is 300 Hz', () => {
+  it('lets the frequency step only between its bounds: up to 300 Hz once the upper bound is 300 Hz', async () => {
     renderBox(storeWith(sineAt440));
 
-    typeAndPressEnter('Upper bound (Hz)', '300');
+    await typeAndPressEnter('Upper bound (Hz)', '300');
 
     expect([
       input('Frequency (Hz)').max,
@@ -171,23 +167,23 @@ describe('OscillatorBox', () => {
     ]).toStrictEqual(['300', '300']);
   });
 
-  it('applies an amplitude of 0.5 as soon as it is typed, before Enter', () => {
+  it('applies an amplitude of 0.5 as soon as it is typed, before Enter', async () => {
     const store: AppStore = storeWith(sineAt440);
     renderBox(store);
 
-    fireEvent.change(input('Amplitude'), {target: {value: '0.5'}});
+    await userEvent.clear(input('Amplitude'));
+    await userEvent.type(input('Amplitude'), '0.5');
 
     expect(store.getState().rows.byId.first.oscillator.amplitude).toBe(0.5);
   });
 
-  it('keeps 440 Hz while 300 is typed into the upper bound digit by digit, and pulls it to 300 Hz on Enter', () => {
+  it('keeps 440 Hz while 300 is typed into the upper bound digit by digit, and pulls it to 300 Hz on Enter', async () => {
     renderBox(storeWith(sineAt440));
 
-    fireEvent.change(input('Upper bound (Hz)'), {target: {value: '3'}});
-    fireEvent.change(input('Upper bound (Hz)'), {target: {value: '30'}});
-    fireEvent.change(input('Upper bound (Hz)'), {target: {value: '300'}});
+    await userEvent.clear(input('Upper bound (Hz)'));
+    await userEvent.type(input('Upper bound (Hz)'), '300');
     const whileTyping: string = input('Frequency (Hz)').value;
-    fireEvent.keyDown(input('Upper bound (Hz)'), {key: 'Enter'});
+    await userEvent.keyboard('{Enter}');
 
     expect([whileTyping, input('Frequency (Hz)').value]).toStrictEqual([
       '440',
@@ -205,7 +201,7 @@ describe('OscillatorBox', () => {
     {field: 'Phase (cycles)', typedText: '-1', expected: '0'},
   ])(
     'shows $expected after $typedText is typed into $field',
-    ({
+    async ({
       field,
       typedText,
       expected,
@@ -216,26 +212,26 @@ describe('OscillatorBox', () => {
     }) => {
       renderBox(storeWith(sineAt440));
 
-      typeAndPressEnter(field, typedText);
+      await typeAndPressEnter(field, typedText);
 
       expect(input(field).value).toBe(expected);
     },
   );
 
-  it('pulls a typed duty above 1 down to 1', () => {
+  it('pulls a typed duty above 1 down to 1', async () => {
     renderBox(storeWith(sineAt440));
 
-    fireEvent.click(input('Square'));
-    typeAndPressEnter('Duty', '4');
+    await userEvent.click(input('Square'));
+    await typeAndPressEnter('Duty', '4');
 
     expect(input('Duty').value).toBe('1');
   });
 
-  it('shows the seed field, at 1, greyed out for the sine and open to edits for the noise', () => {
+  it('shows the seed field, at 1, greyed out for the sine and open to edits for the noise', async () => {
     renderBox(storeWith(sineAt440));
     const disabledForSine: boolean = input('Seed').disabled;
 
-    fireEvent.click(input('Noise'));
+    await userEvent.click(input('Noise'));
 
     expect([
       disabledForSine,
@@ -244,11 +240,11 @@ describe('OscillatorBox', () => {
     ]).toStrictEqual([true, false, '1']);
   });
 
-  it('greys the phase field out for the noise only', () => {
+  it('greys the phase field out for the noise only', async () => {
     renderBox(storeWith(sineAt440));
     const disabledForSine: boolean = input('Phase (cycles)').disabled;
 
-    fireEvent.click(input('Noise'));
+    await userEvent.click(input('Noise'));
 
     expect([disabledForSine, input('Phase (cycles)').disabled]).toStrictEqual([
       false,
@@ -256,10 +252,10 @@ describe('OscillatorBox', () => {
     ]);
   });
 
-  it('lets the seed step from 0 to 9999 by 1', () => {
+  it('lets the seed step from 0 to 9999 by 1', async () => {
     renderBox(storeWith(sineAt440));
 
-    fireEvent.click(input('Noise'));
+    await userEvent.click(input('Noise'));
 
     expect([
       input('Seed').min,
@@ -274,17 +270,17 @@ describe('OscillatorBox', () => {
     {typedText: '12000', expected: '9999'},
   ])(
     'shows seed $expected after $typedText is typed into it',
-    ({typedText, expected}: {typedText: string; expected: string}) => {
+    async ({typedText, expected}: {typedText: string; expected: string}) => {
       renderBox(storeWith(sineAt440));
 
-      fireEvent.click(input('Noise'));
-      typeAndPressEnter('Seed', typedText);
+      await userEvent.click(input('Noise'));
+      await typeAndPressEnter('Seed', typedText);
 
       expect(input('Seed').value).toBe(expected);
     },
   );
 
-  it('changes its own row only: a frequency set in the second row leaves the first at 440 Hz', () => {
+  it('changes its own row only: a frequency set in the second row leaves the first at 440 Hz', async () => {
     const store: AppStore = createAppStore({
       rows: rowsOf([
         {...openingRow('first'), oscillator: sineAt440},
@@ -293,7 +289,7 @@ describe('OscillatorBox', () => {
     });
     renderBox(store, 'second');
 
-    typeAndPressEnter('Frequency (Hz)', '220');
+    await typeAndPressEnter('Frequency (Hz)', '220');
 
     expect([
       store.getState().rows.byId.first.oscillator.frequency,
@@ -301,10 +297,10 @@ describe('OscillatorBox', () => {
     ]).toStrictEqual([440, 220]);
   });
 
-  it('pulls 440 Hz up to a lower bound raised to 1000 Hz', () => {
+  it('pulls 440 Hz up to a lower bound raised to 1000 Hz', async () => {
     renderBox(storeWith(sineAt440));
 
-    typeAndPressEnter('Lower bound (Hz)', '1000');
+    await typeAndPressEnter('Lower bound (Hz)', '1000');
 
     expect(input('Frequency (Hz)').value).toBe('1000');
   });

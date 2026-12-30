@@ -1,5 +1,6 @@
 import {describe, expect, it} from '@jest/globals';
-import {fireEvent, screen} from '@testing-library/react';
+import {screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import PreviewPlayerProvider from '../../preview-player/PreviewPlayerProvider.tsx';
 import {type AppStore, createAppStore} from '../../store/store.ts';
@@ -35,10 +36,18 @@ describe('OptionalBox', () => {
     {tool: Tool.Envelope, title: 'Envelope', field: 'Sustain level'},
   ])(
     'opens the $title box on its own controls: $field',
-    ({tool, title, field}: {tool: Tool; title: string; field: string}) => {
+    async ({
+      tool,
+      title,
+      field,
+    }: {
+      tool: Tool;
+      title: string;
+      field: string;
+    }) => {
       renderBox(rowWithEveryTool, tool);
 
-      fireEvent.click(
+      await userEvent.click(
         screen.getByRole('button', {name: new RegExp(`^${title}`)}),
       );
 
@@ -60,10 +69,12 @@ describe('OptionalBox', () => {
     {tool: Tool.Envelope, title: 'Envelope'},
   ])(
     'takes only the $title off its row on its ×',
-    ({tool, title}: {tool: Tool; title: string}) => {
+    async ({tool, title}: {tool: Tool; title: string}) => {
       const store: AppStore = renderBox(rowWithEveryTool, tool);
 
-      fireEvent.click(screen.getByRole('button', {name: `Remove ${title}`}));
+      await userEvent.click(
+        screen.getByRole('button', {name: `Remove ${title}`}),
+      );
 
       expect(store.getState().rows.byId.first).toStrictEqual(
         withoutTool(rowWithEveryTool, tool),

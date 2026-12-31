@@ -9,28 +9,27 @@ import {BeatUnit} from '../../song/time-signature.ts';
 import {sliceStateOf} from '../../store/slice-state.ts';
 import type {AppStore} from '../../store/store.ts';
 import {undone} from '../../undo/undoable.ts';
-import {type Pattern, PatternUnit} from '../pattern.ts';
+import {type Pattern} from '../pattern.ts';
 import PatternLengthField from './PatternLengthField.tsx';
 
 const verse: Pattern = aPattern({
   id: 'verse',
-  unit: PatternUnit.Bar,
-  unitCount: 2,
+  beatCount: 8,
   timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
 });
 
 let store: AppStore;
 
-function storedLength(): unknown[] {
+function storedLength(): number | undefined {
   const pattern: Pattern | undefined = selectPatternById(
     store.getState(),
     'verse',
   );
-  return [pattern?.unitCount, pattern?.unit];
+  return pattern?.beatCount;
 }
 
 async function enterLength(length: string): Promise<void> {
-  const field: HTMLElement = screen.getByLabelText('Length');
+  const field: HTMLElement = screen.getByLabelText('Length (beats)');
   await userEvent.clear(field);
   await userEvent.type(field, length);
 }
@@ -41,19 +40,10 @@ describe('PatternLengthField', () => {
     renderWithStore(<PatternLengthField pattern={verse} />, store);
   });
 
-  it('sets the number and keeps the unit', async () => {
+  it('sets the length in beats', async () => {
     await enterLength('3');
 
-    expect(storedLength()).toStrictEqual([3, 'bar']);
-  });
-
-  it('sets the unit and keeps the number', async () => {
-    await userEvent.selectOptions(
-      screen.getByLabelText('Length, unit'),
-      'beat',
-    );
-
-    expect(storedLength()).toStrictEqual([2, 'beat']);
+    expect(storedLength()).toBe(3);
   });
 
   it('makes one change to undo of a typed number, until the field is left', async () => {
@@ -63,14 +53,11 @@ describe('PatternLengthField', () => {
     act(() => {
       store.dispatch(undone());
     });
-    const lengthAfterOneUndo: unknown[] = storedLength();
+    const lengthAfterOneUndo: number | undefined = storedLength();
     act(() => {
       store.dispatch(undone());
     });
 
-    expect([lengthAfterOneUndo, storedLength()]).toStrictEqual([
-      [16, 'bar'],
-      [2, 'bar'],
-    ]);
+    expect([lengthAfterOneUndo, storedLength()]).toStrictEqual([16, 8]);
   });
 });

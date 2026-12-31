@@ -1,23 +1,14 @@
 import type {SliceState} from 'korimsoft-slizz';
-import {haveSameValues} from 'sounds-of-arcade-ui';
 import {clamp, type Interval} from 'korimsoft-korimath';
 import {barCountLimits} from '../song/settings.ts';
 import {
   type TimeSignature,
   beatsPerBar,
-  sixteenthsPerBar,
   sixteenthsPerBeat,
 } from '../song/time-signature.ts';
 import {type Dynamic, dynamicVelocities} from '../dynamics/dynamic.ts';
 import {pluralize} from '../text/pluralize.ts';
 import type {HitSound} from '../track/track.ts';
-
-export const PatternUnit = {
-  Beat: 'beat',
-  Bar: 'bar',
-} as const;
-
-export type PatternUnit = (typeof PatternUnit)[keyof typeof PatternUnit];
 
 export const PatternTint = {
   Cyan: 'cyan',
@@ -27,22 +18,6 @@ export const PatternTint = {
 } as const;
 
 export type PatternTint = (typeof PatternTint)[keyof typeof PatternTint];
-
-export type PatternLength = {
-  unit: PatternUnit;
-  unitCount: number;
-};
-
-export function aPatternLength(
-  unitCount: number,
-  unit: PatternUnit,
-): PatternLength {
-  return {unit, unitCount};
-}
-
-export function lengthText({unit, unitCount}: PatternLength): string {
-  return pluralize(unitCount, unit === PatternUnit.Bar ? 'bar' : 'beat');
-}
 
 // The column counts from 0, in sixteenth notes from the start of the pattern.
 export type PatternPlace = {
@@ -59,14 +34,19 @@ export function aPatternHit(
   return {key, column, dynamic, velocity: dynamicVelocities[dynamic]};
 }
 
-export type Pattern = PatternLength & {
+export type Pattern = {
   id: string;
   name: string;
   tint: PatternTint;
-  // The one it was made in, which decides how long its beats and bars are.
+  beatCount: number;
+  // The one it was made in, which decides how long its beats are.
   timeSignature: TimeSignature;
   hits: PatternHit[];
 };
+
+export function lengthText({beatCount}: Pattern): string {
+  return pluralize(beatCount, 'beat');
+}
 
 export type PatternLook = Pick<Pattern, 'id' | 'name' | 'tint'>;
 
@@ -104,48 +84,32 @@ export function hitInPattern(
   return indexOfHits(pattern.hits).get(placeName(place));
 }
 
-export type PatternMeasure = Pick<
-  Pattern,
-  'unit' | 'unitCount' | 'timeSignature'
->;
-
-export function columnsPerUnit(
-  pattern: Pick<PatternMeasure, 'unit' | 'timeSignature'>,
-): number {
-  return pattern.unit === PatternUnit.Bar
-    ? sixteenthsPerBar(pattern.timeSignature)
-    : sixteenthsPerBeat(pattern.timeSignature);
+export function columnCountOf(pattern: Pattern): number {
+  return pattern.beatCount * sixteenthsPerBeat(pattern.timeSignature);
 }
 
-export function unitCountLimits(
-  unit: PatternUnit,
-  timeSignature: TimeSignature,
-): Interval {
-  return unit === PatternUnit.Bar
-    ? barCountLimits
-    : {lower: 1, upper: barCountLimits.upper * beatsPerBar(timeSignature)};
+export function beatCountLimits(timeSignature: TimeSignature): Interval {
+  return {lower: 1, upper: barCountLimits.upper * beatsPerBar(timeSignature)};
 }
 
-export function withLength(
-  pattern: Pattern,
-  {unit, unitCount}: PatternLength,
-): Pattern {
+export function withBeatCount(pattern: Pattern, beatCount: number): Pattern {
   const limitedCount: number = clamp(
-    Math.round(unitCount),
-    unitCountLimits(unit, pattern.timeSignature),
+    Math.round(beatCount),
+    beatCountLimits(pattern.timeSignature),
   );
-  return pattern.unit === unit && pattern.unitCount === limitedCount
+  return pattern.beatCount === limitedCount
     ? pattern
-    : {...pattern, unit, unitCount: limitedCount};
+    : {...pattern, beatCount: limitedCount};
 }
 
 export function fitsTimeSignature(
   pattern: Pattern,
   timeSignature: TimeSignature,
 ): boolean {
-  return pattern.unit === PatternUnit.Bar
-    ? haveSameValues(pattern.timeSignature, timeSignature)
-    : columnsPerUnit(pattern) === sixteenthsPerBeat(timeSignature);
+  return (
+    sixteenthsPerBeat(pattern.timeSignature) ===
+    sixteenthsPerBeat(timeSignature)
+  );
 }
 
 export function fittingPattern(

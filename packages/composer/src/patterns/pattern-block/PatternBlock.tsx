@@ -1,5 +1,9 @@
 import {haveSameValues} from 'sounds-of-arcade-ui';
-import {selectBlockPieces, selectPatternById} from '../../song/selectors.ts';
+import {
+  selectBlockPiece,
+  selectColumnsPerBeat,
+  selectPatternById,
+} from '../../song/selectors.ts';
 import {blockPlaced} from '../../song/songSlice.ts';
 import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
 import type {AppDispatch, AppState} from '../../store/store.ts';
@@ -28,18 +32,20 @@ function PatternBlock(props: PatternBlockProps) {
   );
   const pickedPattern: Pattern | undefined =
     useAppSelector(selectPickedPattern);
-  const pieces: BlockPiece[] = useAppSelector(
-    (state: AppState) => selectBlockPieces(state, block),
+  const piece: BlockPiece | undefined = useAppSelector(
+    (state: AppState) => selectBlockPiece(state, block),
     haveSameValues,
   );
+  const columnsPerBeat: number = useAppSelector(selectColumnsPerBeat);
   const dispatch: AppDispatch = useAppDispatch();
 
-  if (pattern === undefined) {
+  if (pattern === undefined || piece === undefined) {
     return null;
   }
 
   const isPlacing: boolean = pickedPattern !== undefined;
   const start: SongColumn = {bar: block.bar, position: block.position};
+  const beat: number = Math.floor(block.position / columnsPerBeat);
   const className: string = [
     'pattern-block',
     patternTintClass(pattern),
@@ -65,16 +71,12 @@ function PatternBlock(props: PatternBlockProps) {
     dispatch(columnPointedAt(start));
   }
 
-  return pieces.map((piece: BlockPiece) => (
-    <div
-      key={piece.startColumn}
-      className={className}
-      style={blockPieceStyle(piece)}
-    >
+  return (
+    <div className={className} style={blockPieceStyle(piece)}>
       <button
         type="button"
         className="block-name"
-        aria-label={`${pattern.name}, bar ${block.bar + 1}`}
+        aria-label={`${pattern.name}, bar ${block.bar + 1}, beat ${beat + 1}`}
         aria-pressed={isSelected}
         title={`${pattern.name}. Click to select it, then press Delete to remove it. Double-click to edit the pattern.`}
         onFocus={pointAtStart}
@@ -84,7 +86,7 @@ function PatternBlock(props: PatternBlockProps) {
         {pattern.name}
       </button>
     </div>
-  ));
+  );
 }
 
 export default PatternBlock;

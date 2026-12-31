@@ -12,7 +12,7 @@ import {
   barCountSet,
   blockPlaced,
   blockRemoved,
-  numeratorSet,
+  denominatorPicked,
   patternRenamed,
 } from '../../song/songSlice.ts';
 import {BeatUnit, type TimeSignature} from '../../song/time-signature.ts';
@@ -22,7 +22,7 @@ import TrackGrid from '../../track/track-grid/TrackGrid.tsx';
 import {undone} from '../../undo/undoable.ts';
 import type {Block} from '../block.ts';
 import {patternOpened} from '../editorSlice.ts';
-import {type Pattern, PatternUnit} from '../pattern.ts';
+import {type Pattern} from '../pattern.ts';
 import PatternPicker from '../pattern-picker/PatternPicker.tsx';
 import {selectOpenPattern, selectPickedPattern} from '../selectors.ts';
 
@@ -31,24 +31,21 @@ const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
 const barVerse: Pattern = aPattern({
   id: 'verse',
   name: 'Verse',
-  unit: PatternUnit.Bar,
-  unitCount: 1,
+  beatCount: 4,
   timeSignature: fourFour,
 });
 
 const beatFill: Pattern = aPattern({
   id: 'fill',
   name: 'Fill',
-  unit: PatternUnit.Beat,
-  unitCount: 1,
+  beatCount: 1,
   timeSignature: fourFour,
 });
 
 const twoBarBridge: Pattern = aPattern({
   id: 'bridge',
   name: 'Bridge',
-  unit: PatternUnit.Bar,
-  unitCount: 2,
+  beatCount: 8,
   timeSignature: fourFour,
 });
 
@@ -170,9 +167,9 @@ describe('PatternChip', () => {
     },
     {
       name: 'Verse',
-      place: 'the bar under the pointer',
-      coords: inBarTwo,
-      block: {patternId: 'verse', bar: 1, position: 0},
+      place: 'the beat under the pointer too, over the bar line',
+      coords: onBeatFourOfBarOne,
+      block: {patternId: 'verse', bar: 0, position: 12},
     },
   ])(
     'dropped, goes to $place ($name), and nothing stays picked',
@@ -289,7 +286,7 @@ describe('PatternChip', () => {
 
   it('cannot be dragged when it does not fit the time signature', async () => {
     act(() => {
-      store.dispatch(numeratorSet(3));
+      store.dispatch(denominatorPicked(BeatUnit.Eighth));
     });
 
     await dragAndDrop('Verse', onBeatFourOfBarOne);
@@ -311,9 +308,9 @@ describe('PatternChip', () => {
       store.dispatch(barsDragged({from: 0, to: 1}));
     });
 
-    await dragAndDrop('Verse', inBarTwo);
+    await dragAndDrop('Verse', onBeatFourOfBarOne);
 
-    expect(blocks().map((block: Block) => block.bar)).toStrictEqual([1]);
+    expect(blocks()).toMatchObject([{bar: 0, position: 12}]);
   });
 
   it('says that it has no room when clicked for marked bars half under its own block, until the block is gone', async () => {

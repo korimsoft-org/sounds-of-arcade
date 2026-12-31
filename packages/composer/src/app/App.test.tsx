@@ -40,7 +40,7 @@ describe('App', () => {
     await clickCell('Kick', 2, 3);
 
     expect(
-      screen.queryByRole('button', {name: 'Basic beat, bar 2'}),
+      screen.queryByRole('button', {name: 'Basic beat, bar 2, beat 1'}),
     ).not.toBeNull();
   });
 
@@ -89,7 +89,7 @@ describe('App', () => {
     expect([
       hint,
       editorName(),
-      screen.queryByRole('button', {name: 'Pattern 1, bar 1'}) !== null,
+      screen.queryByRole('button', {name: 'Pattern 1, bar 1, beat 2'}) !== null,
     ]).toStrictEqual([
       'Save as pattern makes one of beat 2 of bar 1 to beat 2 of bar 2',
       'Pattern Pattern 1',

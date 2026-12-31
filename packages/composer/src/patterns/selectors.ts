@@ -1,10 +1,11 @@
 import {createSelector} from '@reduxjs/toolkit';
 import type {SelectorFn} from 'korimsoft-slizz';
 import {selectMarkedBars, selectStartBar} from '../playback/selectors.ts';
+import type {BarRange} from '../playback/song-column.ts';
 import {
   selectBarCount,
   selectBeatsPerBar,
-  selectBlockPieces,
+  selectBlockPiece,
   selectBlocks,
   selectColumnsPerBar,
   selectColumnsPerBeat,
@@ -16,7 +17,7 @@ import type {AppState} from '../store/store.ts';
 import {type SongColumn, songColumnAt} from '../track/track.ts';
 import {canFillBars} from './bar-fill.ts';
 import {type Block, type BlockSpan, fitsInSong} from './block.ts';
-import {type Pattern, PatternUnit, aPatternLength} from './pattern.ts';
+import type {Pattern} from './pattern.ts';
 import type {MarkedBeats} from './placementSlice.ts';
 import type {Stretch} from './stretch.ts';
 
@@ -77,28 +78,27 @@ export const selectMarkedStretch: SelectorFn<AppState, Stretch> =
     [
       selectMarkedColumns,
       selectColumnsPerBeat,
+      selectBeatsPerBar,
       selectStartBar,
       (state: AppState): number => selectMarkedBars(state).last,
     ],
     (
       markedColumns: BlockSpan | undefined,
       columnsPerBeat: number,
+      beatsInBar: number,
       firstBar: number,
       lastBar: number,
     ): Stretch => {
       if (markedColumns !== undefined) {
         const {bar, position, columnCount}: BlockSpan = markedColumns;
         return {
-          length: aPatternLength(
-            columnCount / columnsPerBeat,
-            PatternUnit.Beat,
-          ),
+          beatCount: columnCount / columnsPerBeat,
           start: {bar, position},
         };
       }
 
       return {
-        length: aPatternLength(lastBar - firstBar + 1, PatternUnit.Bar),
+        beatCount: (lastBar - firstBar + 1) * beatsInBar,
         start: {bar: firstBar, position: 0},
       };
     },
@@ -113,13 +113,14 @@ function rangeText(unitName: string, first: number, last: number): string {
 export const selectMarkedPieceText: SelectorFn<AppState, string> = (
   state: AppState,
 ): string => {
-  const {length, start}: Stretch = selectMarkedStretch(state);
-  if (length.unit === PatternUnit.Bar) {
-    return rangeText('bar', start.bar + 1, start.bar + length.unitCount);
+  if (selectMarkedColumns(state) === undefined) {
+    const {first, last}: BarRange = selectMarkedBars(state);
+    return rangeText('bar', first + 1, last + 1);
   }
+  const {beatCount, start}: Stretch = selectMarkedStretch(state);
   const firstBeat: number = start.position / selectColumnsPerBeat(state);
   const lastBeat: SongColumn = songColumnAt(
-    firstBeat + length.unitCount - 1,
+    firstBeat + beatCount - 1,
     selectBeatsPerBar(state),
   );
   return lastBeat.bar === 0
@@ -190,5 +191,5 @@ export const selectSelectedBlock: SelectorFn<AppState, Block | undefined> = (
   selectBlocks(state).find(
     (block: Block) =>
       block.id === state.placement.selectedBlockId &&
-      selectBlockPieces(state, block).length > 0,
+      selectBlockPiece(state, block) !== undefined,
   );

@@ -2,6 +2,7 @@ import {BoundType, isInInterval} from 'korimsoft-korimath';
 import type {SliceState} from 'korimsoft-slizz';
 import {byProperty} from 'korimsoft-tyfun';
 import {itemsOf, sliceStateOf} from '../store/slice-state.ts';
+import {sixteenthsPerBeat} from '../song/time-signature.ts';
 import {
   type Place,
   type SongColumn,
@@ -11,9 +12,7 @@ import {
 import {
   type Pattern,
   type PatternHit,
-  type PatternMeasure,
-  PatternUnit,
-  columnsPerUnit,
+  columnCountOf,
   hitInPattern,
   patternById,
 } from './pattern.ts';
@@ -24,7 +23,7 @@ export type Block = SongColumn & {
   patternId: string;
 };
 
-// The columns a block covers, one after the other from its start. After columnsPerBar of them comes the next bar, also where the bars of the song are longer or shorter.
+// The columns a block covers, one after the other from its start. columnsPerBar is that of the song, but larger when a shorter bar hides the start, so the whole block stays in that bar.
 export type BlockSpan = SongColumn & {
   columnCount: number;
   columnsPerBar: number;
@@ -57,7 +56,8 @@ export type BlockPlacement = {
 
 export function snappedBlock(pattern: Pattern, column: SongColumn): Block {
   const position: number =
-    column.position - (column.position % columnsPerUnit(pattern));
+    column.position -
+    (column.position % sixteenthsPerBeat(pattern.timeSignature));
 
   return {
     // A block replaces an equal one in the same place, so the place and the pattern name it.
@@ -68,11 +68,11 @@ export function snappedBlock(pattern: Pattern, column: SongColumn): Block {
   };
 }
 
-// A pattern is laid out and played like a small song, whose bars are the bars or the beats it is counted in.
-export function patternSize(pattern: PatternMeasure): SongSize {
+// A pattern is laid out and played like a small song, whose bars are its beats.
+export function patternSize(pattern: Pattern): SongSize {
   return {
-    columnsPerBar: columnsPerUnit(pattern),
-    barCount: pattern.unitCount,
+    columnsPerBar: sixteenthsPerBeat(pattern.timeSignature),
+    barCount: pattern.beatCount,
   };
 }
 
@@ -81,11 +81,7 @@ export function blockSpan(
   pattern: Pattern,
   columnsPerSongBar: number,
 ): BlockSpan {
-  const {columnsPerBar, barCount}: SongSize = patternSize(pattern);
-  const columnCount: number = columnsPerBar * barCount;
-  if (pattern.unit === PatternUnit.Bar) {
-    return {bar, position, columnCount, columnsPerBar};
-  }
+  const columnCount: number = columnCountOf(pattern);
   // A shorter bar can have lost the beat the block starts on: it stays in that bar, hidden.
   const isStartHidden: boolean = position >= columnsPerSongBar;
   return {
@@ -232,11 +228,10 @@ export function isShortenedBy(
   {pattern, span}: LinkedBlock,
   nextBlock: LinkedBlock,
 ): boolean {
-  const {columnsPerBar, barCount}: SongSize = patternSize(pattern);
   const endName: string = columnName(songColumnInSpan(span, span.columnCount));
   return (
     pattern.id === nextBlock.pattern.id &&
-    span.columnCount < columnsPerBar * barCount &&
+    span.columnCount < columnCountOf(pattern) &&
     endName === startName(nextBlock.span)
   );
 }
@@ -289,48 +284,18 @@ export function patternHitAt(
     : hitInPattern(pattern, {key: place.key, column});
 }
 
-function withPiece(pieces: BlockPiece[], piece: BlockPiece): BlockPiece[] {
-  const lastPiece: BlockPiece | undefined = pieces.at(-1);
-  const isJoined: boolean =
-    lastPiece !== undefined &&
-    lastPiece.startColumn + lastPiece.columnCount === piece.startColumn;
-  return isJoined && lastPiece !== undefined
-    ? [
-        ...pieces.slice(0, -1),
-        {
-          startColumn: lastPiece.startColumn,
-          columnCount: lastPiece.columnCount + piece.columnCount,
-        },
-      ]
-    : [...pieces, piece];
-}
-
-export function blockPieces(span: BlockSpan, size: SongSize): BlockPiece[] {
-  const lastBar: number = Math.min(
-    songColumnInSpan(span, span.columnCount - 1).bar,
-    size.barCount - 1,
+export function blockPiece(
+  span: BlockSpan,
+  {columnsPerBar, barCount}: SongSize,
+): BlockPiece | undefined {
+  const startColumn: number = columnNumber(span, columnsPerBar);
+  const endColumn: number = Math.min(
+    startColumn + span.columnCount,
+    barCount * columnsPerBar,
   );
-  const endInFirstBar: number = span.position + span.columnCount;
-  const barsOfSpan: number[] = Array.from(
-    {length: Math.max(0, lastBar - span.bar + 1)},
-    (_empty: unknown, bar: number) => bar,
-  );
-  return barsOfSpan
-    .map((bar: number) => {
-      const start: number = bar === 0 ? span.position : 0;
-      const end: number = Math.min(
-        endInFirstBar - bar * span.columnsPerBar,
-        span.columnsPerBar,
-        size.columnsPerBar,
-      );
-      return {
-        startColumn: columnNumber(
-          {bar: span.bar + bar, position: start},
-          size.columnsPerBar,
-        ),
-        columnCount: end - start,
-      };
-    })
-    .filter(({columnCount}: BlockPiece) => columnCount > 0)
-    .reduce(withPiece, []);
+  const isVisible: boolean =
+    span.position < columnsPerBar && startColumn < endColumn;
+  return isVisible
+    ? {startColumn, columnCount: endColumn - startColumn}
+    : undefined;
 }

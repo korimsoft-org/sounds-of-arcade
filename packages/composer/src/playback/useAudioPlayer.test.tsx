@@ -14,7 +14,6 @@ import {
   tempoSet,
 } from '../song/songSlice.ts';
 import {BeatUnit} from '../song/time-signature.ts';
-import {PatternUnit, aPatternLength} from '../patterns/pattern.ts';
 import {undone} from '../undo/undoable.ts';
 import {type AppStore, createAppStore} from '../store/store.ts';
 import type {Place} from '../track/track.ts';
@@ -201,11 +200,7 @@ describe('useAudioPlayer', () => {
 
   function createPatternWithSnare(): string {
     const patternId: string = 'snare';
-    dispatch(
-      patternCreated(
-        aPattern({id: patternId, ...aPatternLength(1, PatternUnit.Beat)}),
-      ),
-    );
+    dispatch(patternCreated(aPattern({id: patternId, beatCount: 1})));
     dispatch(
       patternHitToggled({
         patternId,
@@ -237,7 +232,7 @@ describe('useAudioPlayer', () => {
     dispatch(
       patternLengthSet({
         patternId,
-        length: aPatternLength(2, PatternUnit.Beat),
+        beatCount: 2,
       }),
     );
     letPass(1200);

@@ -3,7 +3,7 @@ import {barClicked} from '../playback/playbackSlice.ts';
 import {
   barCountSet,
   blockPlaced,
-  numeratorSet,
+  denominatorPicked,
   tempoSet,
 } from '../song/songSlice.ts';
 import {BeatUnit} from '../song/time-signature.ts';
@@ -12,7 +12,7 @@ import type {AppStore} from '../store/store.ts';
 import {aPattern} from '../fixtures/a-pattern.ts';
 import {aSongStore} from '../fixtures/a-song-store.ts';
 import type {Block} from './block.ts';
-import {type Pattern, PatternUnit, aPatternLength} from './pattern.ts';
+import {type Pattern} from './pattern.ts';
 import {beatsMarked, blockSelected, patternPicked} from './placementSlice.ts';
 import {
   selectAreBarsChosen,
@@ -24,8 +24,7 @@ import type {Stretch} from './stretch.ts';
 
 const verse: Pattern = aPattern({
   id: 'verse',
-  unit: PatternUnit.Bar,
-  unitCount: 1,
+  beatCount: 4,
   timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
 });
 
@@ -45,7 +44,7 @@ describe('selectPickedPattern', () => {
     const pickedInFourFour: Pattern | undefined = selectPickedPattern(
       store.getState(),
     );
-    store.dispatch(numeratorSet(3));
+    store.dispatch(denominatorPicked(BeatUnit.Eighth));
 
     expect([
       pickedInFourFour,
@@ -63,7 +62,7 @@ describe('selectAreBarsChosen', () => {
     store.dispatch(patternPicked('verse'));
     store.dispatch(barClicked(1));
     const areChosenWhilePicked: boolean = selectAreBarsChosen(store.getState());
-    store.dispatch(numeratorSet(3));
+    store.dispatch(denominatorPicked(BeatUnit.Eighth));
 
     expect([
       areChosenOnOpening,
@@ -91,7 +90,7 @@ describe('selectMarkedStretch', () => {
     ]).toStrictEqual([
       true,
       {
-        length: aPatternLength(1, PatternUnit.Bar),
+        beatCount: 4,
         start: {bar: 0, position: 0},
       },
     ]);

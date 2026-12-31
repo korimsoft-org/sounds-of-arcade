@@ -12,7 +12,7 @@ import {
   type BlockSpan,
   type LinkedBlock,
   type SongSize,
-  blockPieces,
+  blockPiece,
   blockSpan,
   doSpansOverlap,
   isInSpan,
@@ -24,32 +24,28 @@ import {
   topBlocksByColumn,
   withBlock,
 } from './block.ts';
-import {type Pattern, type PatternHit, PatternUnit} from './pattern.ts';
+import {type Pattern, type PatternHit} from './pattern.ts';
 
 const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
 
 const verse: Pattern = aPattern({
   id: 'verse',
-  unit: PatternUnit.Bar,
-  unitCount: 1,
+  beatCount: 4,
   timeSignature: fourFour,
 });
 const longVerse: Pattern = aPattern({
   id: 'long-verse',
-  unit: PatternUnit.Bar,
-  unitCount: 2,
+  beatCount: 8,
   timeSignature: fourFour,
 });
 const fill: Pattern = aPattern({
   id: 'fill',
-  unit: PatternUnit.Beat,
-  unitCount: 1,
+  beatCount: 1,
   timeSignature: fourFour,
 });
 const longFill: Pattern = aPattern({
   id: 'long-fill',
-  unit: PatternUnit.Beat,
-  unitCount: 2,
+  beatCount: 2,
   timeSignature: fourFour,
 });
 const patterns: SliceState<Pattern> = sliceStateOf([
@@ -66,19 +62,13 @@ function patternIds(blocks: SliceState<Block>): string[] {
 }
 
 describe('snappedBlock', () => {
-  it.each([
-    {unit: 'bar', pattern: verse, position: 0},
-    {unit: 'beat', pattern: fill, position: 12},
-  ])(
-    'starts a pattern counted in the unit $unit at position $position when position 14 is pointed at',
-    ({pattern, position}: {pattern: Pattern; position: number}) => {
-      expect(snappedBlock(pattern, {bar: 3, position: 14})).toMatchObject({
-        patternId: pattern.id,
-        bar: 3,
-        position,
-      });
-    },
-  );
+  it('starts a pattern of 4 beats on beat 4, at position 12, when position 14 is pointed at', () => {
+    expect(snappedBlock(verse, {bar: 3, position: 14})).toMatchObject({
+      patternId: 'verse',
+      bar: 3,
+      position: 12,
+    });
+  });
 });
 
 describe('placementOf', () => {
@@ -265,21 +255,13 @@ describe('linkedBlocks', () => {
 describe('blockSpan', () => {
   it.each([
     {
-      title: 'keeps a pattern of bars in bars of its own length',
-      pattern: longVerse,
-      position: 0,
-      span: {columnCount: 32, columnsPerBar: 16},
-    },
-    {
-      title:
-        'lets a pattern of beats go on over the end of the bars of the song',
+      title: 'lets a block go on over the end of the bars of the song',
       pattern: longFill,
       position: 8,
       span: {columnCount: 8, columnsPerBar: 12},
     },
     {
-      title:
-        'keeps a pattern of beats in its bar when it starts on a hidden beat',
+      title: 'keeps a block in its bar when it starts on a hidden beat',
       pattern: longFill,
       position: 12,
       span: {columnCount: 8, columnsPerBar: 20},
@@ -412,65 +394,44 @@ describe('patternHitAt', () => {
   });
 });
 
-describe('blockPieces', () => {
+describe('blockPiece', () => {
   type PieceCase = {
     situation: string;
     span: BlockSpan;
     columnsPerBar: number;
-    pieces: BlockPiece[];
+    piece: BlockPiece | undefined;
   };
 
   it.each<PieceCase>([
     {
-      situation: 'one piece of 2 whole bars',
-      span: {bar: 1, position: 0, columnCount: 32, columnsPerBar: 16},
+      situation: 'beats that cross a bar line',
+      span: {bar: 1, position: 4, columnCount: 24, columnsPerBar: 16},
       columnsPerBar: 16,
-      pieces: [{startColumn: 16, columnCount: 32}],
-    },
-    {
-      situation: 'a piece per bar in bars that have become longer',
-      span: {bar: 1, position: 0, columnCount: 32, columnsPerBar: 16},
-      columnsPerBar: 20,
-      pieces: [
-        {startColumn: 20, columnCount: 16},
-        {startColumn: 40, columnCount: 16},
-      ],
-    },
-    {
-      situation: 'only the part inside bars that have become shorter',
-      span: {bar: 1, position: 8, columnCount: 8, columnsPerBar: 16},
-      columnsPerBar: 12,
-      pieces: [{startColumn: 20, columnCount: 4}],
+      piece: {startColumn: 20, columnCount: 24},
     },
     {
       situation: 'only the part before the end of the song',
       span: {bar: 2, position: 0, columnCount: 32, columnsPerBar: 16},
       columnsPerBar: 16,
-      pieces: [{startColumn: 32, columnCount: 16}],
+      piece: {startColumn: 32, columnCount: 16},
     },
     {
-      situation: 'one piece of beats that cross a bar line',
-      span: {bar: 0, position: 4, columnCount: 24, columnsPerBar: 16},
-      columnsPerBar: 16,
-      pieces: [{startColumn: 4, columnCount: 24}],
-    },
-    {
-      situation: 'nothing past the end of the bar',
-      span: {bar: 0, position: 12, columnCount: 4, columnsPerBar: 16},
+      situation: 'nothing when it starts past the end of the bar',
+      span: {bar: 0, position: 12, columnCount: 8, columnsPerBar: 20},
       columnsPerBar: 12,
-      pieces: [],
+      piece: undefined,
     },
     {
       situation: 'nothing past the end of the song',
       span: {bar: 3, position: 0, columnCount: 16, columnsPerBar: 16},
       columnsPerBar: 16,
-      pieces: [],
+      piece: undefined,
     },
   ])(
     'draws $situation, in a song of 3 bars',
-    ({span, columnsPerBar, pieces}: PieceCase) => {
-      expect(blockPieces(span, {columnsPerBar, barCount: 3})).toStrictEqual(
-        pieces,
+    ({span, columnsPerBar, piece}: PieceCase) => {
+      expect(blockPiece(span, {columnsPerBar, barCount: 3})).toStrictEqual(
+        piece,
       );
     },
   );
@@ -486,7 +447,7 @@ describe('doSpansOverlap', () => {
 
   it.each([
     {
-      place: 'two whole bars around it',
+      place: 'the two bars around it',
       other: {bar: 0, position: 0, columnCount: 32, columnsPerBar: 16},
       expected: true,
     },

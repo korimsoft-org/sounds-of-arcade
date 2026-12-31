@@ -13,7 +13,7 @@ import {aPattern} from '../../fixtures/a-pattern.ts';
 import {aSongStore} from '../../fixtures/a-song-store.ts';
 import type {SongColumn} from '../../track/track.ts';
 import type {Block} from '../block.ts';
-import {type Pattern, PatternUnit} from '../pattern.ts';
+import {type Pattern} from '../pattern.ts';
 import {
   type MarkedBeats,
   beatsMarked,
@@ -26,8 +26,7 @@ const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
 
 const beatFill: Pattern = aPattern({
   id: 'fill',
-  unit: PatternUnit.Beat,
-  unitCount: 1,
+  beatCount: 1,
   timeSignature: fourFour,
 });
 

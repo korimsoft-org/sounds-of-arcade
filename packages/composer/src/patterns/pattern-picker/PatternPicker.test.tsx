@@ -3,7 +3,7 @@ import {act, screen} from '@testing-library/react';
 import {userEvent} from '@testing-library/user-event';
 import {barClicked, barsDragged} from '../../playback/playbackSlice.ts';
 import {selectBlocks} from '../../song/selectors.ts';
-import {numeratorSet} from '../../song/songSlice.ts';
+import {denominatorPicked, numeratorSet} from '../../song/songSlice.ts';
 import {BeatUnit, type TimeSignature} from '../../song/time-signature.ts';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {sliceStateOf} from '../../store/slice-state.ts';
@@ -11,7 +11,7 @@ import type {AppStore} from '../../store/store.ts';
 import {aPattern} from '../../fixtures/a-pattern.ts';
 import {aSongStore} from '../../fixtures/a-song-store.ts';
 import type {Block} from '../block.ts';
-import {type Pattern, PatternUnit} from '../pattern.ts';
+import {type Pattern} from '../pattern.ts';
 import {beatsMarked} from '../placementSlice.ts';
 import {selectOpenPattern} from '../selectors.ts';
 import PatternPicker from './PatternPicker.tsx';
@@ -21,17 +21,22 @@ const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
 const barVerse: Pattern = aPattern({
   id: 'verse',
   name: 'Verse',
-  unit: PatternUnit.Bar,
-  unitCount: 1,
+  beatCount: 4,
   timeSignature: fourFour,
 });
 
 const beatFill: Pattern = aPattern({
   id: 'fill',
   name: 'Fill',
-  unit: PatternUnit.Beat,
-  unitCount: 1,
+  beatCount: 1,
   timeSignature: fourFour,
+});
+
+const shuffle: Pattern = aPattern({
+  id: 'shuffle',
+  name: 'Shuffle',
+  beatCount: 2,
+  timeSignature: {numerator: 6, denominator: BeatUnit.Eighth},
 });
 
 const nextPatternNumber = 4;
@@ -52,7 +57,7 @@ describe('PatternPicker', () => {
       timeSignature: fourFour,
       bars: 4,
       drumBlocks: sliceStateOf<Block>([]),
-      drumPatterns: sliceStateOf([barVerse, beatFill]),
+      drumPatterns: sliceStateOf([barVerse, beatFill, shuffle]),
       nextPatternNumber,
     });
     renderWithStore(<PatternPicker />, store);
@@ -83,25 +88,21 @@ describe('PatternPicker', () => {
     expect([isPickedAfterClick, isPicked('Fill')]).toStrictEqual([true, false]);
   });
 
-  it('greys out the patterns that do not fit the time signature', () => {
+  it('greys out the patterns whose beats have another length: in 3/4 one from 6/8, but not one from 4/4', () => {
     act(() => {
       store.dispatch(numeratorSet(3));
     });
 
     expect([
       patternButton('Verse').disabled,
-      patternButton('Fill').disabled,
-    ]).toStrictEqual([true, false]);
+      patternButton('Shuffle').disabled,
+    ]).toStrictEqual([false, true]);
   });
 
   it('opens a pattern to edit, also one that does not fit the time signature', async () => {
-    act(() => {
-      store.dispatch(numeratorSet(3));
-    });
+    await userEvent.click(screen.getByRole('button', {name: 'Edit Shuffle'}));
 
-    await userEvent.click(screen.getByRole('button', {name: 'Edit Verse'}));
-
-    expect(selectOpenPattern(store.getState())?.id).toBe('verse');
+    expect(selectOpenPattern(store.getState())?.id).toBe('shuffle');
   });
 
   it.each([
@@ -127,16 +128,26 @@ describe('PatternPicker', () => {
     },
   );
 
-  it('makes and opens an empty pattern of 1 bar on +', async () => {
-    await userEvent.click(screen.getByRole('button', {name: 'New pattern'}));
+  it.each([
+    {numerator: 4, denominator: BeatUnit.Quarter, beatCount: 4},
+    {numerator: 6, denominator: BeatUnit.Eighth, beatCount: 2},
+  ])(
+    'makes and opens an empty pattern of $beatCount beats, one bar of $numerator/$denominator, on +',
+    async ({numerator, denominator, beatCount}) => {
+      act(() => {
+        store.dispatch(numeratorSet(numerator));
+        store.dispatch(denominatorPicked(denominator));
+      });
 
-    expect(selectOpenPattern(store.getState())).toMatchObject({
-      name: `Pattern ${nextPatternNumber}`,
-      unit: 'bar',
-      unitCount: 1,
-      hits: [],
-    });
-  });
+      await userEvent.click(screen.getByRole('button', {name: 'New pattern'}));
+
+      expect(selectOpenPattern(store.getState())).toMatchObject({
+        name: `Pattern ${nextPatternNumber}`,
+        beatCount,
+        hits: [],
+      });
+    },
+  );
 
   it('puts a clicked pattern into the bars chosen before it, and picks nothing', async () => {
     act(() => {
@@ -154,14 +165,16 @@ describe('PatternPicker', () => {
   it('puts a clicked pattern into the marked bars while the picked one does not fit the time signature', async () => {
     await userEvent.click(patternButton('Verse'));
     act(() => {
-      store.dispatch(numeratorSet(3));
+      store.dispatch(numeratorSet(6));
+      store.dispatch(denominatorPicked(BeatUnit.Eighth));
       store.dispatch(barsDragged({from: 1, to: 2}));
     });
 
-    await userEvent.click(patternButton('Fill'));
+    await userEvent.click(patternButton('Shuffle'));
 
     expect(selectBlocks(store.getState())).toMatchObject([
-      {patternId: 'fill', bar: 1, position: 0},
+      {patternId: 'shuffle', bar: 1, position: 0},
+      {patternId: 'shuffle', bar: 2, position: 0},
     ]);
   });
 

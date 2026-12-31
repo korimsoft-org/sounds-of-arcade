@@ -2,12 +2,7 @@ import {describe, expect, it} from '@jest/globals';
 import {Dynamic} from '../dynamics/dynamic.ts';
 import {aPattern} from '../fixtures/a-pattern.ts';
 import type {Block} from '../patterns/block.ts';
-import {
-  type Pattern,
-  type PatternPlace,
-  PatternUnit,
-  aPatternLength,
-} from '../patterns/pattern.ts';
+import {type Pattern, type PatternPlace} from '../patterns/pattern.ts';
 import {itemsOf, sliceStateOf} from '../store/slice-state.ts';
 import {type Place, emptyTrack, hitAt} from '../track/track.ts';
 import {
@@ -52,21 +47,18 @@ const songWithPatterns: SongState = {
   drumPatterns: sliceStateOf([
     aPattern({
       id: 'verse',
-      unit: PatternUnit.Bar,
-      unitCount: 1,
+      beatCount: 4,
       timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
     }),
     aPattern({
       id: 'long-fill',
-      unit: PatternUnit.Beat,
-      unitCount: 2,
+      beatCount: 2,
       timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
     }),
     aPattern({
-      id: 'waltz',
-      unit: PatternUnit.Bar,
-      unitCount: 1,
-      timeSignature: {numerator: 3, denominator: BeatUnit.Quarter},
+      id: 'shuffle',
+      beatCount: 2,
+      timeSignature: {numerator: 6, denominator: BeatUnit.Eighth},
     }),
   ]),
 };
@@ -151,17 +143,17 @@ describe('songSlice', () => {
     );
   });
 
-  it('places a block at the start of the bar pointed at, and removes it', () => {
+  it('places a pattern of 4 beats on the beat pointed at, over a bar line, and removes it', () => {
     const withBlock: SongState = songSlice.reducer(
       songWithPatterns,
-      blockPlaced({patternId: 'verse', column: {bar: 1, position: 5}}),
+      blockPlaced({patternId: 'verse', column: {bar: 0, position: 5}}),
     );
     const blocks: Block[] = itemsOf(withBlock.drumBlocks);
 
     expect([
       blocks.map((block: Block) => [block.bar, block.position]),
       songSlice.reducer(withBlock, blockRemoved(blocks[0].id)).drumBlocks,
-    ]).toStrictEqual([[[1, 0]], {byId: {}, allIds: []}]);
+    ]).toStrictEqual([[[0, 4]], {byId: {}, allIds: []}]);
   });
 
   it('replaces the ordinary hits a block covers, and keeps the others', () => {
@@ -193,9 +185,9 @@ describe('songSlice', () => {
       }),
     },
     {
-      refusal: 'a pattern made for another time signature',
+      refusal: 'a pattern made for beats of another length',
       action: blockPlaced({
-        patternId: 'waltz',
+        patternId: 'shuffle',
         column: {bar: 0, position: 0},
       }),
     },
@@ -219,7 +211,7 @@ describe('songSlice', () => {
       filledBars: [1],
     },
     {
-      filling: 'only the first bar with a pattern of beats',
+      filling: 'only the first bar with a pattern of 2 beats',
       patternId: 'long-fill',
       filledBars: [1],
     },
@@ -231,8 +223,7 @@ describe('songSlice', () => {
         ...itemsOf(songWithPatterns.drumPatterns),
         aPattern({
           id: 'long-verse',
-          unit: PatternUnit.Bar,
-          unitCount: 2,
+          beatCount: 8,
           timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
         }),
       ]),
@@ -279,7 +270,7 @@ describe('songSlice', () => {
       stretchSaved({
         pattern: aPattern({
           id: 'saved',
-          ...aPatternLength(1, PatternUnit.Beat),
+          beatCount: 1,
           timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
         }),
         start: {bar: 1, position: 4},
@@ -334,7 +325,7 @@ describe('songSlice', () => {
       withBlock,
       patternLengthSet({
         patternId: 'verse',
-        length: aPatternLength(1, PatternUnit.Beat),
+        beatCount: 1,
       }),
     );
 
@@ -342,7 +333,7 @@ describe('songSlice', () => {
       shortenedSong.drumPatterns.byId.verse,
       shortenedSong.drumBlocks,
     ]).toStrictEqual([
-      {...withBlock.drumPatterns.byId.verse, unit: 'beat', unitCount: 1},
+      {...withBlock.drumPatterns.byId.verse, beatCount: 1},
       withBlock.drumBlocks,
     ]);
   });
@@ -383,7 +374,7 @@ describe('songSlice', () => {
       deletedSong.drumPatterns.allIds,
       deletedSong.drumTrack.allIds,
       deletedSong.drumBlocks.allIds,
-    ]).toStrictEqual([['long-fill', 'waltz'], ['36-0-8', '36-1-8'], []]);
+    ]).toStrictEqual([['long-fill', 'shuffle'], ['36-0-8', '36-1-8'], []]);
   });
 
   it.each([
@@ -399,7 +390,7 @@ describe('songSlice', () => {
       change: 'the length it has',
       action: patternLengthSet({
         patternId: 'verse',
-        length: aPatternLength(1, PatternUnit.Bar),
+        beatCount: 4,
       }),
     },
     {change: 'an unknown pattern to delete', action: patternDeleted('unknown')},
@@ -411,8 +402,7 @@ describe('songSlice', () => {
         aPattern({
           id: 'verse',
           name: 'Pattern',
-          unit: PatternUnit.Bar,
-          unitCount: 1,
+          beatCount: 4,
         }),
       ]),
     };
@@ -427,8 +417,7 @@ describe('songSlice', () => {
       drumPatterns: sliceStateOf([
         aPattern({
           id: 'verse',
-          unit: PatternUnit.Bar,
-          unitCount: 2,
+          beatCount: 8,
           timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
         }),
       ]),
@@ -465,12 +454,12 @@ describe('songSlice', () => {
       const placedAgain: SongState = [
         patternLengthSet({
           patternId: 'verse',
-          length: aPatternLength(1, PatternUnit.Bar),
+          beatCount: 4,
         }),
         barsFilled({patternId: 'verse', first: 0, last: 2}),
         patternLengthSet({
           patternId: 'verse',
-          length: aPatternLength(2, PatternUnit.Bar),
+          beatCount: 8,
         }),
         blockPlaced({patternId: 'verse', column: {bar: 0, position: 0}}),
       ].reduce(songSlice.reducer, twoBarSong);

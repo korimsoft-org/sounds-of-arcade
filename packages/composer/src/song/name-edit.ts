@@ -19,8 +19,7 @@ export function nameSongEdit(action: UnknownAction): string | null {
     return `${action.type} ${patternId} ${place.key}-${place.column}`;
   }
   if (patternLengthSet.match(action)) {
-    const {patternId, length}: typeof action.payload = action.payload;
-    return `${action.type} ${patternId} ${length.unit}`;
+    return `${action.type} ${action.payload.patternId}`;
   }
   if (
     numeratorSet.match(action) ||

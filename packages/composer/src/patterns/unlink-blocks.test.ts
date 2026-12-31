@@ -7,7 +7,7 @@ import {BeatUnit, type TimeSignature} from '../song/time-signature.ts';
 import {sliceStateOf} from '../store/slice-state.ts';
 import {emptyTrack} from '../track/track.ts';
 import type {Block} from './block.ts';
-import {type Pattern, type PatternHit, PatternUnit} from './pattern.ts';
+import {type Pattern, type PatternHit} from './pattern.ts';
 import {type TrackLayers, withBlocksUnlinked} from './unlink-blocks.ts';
 
 const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
@@ -26,15 +26,13 @@ function kicksAt(...columns: number[]): PatternHit[] {
 const patterns: SliceState<Pattern> = sliceStateOf([
   aPattern({
     id: 'verse',
-    unit: PatternUnit.Bar,
-    unitCount: 2,
+    beatCount: 8,
     timeSignature: fourFour,
     hits: kicksAt(0, 4, 20),
   }),
   aPattern({
     id: 'fill',
-    unit: PatternUnit.Beat,
-    unitCount: 1,
+    beatCount: 1,
     timeSignature: fourFour,
     hits: kicksAt(1),
   }),
@@ -104,8 +102,7 @@ describe('withBlocksUnlinked', () => {
   it('leaves out the hits past the end of a shortened pattern', () => {
     const shortFill: Pattern = aPattern({
       id: 'fill',
-      unit: PatternUnit.Beat,
-      unitCount: 1,
+      beatCount: 1,
       timeSignature: fourFour,
       hits: kicksAt(1, 4),
     });
@@ -123,8 +120,7 @@ describe('withBlocksUnlinked', () => {
   it('puts the hits of a block of beats that crosses a bar line into both bars', () => {
     const longFill: Pattern = aPattern({
       id: 'fill',
-      unit: PatternUnit.Beat,
-      unitCount: 4,
+      beatCount: 4,
       timeSignature: fourFour,
       hits: kicksAt(1, 12),
     });

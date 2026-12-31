@@ -24,11 +24,10 @@ import {
 } from '../patterns/block.ts';
 import {
   type Pattern,
-  type PatternLength,
   type PatternPlace,
   fittingPattern,
   patternById,
-  withLength,
+  withBeatCount,
 } from '../patterns/pattern.ts';
 import {
   withPatternHitToggled,
@@ -92,7 +91,7 @@ type NamedPattern = {
 
 type PatternOfLength = {
   patternId: string;
-  length: PatternLength;
+  beatCount: number;
 };
 
 type ToggledPatternHit = {
@@ -229,9 +228,11 @@ export const songSlice = createSlice({
         return;
       }
 
-      fillStarts(pattern, {first, last}).forEach((start: SongColumn) =>
-        placeBlock(state, pattern, start),
-      );
+      fillStarts(
+        pattern,
+        {first, last},
+        sixteenthsPerBar(state.timeSignature),
+      ).forEach((start: SongColumn) => placeBlock(state, pattern, start));
     },
     blockRemoved(state: SongState, action: PayloadAction<string>): void {
       const {byId, allIds}: SliceState<Block> = state.drumBlocks;
@@ -259,7 +260,7 @@ export const songSlice = createSlice({
       const pattern: Pattern = {
         ...emptyPattern,
         hits: hitsOfStretch(
-          {length: emptyPattern, start},
+          {beatCount: emptyPattern.beatCount, start},
           state.timeSignature,
           (column: SongColumn) =>
             soundingHitsInColumn(state.drumTrack, topBlocks, column),
@@ -283,9 +284,9 @@ export const songSlice = createSlice({
       state: SongState,
       action: PayloadAction<PatternOfLength>,
     ): void {
-      const {patternId, length}: PatternOfLength = action.payload;
+      const {patternId, beatCount}: PatternOfLength = action.payload;
       changePattern(state, patternId, (pattern: Pattern) =>
-        withLength(pattern, length),
+        withBeatCount(pattern, beatCount),
       );
     },
     patternDeleted(state: SongState, action: PayloadAction<string>): void {

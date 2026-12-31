@@ -1,8 +1,8 @@
 import {type RefObject, useEffect, useRef} from 'react';
 import type {SelectorFn} from 'korimsoft-slizz';
 import {selectIsDragging} from '../../patterns/selectors.ts';
-import {useAppSelector, useAppStore} from '../../store/hooks.ts';
-import type {AppState, AppStore} from '../../store/store.ts';
+import {useAppSelector} from '../../store/hooks.ts';
+import type {AppState} from '../../store/store.ts';
 import type {Player} from '../player.ts';
 import {usePlayer} from '../player-provider/PlayerContext.ts';
 import {selectJumpCount} from '../selectors.ts';
@@ -26,7 +26,7 @@ function Playhead(props: PlayheadProps) {
   const isPlaying: boolean = useAppSelector(props.selectIsRunning);
   const jumpCount: number = useAppSelector(selectJumpCount);
   const player: Player = usePlayer();
-  const store: AppStore = useAppStore();
+  const isDragging: boolean = useAppSelector(selectIsDragging);
   const playheadElement = useRef<HTMLDivElement>(null);
   const following = useRef<Following>(followingFromStart);
 
@@ -50,7 +50,7 @@ function Playhead(props: PlayheadProps) {
       playheadElement.current.hidden = false;
       playheadElement.current.style.left = cellsWide(column);
 
-      if (selectIsDragging(store.getState())) {
+      if (isDragging) {
         return;
       }
 
@@ -80,7 +80,7 @@ function Playhead(props: PlayheadProps) {
 
     let frame: number = requestAnimationFrame(drawFrame);
     return () => cancelAnimationFrame(frame);
-  }, [isPlaying, columnsPerBar, scroller, player, store]);
+  }, [isPlaying, columnsPerBar, scroller, player, isDragging]);
 
   return isPlaying && <div className="playhead" ref={playheadElement} hidden />;
 }

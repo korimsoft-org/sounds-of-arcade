@@ -53,7 +53,9 @@ export function useDrag<Start>(actions: DragActions<Start>): DragHandlers {
       return;
     }
     const {start}: Drag<Start> = drag.current;
-    if (!drag.current.hasMoved && actions.isDragged(event, start)) {
+    const isDragStarting: boolean =
+      !drag.current.hasMoved && actions.isDragged(event, start);
+    if (isDragStarting) {
       drag.current.hasMoved = true;
       listenForEscape();
       actions.onDragStart?.();

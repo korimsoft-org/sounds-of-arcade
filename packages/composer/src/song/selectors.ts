@@ -19,13 +19,7 @@ import {
 } from '../patterns/pattern.ts';
 import {itemsOf} from '../store/slice-state.ts';
 import type {AppState} from '../store/store.ts';
-import {
-  type Hit,
-  type HitSound,
-  type Place,
-  type SongColumn,
-  hitAt,
-} from '../track/track.ts';
+import {type HitSound, type Place, type SongColumn} from '../track/track.ts';
 import {canUndo} from '../undo/undoable.ts';
 import type {SongState} from './songSlice.ts';
 import {soundingHitAt, soundingHitsInColumn} from './sounding-hits.ts';
@@ -64,10 +58,6 @@ export const selectColumnsPerBeat: SelectorFn<AppState, number> = (
 export const selectBeatsPerBar: SelectorFn<AppState, number> = (
   state: AppState,
 ): number => beatsPerBar(selectTimeSignature(state));
-
-export function selectHitAt(state: AppState, place: Place): Hit | undefined {
-  return hitAt(selectSong(state).drumTrack, place);
-}
 
 const selectDrumPatterns: SelectorFn<AppState, SliceState<Pattern>> = (
   state: AppState,

@@ -1,13 +1,14 @@
 import {useEffect, useRef} from 'react';
 import type {Point} from 'korimsoft-korimath';
+import {haveSameValues} from 'sounds-of-arcade-ui';
+import type {SongSize} from '../../patterns/block.ts';
 import {selectSongSize} from '../../song/selectors.ts';
-import {useAppStore} from '../../store/hooks.ts';
-import type {AppStore} from '../../store/store.ts';
+import {useAppSelector} from '../../store/hooks.ts';
 import type {SongColumn} from '../track.ts';
 import {type GridView, columnAt, edgeScrollDirection} from './grid-view.ts';
 
 export type GridPointer = {
-  follow: (pointer: Point) => void;
+  follow: (pointer: Point) => SongColumn | null;
   letGo: () => void;
 };
 
@@ -32,15 +33,20 @@ function viewOf(scroller: Element | null): GridView | null {
 export function useGridPointer(
   onPointAt: (column: SongColumn | null) => void,
 ): GridPointer {
-  const store: AppStore = useAppStore();
+  const songSize: SongSize = useAppSelector(selectSongSize, haveSameValues);
+  const pointedColumn = useRef<SongColumn | null>(null);
   const heldPointer = useRef<Point | null>(null);
   const frame = useRef<number | null>(null);
 
-  function pointAtColumn(pointer: Point): void {
+  // Runs on every frame of a drag, and each action makes all cells in view look for changes.
+  function pointAtColumn(pointer: Point): SongColumn | null {
     const view: GridView | null = viewOf(trackScroller());
-    onPointAt(
-      view && columnAt(pointer, view, selectSongSize(store.getState())),
-    );
+    const column: SongColumn | null = view && columnAt(pointer, view, songSize);
+    if (!haveSameValues(column, pointedColumn.current)) {
+      pointedColumn.current = column;
+      onPointAt(column);
+    }
+    return column;
   }
 
   function scrollAtEdge(pointer: Point, elapsedSeconds: number): void {
@@ -76,16 +82,17 @@ export function useGridPointer(
     }
   }
 
-  function follow(pointer: Point): void {
+  function follow(pointer: Point): SongColumn | null {
     heldPointer.current = pointer;
-    pointAtColumn(pointer);
     if (frame.current === null) {
       watchFrom(performance.now());
     }
+    return pointAtColumn(pointer);
   }
 
   function letGo(): void {
     heldPointer.current = null;
+    pointedColumn.current = null;
     stopWatching();
   }
 

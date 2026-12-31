@@ -73,21 +73,29 @@ function withHit(track: Track, hit: Hit): Track {
   };
 }
 
+export function soundAfterToggle(
+  currentHit: HitSound | undefined,
+  key: number,
+  dynamic: Dynamic,
+): HitSound | undefined {
+  return currentHit?.dynamic === dynamic
+    ? undefined
+    : {key, dynamic, velocity: dynamicVelocities[dynamic]};
+}
+
 export function withHitToggled(
   track: Track,
   place: Place,
   dynamic: Dynamic,
 ): Track {
-  if (hitAt(track, place)?.dynamic === dynamic) {
-    return withoutItems(track, (hit: Hit) => hit.id === hitIdAt(place));
-  }
-
-  return withHit(track, {
-    ...place,
-    id: hitIdAt(place),
+  const sound: HitSound | undefined = soundAfterToggle(
+    hitAt(track, place),
+    place.key,
     dynamic,
-    velocity: dynamicVelocities[dynamic],
-  });
+  );
+  return sound === undefined
+    ? withoutItems(track, (hit: Hit) => hit.id === hitIdAt(place))
+    : withHit(track, {...place, ...sound, id: hitIdAt(place)});
 }
 
 export function withVelocity(

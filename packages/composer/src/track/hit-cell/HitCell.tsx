@@ -5,24 +5,24 @@ import type {Player} from '../../playback/player.ts';
 import {usePlayer} from '../../playback/player-provider/PlayerContext.ts';
 import {patternOpened} from '../../patterns/editorSlice.ts';
 import {blockSelected, columnPointedAt} from '../../patterns/placementSlice.ts';
-import type {LinkedBlock} from '../../patterns/block.ts';
-import type {Pattern, PatternLook} from '../../patterns/pattern.ts';
+import type {PatternLook} from '../../patterns/pattern.ts';
 import {selectPickedPattern} from '../../patterns/selectors.ts';
 import {
   selectBlockAt,
-  selectHitAt,
   selectPatternLookAt,
   selectSoundingHitAt,
 } from '../../song/selectors.ts';
 import {blockPlaced, hitToggled, velocitySet} from '../../song/songSlice.ts';
-import {
-  useAppDispatch,
-  useAppSelector,
-  useAppStore,
-} from '../../store/hooks.ts';
-import type {AppDispatch, AppStore, AppState} from '../../store/store.ts';
+import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
+import type {AppDispatch, AppState} from '../../store/store.ts';
 import HitButton from '../hit-button/HitButton.tsx';
-import type {Hit, HitSound, Place, SongColumn, TrackLine} from '../track.ts';
+import {
+  type HitSound,
+  type Place,
+  type SongColumn,
+  type TrackLine,
+  soundAfterToggle,
+} from '../track.ts';
 
 type HitCellProps = {
   line: TrackLine;
@@ -41,41 +41,41 @@ function HitCell(props: HitCellProps) {
     (state: AppState) => selectPatternLookAt(state, column),
     haveSameValues,
   );
-  const store: AppStore = useAppStore();
+  const pickedDynamic: Dynamic = useAppSelector(selectPickedDynamic);
+  const pickedPatternId: string | undefined = useAppSelector(
+    (state: AppState) => selectPickedPattern(state)?.id,
+  );
+  const blockId: string | undefined = useAppSelector(
+    (state: AppState) => selectBlockAt(state, column)?.block.id,
+  );
   const dispatch: AppDispatch = useAppDispatch();
   const player: Player = usePlayer();
 
   function toggleHit(): void {
-    // Read on the click: a subscription would redraw every cell when another dynamic is picked.
-    const pickedDynamic: Dynamic = selectPickedDynamic(store.getState());
     dispatch(hitToggled({place, dynamic: pickedDynamic}));
 
-    const placedHit: Hit | undefined = selectHitAt(store.getState(), place);
+    const placedHit: HitSound | undefined = soundAfterToggle(
+      hit,
+      place.key,
+      pickedDynamic,
+    );
     if (placedHit !== undefined) {
       player.soundPlacedHit(placedHit);
     }
   }
 
   function clickCell(): void {
-    const state: AppState = store.getState();
-    const pickedPattern: Pattern | undefined = selectPickedPattern(state);
-    const linkedBlock: LinkedBlock | undefined = selectBlockAt(state, column);
-
-    if (pickedPattern !== undefined) {
-      dispatch(blockPlaced({patternId: pickedPattern.id, column}));
-    } else if (linkedBlock !== undefined) {
-      dispatch(blockSelected(linkedBlock.block.id));
+    if (pickedPatternId !== undefined) {
+      dispatch(blockPlaced({patternId: pickedPatternId, column}));
+    } else if (blockId !== undefined) {
+      dispatch(blockSelected(blockId));
     } else {
       toggleHit();
     }
   }
 
-  function isNoPatternPicked(): boolean {
-    return selectPickedPattern(store.getState()) === undefined;
-  }
-
   function openPattern(): void {
-    if (pattern !== undefined && isNoPatternPicked()) {
+    if (pattern !== undefined && pickedPatternId === undefined) {
       dispatch(patternOpened(pattern.id));
     }
   }
@@ -89,7 +89,7 @@ function HitCell(props: HitCellProps) {
       columnsPerBeat={props.columnsPerBeat}
       hit={hit}
       blockPattern={pattern}
-      canDrag={isNoPatternPicked}
+      canDrag={pickedPatternId === undefined}
       onClick={clickCell}
       onVelocitySet={velocity => dispatch(velocitySet({place, velocity}))}
       onPointAt={() => dispatch(columnPointedAt(column))}

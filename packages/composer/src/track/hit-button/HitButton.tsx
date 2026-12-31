@@ -22,7 +22,7 @@ type HitButtonProps = {
   columnsPerBeat: number;
   hit: HitSound | undefined;
   blockPattern?: PatternLook;
-  canDrag?: () => boolean;
+  canDrag?: boolean;
   onClick: () => void;
   onVelocitySet: (velocity: number) => void;
   onPointAt?: () => void;
@@ -79,7 +79,7 @@ function HitButton(props: HitButtonProps) {
 
   const dragHandlers: DragHandlers = useDrag<DragStart>({
     dragStart: event =>
-      editableHit !== undefined && (props.canDrag?.() ?? true)
+      editableHit !== undefined && (props.canDrag ?? true)
         ? {clientY: event.clientY, velocity: editableHit.velocity}
         : null,
     isDragged: (event, start) =>

@@ -2,15 +2,12 @@ import {type PointerEvent, useEffect, useState} from 'react';
 import {type Point, aPoint, distanceBetween} from 'korimsoft-korimath';
 import {haveSameValues} from 'sounds-of-arcade-ui';
 import {selectMarkedBars} from '../../playback/selectors.ts';
+import type {BarRange} from '../../playback/song-column.ts';
 import {selectTimeSignature} from '../../song/selectors.ts';
 import {barsFilled, blockPlaced} from '../../song/songSlice.ts';
 import type {TimeSignature} from '../../song/time-signature.ts';
-import {
-  useAppDispatch,
-  useAppSelector,
-  useAppStore,
-} from '../../store/hooks.ts';
-import type {AppDispatch, AppState, AppStore} from '../../store/store.ts';
+import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
+import type {AppDispatch, AppState} from '../../store/store.ts';
 import {
   type DragHandlers,
   dragThresholdInPixels,
@@ -37,7 +34,6 @@ import {
   selectCanFillMarkedBars,
   selectIsDragging,
   selectPickedPattern,
-  selectPointedColumn,
 } from '../selectors.ts';
 import '../pattern-tint.css';
 import './PatternChip.css';
@@ -70,9 +66,17 @@ function PatternChip(props: PatternChipProps) {
   );
   const isDragging: boolean = useAppSelector(selectIsDragging);
   const [dragPointer, setDragPointer] = useState<Point | null>(null);
-  const store: AppStore = useAppStore();
   const dispatch: AppDispatch = useAppDispatch();
-  const gridPointer: GridPointer = useGridPointer(pointAt);
+  const gridPointer: GridPointer = useGridPointer((column: SongColumn | null) =>
+    dispatch(columnPointedAt(column)),
+  );
+  const areBarsChosen: boolean = useAppSelector(selectAreBarsChosen);
+  const markedBars: BarRange = useAppSelector(selectMarkedBars, haveSameValues);
+  const canFillMarkedBars: boolean = useAppSelector((state: AppState) =>
+    selectCanFillMarkedBars(state, pattern),
+  );
+  // An undo ends the drag in the store while the button is still held down.
+  const isDragCancelled: boolean = dragPointer !== null && !isDragging;
 
   useEffect(() => {
     if (!isDragging) {
@@ -80,28 +84,20 @@ function PatternChip(props: PatternChipProps) {
     }
   }, [isDragging]);
 
-  // Called on every frame of a drag, and each action makes all cells in view look for changes.
-  function pointAt(column: SongColumn | null): void {
-    if (!haveSameValues(column, selectPointedColumn(store.getState()))) {
-      dispatch(columnPointedAt(column));
-    }
-  }
-
   function placeOrPick(): void {
-    const state: AppState = store.getState();
-    if (!selectAreBarsChosen(state)) {
+    if (!areBarsChosen) {
       dispatch(patternPicked(pattern.id));
       return;
     }
     dispatch(
-      selectCanFillMarkedBars(state, pattern)
-        ? barsFilled({patternId: pattern.id, ...selectMarkedBars(state)})
+      canFillMarkedBars
+        ? barsFilled({patternId: pattern.id, ...markedBars})
         : fillRefused(pattern.id),
     );
   }
 
   function moveLabelAndPreview(event: PointerEvent): void {
-    if (!selectIsDragging(store.getState())) {
+    if (isDragCancelled) {
       return;
     }
     setDragPointer(pointerOf(event));
@@ -109,8 +105,10 @@ function PatternChip(props: PatternChipProps) {
   }
 
   function placeAtPointer(event: PointerEvent): void {
-    gridPointer.follow(pointerOf(event));
-    const column: SongColumn | null = selectPointedColumn(store.getState());
+    if (isDragCancelled) {
+      return;
+    }
+    const column: SongColumn | null = gridPointer.follow(pointerOf(event));
     if (column !== null) {
       dispatch(blockPlaced({patternId: pattern.id, column}));
     }

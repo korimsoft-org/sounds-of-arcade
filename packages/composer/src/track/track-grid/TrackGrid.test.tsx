@@ -15,6 +15,8 @@ import {aSongStore} from '../../fixtures/a-song-store.ts';
 import {sliceStateOf} from '../../store/slice-state.ts';
 import {patternPicked} from '../../patterns/placementSlice.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
+import {Zoom} from '../../zoom/zoom.ts';
+import {zoomPicked} from '../../zoom/zoomSlice.ts';
 import TrackGrid from './TrackGrid.tsx';
 
 let store: AppStore;
@@ -166,5 +168,45 @@ describe('TrackGrid', () => {
       ['Bar 1', 'Bar 2', 'Bar 3'],
       ['Bar 10', 'Bar 11', 'Bar 12', 'Bar 13'],
     ]);
+  });
+
+  it('widens its columns with the zoom and keeps the same bar at its left edge', () => {
+    store.dispatch(barCountSet(20));
+    const grid: HTMLElement = renderGrid();
+    const scroller: Element = grid.querySelector('.virtual-row') as Element;
+    fireEvent.scroll(scroller, {target: {scrollLeft: 1000}});
+
+    act(() => {
+      store.dispatch(zoomPicked(Zoom.Double));
+    });
+
+    expect([
+      grid
+        .querySelector<HTMLElement>('.track-grid')
+        ?.style.getPropertyValue('--column-width'),
+      scroller.scrollLeft,
+    ]).toStrictEqual(['calc(2 * var(--cell-size))', 2000]);
+  });
+
+  it('scrolls to a beat marked by the arrow keys in a bar wider than the view: beat 4 of a 1600 pixel bar in a 700 pixel view', async () => {
+    store = aSongStore({
+      timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
+      bars: 1,
+    });
+    const scroller: Element = renderGrid().querySelector(
+      '.virtual-row',
+    ) as Element;
+    jest
+      .spyOn(Element.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: Element): DOMRect {
+        return this === scroller
+          ? new DOMRect(0, 0, 700, 10)
+          : new DOMRect(-scroller.scrollLeft, 0, 1600, 10);
+      });
+    screen.getByRole('button', {name: 'Mark beats in bar 1'}).focus();
+
+    await userEvent.keyboard('{Enter}{ArrowRight>3/}');
+
+    expect(scroller.scrollLeft).toBe(900);
   });
 });

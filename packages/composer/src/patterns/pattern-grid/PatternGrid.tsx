@@ -6,10 +6,13 @@ import {
   sixteenthsPerBar,
   sixteenthsPerBeat,
 } from '../../song/time-signature.ts';
+import {useAppSelector} from '../../store/hooks.ts';
 import type {AppState} from '../../store/store.ts';
-import {cellsWide} from '../../track/cells-wide.ts';
+import {cellsWide, columnWidthStyle} from '../../track/cells-wide.ts';
 import LineName from '../../track/line-name/LineName.tsx';
 import {type TrackLine, columnNumber, songColumnAt} from '../../track/track.ts';
+import {selectZoom} from '../../zoom/selectors.ts';
+import type {Zoom} from '../../zoom/zoom.ts';
 import type {Pattern} from '../pattern.ts';
 import PatternCell from '../pattern-cell/PatternCell.tsx';
 import './PatternGrid.css';
@@ -24,10 +27,11 @@ function PatternGrid(props: PatternGridProps) {
   const columnsPerBar: number = sixteenthsPerBar(pattern.timeSignature);
   const columnsPerBeat: number = sixteenthsPerBeat(pattern.timeSignature);
   const positions: number[] = [...Array(columnsPerBeat).keys()];
+  const zoom: Zoom = useAppSelector(selectZoom);
   const scroller = useRef<HTMLDivElement>(null);
 
   return (
-    <div className="pattern-grid">
+    <div className="pattern-grid" style={columnWidthStyle(zoom)}>
       <div className="pattern-line-names">
         {lines.map((line: TrackLine) => (
           <LineName key={line.key} line={line} />
@@ -38,6 +42,7 @@ function PatternGrid(props: PatternGridProps) {
           scroller={scroller}
           itemCount={pattern.beatCount}
           itemWidth={cellsWide(columnsPerBeat)}
+          zoom={zoom}
           renderItem={(beat: number) =>
             lines.map((line: TrackLine) => (
               <div key={line.key} className="pattern-line">

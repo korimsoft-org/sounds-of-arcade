@@ -6,10 +6,12 @@ import {placementSlice} from '../patterns/placementSlice.ts';
 import {playbackSlice} from '../playback/playbackSlice.ts';
 import {songSlice} from '../song/songSlice.ts';
 import {undoable} from '../undo/undoable.ts';
+import {zoomSlice} from '../zoom/zoomSlice.ts';
 
 const rootReducer = combineReducers({
   song: undoable(songSlice.reducer, nameSongEdit),
   dynamic: dynamicSlice.reducer,
+  zoom: zoomSlice.reducer,
   placement: placementSlice.reducer,
   editor: editorSlice.reducer,
   playback: playbackSlice.reducer,

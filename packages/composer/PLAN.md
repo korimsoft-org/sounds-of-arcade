@@ -59,7 +59,7 @@ Example: a song of 16 bars is built from two patterns of 4 beats, "Verse" in bar
 - Ordinary hits under a split are hidden, and return when it is removed. One Undo takes back an insertion, and brings back a split it replaced.
 - A split always lies inside one beat. One that no longer does after a change of the time signature, or that the song has no room for, is hidden, and returns when it fits again.
 - A pattern placed over a split replaces it, as it does ordinary hits.
-- **Zoom:** 1×, 2× or 4×, for the track and the pattern editor. It widens the columns of all drums together and keeps the height of the lines. At 1× a cell is 24 pixels wide, so the notes of a triplet in one cell are only 8 pixels wide; at 4× they are 32.
+- **Zoom:** 1×, 2× or 4×, one setting in the toolbar for both the track and the pattern editor. It widens the columns of all drums together and keeps the height of the lines. At 1× a cell is 24 pixels wide, so the notes of a triplet in one cell are only 8 pixels wide; at 4× they are 32.
 
 Example: for three quick snares in the last sixteenth of beat 1, pick Triplet and 1 cell, and click the fourth snare cell of the beat. This is a 32nd-note triplet. Over 2 cells it would be a sixteenth triplet, over the beat an eighth triplet.
 
@@ -89,7 +89,7 @@ Example: for three quick snares in the last sixteenth of beat 1, pick Triplet an
 7. **Patterns, drag and drop:** dragging a pattern from the strip, with the place it will cover lighting up. Done.
 8. **Patterns, beats only:** the choice between beats and bars goes; the length of a pattern is a number of beats, and every pattern snaps to beats. The four starter patterns and Save as pattern count in beats too. Drag and drop then snaps to beats only as well. Done.
 9. **Patterns, move blocks:** dragging a placed block to another beat. Done.
-10. **Zoom:** 1×, 2× and 4× for the track and the pattern editor, with their blocks and the playhead. First, as the notes of a short split are too narrow to click without it. About 10 files without tests.
+10. **Zoom:** 1×, 2× and 4× for the track and the pattern editor, with their blocks and the playhead. First, as the notes of a short split are too narrow to click without it. Done.
 11. **Triplets and quintuplets on the track:** the Notes and Length choices in the toolbar; inserting, editing, removing and playing them. Save as pattern is greyed out while the marked piece holds one, so none is lost silently. About 22 files without tests.
 12. **Triplets and quintuplets in patterns:** the same in the pattern editor, in playing a pattern alone, in blocks and in Unlink, and Save as pattern takes them. About 14 files without tests.
 13. **32nds:** the fourth Notes choice, on the track and in patterns. Before the song file, so its first version already holds all splits. About 6 files without tests.

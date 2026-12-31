@@ -7,6 +7,7 @@ import {
   barsDragged,
 } from '../playback/playbackSlice.ts';
 import {
+  barsFilled,
   blockRemoved,
   blockUnlinked,
   denominatorPicked,
@@ -24,6 +25,7 @@ import {
   beatsMarked,
   blockSelected,
   columnPointedAt,
+  fillRefused,
   patternDragged,
   patternPicked,
   placementCancelled,
@@ -37,6 +39,7 @@ const nothingPicked: Placement = {
   selectedBlockId: null,
   areBarsMarkedByHand: false,
   markedBeats: null,
+  refusedPatternId: null,
 };
 
 const fillPicked: Placement = {
@@ -46,6 +49,7 @@ const fillPicked: Placement = {
   selectedBlockId: null,
   areBarsMarkedByHand: false,
   markedBeats: null,
+  refusedPatternId: null,
 };
 
 const fillDragged: Placement = {...fillPicked, isDragging: true};
@@ -53,6 +57,11 @@ const fillDragged: Placement = {...fillPicked, isDragging: true};
 const blockPicked: Placement = {...nothingPicked, selectedBlockId: 'block'};
 
 const barsMarked: Placement = {...nothingPicked, areBarsMarkedByHand: true};
+
+const fillRefusedInBars: Placement = {
+  ...barsMarked,
+  refusedPatternId: 'fill',
+};
 
 const beats: MarkedBeats = {from: 6, to: 5};
 
@@ -177,6 +186,24 @@ describe('placementSlice', () => {
       before: fillPicked,
       action: barClicked(1),
       after: {...fillPicked, areBarsMarkedByHand: true},
+    },
+    {
+      change: 'remembers the pattern without room in the marked bars',
+      before: barsMarked,
+      action: fillRefused('fill'),
+      after: fillRefusedInBars,
+    },
+    {
+      change: 'forgets the refused pattern when other bars are marked',
+      before: fillRefusedInBars,
+      action: barClicked(1),
+      after: barsMarked,
+    },
+    {
+      change: 'forgets the refused pattern when another one fills the bars',
+      before: fillRefusedInBars,
+      action: barsFilled({patternId: 'verse', first: 0, last: 1}),
+      after: barsMarked,
     },
     {
       change: 'lets go of the marked bars on a cancel',

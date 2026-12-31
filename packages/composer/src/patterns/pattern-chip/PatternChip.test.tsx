@@ -8,7 +8,13 @@ import {fakePointerCapture} from '../../fixtures/fake-pointer-capture.ts';
 import {renderWithPlayer} from '../../fixtures/render-with-player.tsx';
 import {barsDragged} from '../../playback/playbackSlice.ts';
 import {selectBlocks, selectCanUndo} from '../../song/selectors.ts';
-import {numeratorSet, patternRenamed} from '../../song/songSlice.ts';
+import {
+  barCountSet,
+  blockPlaced,
+  blockRemoved,
+  numeratorSet,
+  patternRenamed,
+} from '../../song/songSlice.ts';
 import {BeatUnit, type TimeSignature} from '../../song/time-signature.ts';
 import {sliceStateOf} from '../../store/slice-state.ts';
 import type {AppStore} from '../../store/store.ts';
@@ -308,6 +314,32 @@ describe('PatternChip', () => {
     await dragAndDrop('Verse', inBarTwo);
 
     expect(blocks().map((block: Block) => block.bar)).toStrictEqual([1]);
+  });
+
+  it('says that it has no room when clicked for marked bars half under its own block, until the block is gone', async () => {
+    function hint(): string | null {
+      return screen.getByRole('status').textContent;
+    }
+    act(() => {
+      store.dispatch(barCountSet(3));
+      store.dispatch(
+        blockPlaced({patternId: 'bridge', column: {bar: 1, position: 0}}),
+      );
+      store.dispatch(barsDragged({from: 0, to: 1}));
+    });
+
+    await user.click(patternButton('Bridge'));
+    const hintAfterClick: string | null = hint();
+    const blockBarsAfterClick: number[] = blocks().map(({bar}: Block) => bar);
+    act(() => {
+      store.dispatch(blockRemoved(blocks()[0].id));
+    });
+
+    expect(blockBarsAfterClick).toStrictEqual([1]);
+    expect([hintAfterClick, hint()]).toStrictEqual([
+      'No room for Bridge in bars 1 to 2',
+      'Click a pattern to put it into bars 1 to 2',
+    ]);
   });
 
   it('closes the open editor once it is dragged', async () => {

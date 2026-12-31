@@ -150,7 +150,7 @@ describe('withBlocksUnlinked', () => {
     });
   });
 
-  it('unlinks the shortened blocks before the unlinked one too, which would grow over its hits', () => {
+  it('unlinks the whole row of shortened blocks before the unlinked one too, which would grow over its hits', () => {
     const versesInEachBar: Block[] = [0, 1, 2].map((bar: number) => ({
       ...verseBlock,
       id: `verse-${bar}`,
@@ -160,13 +160,13 @@ describe('withBlocksUnlinked', () => {
     const {track, blocks}: TrackLayers = withBlocksUnlinked(
       {track: emptyTrack, blocks: sliceStateOf(versesInEachBar)},
       patterns,
-      ['verse-1'],
+      ['verse-2'],
       columnsPerBar,
     );
 
     expect([track.allIds, blocks.allIds]).toStrictEqual([
-      ['36-0-0', '36-0-4', '36-1-0', '36-1-4'],
-      ['verse-2'],
+      ['36-0-0', '36-0-4', '36-1-0', '36-1-4', '36-2-0', '36-2-4', '36-3-4'],
+      [],
     ]);
   });
 });

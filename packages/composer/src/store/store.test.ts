@@ -35,6 +35,7 @@ describe('createAppStore', () => {
         selectedBlockId: null,
         areBarsMarkedByHand: false,
         markedBeats: null,
+        refusedPatternId: null,
       },
       editor: {openPatternId: null},
       playback: {

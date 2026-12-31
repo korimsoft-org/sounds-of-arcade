@@ -6,6 +6,7 @@ import {
   barsDragged,
 } from '../playback/playbackSlice.ts';
 import {
+  barsFilled,
   blockRemoved,
   blockUnlinked,
   denominatorPicked,
@@ -32,6 +33,7 @@ export type Placement = {
   // On opening, the app marks the first bar itself.
   areBarsMarkedByHand: boolean;
   markedBeats: MarkedBeats | null;
+  refusedPatternId: string | null;
 };
 
 const initialState: Placement = {
@@ -41,6 +43,7 @@ const initialState: Placement = {
   selectedBlockId: null,
   areBarsMarkedByHand: false,
   markedBeats: null,
+  refusedPatternId: null,
 };
 
 export const placementSlice = createSlice({
@@ -61,6 +64,9 @@ export const placementSlice = createSlice({
         pickedPatternId: action.payload,
         isDragging: true,
       };
+    },
+    fillRefused(state: Placement, action: PayloadAction<string>): void {
+      state.refusedPatternId = action.payload;
     },
     placementCancelled(state: Placement): Placement {
       return {...initialState, selectedBlockId: state.selectedBlockId};
@@ -93,6 +99,9 @@ export const placementSlice = createSlice({
       state.areBarsMarkedByHand = false;
       state.markedBeats = null;
     });
+    builder.addCase(barsFilled, (state: Placement): void => {
+      state.refusedPatternId = null;
+    });
     builder.addCase(stretchSaved, (): Placement => initialState);
     // It can take away the dragged pattern.
     builder.addCase(undone, (state: Placement): Placement =>
@@ -109,6 +118,7 @@ export const placementSlice = createSlice({
       (state: Placement): void => {
         state.areBarsMarkedByHand = true;
         state.markedBeats = null;
+        state.refusedPatternId = null;
       },
     );
     builder.addMatcher(
@@ -123,6 +133,7 @@ export const placementSlice = createSlice({
 export const {
   patternPicked,
   patternDragged,
+  fillRefused,
   placementCancelled,
   columnPointedAt,
   blockSelected,

@@ -10,9 +10,11 @@ import {
   selectColumnsPerBeat,
   selectFittingPattern,
   selectPatternById,
+  selectSongSize,
 } from '../song/selectors.ts';
 import type {AppState} from '../store/store.ts';
 import {type SongColumn, songColumnAt} from '../track/track.ts';
+import {canFillBars} from './bar-fill.ts';
 import {type Block, type BlockSpan, fitsInSong} from './block.ts';
 import {type Pattern, PatternUnit, aPatternLength} from './pattern.ts';
 import type {MarkedBeats} from './placementSlice.ts';
@@ -132,6 +134,29 @@ export const selectAreBarsChosen: SelectorFn<AppState, boolean> = (
   state.placement.areBarsMarkedByHand &&
   selectPickedPattern(state) === undefined;
 
+export function selectCanFillMarkedBars(
+  state: AppState,
+  pattern: Pattern,
+): boolean {
+  return canFillBars(
+    pattern,
+    selectMarkedBars(state),
+    selectSongSize(state),
+    selectBlocks(state),
+  );
+}
+
+function selectRefusedPattern(state: AppState): Pattern | undefined {
+  const {refusedPatternId}: AppState['placement'] = state.placement;
+  const pattern: Pattern | undefined =
+    refusedPatternId === null
+      ? undefined
+      : selectFittingPattern(state, refusedPatternId);
+  return pattern && !selectCanFillMarkedBars(state, pattern)
+    ? pattern
+    : undefined;
+}
+
 export const selectPlacementHint: SelectorFn<AppState, string> = (
   state: AppState,
 ): string => {
@@ -148,7 +173,10 @@ export const selectPlacementHint: SelectorFn<AppState, string> = (
     return 'Click a pattern, then its place on the grid';
   }
 
-  return `Click a pattern to put it into ${selectMarkedPieceText(state)}`;
+  const refusedPattern: Pattern | undefined = selectRefusedPattern(state);
+  return refusedPattern === undefined
+    ? `Click a pattern to put it into ${selectMarkedPieceText(state)}`
+    : `No room for ${refusedPattern.name} in ${selectMarkedPieceText(state)}`;
 };
 
 export const selectPointedColumn: SelectorFn<AppState, SongColumn | null> = (

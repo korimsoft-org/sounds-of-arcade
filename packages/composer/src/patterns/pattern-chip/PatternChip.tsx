@@ -27,12 +27,14 @@ import {type Pattern, fitsTimeSignature, lengthText} from '../pattern.ts';
 import {patternTintClass} from '../pattern-tint.ts';
 import {
   columnPointedAt,
+  fillRefused,
   patternDragged,
   patternPicked,
   placementCancelled,
 } from '../placementSlice.ts';
 import {
   selectAreBarsChosen,
+  selectCanFillMarkedBars,
   selectIsDragging,
   selectPickedPattern,
   selectPointedColumn,
@@ -87,10 +89,14 @@ function PatternChip(props: PatternChipProps) {
 
   function placeOrPick(): void {
     const state: AppState = store.getState();
+    if (!selectAreBarsChosen(state)) {
+      dispatch(patternPicked(pattern.id));
+      return;
+    }
     dispatch(
-      selectAreBarsChosen(state)
+      selectCanFillMarkedBars(state, pattern)
         ? barsFilled({patternId: pattern.id, ...selectMarkedBars(state)})
-        : patternPicked(pattern.id),
+        : fillRefused(pattern.id),
     );
   }
 

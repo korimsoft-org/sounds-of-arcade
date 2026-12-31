@@ -67,6 +67,52 @@ Each step is one or more pull requests.
 7. **Harmonic helper.** In the composer: the chord tones and the scale highlighted while placing notes, and the usual next chords suggested.
 8. **Export for games.** The song and its instrument set as files a game loads with the player.
 
+## Refactoring: no `store.getState()` in the apps
+
+Three places still use it. Each becomes a hook that reads with `useAppSelector`.
+
+Code that runs later (a timer, a loaded file) needs the newest value, not the one from when it started. So each hook selects the value, and either keeps it in a ref that is updated after every render, or acts in an effect.
+
+### 1. Composer: the player becomes a hook
+
+- `playback/player.ts` (`createPlayer(store, createOutput)`) becomes `playback/useAudioPlayer.ts` (`useAudioPlayer(createOutput)`). Only `PlayerProvider` calls it; `usePlayer()` and the components that use it stay as they are.
+- It selects the playing part, the jump count, the route, the seconds per column and the hits, and keeps them in one ref for the timers. The hits need a new memoized selector in `playback/selectors.ts` that gives the hits of any column.
+- Play, Stop and a click on a bar only dispatch. An effect on the playing part and the jump count then starts or silences the sound. The sounds still load in the click itself, as browsers may block audio otherwise.
+- `song-player.ts` and `drum-machine.ts` do not change. The returned player keeps its identity, so a song edit does not redraw its users.
+
+Example: you place a snare while the song plays. The provider renders, the ref gets the new hits, and the next column plays the snare.
+
+### 2. Soundmaker: the play preview
+
+- `usePreviewPlayer` selects the sound, Loop and the pause into a ref. An effect on Loop tells the player that it was switched, after the new value is rendered.
+- `preview-player.ts` does not change.
+
+Example: you switch Loop off during the last round. The effect runs with Loop off, and the queued round is dropped.
+
+### 3. Soundmaker: opening a file
+
+- `useOpenFiles` puts the read file in local state. An effect then checks `useAppSelector(selectHasUnsavedChanges)` and either opens the sound or asks first.
+
+Example: you type a number and drop a file. The number is saved, the hook renders with "unsaved changes", and the question appears.
+
+### 4. Keep it out
+
+- Delete `useAppStore` from both `store/hooks.ts`.
+- Let `pnpm lint` refuse `useStore` from `react-redux` (`no-restricted-imports` in `.oxlintrc.json`), and add the rule to `AGENTS.md`.
+- Tests keep `store.getState()`: they check the state from outside React.
+
+### Tests, written first
+
+- `player.test.ts` becomes `useAudioPlayer.test.tsx` with the same cases, plus: Play again restarts, and a song edit keeps the same player object.
+- `usePreviewPlayer`: Loop switched on and off while it plays. `useOpenFiles`: a half-typed number counts as an unsaved change.
+- Then lint, typecheck, tests, build, and listening to both apps in Chromium: play, stop, jump, loop, edit while playing.
+
+### Size and order
+
+- About 10 files without tests, in one pull request of its own. No new behaviour.
+- Commits: composer player, play preview, opening a file, then the lint rule.
+- Main risk: sound now starts and stops one render later, a few milliseconds. If that is audible, the approach is reconsidered before merging.
+
 ## Open questions
 
 - Do games play music live (`.mid` + `.sf2` through the player), or as audio rendered by the composer (OGG or WAV)? Live keeps files small and lets a game change the music while it runs; rendered audio needs no player library. The composer could offer both.

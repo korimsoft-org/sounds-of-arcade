@@ -96,9 +96,31 @@ describe('PatternBlock', () => {
     expect(pieces()).toStrictEqual([]);
   });
 
+  it('is named after its pattern and the beat it starts on', () => {
+    const blockOnBeatThree: Block = {
+      id: 'bridge-block',
+      patternId: 'bridge',
+      bar: 0,
+      position: 8,
+    };
+    renderWithStore(
+      <PatternBlock block={blockOnBeatThree} />,
+      aSongStore({
+        timeSignature: fourFour,
+        bars: 3,
+        drumPatterns: sliceStateOf([bridge]),
+        drumBlocks: sliceStateOf([blockOnBeatThree]),
+      }),
+    );
+
+    expect(
+      screen.queryByRole('button', {name: 'Bridge, bar 1, beat 3'}),
+    ).not.toBeNull();
+  });
+
   it('is marked as selected after a click on its name', async () => {
     const nameButton: HTMLElement = screen.getByRole('button', {
-      name: 'Chorus, bar 2',
+      name: 'Chorus, bar 2, beat 1',
     });
 
     await userEvent.click(nameButton);
@@ -121,7 +143,7 @@ describe('PatternBlock', () => {
     });
 
     await userEvent.dblClick(
-      screen.getByRole('button', {name: 'Chorus, bar 2'}),
+      screen.getByRole('button', {name: 'Chorus, bar 2, beat 1'}),
     );
 
     expect(selectOpenPattern(store.getState())?.id).toBe(openId);
@@ -132,7 +154,9 @@ describe('PatternBlock', () => {
       store.dispatch(patternPicked('bridge'));
     });
 
-    await userEvent.click(screen.getByRole('button', {name: 'Chorus, bar 2'}));
+    await userEvent.click(
+      screen.getByRole('button', {name: 'Chorus, bar 2, beat 1'}),
+    );
 
     expect(selectBlocks(store.getState())).toMatchObject([
       {patternId: 'bridge', bar: 1, position: 0},

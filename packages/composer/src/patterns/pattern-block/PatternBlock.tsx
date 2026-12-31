@@ -1,5 +1,9 @@
 import {haveSameValues} from 'sounds-of-arcade-ui';
-import {selectBlockPiece, selectPatternById} from '../../song/selectors.ts';
+import {
+  selectBlockPiece,
+  selectColumnsPerBeat,
+  selectPatternById,
+} from '../../song/selectors.ts';
 import {blockPlaced} from '../../song/songSlice.ts';
 import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
 import type {AppDispatch, AppState} from '../../store/store.ts';
@@ -32,6 +36,7 @@ function PatternBlock(props: PatternBlockProps) {
     (state: AppState) => selectBlockPiece(state, block),
     haveSameValues,
   );
+  const columnsPerBeat: number = useAppSelector(selectColumnsPerBeat);
   const dispatch: AppDispatch = useAppDispatch();
 
   if (pattern === undefined || piece === undefined) {
@@ -40,6 +45,7 @@ function PatternBlock(props: PatternBlockProps) {
 
   const isPlacing: boolean = pickedPattern !== undefined;
   const start: SongColumn = {bar: block.bar, position: block.position};
+  const beat: number = Math.floor(block.position / columnsPerBeat);
   const className: string = [
     'pattern-block',
     patternTintClass(pattern),
@@ -70,7 +76,7 @@ function PatternBlock(props: PatternBlockProps) {
       <button
         type="button"
         className="block-name"
-        aria-label={`${pattern.name}, bar ${block.bar + 1}`}
+        aria-label={`${pattern.name}, bar ${block.bar + 1}, beat ${beat + 1}`}
         aria-pressed={isSelected}
         title={`${pattern.name}. Click to select it, then press Delete to remove it. Double-click to edit the pattern.`}
         onFocus={pointAtStart}

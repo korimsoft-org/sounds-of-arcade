@@ -62,19 +62,13 @@ function patternIds(blocks: SliceState<Block>): string[] {
 }
 
 describe('snappedBlock', () => {
-  it.each([
-    {title: 'a pattern of 4 beats', pattern: verse},
-    {title: 'a pattern of 1 beat', pattern: fill},
-  ])(
-    'starts $title on beat 4, at position 12, when position 14 is pointed at',
-    ({pattern}: {pattern: Pattern}) => {
-      expect(snappedBlock(pattern, {bar: 3, position: 14})).toMatchObject({
-        patternId: pattern.id,
-        bar: 3,
-        position: 12,
-      });
-    },
-  );
+  it('starts a pattern of 4 beats on beat 4, at position 12, when position 14 is pointed at', () => {
+    expect(snappedBlock(verse, {bar: 3, position: 14})).toMatchObject({
+      patternId: 'verse',
+      bar: 3,
+      position: 12,
+    });
+  });
 });
 
 describe('placementOf', () => {

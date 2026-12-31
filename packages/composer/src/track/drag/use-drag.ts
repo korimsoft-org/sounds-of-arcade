@@ -12,7 +12,6 @@ export type DragActions<Start> = {
   isDragged: (event: DragPointerEvent, start: Start) => boolean;
   onDragStart?: () => void;
   onDrag: (event: DragPointerEvent, start: Start) => void;
-  // Comes before onDragEnd, and only when the drag is not cancelled.
   onDrop?: (event: DragPointerEvent) => void;
   onDragEnd?: () => void;
   isCancelledByEscape?: boolean;

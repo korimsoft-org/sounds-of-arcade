@@ -71,26 +71,29 @@ describe('useGridPointer', () => {
     expect(pointedColumns.at(-1)).toStrictEqual({bar: 2, position: 4});
   });
 
-  it.each([
-    {edge: 'right', x: viewLeft + viewWidth - 5, isFurther: true},
-    {edge: 'left', x: viewLeft + 5, isFurther: false},
-  ])(
-    'scrolls the grid while the pointer is held near the $edge edge',
-    ({x, isFurther}) => {
-      scroller.scrollLeft = 500;
+  it('scrolls the grid further right while the pointer is held near the right edge', () => {
+    scroller.scrollLeft = 500;
 
-      gridPointer.result.current.follow(aPoint(x, 210));
-      jest.advanceTimersByTime(200);
-      const scrollAfterHold: number = scroller.scrollLeft;
-      jest.advanceTimersByTime(200);
+    gridPointer.result.current.follow(aPoint(viewLeft + viewWidth - 5, 210));
+    jest.advanceTimersByTime(200);
+    const scrollAfterHold: number = scroller.scrollLeft;
+    jest.advanceTimersByTime(200);
 
-      expect([
-        scrollAfterHold > 500,
-        scroller.scrollLeft > scrollAfterHold,
-        scroller.scrollLeft === scrollAfterHold,
-      ]).toStrictEqual([isFurther, isFurther, false]);
-    },
-  );
+    expect(scrollAfterHold).toBeGreaterThan(500);
+    expect(scroller.scrollLeft).toBeGreaterThan(scrollAfterHold);
+  });
+
+  it('scrolls the grid further left while the pointer is held near the left edge', () => {
+    scroller.scrollLeft = 500;
+
+    gridPointer.result.current.follow(aPoint(viewLeft + 5, 210));
+    jest.advanceTimersByTime(200);
+    const scrollAfterHold: number = scroller.scrollLeft;
+    jest.advanceTimersByTime(200);
+
+    expect(scrollAfterHold).toBeLessThan(500);
+    expect(scroller.scrollLeft).toBeLessThan(scrollAfterHold);
+  });
 
   it.each([
     {

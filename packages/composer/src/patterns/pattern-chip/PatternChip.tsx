@@ -1,4 +1,4 @@
-import {type PointerEvent, useState} from 'react';
+import {type PointerEvent, useEffect, useState} from 'react';
 import {type Point, aPoint, distanceBetween} from 'korimsoft-korimath';
 import {haveSameValues} from 'sounds-of-arcade-ui';
 import {selectMarkedBars} from '../../playback/selectors.ts';
@@ -72,6 +72,12 @@ function PatternChip(props: PatternChipProps) {
   const dispatch: AppDispatch = useAppDispatch();
   const gridPointer: GridPointer = useGridPointer(pointAt);
 
+  useEffect(() => {
+    if (!isDragging) {
+      gridPointer.letGo();
+    }
+  }, [isDragging]);
+
   // Called on every frame of a drag, and each action makes all cells in view look for changes.
   function pointAt(column: SongColumn | null): void {
     if (!haveSameValues(column, selectPointedColumn(store.getState()))) {
@@ -89,6 +95,9 @@ function PatternChip(props: PatternChipProps) {
   }
 
   function moveLabelAndPreview(event: PointerEvent): void {
+    if (!selectIsDragging(store.getState())) {
+      return;
+    }
     setDragPointer(pointerOf(event));
     gridPointer.follow(pointerOf(event));
   }

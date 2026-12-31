@@ -2,7 +2,6 @@ import {describe, expect, it} from '@jest/globals';
 import {Dynamic} from '../dynamics/dynamic.ts';
 import {aPattern} from '../fixtures/a-pattern.ts';
 import {type TopBlocks, topBlocksByColumn} from '../patterns/block.ts';
-import {PatternUnit} from '../patterns/pattern.ts';
 import {sliceStateOf} from '../store/slice-state.ts';
 import {
   type HitSound,
@@ -27,8 +26,7 @@ const snareOnSecondBeat: TopBlocks = topBlocksByColumn(
   sliceStateOf([
     aPattern({
       id: 'fill',
-      unit: PatternUnit.Beat,
-      unitCount: 1,
+      beatCount: 1,
       timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
       hits: [{key: snare, column: 0, dynamic: Dynamic.Accent, velocity: 120}],
     }),

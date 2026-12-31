@@ -5,22 +5,20 @@ import {BeatUnit, type TimeSignature} from '../song/time-signature.ts';
 import type {SongColumn} from '../track/track.ts';
 import {canFillBars, fillStarts} from './bar-fill.ts';
 import type {Block, SongSize} from './block.ts';
-import {type Pattern, PatternUnit} from './pattern.ts';
+import {type Pattern} from './pattern.ts';
 
 const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
 const sixBarSong: SongSize = {columnsPerBar: 16, barCount: 6};
 
 const twoBarVerse: Pattern = aPattern({
   id: 'verse',
-  unit: PatternUnit.Bar,
-  unitCount: 2,
+  beatCount: 8,
   timeSignature: fourFour,
 });
 
 const twoBeatFill: Pattern = aPattern({
   id: 'fill',
-  unit: PatternUnit.Beat,
-  unitCount: 2,
+  beatCount: 2,
   timeSignature: fourFour,
 });
 
@@ -49,13 +47,27 @@ describe('fillStarts', () => {
       startBars: [1],
     },
     {
-      filling: 'a pattern of beats into 3 bars once',
+      filling: 'a pattern of 2 beats into 3 bars once',
       pattern: twoBeatFill,
       bars: {first: 1, last: 3},
       startBars: [1],
     },
-  ])('puts $filling', ({pattern, bars, startBars}) => {
-    expect(fillStarts(pattern, bars)).toStrictEqual(
+    {
+      filling: 'a pattern of 8 beats into 6 bars of 3/4 once',
+      pattern: twoBarVerse,
+      bars: {first: 0, last: 5},
+      columnsPerBar: 12,
+      startBars: [0],
+    },
+    {
+      filling: 'a pattern of 2 beats into 2 bars of 2/4 twice',
+      pattern: twoBeatFill,
+      bars: {first: 0, last: 1},
+      columnsPerBar: 8,
+      startBars: [0, 1],
+    },
+  ])('puts $filling', ({pattern, bars, columnsPerBar = 16, startBars}) => {
+    expect(fillStarts(pattern, bars, columnsPerBar)).toStrictEqual(
       startBars.map((bar: number): SongColumn => ({bar, position: 0})),
     );
   });

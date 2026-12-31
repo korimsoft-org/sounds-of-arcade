@@ -8,7 +8,7 @@ import type {AppStore} from '../../store/store.ts';
 import type {SongColumn} from '../../track/track.ts';
 import {aPattern} from '../../fixtures/a-pattern.ts';
 import {aSongStore} from '../../fixtures/a-song-store.ts';
-import {type Pattern, PatternUnit} from '../pattern.ts';
+import {type Pattern} from '../pattern.ts';
 import {columnPointedAt, patternPicked} from '../placementSlice.ts';
 import PlacementPreview from './PlacementPreview.tsx';
 
@@ -16,8 +16,7 @@ const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
 
 const twoBeatFill: Pattern = aPattern({
   id: 'long-fill',
-  unit: PatternUnit.Beat,
-  unitCount: 2,
+  beatCount: 2,
   timeSignature: fourFour,
 });
 

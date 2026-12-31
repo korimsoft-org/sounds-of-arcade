@@ -51,34 +51,33 @@ describe('PatternActions', () => {
     {
       piece: 'bars 5 to 7',
       mark: barsDragged({from: 6, to: 4}),
-      length: ['bar', 3],
+      beatCount: 12,
       start: {bar: 4, position: 0},
     },
     {
       piece: 'beats 2 to 4 of bar 2',
       mark: beatsMarked({from: 5, to: 7}),
-      length: ['beat', 3],
+      beatCount: 3,
       start: {bar: 1, position: 4},
     },
     {
       piece: 'beat 2 of bar 1 to beat 3 of bar 3',
       mark: beatsMarked({from: 1, to: 10}),
-      length: ['beat', 10],
+      beatCount: 10,
       start: {bar: 0, position: 4},
     },
   ])(
     'saves $piece as a pattern and opens it',
-    async ({mark, length, start}) => {
+    async ({mark, beatCount, start}) => {
       const store: AppStore = renderActions();
       dispatch(store, mark);
 
       await userEvent.click(button('Save as pattern'));
 
       expect([
-        selectOpenPattern(store.getState())?.unit,
-        selectOpenPattern(store.getState())?.unitCount,
+        selectOpenPattern(store.getState())?.beatCount,
         selectBlocks(store.getState()).at(-1),
-      ]).toMatchObject([...length, start]);
+      ]).toMatchObject([beatCount, start]);
     },
   );
 

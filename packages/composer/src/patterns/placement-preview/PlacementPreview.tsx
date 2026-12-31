@@ -7,7 +7,7 @@ import {
   type BlockPiece,
   type BlockPlacement,
   type SongSize,
-  blockPieces,
+  blockPiece,
   placementOf,
 } from '../block.ts';
 import type {Pattern} from '../pattern.ts';
@@ -31,17 +31,12 @@ function PlacementPreview() {
     size,
     blocks,
   );
+  const piece: BlockPiece | undefined = blockPiece(span, size);
   const className: string = isFitting
     ? 'placement-preview'
     : 'placement-preview is-refused';
 
-  return blockPieces(span, size).map((piece: BlockPiece) => (
-    <div
-      key={piece.startColumn}
-      className={className}
-      style={blockPieceStyle(piece)}
-    />
-  ));
+  return piece && <div className={className} style={blockPieceStyle(piece)} />;
 }
 
 export default PlacementPreview;

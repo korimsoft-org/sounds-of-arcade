@@ -12,7 +12,6 @@ import {
 import {BeatUnit, type TimeSignature} from '../../song/time-signature.ts';
 import {aPattern} from '../../fixtures/a-pattern.ts';
 import {aSongStore} from '../../fixtures/a-song-store.ts';
-import {PatternUnit} from '../../patterns/pattern.ts';
 import {sliceStateOf} from '../../store/slice-state.ts';
 import {patternPicked} from '../../patterns/placementSlice.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
@@ -86,8 +85,7 @@ describe('TrackGrid', () => {
       drumPatterns: sliceStateOf([
         aPattern({
           id: 'verse',
-          unit: PatternUnit.Bar,
-          unitCount: 1,
+          beatCount: 4,
           timeSignature: fourFour,
         }),
       ]),

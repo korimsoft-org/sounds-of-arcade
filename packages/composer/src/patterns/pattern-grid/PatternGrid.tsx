@@ -10,7 +10,6 @@ import type {AppState} from '../../store/store.ts';
 import {cellsWide} from '../../track/cells-wide.ts';
 import LineName from '../../track/line-name/LineName.tsx';
 import {type TrackLine, columnNumber, songColumnAt} from '../../track/track.ts';
-import {type SongSize, patternSize} from '../block.ts';
 import type {Pattern} from '../pattern.ts';
 import PatternCell from '../pattern-cell/PatternCell.tsx';
 import './PatternGrid.css';
@@ -22,11 +21,9 @@ type PatternGridProps = {
 
 function PatternGrid(props: PatternGridProps) {
   const {pattern, lines}: PatternGridProps = props;
-  const {columnsPerBar: columnsPerUnit, barCount: unitCount}: SongSize =
-    patternSize(pattern);
   const columnsPerBar: number = sixteenthsPerBar(pattern.timeSignature);
   const columnsPerBeat: number = sixteenthsPerBeat(pattern.timeSignature);
-  const positions: number[] = [...Array(columnsPerUnit).keys()];
+  const positions: number[] = [...Array(columnsPerBeat).keys()];
   const scroller = useRef<HTMLDivElement>(null);
 
   return (
@@ -39,9 +36,9 @@ function PatternGrid(props: PatternGridProps) {
       <div className="pattern-bars">
         <VirtualRow
           scroller={scroller}
-          itemCount={unitCount}
-          itemWidth={cellsWide(columnsPerUnit)}
-          renderItem={(unit: number) =>
+          itemCount={pattern.beatCount}
+          itemWidth={cellsWide(columnsPerBeat)}
+          renderItem={(beat: number) =>
             lines.map((line: TrackLine) => (
               <div key={line.key} className="pattern-line">
                 {positions.map((position: number) => (
@@ -50,7 +47,7 @@ function PatternGrid(props: PatternGridProps) {
                     patternId={pattern.id}
                     line={line}
                     {...songColumnAt(
-                      columnNumber({bar: unit, position}, columnsPerUnit),
+                      columnNumber({bar: beat, position}, columnsPerBeat),
                       columnsPerBar,
                     )}
                     columnsPerBar={columnsPerBar}
@@ -65,7 +62,7 @@ function PatternGrid(props: PatternGridProps) {
               selectIsRunning={(state: AppState) =>
                 selectPlayingPatternId(state) === pattern.id
               }
-              columnsPerBar={columnsPerUnit}
+              columnsPerBar={columnsPerBeat}
               scroller={scroller}
             />
           }

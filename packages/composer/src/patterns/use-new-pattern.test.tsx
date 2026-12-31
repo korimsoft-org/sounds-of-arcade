@@ -7,7 +7,7 @@ import {aSongStore} from '../fixtures/a-song-store.ts';
 import {BeatUnit} from '../song/time-signature.ts';
 import {sliceStateOf} from '../store/slice-state.ts';
 import type {AppStore} from '../store/store.ts';
-import {PatternTint, PatternUnit, aPatternLength} from './pattern.ts';
+import {PatternTint} from './pattern.ts';
 import {type NewPatternMaker, useNewPattern} from './use-new-pattern.ts';
 
 describe('useNewPattern', () => {
@@ -25,12 +25,11 @@ describe('useNewPattern', () => {
       ),
     }).result.current;
 
-    expect(newPattern(aPatternLength(2, PatternUnit.Beat))).toStrictEqual({
+    expect(newPattern(2)).toStrictEqual({
       id: expect.any(String),
       name: 'Pattern 8',
       tint: 'violet',
-      unit: 'beat',
-      unitCount: 2,
+      beatCount: 2,
       timeSignature: {numerator: 7, denominator: 8},
       hits: [],
     });

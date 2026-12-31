@@ -9,7 +9,7 @@ import type {AppStore} from '../../store/store.ts';
 import {aPattern} from '../../fixtures/a-pattern.ts';
 import {aSongStore} from '../../fixtures/a-song-store.ts';
 import {type Block, snappedBlock} from '../block.ts';
-import {type Pattern, PatternUnit} from '../pattern.ts';
+import {type Pattern} from '../pattern.ts';
 import PatternBlocks from './PatternBlocks.tsx';
 
 const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
@@ -17,8 +17,7 @@ const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
 const verse: Pattern = aPattern({
   id: 'verse',
   name: 'Verse',
-  unit: PatternUnit.Bar,
-  unitCount: 1,
+  beatCount: 4,
   timeSignature: fourFour,
 });
 

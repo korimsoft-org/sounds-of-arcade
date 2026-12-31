@@ -19,8 +19,8 @@ function PatternActions() {
   const dispatch: AppDispatch = useAppDispatch();
 
   function saveStretch(): void {
-    const {length, start}: Stretch = markedStretch;
-    dispatch(stretchSaved({pattern: newPattern(length), start}));
+    const {beatCount, start}: Stretch = markedStretch;
+    dispatch(stretchSaved({pattern: newPattern(beatCount), start}));
   }
 
   function unlink(): void {

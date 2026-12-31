@@ -2,19 +2,15 @@ import {describe, expect, it} from '@jest/globals';
 import {Dynamic} from '../dynamics/dynamic.ts';
 import {aPattern} from '../fixtures/a-pattern.ts';
 import {aSongStore} from '../fixtures/a-song-store.ts';
-import type {Block, BlockPiece} from '../patterns/block.ts';
-import {
-  type PatternHit,
-  PatternUnit,
-  aPatternLength,
-} from '../patterns/pattern.ts';
+import type {Block} from '../patterns/block.ts';
+import {type PatternHit} from '../patterns/pattern.ts';
 import {sliceStateOf} from '../store/slice-state.ts';
 import {type AppStore, type AppState, createAppStore} from '../store/store.ts';
 import {type HitSound, type Place} from '../track/track.ts';
 import {
   selectBarCount,
   selectBeatsPerMinute,
-  selectBlockPieces,
+  selectBlockPiece,
   selectBlocks,
   selectCanUndo,
   selectColumnsPerBar,
@@ -119,15 +115,13 @@ describe('the song selectors', () => {
       drumPatterns: sliceStateOf([
         aPattern({
           id: 'verse',
-          unit: PatternUnit.Bar,
-          unitCount: 1,
+          beatCount: 4,
           timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
           hits: [verseSnare],
         }),
         aPattern({
           id: 'fill',
-          unit: PatternUnit.Beat,
-          unitCount: 1,
+          beatCount: 1,
           timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
           hits: [fillKick],
         }),
@@ -153,39 +147,36 @@ describe('the song selectors', () => {
   });
 
   it.each([
-    {bars: 1, columnCounts: [16, 16, 16]},
-    {bars: 2, columnCounts: [16, 16, 32]},
+    {beatCount: 4, columnCounts: [16, 16, 16]},
+    {beatCount: 8, columnCounts: [16, 16, 32]},
   ])(
-    'draw blocks in bars 1 to 3 with $columnCounts columns after their pattern is made 2 bars long and then $bars',
-    ({bars, columnCounts}) => {
+    'draw blocks in bars 1 to 3 with $columnCounts columns after their pattern is made 8 beats long and then $beatCount',
+    ({beatCount, columnCounts}) => {
       const store: AppStore = aSongStore({
         timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
         bars: 4,
         drumPatterns: sliceStateOf([
           aPattern({
             id: 'verse',
-            unit: PatternUnit.Bar,
-            unitCount: 1,
+            beatCount: 4,
             timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
           }),
         ]),
       });
       store.dispatch(barsFilled({patternId: 'verse', first: 0, last: 2}));
-      [2, bars].forEach((unitCount: number) =>
+      [8, beatCount].forEach((newBeatCount: number) =>
         store.dispatch(
           patternLengthSet({
             patternId: 'verse',
-            length: aPatternLength(unitCount, PatternUnit.Bar),
+            beatCount: newBeatCount,
           }),
         ),
       );
       const state: AppState = store.getState();
 
       expect(
-        selectBlocks(state).flatMap((block: Block) =>
-          selectBlockPieces(state, block).map(
-            ({columnCount}: BlockPiece) => columnCount,
-          ),
+        selectBlocks(state).map(
+          (block: Block) => selectBlockPiece(state, block)?.columnCount,
         ),
       ).toStrictEqual(columnCounts);
     },

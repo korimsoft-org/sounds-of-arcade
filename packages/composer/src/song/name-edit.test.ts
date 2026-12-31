@@ -1,6 +1,5 @@
 import {describe, expect, it} from '@jest/globals';
 import {Dynamic} from '../dynamics/dynamic.ts';
-import {PatternUnit, aPatternLength} from '../patterns/pattern.ts';
 import type {Place} from '../track/track.ts';
 import {nameSongEdit} from './name-edit.ts';
 import {
@@ -47,19 +46,14 @@ describe('nameSongEdit', () => {
     ]).toStrictEqual([true, false, false]);
   });
 
-  it('gives two lengths of a pattern the same name, but not in another unit', () => {
-    function editName(unit: PatternUnit, unitCount: number): string | null {
-      return nameSongEdit(
-        patternLengthSet({
-          patternId: 'verse',
-          length: aPatternLength(unitCount, unit),
-        }),
-      );
+  it('gives two lengths of one pattern the same name, and of two patterns different ones', () => {
+    function editName(patternId: string, beatCount: number): string | null {
+      return nameSongEdit(patternLengthSet({patternId, beatCount}));
     }
 
     expect([
-      editName(PatternUnit.Bar, 1) === editName(PatternUnit.Bar, 16),
-      editName(PatternUnit.Bar, 1) === editName(PatternUnit.Beat, 1),
+      editName('verse', 1) === editName('verse', 16),
+      editName('verse', 1) === editName('fill', 1),
     ]).toStrictEqual([true, false]);
   });
 

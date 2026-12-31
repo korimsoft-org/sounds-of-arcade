@@ -5,12 +5,10 @@ import {aPattern} from '../fixtures/a-pattern.ts';
 import {sliceStateOf} from '../store/slice-state.ts';
 import {
   type Pattern,
-  PatternUnit,
   aPatternHit,
-  aPatternLength,
   fitsTimeSignature,
   fittingPattern,
-  withLength,
+  withBeatCount,
 } from './pattern.ts';
 
 const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
@@ -34,7 +32,6 @@ describe('aPatternHit', () => {
 });
 
 type FitCase = {
-  unit: PatternUnit;
   numerator: number;
   denominator: BeatUnit;
   isFitting: boolean;
@@ -42,16 +39,15 @@ type FitCase = {
 
 describe('fitsTimeSignature', () => {
   it.each<FitCase>([
-    {unit: PatternUnit.Bar, numerator: 4, denominator: 4, isFitting: true},
-    {unit: PatternUnit.Bar, numerator: 3, denominator: 4, isFitting: false},
-    {unit: PatternUnit.Bar, numerator: 8, denominator: 8, isFitting: false},
-    {unit: PatternUnit.Beat, numerator: 3, denominator: 4, isFitting: true},
-    {unit: PatternUnit.Beat, numerator: 6, denominator: 8, isFitting: false},
+    {numerator: 4, denominator: 4, isFitting: true},
+    {numerator: 3, denominator: 4, isFitting: true},
+    {numerator: 8, denominator: 8, isFitting: false},
+    {numerator: 6, denominator: 8, isFitting: false},
   ])(
-    'is $isFitting for a pattern counted in the unit $unit of 4/4 in $numerator/$denominator',
-    ({unit, numerator, denominator, isFitting}: FitCase) => {
+    'is $isFitting for a pattern of 4 beats made in 4/4 in $numerator/$denominator',
+    ({numerator, denominator, isFitting}: FitCase) => {
       expect(
-        fitsTimeSignature(aPattern({unit, timeSignature: fourFour}), {
+        fitsTimeSignature(aPattern({beatCount: 4, timeSignature: fourFour}), {
           numerator,
           denominator,
         }),
@@ -60,64 +56,49 @@ describe('fitsTimeSignature', () => {
   );
 });
 
-describe('fitsTimeSignature for a pattern of 4 beats', () => {
-  it('is true in 3/4, where it goes on over the end of a bar', () => {
-    expect(
-      fitsTimeSignature(
-        aPattern({
-          unit: PatternUnit.Beat,
-          unitCount: 4,
-          timeSignature: fourFour,
-        }),
-        {numerator: 3, denominator: BeatUnit.Quarter},
-      ),
-    ).toBe(true);
-  });
-});
+type LookupCase = {
+  patternId: string;
+  denominator: BeatUnit;
+  foundPattern: Pattern | undefined;
+};
 
 describe('fittingPattern', () => {
   const verse: Pattern = aPattern({
     id: 'verse',
-    unit: PatternUnit.Bar,
+    beatCount: 4,
     timeSignature: fourFour,
   });
 
-  it.each([
-    {patternId: 'verse', numerator: 4, foundPattern: verse},
-    {patternId: 'verse', numerator: 3, foundPattern: undefined},
-    {patternId: 'unknown', numerator: 4, foundPattern: undefined},
+  it.each<LookupCase>([
+    {patternId: 'verse', denominator: 4, foundPattern: verse},
+    {patternId: 'verse', denominator: 8, foundPattern: undefined},
+    {patternId: 'unknown', denominator: 4, foundPattern: undefined},
   ])(
-    'looks up the 4/4 pattern "verse" by the id $patternId in $numerator/4',
-    ({patternId, numerator, foundPattern}) => {
+    'looks up the 4/4 pattern "verse" by the id $patternId in 4/$denominator',
+    ({patternId, denominator, foundPattern}: LookupCase) => {
       expect(
         fittingPattern(sliceStateOf([verse]), patternId, {
-          numerator,
-          denominator: BeatUnit.Quarter,
+          numerator: 4,
+          denominator,
         }),
       ).toBe(foundPattern);
     },
   );
 });
 
-describe('withLength', () => {
+describe('withBeatCount', () => {
   it.each([
-    {unit: PatternUnit.Beat, givenCount: 5, storedCount: 5},
-    {unit: PatternUnit.Beat, givenCount: 513, storedCount: 512},
-    {unit: PatternUnit.Bar, givenCount: 5, storedCount: 5},
-    {unit: PatternUnit.Bar, givenCount: 129, storedCount: 128},
-    {unit: PatternUnit.Bar, givenCount: 0, storedCount: 1},
-    {unit: PatternUnit.Bar, givenCount: 2.6, storedCount: 3},
+    {givenCount: 5, storedCount: 5},
+    {givenCount: 513, storedCount: 512},
+    {givenCount: 0, storedCount: 1},
+    {givenCount: 2.6, storedCount: 3},
   ])(
-    'makes a pattern in 4/4 $storedCount long for $givenCount of the unit $unit',
-    ({unit, givenCount, storedCount}) => {
+    'makes a pattern in 4/4 $storedCount beats long for $givenCount',
+    ({givenCount, storedCount}) => {
       expect(
-        withLength(
-          aPattern({
-            timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
-          }),
-          aPatternLength(givenCount, unit),
-        ),
-      ).toMatchObject(aPatternLength(storedCount, unit));
+        withBeatCount(aPattern({timeSignature: fourFour}), givenCount)
+          .beatCount,
+      ).toBe(storedCount);
     },
   );
 });

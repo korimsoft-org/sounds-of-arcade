@@ -6,7 +6,7 @@ import {
   type LinkedBlock,
   type SongSize,
   type TopBlocks,
-  blockPieces,
+  blockPiece,
   linkedBlocks,
   topBlockAt,
   topBlocksByColumn,
@@ -133,7 +133,7 @@ export const selectSongSize: SelectorFn<AppState, SongSize> = (
   barCount: selectBarCount(state),
 });
 
-// Every block asks for its pieces at every change, too often to work out all blocks each time.
+// Every block asks for its piece at every change, too often to work out all blocks each time.
 const selectLinkedBlocksById: SelectorFn<
   AppState,
   ReadonlyMap<string, LinkedBlock>
@@ -151,13 +151,14 @@ const selectLinkedBlocksById: SelectorFn<
     ),
 );
 
-export function selectBlockPieces(state: AppState, block: Block): BlockPiece[] {
+export function selectBlockPiece(
+  state: AppState,
+  block: Block,
+): BlockPiece | undefined {
   const linkedBlock: LinkedBlock | undefined = selectLinkedBlocksById(
     state,
   ).get(block.id);
-  return linkedBlock === undefined
-    ? []
-    : blockPieces(linkedBlock.span, selectSongSize(state));
+  return linkedBlock && blockPiece(linkedBlock.span, selectSongSize(state));
 }
 
 export function selectSoundingHitAt(

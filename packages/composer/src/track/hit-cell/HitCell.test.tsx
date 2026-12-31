@@ -15,7 +15,7 @@ import {velocityGain} from '../../dynamics/velocity-gain.ts';
 import {aPattern} from '../../fixtures/a-pattern.ts';
 import {aSongStore} from '../../fixtures/a-song-store.ts';
 import type {Block} from '../../patterns/block.ts';
-import {type Pattern, PatternUnit} from '../../patterns/pattern.ts';
+import {type Pattern} from '../../patterns/pattern.ts';
 import {patternPicked} from '../../patterns/placementSlice.ts';
 import {
   selectOpenPattern,
@@ -41,8 +41,7 @@ const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
 const fillWithAccent: Pattern = aPattern({
   id: 'fill',
   name: 'Fill',
-  unit: PatternUnit.Beat,
-  unitCount: 1,
+  beatCount: 1,
   timeSignature: fourFour,
   hits: [{key: 38, column: 0, dynamic: Dynamic.Accent, velocity: 120}],
 });

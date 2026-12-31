@@ -1,5 +1,5 @@
 import {haveSameValues} from 'sounds-of-arcade-ui';
-import {selectBlockPieces, selectPatternById} from '../../song/selectors.ts';
+import {selectBlockPiece, selectPatternById} from '../../song/selectors.ts';
 import {blockPlaced} from '../../song/songSlice.ts';
 import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
 import type {AppDispatch, AppState} from '../../store/store.ts';
@@ -28,13 +28,13 @@ function PatternBlock(props: PatternBlockProps) {
   );
   const pickedPattern: Pattern | undefined =
     useAppSelector(selectPickedPattern);
-  const pieces: BlockPiece[] = useAppSelector(
-    (state: AppState) => selectBlockPieces(state, block),
+  const piece: BlockPiece | undefined = useAppSelector(
+    (state: AppState) => selectBlockPiece(state, block),
     haveSameValues,
   );
   const dispatch: AppDispatch = useAppDispatch();
 
-  if (pattern === undefined) {
+  if (pattern === undefined || piece === undefined) {
     return null;
   }
 
@@ -65,12 +65,8 @@ function PatternBlock(props: PatternBlockProps) {
     dispatch(columnPointedAt(start));
   }
 
-  return pieces.map((piece: BlockPiece) => (
-    <div
-      key={piece.startColumn}
-      className={className}
-      style={blockPieceStyle(piece)}
-    >
+  return (
+    <div className={className} style={blockPieceStyle(piece)}>
       <button
         type="button"
         className="block-name"
@@ -84,7 +80,7 @@ function PatternBlock(props: PatternBlockProps) {
         {pattern.name}
       </button>
     </div>
-  ));
+  );
 }
 
 export default PatternBlock;

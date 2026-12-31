@@ -2,7 +2,7 @@ import {beforeEach, describe, expect, it} from '@jest/globals';
 import {act, screen} from '@testing-library/react';
 import {userEvent} from '@testing-library/user-event';
 import {selectBlocks} from '../../song/selectors.ts';
-import {numeratorSet} from '../../song/songSlice.ts';
+import {barCountSet, numeratorSet} from '../../song/songSlice.ts';
 import {BeatUnit, type TimeSignature} from '../../song/time-signature.ts';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {sliceStateOf} from '../../store/slice-state.ts';
@@ -10,7 +10,7 @@ import type {AppStore} from '../../store/store.ts';
 import {aPattern} from '../../fixtures/a-pattern.ts';
 import {aSongStore} from '../../fixtures/a-song-store.ts';
 import type {Block} from '../block.ts';
-import {type Pattern, PatternTint, PatternUnit} from '../pattern.ts';
+import {type Pattern, PatternTint} from '../pattern.ts';
 import {patternPicked} from '../placementSlice.ts';
 import {selectOpenPattern} from '../selectors.ts';
 import PatternBlock from './PatternBlock.tsx';
@@ -21,16 +21,14 @@ const chorus: Pattern = aPattern({
   id: 'chorus',
   name: 'Chorus',
   tint: PatternTint.Sun,
-  unit: PatternUnit.Bar,
-  unitCount: 2,
+  beatCount: 8,
   timeSignature: fourFour,
 });
 
 const bridge: Pattern = aPattern({
   id: 'bridge',
   name: 'Bridge',
-  unit: PatternUnit.Bar,
-  unitCount: 2,
+  beatCount: 8,
   timeSignature: fourFour,
 });
 
@@ -59,7 +57,7 @@ describe('PatternBlock', () => {
     page = renderWithStore(<PatternBlock block={block} />, store).container;
   });
 
-  it("covers its bars in its pattern's colour", () => {
+  it("covers its beats in its pattern's colour", () => {
     expect(
       pieces().map((piece: HTMLElement) => [
         piece.style.left,
@@ -75,17 +73,27 @@ describe('PatternBlock', () => {
     ]);
   });
 
-  it('is drawn in a piece per bar once the bars are longer than its own', () => {
+  it('stays in one piece of the same length when the bars get longer', () => {
     act(() => {
       store.dispatch(numeratorSet(5));
     });
 
     expect(
-      pieces().map((piece: HTMLElement) => piece.style.left),
+      pieces().map((piece: HTMLElement) => [
+        piece.style.left,
+        piece.style.width,
+      ]),
     ).toStrictEqual([
-      'calc(20 * var(--cell-size))',
-      'calc(40 * var(--cell-size))',
+      ['calc(20 * var(--cell-size))', 'calc(32 * var(--cell-size))'],
     ]);
+  });
+
+  it('is not drawn while the song has lost its bar', () => {
+    act(() => {
+      store.dispatch(barCountSet(1));
+    });
+
+    expect(pieces()).toStrictEqual([]);
   });
 
   it('is marked as selected after a click on its name', async () => {

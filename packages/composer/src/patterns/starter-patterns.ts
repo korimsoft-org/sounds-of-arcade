@@ -5,7 +5,6 @@ import {
   type Pattern,
   type PatternHit,
   PatternTint,
-  PatternUnit,
   aPatternHit,
 } from './pattern.ts';
 
@@ -24,8 +23,7 @@ export const starterPatterns: Pattern[] = [
     id: 'basic-beat',
     name: 'Basic beat',
     tint: PatternTint.Cyan,
-    unit: PatternUnit.Bar,
-    unitCount: 1,
+    beatCount: 4,
     timeSignature: fourFour,
     hits: [
       ...hits(DrumKey.Kick, Dynamic.Accent, 0, 8),
@@ -38,8 +36,7 @@ export const starterPatterns: Pattern[] = [
     id: 'eighth-hi-hats',
     name: 'Eighth hi-hats',
     tint: PatternTint.Violet,
-    unit: PatternUnit.Bar,
-    unitCount: 1,
+    beatCount: 4,
     timeSignature: fourFour,
     hits: [
       ...hits(DrumKey.ClosedHiHat, Dynamic.Accent, 0, 4, 8, 12),
@@ -50,8 +47,7 @@ export const starterPatterns: Pattern[] = [
     id: 'snare-fill',
     name: 'Snare fill',
     tint: PatternTint.Sun,
-    unit: PatternUnit.Beat,
-    unitCount: 1,
+    beatCount: 1,
     timeSignature: fourFour,
     hits: [
       ...hits(DrumKey.Snare, Dynamic.Ghost, 0),
@@ -63,8 +59,7 @@ export const starterPatterns: Pattern[] = [
     id: 'tom-fill',
     name: 'Tom fill',
     tint: PatternTint.Pink,
-    unit: PatternUnit.Beat,
-    unitCount: 2,
+    beatCount: 2,
     timeSignature: fourFour,
     hits: [
       ...hits(DrumKey.Kick, Dynamic.Normal, 0, 4),

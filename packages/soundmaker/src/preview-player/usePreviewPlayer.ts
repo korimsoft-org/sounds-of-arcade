@@ -1,11 +1,19 @@
-import {type RefObject, useContext, useEffect, useMemo, useRef} from 'react';
-import {useAppStore} from '../store/hooks.ts';
-import type {AppStore} from '../store/store.ts';
+import {
+  type RefObject,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from 'react';
+import {useAppDispatch, useAppSelector} from '../store/hooks.ts';
+import type {AppDispatch} from '../store/store.ts';
 import {
   type AudioOutputFactory,
   AudioOutputContext,
 } from './audio-output/AudioOutputContext.ts';
 import {
+  type Playback,
   loopPauseSet,
   loopSwitched,
   playbackEnded,
@@ -25,24 +33,43 @@ export type PreviewPlayerActions = {
   setLoopPause: (seconds: number) => void;
 };
 
+type PlayedPreview = {
+  sound: PreviewSound;
+  playback: Playback;
+};
+
 export function usePreviewPlayer(): PreviewPlayerActions {
-  const store: AppStore = useAppStore();
+  const dispatch: AppDispatch = useAppDispatch();
+  const preview: PlayedPreview = {
+    sound: useAppSelector(selectPreviewSound),
+    playback: useAppSelector(selectPlayback),
+  };
+  const {isLooping}: Playback = preview.playback;
+  const previewRef: RefObject<PlayedPreview> = useRef<PlayedPreview>(preview);
   const createOutput: AudioOutputFactory = useContext(AudioOutputContext);
   const playerRef: RefObject<PreviewPlayer | undefined> = useRef<
     PreviewPlayer | undefined
   >(undefined);
+
+  // A layout effect, so the player finds the new loop setting when the effect below tells it of the switch.
+  useLayoutEffect(() => {
+    previewRef.current = preview;
+  });
+
+  useEffect(() => {
+    playerRef.current?.loopSwitched();
+  }, [isLooping]);
 
   useEffect(() => () => playerRef.current?.stop(), []);
 
   return useMemo((): PreviewPlayerActions => {
     function player(): PreviewPlayer {
       playerRef.current ??= createPreviewPlayer(createOutput(), {
-        soundNow: (): PreviewSound => selectPreviewSound(store.getState()),
-        isLooping: (): boolean => selectPlayback(store.getState()).isLooping,
-        loopPauseSeconds: (): number =>
-          selectPlayback(store.getState()).loopPause,
+        soundNow: (): PreviewSound => previewRef.current.sound,
+        isLooping: (): boolean => previewRef.current.playback.isLooping,
+        loopPauseSeconds: (): number => previewRef.current.playback.loopPause,
         onEnd: (): void => {
-          store.dispatch(playbackEnded());
+          dispatch(playbackEnded());
         },
       });
       return playerRef.current;
@@ -50,20 +77,19 @@ export function usePreviewPlayer(): PreviewPlayerActions {
 
     return {
       play: (): void => {
-        store.dispatch(playbackStarted());
+        dispatch(playbackStarted());
         player().play();
       },
       stop: (): void => {
         player().stop();
-        store.dispatch(playbackEnded());
+        dispatch(playbackEnded());
       },
-      switchLoop: (isLooping: boolean): void => {
-        store.dispatch(loopSwitched(isLooping));
-        playerRef.current?.loopSwitched();
+      switchLoop: (shouldLoop: boolean): void => {
+        dispatch(loopSwitched(shouldLoop));
       },
       setLoopPause: (seconds: number): void => {
-        store.dispatch(loopPauseSet(seconds));
+        dispatch(loopPauseSet(seconds));
       },
     };
-  }, [store, createOutput]);
+  }, [dispatch, createOutput]);
 }

@@ -19,7 +19,13 @@ import {
 } from '../patterns/pattern.ts';
 import {itemsOf} from '../store/slice-state.ts';
 import type {AppState} from '../store/store.ts';
-import {type HitSound, type Place, type SongColumn} from '../track/track.ts';
+import type {
+  HitSound,
+  HitsInColumn,
+  Place,
+  SongColumn,
+  Track,
+} from '../track/track.ts';
 import {canUndo} from '../undo/undoable.ts';
 import type {SongState} from './songSlice.ts';
 import {soundingHitAt, soundingHitsInColumn} from './sounding-hits.ts';
@@ -174,16 +180,13 @@ export const selectSecondsPerColumn: SelectorFn<AppState, number> = (
   (selectBeatsPerMinute(state) *
     sixteenthsPerTempoBeat(selectTimeSignature(state)));
 
-export function selectHitsInColumn(
-  state: AppState,
-  column: SongColumn,
-): HitSound[] {
-  return soundingHitsInColumn(
-    selectSong(state).drumTrack,
-    selectTopBlocks(state),
-    column,
+export const selectHitsInColumn: SelectorFn<AppState, HitsInColumn> =
+  createSelector(
+    [(state: AppState): Track => selectSong(state).drumTrack, selectTopBlocks],
+    (track: Track, topBlocks: TopBlocks): HitsInColumn =>
+      (column: SongColumn): HitSound[] =>
+        soundingHitsInColumn(track, topBlocks, column),
   );
-}
 
 export const selectCanUndo: SelectorFn<AppState, boolean> = (
   state: AppState,

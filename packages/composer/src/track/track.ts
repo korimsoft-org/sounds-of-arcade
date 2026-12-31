@@ -45,6 +45,8 @@ export type HitSound = {
   velocity: number;
 };
 
+export type HitsInColumn = (column: SongColumn) => HitSound[];
+
 export type Hit = Place &
   HitSound & {
     id: string;

@@ -1,4 +1,7 @@
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
+import {type RenderHookResult, act, renderHook} from '@testing-library/react';
+import type {ReactNode} from 'react';
+import {Provider} from 'react-redux';
 import {Dynamic} from '../dynamics/dynamic.ts';
 import {
   barCountSet,
@@ -18,12 +21,14 @@ import type {Place} from '../track/track.ts';
 import {aPattern} from '../fixtures/a-pattern.ts';
 import {FakeAudioOutput, type FakeNote} from '../fixtures/fake-audio-output.ts';
 import {LoopMode, barClicked, loopModeToggled} from './playbackSlice.ts';
-import {type Player, createPlayer} from './player.ts';
+import type {AudioOutputFactory} from './audio-output/audio-output.ts';
+import type {Player} from './player.ts';
 import {
   selectIsAnythingPlaying,
   selectIsPlaying,
   selectIsSoundMissing,
 } from './selectors.ts';
+import {useAudioPlayer} from './useAudioPlayer.ts';
 
 const kick: number = 36;
 const snare: number = 38;
@@ -33,10 +38,27 @@ const snareInBarTwo: Place = {key: snare, bar: 1, position: 0};
 
 let store: AppStore;
 let output: FakeAudioOutput;
+let hook: RenderHookResult<Player, unknown>;
 let player: Player;
 
+function renderPlayer(
+  createOutput: AudioOutputFactory,
+): RenderHookResult<Player, unknown> {
+  return renderHook(() => useAudioPlayer(createOutput), {
+    wrapper: ({children}: {children: ReactNode}) => (
+      <Provider store={store}>{children}</Provider>
+    ),
+  });
+}
+
+function dispatch(action: Parameters<AppStore['dispatch']>[0]): void {
+  act(() => {
+    store.dispatch(action);
+  });
+}
+
 async function letSoundsLoad(): Promise<void> {
-  await jest.advanceTimersByTimeAsync(0);
+  await act(() => jest.advanceTimersByTimeAsync(0));
 }
 
 function letPass(milliseconds: number): void {
@@ -46,7 +68,9 @@ function letPass(milliseconds: number): void {
     passedMilliseconds += 5
   ) {
     output.seconds += 0.005;
-    jest.advanceTimersByTime(5);
+    act(() => {
+      jest.advanceTimersByTime(5);
+    });
   }
 }
 
@@ -54,7 +78,7 @@ function playedKeys(): number[] {
   return output.notes.map((note: FakeNote) => note.key);
 }
 
-describe('createPlayer', () => {
+describe('useAudioPlayer', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     store = createAppStore();
@@ -76,7 +100,8 @@ describe('createPlayer', () => {
       }),
     );
     output = new FakeAudioOutput();
-    player = createPlayer(store, async () => output);
+    hook = renderPlayer(async () => output);
+    player = hook.result.current;
   });
 
   afterEach(() => {
@@ -84,7 +109,7 @@ describe('createPlayer', () => {
   });
 
   it('loops the song on opening', async () => {
-    player.play();
+    act(() => player.play());
     await letSoundsLoad();
     letPass(4200);
 
@@ -92,9 +117,9 @@ describe('createPlayer', () => {
   });
 
   it('plays once from the clicked bar and ends when no loop is on', async () => {
-    store.dispatch(loopModeToggled(LoopMode.Song));
-    store.dispatch(barClicked(1));
-    player.play();
+    dispatch(loopModeToggled(LoopMode.Song));
+    dispatch(barClicked(1));
+    act(() => player.play());
     await letSoundsLoad();
     letPass(2200);
 
@@ -105,10 +130,10 @@ describe('createPlayer', () => {
   });
 
   it('plays a hit placed while the song plays', async () => {
-    player.play();
+    act(() => player.play());
     await letSoundsLoad();
     letPass(500);
-    store.dispatch(
+    dispatch(
       hitToggled({
         place: {key: snare, bar: 0, position: 8},
         dynamic: Dynamic.Ghost,
@@ -120,11 +145,11 @@ describe('createPlayer', () => {
   });
 
   it('silences what sounds on stop, and plays nothing more', async () => {
-    player.play();
+    act(() => player.play());
     await letSoundsLoad();
     letPass(100);
     const stopTime: number = output.seconds;
-    player.stop();
+    act(() => player.stop());
     letPass(3000);
 
     expect([
@@ -135,8 +160,8 @@ describe('createPlayer', () => {
   });
 
   it('stays silent when stop is pressed before the sounds are loaded', async () => {
-    player.play();
-    player.stop();
+    act(() => player.play());
+    act(() => player.stop());
     await letSoundsLoad();
     letPass(1000);
 
@@ -144,10 +169,10 @@ describe('createPlayer', () => {
   });
 
   it('jumps to a clicked bar while the song plays', async () => {
-    player.play();
+    act(() => player.play());
     await letSoundsLoad();
     letPass(500);
-    player.startFromBar(1);
+    act(() => player.startFromBar(1));
     letPass(50);
 
     expect([playedKeys(), player.placeNow()?.bar]).toStrictEqual([
@@ -157,7 +182,7 @@ describe('createPlayer', () => {
   });
 
   it('only marks a clicked bar while the song is stopped', async () => {
-    player.startFromBar(1);
+    act(() => player.startFromBar(1));
     await letSoundsLoad();
     letPass(500);
 
@@ -168,7 +193,7 @@ describe('createPlayer', () => {
   });
 
   it('plays a drum alone, at full gain for velocity 127', async () => {
-    player.playDrum(snare, 127);
+    act(() => player.playDrum(snare, 127));
     await letSoundsLoad();
 
     expect(output.notes).toMatchObject([{key: snare, gain: 1}]);
@@ -176,12 +201,12 @@ describe('createPlayer', () => {
 
   function createPatternWithSnare(): string {
     const patternId: string = 'snare';
-    store.dispatch(
+    dispatch(
       patternCreated(
         aPattern({id: patternId, ...aPatternLength(1, PatternUnit.Beat)}),
       ),
     );
-    store.dispatch(
+    dispatch(
       patternHitToggled({
         patternId,
         place: {key: snare, column: 0},
@@ -193,9 +218,9 @@ describe('createPlayer', () => {
 
   it('repeats a pattern of one beat alone, every 0.5 s, in place of the song', async () => {
     const patternId: string = createPatternWithSnare();
-    player.play();
+    act(() => player.play());
     await letSoundsLoad();
-    player.playPattern(patternId);
+    act(() => player.playPattern(patternId));
     letPass(1200);
 
     expect([playedKeys(), selectIsPlaying(store.getState())]).toStrictEqual([
@@ -206,10 +231,10 @@ describe('createPlayer', () => {
 
   it('goes on in the new length when the pattern it plays gets longer: 2 beats last 1 s', async () => {
     const patternId: string = createPatternWithSnare();
-    player.playPattern(patternId);
+    act(() => player.playPattern(patternId));
     await letSoundsLoad();
     letPass(100);
-    store.dispatch(
+    dispatch(
       patternLengthSet({
         patternId,
         length: aPatternLength(2, PatternUnit.Beat),
@@ -222,31 +247,32 @@ describe('createPlayer', () => {
 
   it('ends when the pattern it plays is gone', async () => {
     const patternId: string = createPatternWithSnare();
-    player.playPattern(patternId);
+    act(() => player.playPattern(patternId));
     await letSoundsLoad();
-    store.dispatch(undone());
-    store.dispatch(undone());
+    dispatch(undone());
+    dispatch(undone());
     letPass(400);
 
     expect(selectIsAnythingPlaying(store.getState())).toBe(false);
   });
 
   it('reports sounds that fail to load, and loads them again at the next try', async () => {
+    hook.unmount();
     let tryCount: number = 0;
-    const flakyPlayer: Player = createPlayer(store, async () => {
+    const flakyPlayer: Player = renderPlayer(async () => {
       tryCount += 1;
       if (tryCount === 1) {
         throw new Error('offline');
       }
       return output;
-    });
-    flakyPlayer.play();
+    }).result.current;
+    act(() => flakyPlayer.play());
     await letSoundsLoad();
     const isMissingAfterFailure: boolean = selectIsSoundMissing(
       store.getState(),
     );
     const isPlayingAfterFailure: boolean = selectIsPlaying(store.getState());
-    flakyPlayer.play();
+    act(() => flakyPlayer.play());
     await letSoundsLoad();
 
     expect([
@@ -255,5 +281,53 @@ describe('createPlayer', () => {
       selectIsSoundMissing(store.getState()),
       playedKeys(),
     ]).toStrictEqual([true, false, false, [kick]]);
+  });
+
+  it('starts again from the first bar when Play is pressed while the song plays', async () => {
+    act(() => player.play());
+    await letSoundsLoad();
+    letPass(500);
+    act(() => player.play());
+    letPass(50);
+
+    expect(playedKeys()).toStrictEqual([kick, kick]);
+  });
+
+  it('lets the last hits ring out when the song ends by itself', async () => {
+    dispatch(loopModeToggled(LoopMode.Song));
+    act(() => player.play());
+    await letSoundsLoad();
+    letPass(4200);
+
+    expect([
+      selectIsPlaying(store.getState()),
+      output.notes.map((note: FakeNote) => note.stoppedAt),
+    ]).toStrictEqual([false, [null, null]]);
+  });
+
+  it('goes on with the pattern it plays when a bar is clicked', async () => {
+    const patternId: string = createPatternWithSnare();
+    act(() => player.playPattern(patternId));
+    await letSoundsLoad();
+    letPass(100);
+    act(() => player.startFromBar(1));
+    letPass(100);
+
+    expect(playedKeys()).toStrictEqual([snare]);
+  });
+
+  it('stays silent when it is taken off the page before the sounds are loaded', async () => {
+    act(() => player.play());
+    hook.unmount();
+    await letSoundsLoad();
+    letPass(100);
+
+    expect(playedKeys()).toStrictEqual([]);
+  });
+
+  it('stays the same player when the song changes', () => {
+    dispatch(tempoSet(90));
+
+    expect(hook.result.current).toBe(player);
   });
 });

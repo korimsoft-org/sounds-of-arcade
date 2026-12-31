@@ -1,3 +1,4 @@
+import {createSelector} from '@reduxjs/toolkit';
 import {isInInterval} from 'korimsoft-korimath';
 import type {SelectorFn} from 'korimsoft-slizz';
 import {type SongSize, patternSize} from '../patterns/block.ts';
@@ -9,9 +10,23 @@ import {
   selectPatternById,
 } from '../song/selectors.ts';
 import type {AppState} from '../store/store.ts';
-import {type HitSound, type SongColumn, columnNumber} from '../track/track.ts';
-import {LoopMode, type Playback, PlaybackSource} from './playbackSlice.ts';
+import {
+  type HitSound,
+  type HitsInColumn,
+  type SongColumn,
+  columnNumber,
+} from '../track/track.ts';
+import {
+  LoopMode,
+  type Playback,
+  PlaybackSource,
+  type PlayingPart,
+} from './playbackSlice.ts';
 import type {BarRange, SongRoute} from './song-column.ts';
+
+export const selectPlayingPart: SelectorFn<AppState, PlayingPart | null> = (
+  state: AppState,
+): PlayingPart | null => state.playback.playingPart;
 
 export const selectIsPlaying: SelectorFn<AppState, boolean> = (
   state: AppState,
@@ -42,15 +57,25 @@ export const selectJumpCount: SelectorFn<AppState, number> = (
   state: AppState,
 ): number => state.playback.jumpCount;
 
+export const selectSongJumpCount: SelectorFn<AppState, number | null> = (
+  state: AppState,
+): number | null => (selectIsPlaying(state) ? selectJumpCount(state) : null);
+
 // A shortened song can have lost the marked bars: its last bar stands in for them.
-export function selectMarkedBars(state: AppState): BarRange {
-  const {clickedBar, shiftClickedBar}: Playback = state.playback;
-  const lastBar: number = selectBarCount(state) - 1;
-  return {
-    first: Math.min(clickedBar, shiftClickedBar, lastBar),
-    last: Math.min(Math.max(clickedBar, shiftClickedBar), lastBar),
-  };
-}
+export const selectMarkedBars: SelectorFn<AppState, BarRange> = createSelector(
+  [
+    (state: AppState): number => state.playback.clickedBar,
+    (state: AppState): number => state.playback.shiftClickedBar,
+    selectBarCount,
+  ],
+  (clickedBar: number, shiftClickedBar: number, barCount: number): BarRange => {
+    const lastBar: number = barCount - 1;
+    return {
+      first: Math.min(clickedBar, shiftClickedBar, lastBar),
+      last: Math.min(Math.max(clickedBar, shiftClickedBar), lastBar),
+    };
+  },
+);
 
 export const selectStartBar: SelectorFn<AppState, number> = (
   state: AppState,
@@ -61,65 +86,80 @@ export function selectIsBarMarked(state: AppState, bar: number): boolean {
   return isInInterval(bar, {lower: first, upper: last});
 }
 
-function repeatedBars(state: AppState): BarRange | null {
-  switch (selectLoopMode(state)) {
-    case LoopMode.Off:
-      return null;
-    case LoopMode.Song:
-      return {first: 0, last: selectBarCount(state) - 1};
-    case LoopMode.Bars:
-      return selectMarkedBars(state);
-  }
-}
+const selectSongRoute: SelectorFn<AppState, SongRoute> = createSelector(
+  [selectLoopMode, selectMarkedBars, selectColumnsPerBar, selectBarCount],
+  (
+    loopMode: LoopMode,
+    markedBars: BarRange,
+    columnsPerBar: number,
+    barCount: number,
+  ): SongRoute => {
+    const repeatedBars: Record<LoopMode, BarRange | null> = {
+      [LoopMode.Off]: null,
+      [LoopMode.Song]: {first: 0, last: barCount - 1},
+      [LoopMode.Bars]: markedBars,
+    };
+    return {columnsPerBar, barCount, repeatedBars: repeatedBars[loopMode]};
+  },
+);
 
-// The player reads the rest for every column, and no component does: they make new objects each time.
-function songRoute(state: AppState): SongRoute {
-  return {
-    columnsPerBar: selectColumnsPerBar(state),
-    barCount: selectBarCount(state),
-    repeatedBars: repeatedBars(state),
-  };
-}
-
-export function selectPlayedRoute(state: AppState): SongRoute | null {
+function selectPlayingPattern(state: AppState): Pattern | undefined {
   const patternId: string | null = selectPlayingPatternId(state);
-  if (patternId === null) {
-    return songRoute(state);
-  }
+  return patternId === null ? undefined : selectPatternById(state, patternId);
+}
 
-  const pattern: Pattern | undefined = selectPatternById(state, patternId);
-  if (pattern === undefined) {
-    return null;
-  }
+function patternRoute(pattern: Pattern): SongRoute {
   const size: SongSize = patternSize(pattern);
   return {...size, repeatedBars: {first: 0, last: size.barCount - 1}};
 }
 
-export function selectPlayedHits(
-  state: AppState,
-  {bar, position}: SongColumn,
-): HitSound[] {
-  const patternId: string | null = selectPlayingPatternId(state);
-  if (patternId === null) {
-    return selectHitsInColumn(state, {bar, position});
-  }
-
-  const pattern: Pattern | undefined = selectPatternById(state, patternId);
-  if (pattern === undefined) {
-    return [];
-  }
-  const column: number = columnNumber(
-    {bar, position},
-    patternSize(pattern).columnsPerBar,
+export const selectPlayedRoute: SelectorFn<AppState, SongRoute | null> =
+  createSelector(
+    [selectPlayingPatternId, selectPlayingPattern, selectSongRoute],
+    (
+      patternId: string | null,
+      pattern: Pattern | undefined,
+      songRoute: SongRoute,
+    ): SongRoute | null => {
+      if (patternId === null) {
+        return songRoute;
+      }
+      return pattern === undefined ? null : patternRoute(pattern);
+    },
   );
-  return pattern.hits.filter((hit: PatternHit) => hit.column === column);
+
+function patternHitsInColumn(pattern: Pattern): HitsInColumn {
+  const {columnsPerBar}: SongSize = patternSize(pattern);
+  return (songColumn: SongColumn): HitSound[] => {
+    const column: number = columnNumber(songColumn, columnsPerBar);
+    return pattern.hits.filter((hit: PatternHit) => hit.column === column);
+  };
 }
 
-export function selectStartColumn(state: AppState): SongColumn | null {
-  if (selectPlayingPatternId(state) !== null) {
-    return {bar: 0, position: 0};
-  }
-  return selectIsPlaying(state)
-    ? {bar: selectStartBar(state), position: 0}
-    : null;
-}
+export const selectPlayedHits: SelectorFn<AppState, HitsInColumn> =
+  createSelector(
+    [selectPlayingPatternId, selectPlayingPattern, selectHitsInColumn],
+    (
+      patternId: string | null,
+      pattern: Pattern | undefined,
+      songHitsInColumn: HitsInColumn,
+    ): HitsInColumn => {
+      if (patternId === null) {
+        return songHitsInColumn;
+      }
+      return pattern === undefined ? () => [] : patternHitsInColumn(pattern);
+    },
+  );
+
+export const selectStartColumn: SelectorFn<AppState, SongColumn | null> =
+  createSelector(
+    [selectPlayingPart, selectStartBar],
+    (playingPart: PlayingPart | null, startBar: number): SongColumn | null => {
+      if (playingPart === null) {
+        return null;
+      }
+      return playingPart.source === PlaybackSource.Pattern
+        ? {bar: 0, position: 0}
+        : {bar: startBar, position: 0};
+    },
+  );

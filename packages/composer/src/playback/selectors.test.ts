@@ -1,6 +1,6 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
 import {barCountSet, numeratorSet} from '../song/songSlice.ts';
-import {type AppStore, createAppStore} from '../store/store.ts';
+import {type AppState, type AppStore, createAppStore} from '../store/store.ts';
 import {
   LoopMode,
   barClicked,
@@ -8,6 +8,7 @@ import {
   loopModeToggled,
   playbackStarted,
   soundsFailed,
+  soundsLoaded,
 } from './playbackSlice.ts';
 import {
   selectIsBarMarked,
@@ -15,6 +16,7 @@ import {
   selectIsSoundMissing,
   selectJumpCount,
   selectLoopMode,
+  selectPlayedHits,
   selectPlayedRoute,
   selectStartBar,
 } from './selectors.ts';
@@ -119,4 +121,16 @@ describe('playback selectors', () => {
       });
     },
   );
+
+  it('give the same route and hits again after a change that does not concern them', () => {
+    const earlierState: AppState = store.getState();
+    store.dispatch(soundsLoaded());
+    store.dispatch(playbackStarted());
+    const laterState: AppState = store.getState();
+
+    expect([
+      selectPlayedRoute(laterState) === selectPlayedRoute(earlierState),
+      selectPlayedHits(laterState) === selectPlayedHits(earlierState),
+    ]).toStrictEqual([true, true]);
+  });
 });

@@ -5,12 +5,8 @@ import {barShiftClicked, barsDragged} from '../../playback/playbackSlice.ts';
 import {usePlayer} from '../../playback/player-provider/PlayerContext.ts';
 import {selectIsBarMarked} from '../../playback/selectors.ts';
 import {selectBarCount} from '../../song/selectors.ts';
-import {
-  useAppDispatch,
-  useAppSelector,
-  useAppStore,
-} from '../../store/hooks.ts';
-import type {AppDispatch, AppState, AppStore} from '../../store/store.ts';
+import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
+import type {AppDispatch, AppState} from '../../store/store.ts';
 import {type DragHandlers, useDrag} from '../drag/use-drag.ts';
 import './BarNumber.css';
 
@@ -23,7 +19,7 @@ function BarNumber(props: BarNumberProps) {
     selectIsBarMarked(state, props.bar),
   );
   const dispatch: AppDispatch = useAppDispatch();
-  const store: AppStore = useAppStore();
+  const barCount: number = useAppSelector(selectBarCount);
   const player: Player = usePlayer();
 
   // All bars are equally wide, so the distance tells the bar, also when the pointer strays off the numbers.
@@ -35,7 +31,7 @@ function BarNumber(props: BarNumberProps) {
         event.clientX,
       ),
     );
-    return clamp(props.bar + barsAway, 0, selectBarCount(store.getState()) - 1);
+    return clamp(props.bar + barsAway, 0, barCount - 1);
   }
 
   function markBar(event: MouseEvent<HTMLElement>): void {

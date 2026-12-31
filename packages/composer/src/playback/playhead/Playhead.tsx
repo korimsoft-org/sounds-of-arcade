@@ -1,5 +1,6 @@
 import {type RefObject, useEffect, useRef} from 'react';
 import type {SelectorFn} from 'korimsoft-slizz';
+import {selectIsDragging} from '../../patterns/selectors.ts';
 import {useAppSelector} from '../../store/hooks.ts';
 import type {AppState} from '../../store/store.ts';
 import type {Player} from '../player.ts';
@@ -25,6 +26,7 @@ function Playhead(props: PlayheadProps) {
   const isPlaying: boolean = useAppSelector(props.selectIsRunning);
   const jumpCount: number = useAppSelector(selectJumpCount);
   const player: Player = usePlayer();
+  const isDragging: boolean = useAppSelector(selectIsDragging);
   const playheadElement = useRef<HTMLDivElement>(null);
   const following = useRef<Following>(followingFromStart);
 
@@ -47,6 +49,10 @@ function Playhead(props: PlayheadProps) {
       const column: number = barColumn + place.position;
       playheadElement.current.hidden = false;
       playheadElement.current.style.left = cellsWide(column);
+
+      if (isDragging) {
+        return;
+      }
 
       const playheadLeft: number = playheadElement.current.offsetLeft;
       following.current = followPlayhead(following.current, {
@@ -74,7 +80,7 @@ function Playhead(props: PlayheadProps) {
 
     let frame: number = requestAnimationFrame(drawFrame);
     return () => cancelAnimationFrame(frame);
-  }, [isPlaying, columnsPerBar, scroller, player]);
+  }, [isPlaying, columnsPerBar, scroller, player, isDragging]);
 
   return isPlaying && <div className="playhead" ref={playheadElement} hidden />;
 }

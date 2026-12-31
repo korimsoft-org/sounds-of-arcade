@@ -6,6 +6,7 @@ import {
   barsDragged,
 } from '../playback/playbackSlice.ts';
 import {
+  barsFilled,
   blockRemoved,
   blockUnlinked,
   denominatorPicked,
@@ -25,20 +26,24 @@ export type MarkedBeats = {
 
 export type Placement = {
   pickedPatternId: string | null;
+  isDragging: boolean;
   // Where the pointer or the keyboard is on the grid while a pattern is picked.
   pointedColumn: SongColumn | null;
   selectedBlockId: string | null;
   // On opening, the app marks the first bar itself.
   areBarsMarkedByHand: boolean;
   markedBeats: MarkedBeats | null;
+  refusedPatternId: string | null;
 };
 
 const initialState: Placement = {
   pickedPatternId: null,
+  isDragging: false,
   pointedColumn: null,
   selectedBlockId: null,
   areBarsMarkedByHand: false,
   markedBeats: null,
+  refusedPatternId: null,
 };
 
 export const placementSlice = createSlice({
@@ -49,6 +54,19 @@ export const placementSlice = createSlice({
       return state.pickedPatternId === action.payload
         ? initialState
         : {...initialState, pickedPatternId: action.payload};
+    },
+    patternDragged(
+      _state: Placement,
+      action: PayloadAction<string>,
+    ): Placement {
+      return {
+        ...initialState,
+        pickedPatternId: action.payload,
+        isDragging: true,
+      };
+    },
+    fillRefused(state: Placement, action: PayloadAction<string>): void {
+      state.refusedPatternId = action.payload;
     },
     placementCancelled(state: Placement): Placement {
       return {...initialState, selectedBlockId: state.selectedBlockId};
@@ -81,7 +99,14 @@ export const placementSlice = createSlice({
       state.areBarsMarkedByHand = false;
       state.markedBeats = null;
     });
+    builder.addCase(barsFilled, (state: Placement): void => {
+      state.refusedPatternId = null;
+    });
     builder.addCase(stretchSaved, (): Placement => initialState);
+    // It can take away the dragged pattern.
+    builder.addCase(undone, (state: Placement): Placement =>
+      state.isDragging ? initialState : state,
+    );
     builder.addMatcher(
       isAnyOf(numeratorSet, denominatorPicked, undone),
       (state: Placement): void => {
@@ -93,6 +118,7 @@ export const placementSlice = createSlice({
       (state: Placement): void => {
         state.areBarsMarkedByHand = true;
         state.markedBeats = null;
+        state.refusedPatternId = null;
       },
     );
     builder.addMatcher(
@@ -106,6 +132,8 @@ export const placementSlice = createSlice({
 
 export const {
   patternPicked,
+  patternDragged,
+  fillRefused,
   placementCancelled,
   columnPointedAt,
   blockSelected,

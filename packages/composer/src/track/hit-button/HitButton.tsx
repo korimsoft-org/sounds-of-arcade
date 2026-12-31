@@ -5,7 +5,11 @@ import {patternTintClass} from '../../patterns/pattern-tint.ts';
 import {useAppDispatch} from '../../store/hooks.ts';
 import type {AppDispatch} from '../../store/store.ts';
 import {editEnded} from '../../undo/undoable.ts';
-import {type DragHandlers, useDrag} from '../drag/use-drag.ts';
+import {
+  type DragHandlers,
+  dragThresholdInPixels,
+  useDrag,
+} from '../drag/use-drag.ts';
 import type {HitSound} from '../track.ts';
 import '../../patterns/pattern-tint.css';
 import './HitButton.css';
@@ -18,7 +22,7 @@ type HitButtonProps = {
   columnsPerBeat: number;
   hit: HitSound | undefined;
   blockPattern?: PatternLook;
-  canDrag?: () => boolean;
+  canDrag?: boolean;
   onClick: () => void;
   onVelocitySet: (velocity: number) => void;
   onPointAt?: () => void;
@@ -29,9 +33,6 @@ type DragStart = {
   clientY: number;
   velocity: number;
 };
-
-// A hand is never quite still while it clicks.
-const dragThresholdInPixels: number = 3;
 
 const arrowSteps: Partial<Record<string, number>> = {
   ArrowUp: 1,
@@ -78,7 +79,7 @@ function HitButton(props: HitButtonProps) {
 
   const dragHandlers: DragHandlers = useDrag<DragStart>({
     dragStart: event =>
-      editableHit !== undefined && (props.canDrag?.() ?? true)
+      editableHit !== undefined && (props.canDrag ?? true)
         ? {clientY: event.clientY, velocity: editableHit.velocity}
         : null,
     isDragged: (event, start) =>

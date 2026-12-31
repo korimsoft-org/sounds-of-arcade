@@ -1,11 +1,7 @@
 import {type ChangeEvent, type FormEvent, useContext} from 'react';
 import ModalDialog from '../../modal-dialog/ModalDialog.tsx';
-import {
-  useAppDispatch,
-  useAppSelector,
-  useAppStore,
-} from '../../store/hooks.ts';
-import type {AppDispatch, AppState, AppStore} from '../../store/store.ts';
+import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
+import type {AppDispatch, AppState} from '../../store/store.ts';
 import type {Download} from '../download/Download.ts';
 import {DownloadContext} from '../download/DownloadContext.ts';
 import {
@@ -24,14 +20,24 @@ import {
   selectSoundConfig,
   selectWav,
 } from '../selectors.ts';
-import {toConfigJson} from '../sound-config.ts';
+import {
+  type SoundConfig,
+  type SoundDesign,
+  toConfigJson,
+} from '../sound-config.ts';
 import './ExportDialog.css';
 
 function ExportDialog() {
   const {isDialogOpen, name, isWavPicked, isJsonPicked}: Export =
     useAppSelector(selectExport);
   const canDownload: boolean = useAppSelector(selectCanDownload);
-  const store: AppStore = useAppStore();
+  // Only while it is needed: it renders the whole sound.
+  const wav: Uint8Array<ArrayBuffer> | null = useAppSelector(
+    (state: AppState) =>
+      isDialogOpen && isWavPicked ? selectWav(state) : null,
+  );
+  const soundConfig: SoundConfig = useAppSelector(selectSoundConfig);
+  const design: SoundDesign = useAppSelector(selectDesign);
   const dispatch: AppDispatch = useAppDispatch();
   const download: Download = useContext(DownloadContext);
 
@@ -57,22 +63,20 @@ function ExportDialog() {
       return;
     }
 
-    // Read here and not with useAppSelector, which would render the whole sound again on every change of the design.
-    const state: AppState = store.getState();
-    if (isWavPicked) {
+    if (wav !== null) {
       download({
         fileName: toFileName(name, 'wav'),
-        contents: selectWav(state),
+        contents: wav,
         mimeType: 'audio/wav',
       });
     }
     if (isJsonPicked) {
       download({
         fileName: toFileName(name, 'json'),
-        contents: toConfigJson(selectSoundConfig(state)),
+        contents: toConfigJson(soundConfig),
         mimeType: 'application/json',
       });
-      dispatch(designSaved(selectDesign(state)));
+      dispatch(designSaved(design));
     }
     closeDialog();
   }

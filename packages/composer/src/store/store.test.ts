@@ -30,10 +30,12 @@ describe('createAppStore', () => {
       dynamic: 'normal',
       placement: {
         pickedPatternId: null,
+        isDragging: false,
         pointedColumn: null,
         selectedBlockId: null,
         areBarsMarkedByHand: false,
         markedBeats: null,
+        refusedPatternId: null,
       },
       editor: {openPatternId: null},
       playback: {

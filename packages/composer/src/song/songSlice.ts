@@ -12,6 +12,7 @@ import {
   withHitToggled,
   withVelocity,
 } from '../track/track.ts';
+import {fillStarts} from '../patterns/bar-fill.ts';
 import {
   type Block,
   type BlockPlacement,
@@ -25,7 +26,6 @@ import {
   type Pattern,
   type PatternLength,
   type PatternPlace,
-  PatternUnit,
   fittingPattern,
   patternById,
   withLength,
@@ -229,17 +229,9 @@ export const songSlice = createSlice({
         return;
       }
 
-      const lastStart: number =
-        pattern.unit === PatternUnit.Bar
-          ? Math.max(first, last - pattern.unitCount + 1)
-          : first;
-      for (
-        let bar: number = first;
-        bar <= lastStart;
-        bar += pattern.unitCount
-      ) {
-        placeBlock(state, pattern, {bar, position: 0});
-      }
+      fillStarts(pattern, {first, last}).forEach((start: SongColumn) =>
+        placeBlock(state, pattern, start),
+      );
     },
     blockRemoved(state: SongState, action: PayloadAction<string>): void {
       const {byId, allIds}: SliceState<Block> = state.drumBlocks;

@@ -1,0 +1,13 @@
+.pattern-drag-label {
+  position: fixed;
+  z-index: var(--z-drag-label);
+  margin: var(--space-m) 0 0 var(--space-m);
+  padding: var(--space-3xs) var(--space-s);
+  border-radius: var(--radius-s);
+  background: var(--pattern-color);
+  box-shadow: 0 0 var(--glow-m) var(--pattern-color);
+  color: var(--night);
+  font-size: var(--font-size-s);
+  white-space: nowrap;
+  pointer-events: none;
+}

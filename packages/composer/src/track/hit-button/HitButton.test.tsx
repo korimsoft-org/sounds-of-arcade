@@ -13,7 +13,7 @@ const fill: Pattern = aPattern({name: 'Fill', tint: PatternTint.Sun});
 
 type HitChanges = {
   blockPattern?: Pattern;
-  canDrag?: () => boolean;
+  canDrag?: boolean;
 };
 
 function renderHit(changes: HitChanges): jest.Mock<(velocity: number) => void> {
@@ -68,7 +68,7 @@ describe('HitButton', () => {
 
   it('is not dragged while it must not be', async () => {
     const onVelocitySet: jest.Mock<(velocity: number) => void> = renderHit({
-      canDrag: () => false,
+      canDrag: false,
     });
 
     await dragUpBy(10);

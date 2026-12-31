@@ -12,6 +12,7 @@ import {
   patternOpened,
 } from './editorSlice.ts';
 import type {Pattern} from './pattern.ts';
+import {patternDragged} from './placementSlice.ts';
 
 const verse: Pattern = aPattern({id: 'verse'});
 
@@ -26,6 +27,12 @@ describe('editorSlice', () => {
       openEditor,
       editorSlice.reducer(openEditor, editorClosed()),
     ]).toStrictEqual([{openPatternId: 'fill'}, {openPatternId: null}]);
+  });
+
+  it('closes when a pattern is dragged, as it lies over the grid', () => {
+    expect(
+      editorSlice.reducer({openPatternId: 'verse'}, patternDragged('fill')),
+    ).toStrictEqual({openPatternId: null});
   });
 
   it.each([

@@ -7,6 +7,7 @@ import {
   barsDragged,
 } from '../playback/playbackSlice.ts';
 import {
+  barsFilled,
   blockRemoved,
   blockUnlinked,
   denominatorPicked,
@@ -24,6 +25,8 @@ import {
   beatsMarked,
   blockSelected,
   columnPointedAt,
+  fillRefused,
+  patternDragged,
   patternPicked,
   placementCancelled,
   placementSlice,
@@ -31,23 +34,34 @@ import {
 
 const nothingPicked: Placement = {
   pickedPatternId: null,
+  isDragging: false,
   pointedColumn: null,
   selectedBlockId: null,
   areBarsMarkedByHand: false,
   markedBeats: null,
+  refusedPatternId: null,
 };
 
 const fillPicked: Placement = {
   pickedPatternId: 'fill',
+  isDragging: false,
   pointedColumn: {bar: 0, position: 4},
   selectedBlockId: null,
   areBarsMarkedByHand: false,
   markedBeats: null,
+  refusedPatternId: null,
 };
+
+const fillDragged: Placement = {...fillPicked, isDragging: true};
 
 const blockPicked: Placement = {...nothingPicked, selectedBlockId: 'block'};
 
 const barsMarked: Placement = {...nothingPicked, areBarsMarkedByHand: true};
+
+const fillRefusedInBars: Placement = {
+  ...barsMarked,
+  refusedPatternId: 'fill',
+};
 
 const beats: MarkedBeats = {from: 6, to: 5};
 
@@ -79,6 +93,36 @@ describe('placementSlice', () => {
       before: fillPicked,
       action: placementCancelled(),
       after: nothingPicked,
+    },
+    {
+      change: 'drags a pattern and lets go of the marked bars',
+      before: barsMarked,
+      action: patternDragged('fill'),
+      after: {...nothingPicked, pickedPatternId: 'fill', isDragging: true},
+    },
+    {
+      change: 'drags the picked pattern without unpicking it',
+      before: fillPicked,
+      action: patternDragged('fill'),
+      after: {...nothingPicked, pickedPatternId: 'fill', isDragging: true},
+    },
+    {
+      change: 'ends the drag on a cancel',
+      before: fillDragged,
+      action: placementCancelled(),
+      after: nothingPicked,
+    },
+    {
+      change: 'ends the drag on undo, which can remove the pattern',
+      before: fillDragged,
+      action: undone(),
+      after: nothingPicked,
+    },
+    {
+      change: 'keeps the picked pattern on undo',
+      before: fillPicked,
+      action: undone(),
+      after: fillPicked,
     },
     {
       change: 'selects a block and lets go of the picked pattern',
@@ -142,6 +186,24 @@ describe('placementSlice', () => {
       before: fillPicked,
       action: barClicked(1),
       after: {...fillPicked, areBarsMarkedByHand: true},
+    },
+    {
+      change: 'remembers the pattern without room in the marked bars',
+      before: barsMarked,
+      action: fillRefused('fill'),
+      after: fillRefusedInBars,
+    },
+    {
+      change: 'forgets the refused pattern when other bars are marked',
+      before: fillRefusedInBars,
+      action: barClicked(1),
+      after: barsMarked,
+    },
+    {
+      change: 'forgets the refused pattern when another one fills the bars',
+      before: fillRefusedInBars,
+      action: barsFilled({patternId: 'verse', first: 0, last: 1}),
+      after: barsMarked,
     },
     {
       change: 'lets go of the marked bars on a cancel',

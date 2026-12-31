@@ -2,12 +2,8 @@ import {useWindowKeyDown} from 'sounds-of-arcade-ui';
 import {isAFieldWithTypingInput} from '../../keyboard/is-a-field-with-typing-input.ts';
 import {selectBlocks} from '../../song/selectors.ts';
 import {blockRemoved} from '../../song/songSlice.ts';
-import {
-  useAppDispatch,
-  useAppSelector,
-  useAppStore,
-} from '../../store/hooks.ts';
-import type {AppDispatch, AppStore} from '../../store/store.ts';
+import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
+import type {AppDispatch} from '../../store/store.ts';
 import type {Block} from '../block.ts';
 import {selectSelectedBlock} from '../selectors.ts';
 import PatternBlock from '../pattern-block/PatternBlock.tsx';
@@ -17,13 +13,10 @@ const deleteKeys: string[] = ['Delete', 'Backspace'];
 
 function PatternBlocks() {
   const blocks: Block[] = useAppSelector(selectBlocks);
-  const store: AppStore = useAppStore();
+  const selectedBlock: Block | undefined = useAppSelector(selectSelectedBlock);
   const dispatch: AppDispatch = useAppDispatch();
 
   function removeOnDelete(event: KeyboardEvent): void {
-    const selectedBlock: Block | undefined = selectSelectedBlock(
-      store.getState(),
-    );
     if (
       selectedBlock !== undefined &&
       deleteKeys.includes(event.key) &&

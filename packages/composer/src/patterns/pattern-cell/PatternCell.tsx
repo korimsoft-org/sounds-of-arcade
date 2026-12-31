@@ -5,14 +5,15 @@ import type {Player} from '../../playback/player.ts';
 import {usePlayer} from '../../playback/player-provider/PlayerContext.ts';
 import {selectPatternById} from '../../song/selectors.ts';
 import {patternHitToggled, patternVelocitySet} from '../../song/songSlice.ts';
-import {
-  useAppDispatch,
-  useAppSelector,
-  useAppStore,
-} from '../../store/hooks.ts';
-import type {AppDispatch, AppState, AppStore} from '../../store/store.ts';
+import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
+import type {AppDispatch, AppState} from '../../store/store.ts';
 import HitButton from '../../track/hit-button/HitButton.tsx';
-import {type TrackLine, columnNumber} from '../../track/track.ts';
+import {
+  type HitSound,
+  type TrackLine,
+  columnNumber,
+  soundAfterToggle,
+} from '../../track/track.ts';
 import {
   type Pattern,
   type PatternHit,
@@ -35,7 +36,7 @@ function PatternCell(props: PatternCellProps) {
     key: line.key,
     column: columnNumber({bar, position}, props.columnsPerBar),
   };
-  const store: AppStore = useAppStore();
+  const pickedDynamic: Dynamic = useAppSelector(selectPickedDynamic);
   const dispatch: AppDispatch = useAppDispatch();
   const player: Player = usePlayer();
   const hit: PatternHit | undefined = useAppSelector(selectHit);
@@ -46,10 +47,13 @@ function PatternCell(props: PatternCellProps) {
   }
 
   function toggleHit(): void {
-    const dynamic: Dynamic = selectPickedDynamic(store.getState());
-    dispatch(patternHitToggled({patternId, place, dynamic}));
+    dispatch(patternHitToggled({patternId, place, dynamic: pickedDynamic}));
 
-    const placedHit: PatternHit | undefined = selectHit(store.getState());
+    const placedHit: HitSound | undefined = soundAfterToggle(
+      hit,
+      place.key,
+      pickedDynamic,
+    );
     if (placedHit !== undefined) {
       player.soundPlacedHit(placedHit);
     }

@@ -1,21 +1,27 @@
-import {type MouseEvent, type PointerEvent, useRef} from 'react';
+import {type MouseEvent, type PointerEvent, useEffect, useRef} from 'react';
 
 type DragPointerEvent = PointerEvent<HTMLElement>;
 type DragMouseEvent = MouseEvent<HTMLElement>;
+
+// A hand is never quite still while it clicks.
+export const dragThresholdInPixels: number = 3;
 
 export type DragActions<Start> = {
   // What the drag starts from, or null when this press cannot become a drag.
   dragStart: (event: DragPointerEvent) => Start | null;
   isDragged: (event: DragPointerEvent, start: Start) => boolean;
+  onDragStart?: () => void;
   onDrag: (event: DragPointerEvent, start: Start) => void;
+  onDrop?: (event: DragPointerEvent) => void;
   onDragEnd?: () => void;
+  isCancelledByEscape?: boolean;
   onClick: (event: DragMouseEvent) => void;
 };
 
 export type DragHandlers = {
   onPointerDown: (event: DragPointerEvent) => void;
   onPointerMove: (event: DragPointerEvent) => void;
-  onPointerUp: () => void;
+  onPointerUp: (event: DragPointerEvent) => void;
   onPointerCancel: () => void;
   onClick: (event: DragMouseEvent) => void;
 };
@@ -29,6 +35,7 @@ export function useDrag<Start>(actions: DragActions<Start>): DragHandlers {
   const drag = useRef<Drag<Start> | null>(null);
   // The browser sends a click at the end of a drag too, which must not count as one.
   const isNextClickOfDrag = useRef<boolean>(false);
+  const escapeListening = useRef<AbortController | null>(null);
 
   function startDrag(event: DragPointerEvent): void {
     isNextClickOfDrag.current = false;
@@ -46,23 +53,54 @@ export function useDrag<Start>(actions: DragActions<Start>): DragHandlers {
       return;
     }
     const {start}: Drag<Start> = drag.current;
-    if (actions.isDragged(event, start)) {
+    const isDragStarting: boolean =
+      !drag.current.hasMoved && actions.isDragged(event, start);
+    if (isDragStarting) {
       drag.current.hasMoved = true;
+      listenForEscape();
+      actions.onDragStart?.();
     }
     if (drag.current.hasMoved) {
       actions.onDrag(event, start);
     }
   }
 
+  function listenForEscape(): void {
+    if (!actions.isCancelledByEscape) {
+      return;
+    }
+    escapeListening.current = new AbortController();
+    window.addEventListener('keydown', cancelOnEscape, {
+      signal: escapeListening.current.signal,
+    });
+  }
+
+  function cancelOnEscape(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      isNextClickOfDrag.current = true;
+      endDrag();
+    }
+  }
+
+  function stopListening(): void {
+    escapeListening.current?.abort();
+  }
+
+  useEffect(() => stopListening, []);
+
   function endDrag(): void {
+    stopListening();
     if (drag.current?.hasMoved) {
       actions.onDragEnd?.();
     }
     drag.current = null;
   }
 
-  function drop(): void {
-    isNextClickOfDrag.current = drag.current?.hasMoved ?? false;
+  function drop(event: DragPointerEvent): void {
+    if (drag.current?.hasMoved) {
+      isNextClickOfDrag.current = true;
+      actions.onDrop?.(event);
+    }
     endDrag();
   }
 

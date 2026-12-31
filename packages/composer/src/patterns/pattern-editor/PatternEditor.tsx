@@ -5,12 +5,8 @@ import type {Player} from '../../playback/player.ts';
 import {usePlayer} from '../../playback/player-provider/PlayerContext.ts';
 import {selectPlayingPatternId} from '../../playback/selectors.ts';
 import {patternDeleted} from '../../song/songSlice.ts';
-import {
-  useAppDispatch,
-  useAppSelector,
-  useAppStore,
-} from '../../store/hooks.ts';
-import type {AppDispatch, AppState, AppStore} from '../../store/store.ts';
+import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
+import type {AppDispatch, AppState} from '../../store/store.ts';
 import type {TrackLine} from '../../track/track.ts';
 import {editorClosed} from '../editorSlice.ts';
 import type {Pattern} from '../pattern.ts';
@@ -35,20 +31,25 @@ function PatternEditor(props: PatternEditorProps) {
   const isPlaying: boolean = useAppSelector(
     (state: AppState) => selectPlayingPatternId(state) === patternId,
   );
-  const store: AppStore = useAppStore();
   const dispatch: AppDispatch = useAppDispatch();
   const player: Player = usePlayer();
   const editor: RefObject<HTMLElement | null> = useRef<HTMLElement>(null);
+  const wasPlaying = useRef<boolean>(false);
 
   // The Stop button goes with the editor, so the pattern must not play on without it.
   useEffect(
     () => () => {
-      if (selectPlayingPatternId(store.getState()) === patternId) {
+      if (wasPlaying.current) {
         player.stop();
       }
     },
-    [patternId, player, store],
+    [patternId, player],
   );
+
+  // A ref, so the effect above stops the player only when the editor goes, not when the song takes over from the pattern.
+  useEffect(() => {
+    wasPlaying.current = isPlaying;
+  }, [isPlaying]);
 
   useEffect(() => {
     let isPressedOutside: boolean = false;

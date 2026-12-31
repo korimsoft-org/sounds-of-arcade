@@ -2,12 +2,8 @@ import type {FocusEvent, KeyboardEvent, MouseEvent, PointerEvent} from 'react';
 import {clamp, inverseLinearInterpolation} from 'korimsoft-korimath';
 import {selectBarCount, selectBeatsPerBar} from '../../song/selectors.ts';
 import {blockPlaced} from '../../song/songSlice.ts';
-import {
-  useAppDispatch,
-  useAppSelector,
-  useAppStore,
-} from '../../store/hooks.ts';
-import type {AppDispatch, AppState, AppStore} from '../../store/store.ts';
+import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
+import type {AppDispatch, AppState} from '../../store/store.ts';
 import {type DragHandlers, useDrag} from '../../track/drag/use-drag.ts';
 import type {SongColumn} from '../../track/track.ts';
 import {
@@ -15,7 +11,6 @@ import {
   MarkChange,
   stepMarkedBeats,
 } from '../marked-beats/step-marked-beats.ts';
-import type {Pattern} from '../pattern.ts';
 import {
   type MarkedBeats,
   beatsMarked,
@@ -46,10 +41,23 @@ function laneOfBar(bar: number): HTMLElement | null {
 
 function BlockLane(props: BlockLaneProps) {
   const {bar, columnsPerBar, columnsPerBeat}: BlockLaneProps = props;
-  const store: AppStore = useAppStore();
   const dispatch: AppDispatch = useAppDispatch();
   const beatsPerBar: number = useAppSelector(selectBeatsPerBar);
+  const songBeatCount: number = useAppSelector(selectBarCount) * beatsPerBar;
   const firstBeat: number = bar * beatsPerBar;
+  const pickedPatternId: string | undefined = useAppSelector(
+    (state: AppState) => selectPickedPattern(state)?.id,
+  );
+  const markInThisBar: MarkedBeats | null = useAppSelector(selectMarkInThisBar);
+
+  function selectMarkInThisBar(state: AppState): MarkedBeats | null {
+    const {markedBeats}: AppState['placement'] = state.placement;
+    return markedBeats !== null &&
+      isMarkInThisBar(markedBeats) &&
+      selectMarkedColumns(state) !== undefined
+      ? markedBeats
+      : null;
+  }
 
   function positionUnderPointer(event: MouseEvent<HTMLElement>): number {
     const {left, width}: DOMRect = event.currentTarget.getBoundingClientRect();
@@ -72,15 +80,11 @@ function BlockLane(props: BlockLaneProps) {
     return isClickByKeyboard ? {bar, position: 0} : columnUnderPointer(event);
   }
 
-  function songBeatCount(): number {
-    return selectBarCount(store.getState()) * beatsPerBar;
-  }
-
   function beatUnderPointer(event: MouseEvent<HTMLElement>): number {
     const beatsAway: number = Math.floor(
       positionUnderPointer(event) / columnsPerBeat,
     );
-    return clamp(firstBeat + beatsAway, 0, songBeatCount() - 1);
+    return clamp(firstBeat + beatsAway, 0, songBeatCount - 1);
   }
 
   function markBeats(from: number, to: number): void {
@@ -105,15 +109,14 @@ function BlockLane(props: BlockLaneProps) {
   }
 
   function placePatternOrMarkBeat(event: MouseEvent<HTMLElement>): void {
-    const pattern: Pattern | undefined = selectPickedPattern(store.getState());
-    if (pattern === undefined) {
+    if (pickedPatternId === undefined) {
       const beat: number =
         firstBeat + Math.floor(clickedColumn(event).position / columnsPerBeat);
       markBeatsByPointer(event, beat, beat);
     } else {
       dispatch(
         blockPlaced({
-          patternId: pattern.id,
+          patternId: pickedPatternId,
           column: clickedColumn(event),
         }),
       );
@@ -122,9 +125,7 @@ function BlockLane(props: BlockLaneProps) {
 
   const dragHandlers: DragHandlers = useDrag<number>({
     dragStart: event =>
-      selectPickedPattern(store.getState()) === undefined
-        ? beatUnderPointer(event)
-        : null,
+      pickedPatternId === undefined ? beatUnderPointer(event) : null,
     isDragged: (event, startBeat) => beatUnderPointer(event) !== startBeat,
     onDrag: (event, startBeat) =>
       markBeatsByPointer(event, startBeat, beatUnderPointer(event)),
@@ -146,32 +147,22 @@ function BlockLane(props: BlockLaneProps) {
 
   function markBeatsByArrow(event: KeyboardEvent<HTMLElement>): void {
     const step: BeatStep | undefined = arrowSteps[event.key];
-    const state: AppState = store.getState();
     const isShortcut: boolean = event.altKey || event.ctrlKey || event.metaKey;
-    if (
-      step === undefined ||
-      isShortcut ||
-      selectPickedPattern(state) !== undefined
-    ) {
+    if (step === undefined || isShortcut || pickedPatternId !== undefined) {
       return;
     }
     event.preventDefault();
     scrollWholeBarIntoView(event.currentTarget);
 
-    const {markedBeats}: AppState['placement'] = state.placement;
-    if (
-      markedBeats === null ||
-      !isMarkInThisBar(markedBeats) ||
-      selectMarkedColumns(state) === undefined
-    ) {
+    if (markInThisBar === null) {
       markBeats(firstBeat, firstBeat);
       return;
     }
 
     const nextMark: MarkedBeats = stepMarkedBeats(
-      markedBeats,
+      markInThisBar,
       {step, change: event.shiftKey ? MarkChange.Resize : MarkChange.Move},
-      songBeatCount(),
+      songBeatCount,
     );
     const nextBar: number = Math.floor(nextMark.to / beatsPerBar);
     const nextLane: HTMLElement | null = laneOfBar(nextBar);

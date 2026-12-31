@@ -60,6 +60,16 @@ describe('PatternEditor', () => {
     expect(selectPlayingPatternId(store.getState())).toBeNull();
   });
 
+  it('leaves the song playing that took over from its pattern', async () => {
+    await click('Play pattern');
+
+    act(() => {
+      store.dispatch(playbackStarted());
+    });
+
+    expect(selectIsPlaying(store.getState())).toBe(true);
+  });
+
   it('closes, and keeps the pattern', async () => {
     await click('Close');
 

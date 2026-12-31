@@ -19,9 +19,9 @@ import {
   selectCanUndo,
   selectColumnsPerBar,
   selectColumnsPerBeat,
-  selectHitAt,
   selectHitsInColumn,
   selectPatternLookAt,
+  selectSoundingHitAt,
   selectSecondsPerColumn,
   selectTimeSignature,
 } from './selectors.ts';
@@ -93,9 +93,9 @@ describe('the song selectors', () => {
     store.dispatch(hitToggled({place: kick, dynamic: Dynamic.Ghost}));
 
     expect([
-      selectHitAt(emptyState, kick)?.dynamic,
+      selectSoundingHitAt(emptyState, kick)?.dynamic,
       selectCanUndo(emptyState),
-      selectHitAt(store.getState(), kick)?.dynamic,
+      selectSoundingHitAt(store.getState(), kick)?.dynamic,
       selectCanUndo(store.getState()),
     ]).toStrictEqual([undefined, false, Dynamic.Ghost, true]);
   });

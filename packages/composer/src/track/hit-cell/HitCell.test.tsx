@@ -23,13 +23,13 @@ import {
   selectPointedColumn,
   selectSelectedBlock,
 } from '../../patterns/selectors.ts';
-import {selectBlocks, selectHitAt} from '../../song/selectors.ts';
+import {selectBlocks} from '../../song/selectors.ts';
 import {blockPlaced, hitToggled} from '../../song/songSlice.ts';
 import {BeatUnit, type TimeSignature} from '../../song/time-signature.ts';
 import {sliceStateOf} from '../../store/slice-state.ts';
 import type {AppStore} from '../../store/store.ts';
 import {undone} from '../../undo/undoable.ts';
-import type {Place} from '../track.ts';
+import {type Place, hitAt} from '../track.ts';
 import HitCell from './HitCell.tsx';
 
 const place: Place = {key: 38, bar: 1, position: 4};
@@ -55,7 +55,7 @@ function cell(): HTMLElement {
 }
 
 function velocity(): number | undefined {
-  return selectHitAt(store.getState(), place)?.velocity;
+  return hitAt(store.getState().song.present.drumTrack, place)?.velocity;
 }
 
 function pickDynamic(dynamic: Dynamic): void {

@@ -1,6 +1,6 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
 import {fireEvent, render, screen} from '@testing-library/react';
-import {userEvent} from '@testing-library/user-event';
+import {type UserEvent, userEvent} from '@testing-library/user-event';
 import {fakePointerCapture} from '../../fixtures/fake-pointer-capture.ts';
 import {type DragHandlers, useDrag} from './use-drag.ts';
 
@@ -22,6 +22,31 @@ function DragButton() {
       Math.abs(event.clientX - startX) >= 10,
     onDrag: (event, startX: number) => {
       calls.push(`drag from ${startX} to ${event.clientX}`);
+    },
+    onDragEnd: () => {
+      calls.push('end');
+    },
+    onClick: () => {
+      calls.push('click');
+    },
+  });
+
+  return <button type="button" {...dragHandlers} />;
+}
+
+function CancellableDragButton() {
+  const dragHandlers: DragHandlers = useDrag<number>({
+    isCancelledByEscape: true,
+    dragStart: event => event.clientX,
+    isDragged: (event, startX: number) => event.clientX !== startX,
+    onDragStart: () => {
+      calls.push('start');
+    },
+    onDrag: event => {
+      calls.push(`drag to ${event.clientX}`);
+    },
+    onDrop: event => {
+      calls.push(`drop at ${event.clientX}`);
     },
     onDragEnd: () => {
       calls.push('end');
@@ -117,5 +142,54 @@ describe('useDrag', () => {
     await userEvent.pointer(moveTo(140));
 
     expect(calls).toStrictEqual(['drag from 100 to 120', 'end']);
+  });
+
+  it('does not end a drag on Escape unless it is asked to', async () => {
+    await userEvent.pointer([pressAt(100, 'MouseLeft'), moveTo(120)]);
+    await userEvent.keyboard('{Escape}');
+
+    expect(calls).toStrictEqual(['drag from 100 to 120']);
+  });
+});
+
+describe('useDrag that Escape cancels', () => {
+  fakePointerCapture();
+
+  beforeEach(() => {
+    calls = [];
+    render(<CancellableDragButton />);
+  });
+
+  it('tells the start once, and a drop before the end', async () => {
+    await userEvent.pointer([
+      pressAt(100, 'MouseLeft'),
+      moveTo(110),
+      moveTo(120),
+      {...release(), coords: {clientX: 120}},
+    ]);
+
+    expect(calls).toStrictEqual([
+      'start',
+      'drag to 110',
+      'drag to 120',
+      'drop at 120',
+      'end',
+    ]);
+  });
+
+  it('ends without a drop on Escape, and leaves out the click that follows', async () => {
+    const user: UserEvent = userEvent.setup();
+    await user.pointer([pressAt(100, 'MouseLeft'), moveTo(120)]);
+    await user.keyboard('{Escape}');
+    await user.pointer([moveTo(140), release()]);
+
+    expect(calls).toStrictEqual(['start', 'drag to 120', 'end']);
+  });
+
+  it('ends without a drop when the browser cancels it', async () => {
+    await userEvent.pointer([pressAt(100, 'MouseLeft'), moveTo(120)]);
+    fireEvent.pointerCancel(button());
+
+    expect(calls).toStrictEqual(['start', 'drag to 120', 'end']);
   });
 });

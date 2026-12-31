@@ -1,10 +1,10 @@
-import {type PayloadAction, createSlice} from '@reduxjs/toolkit';
+import {type PayloadAction, createSlice, isAnyOf} from '@reduxjs/toolkit';
 import {
   patternCreated,
   patternDeleted,
   stretchSaved,
 } from '../song/songSlice.ts';
-import {patternDragged} from './placementSlice.ts';
+import {blockDragged, patternDragged} from './placementSlice.ts';
 
 export type PatternEditorState = {
   openPatternId: string | null;
@@ -34,14 +34,17 @@ export const editorSlice = createSlice({
       .addCase(stretchSaved, (state: PatternEditorState, action): void => {
         state.openPatternId = action.payload.pattern.id;
       })
-      .addCase(patternDragged, (state: PatternEditorState): void => {
-        state.openPatternId = null;
-      })
       .addCase(patternDeleted, (state: PatternEditorState, action): void => {
         if (state.openPatternId === action.payload) {
           state.openPatternId = null;
         }
-      });
+      })
+      .addMatcher(
+        isAnyOf(patternDragged, blockDragged),
+        (state: PatternEditorState): void => {
+          state.openPatternId = null;
+        },
+      );
   },
 });
 

@@ -23,6 +23,8 @@ import {
   topBlockAt,
   topBlocksByColumn,
   withBlock,
+  columnBefore,
+  heldColumnCount,
 } from './block.ts';
 import {type Pattern, type PatternHit} from './pattern.ts';
 
@@ -472,4 +474,52 @@ describe('doSpansOverlap', () => {
       doSpansOverlap(other, secondBeatOfBarTwo),
     ]).toStrictEqual([expected, expected]);
   });
+});
+
+describe('heldColumnCount', () => {
+  it.each([
+    {bar: 0, position: 14, heldCount: 0},
+    {bar: 1, position: 3, heldCount: 4},
+    {bar: 1, position: 4, heldCount: 8},
+  ])(
+    'counts $heldCount columns of whole beats from beat 4 of bar 1 to column $position of bar $bar',
+    ({bar, position, heldCount}) => {
+      const block: Block = {
+        id: 'block',
+        patternId: 'verse',
+        bar: 0,
+        position: 12,
+      };
+
+      expect(
+        heldColumnCount(
+          block,
+          {bar, position},
+          {columnsPerBar: 16, columnsPerBeat: 4},
+        ),
+      ).toBe(heldCount);
+    },
+  );
+});
+
+describe('columnBefore', () => {
+  it.each([
+    {
+      place: 'in the bar before',
+      columnCount: 8,
+      start: {bar: 0, position: 12},
+    },
+    {
+      place: 'at the start of the song at the earliest',
+      columnCount: 24,
+      start: {bar: 0, position: 0},
+    },
+  ])(
+    'finds the column $columnCount columns earlier $place',
+    ({columnCount, start}) => {
+      expect(
+        columnBefore({bar: 1, position: 4}, columnCount, 16),
+      ).toStrictEqual(start);
+    },
+  );
 });

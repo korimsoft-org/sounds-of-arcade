@@ -8,6 +8,7 @@ import type {SongColumn} from '../track.ts';
 import {type GridView, columnAt, edgeScrollDirection} from './grid-view.ts';
 
 export type GridPointer = {
+  columnUnder: (pointer: Point) => SongColumn | null;
   follow: (pointer: Point) => SongColumn | null;
   letGo: () => void;
 };
@@ -38,10 +39,14 @@ export function useGridPointer(
   const heldPointer = useRef<Point | null>(null);
   const frame = useRef<number | null>(null);
 
+  function columnUnder(pointer: Point): SongColumn | null {
+    const view: GridView | null = viewOf(trackScroller());
+    return view && columnAt(pointer, view, songSize);
+  }
+
   // Runs on every frame of a drag, and each action makes all cells in view look for changes.
   function pointAtColumn(pointer: Point): SongColumn | null {
-    const view: GridView | null = viewOf(trackScroller());
-    const column: SongColumn | null = view && columnAt(pointer, view, songSize);
+    const column: SongColumn | null = columnUnder(pointer);
     if (!haveSameValues(column, pointedColumn.current)) {
       pointedColumn.current = column;
       onPointAt(column);
@@ -98,5 +103,5 @@ export function useGridPointer(
 
   useEffect(() => stopWatching, []);
 
-  return {follow, letGo};
+  return {columnUnder, follow, letGo};
 }

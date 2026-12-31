@@ -63,6 +63,15 @@ describe('useGridPointer', () => {
     expect(pointedColumns).toStrictEqual([{bar: 1, position: 4}]);
   });
 
+  it('looks up a column without following the pointer', () => {
+    const column: SongColumn | null = gridPointer.result.current.columnUnder(
+      aPoint(viewLeft + 205, 210),
+    );
+    jest.advanceTimersByTime(20);
+
+    expect([column, pointedColumns]).toStrictEqual([{bar: 1, position: 4}, []]);
+  });
+
   it('tells the new column when the grid scrolls under a still pointer', () => {
     gridPointer.result.current.follow(aPoint(viewLeft + 205, 210));
     scroller.scrollLeft = 160;

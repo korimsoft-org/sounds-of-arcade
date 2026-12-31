@@ -9,6 +9,7 @@ import {
   type SongState,
   barCountSet,
   barsFilled,
+  blockMoved,
   blockPlaced,
   blockRemoved,
   blockUnlinked,
@@ -154,6 +155,81 @@ describe('songSlice', () => {
       blocks.map((block: Block) => [block.bar, block.position]),
       songSlice.reducer(withBlock, blockRemoved(blocks[0].id)).drumBlocks,
     ]).toStrictEqual([[[0, 4]], {byId: {}, allIds: []}]);
+  });
+
+  describe('with a block of 4 beats on beat 1 of bar 1', () => {
+    const songWithVerse: SongState = songSlice.reducer(
+      songWithPatterns,
+      blockPlaced({patternId: 'verse', column: {bar: 0, position: 0}}),
+    );
+    const verseId: string = songWithVerse.drumBlocks.allIds[0];
+
+    function placesOfBlocks(state: SongState): [string, number, number][] {
+      return itemsOf(state.drumBlocks).map(
+        ({patternId, bar, position}: Block) => [patternId, bar, position],
+      );
+    }
+
+    it('moves it to a beat it covers itself, over the bar line, replacing the hits there', () => {
+      const hitUnderNewPlace: Place = {key: 36, bar: 1, position: 2};
+      const withHit: SongState = songSlice.reducer(
+        songWithVerse,
+        hitToggled({place: hitUnderNewPlace, dynamic: Dynamic.Normal}),
+      );
+
+      const movedSong: SongState = songSlice.reducer(
+        withHit,
+        blockMoved({blockId: verseId, column: {bar: 0, position: 5}}),
+      );
+
+      expect([
+        placesOfBlocks(movedSong),
+        hitAt(movedSong.drumTrack, hitUnderNewPlace),
+      ]).toStrictEqual([[['verse', 0, 4]], undefined]);
+    });
+
+    it('brings it on top of a block of another pattern', () => {
+      const movedSong: SongState = [
+        blockPlaced({patternId: 'long-fill', column: {bar: 1, position: 8}}),
+        blockMoved({blockId: verseId, column: {bar: 0, position: 12}}),
+      ].reduce(songSlice.reducer, songWithVerse);
+
+      expect(placesOfBlocks(movedSong)).toStrictEqual([
+        ['long-fill', 1, 8],
+        ['verse', 0, 12],
+      ]);
+    });
+
+    it.each([
+      {
+        refusal: 'a move past the end of the 2-bar song',
+        action: blockMoved({blockId: verseId, column: {bar: 1, position: 4}}),
+      },
+      {
+        refusal: 'a move to the beat it is on',
+        action: blockMoved({blockId: verseId, column: {bar: 0, position: 3}}),
+      },
+      {
+        refusal: 'the move of a block it does not have',
+        action: blockMoved({blockId: 'unknown', column: {bar: 0, position: 4}}),
+      },
+    ])('ignores $refusal, leaving nothing to undo', ({action}) => {
+      expect(songSlice.reducer(songWithVerse, action)).toBe(songWithVerse);
+    });
+
+    it('refuses to move it half over another block of its pattern', () => {
+      const withTwoVerses: SongState = songSlice.reducer(
+        songWithVerse,
+        blockPlaced({patternId: 'verse', column: {bar: 1, position: 0}}),
+      );
+
+      expect(
+        songSlice.reducer(
+          withTwoVerses,
+          blockMoved({blockId: verseId, column: {bar: 0, position: 4}}),
+        ),
+      ).toBe(withTwoVerses);
+    });
   });
 
   it('replaces the ordinary hits a block covers, and keeps the others', () => {

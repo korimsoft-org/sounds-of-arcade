@@ -1,3 +1,4 @@
+import {byId, not} from 'korimsoft-tyfun';
 import {haveSameValues} from 'sounds-of-arcade-ui';
 import {selectBlocks, selectSongSize} from '../../song/selectors.ts';
 import {useAppSelector} from '../../store/hooks.ts';
@@ -12,7 +13,11 @@ import {
 } from '../block.ts';
 import type {Pattern} from '../pattern.ts';
 import {blockPieceStyle} from '../block-piece-style.ts';
-import {selectPickedPattern, selectPointedColumn} from '../selectors.ts';
+import {
+  selectDraggedBlockId,
+  selectPickedPattern,
+  selectPointedColumn,
+} from '../selectors.ts';
 import './PlacementPreview.css';
 
 function PlacementPreview() {
@@ -20,6 +25,7 @@ function PlacementPreview() {
   const pointedColumn: SongColumn | null = useAppSelector(selectPointedColumn);
   const size: SongSize = useAppSelector(selectSongSize, haveSameValues);
   const blocks: Block[] = useAppSelector(selectBlocks);
+  const draggedBlockId: string | null = useAppSelector(selectDraggedBlockId);
 
   if (pattern === undefined || pointedColumn === null) {
     return null;
@@ -29,7 +35,7 @@ function PlacementPreview() {
     pattern,
     pointedColumn,
     size,
-    blocks,
+    draggedBlockId === null ? blocks : blocks.filter(not(byId(draggedBlockId))),
   );
   const piece: BlockPiece | undefined = blockPiece(span, size);
   const className: string = isFitting

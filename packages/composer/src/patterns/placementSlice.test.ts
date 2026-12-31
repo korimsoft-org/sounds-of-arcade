@@ -23,6 +23,7 @@ import {
   type MarkedBeats,
   type Placement,
   beatsMarked,
+  blockDragged,
   blockSelected,
   columnPointedAt,
   fillRefused,
@@ -35,6 +36,7 @@ import {
 const nothingPicked: Placement = {
   pickedPatternId: null,
   isDragging: false,
+  draggedBlockId: null,
   pointedColumn: null,
   selectedBlockId: null,
   areBarsMarkedByHand: false,
@@ -45,6 +47,7 @@ const nothingPicked: Placement = {
 const fillPicked: Placement = {
   pickedPatternId: 'fill',
   isDragging: false,
+  draggedBlockId: null,
   pointedColumn: {bar: 0, position: 4},
   selectedBlockId: null,
   areBarsMarkedByHand: false,
@@ -105,6 +108,23 @@ describe('placementSlice', () => {
       before: fillPicked,
       action: patternDragged('fill'),
       after: {...nothingPicked, pickedPatternId: 'fill', isDragging: true},
+    },
+    {
+      change: 'drags a block with its pattern and lets go of the selected one',
+      before: blockPicked,
+      action: blockDragged({blockId: 'fill-block', patternId: 'fill'}),
+      after: {
+        ...nothingPicked,
+        pickedPatternId: 'fill',
+        isDragging: true,
+        draggedBlockId: 'fill-block',
+      },
+    },
+    {
+      change: 'forgets the dragged block on a cancel',
+      before: {...fillDragged, draggedBlockId: 'fill-block'},
+      action: placementCancelled(),
+      after: nothingPicked,
     },
     {
       change: 'ends the drag on a cancel',

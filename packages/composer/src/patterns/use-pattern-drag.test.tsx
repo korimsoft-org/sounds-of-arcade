@@ -45,7 +45,7 @@ function DragSource(props: {canDrag: boolean}) {
   );
 }
 
-function renderSource(canDrag: boolean): void {
+function renderSource({canDrag}: {canDrag: boolean}): void {
   renderWithStore(
     <>
       <DragSource canDrag={canDrag} />
@@ -102,7 +102,7 @@ describe('usePatternDrag', () => {
   });
 
   it('tells the pressed column, follows the pointer and points at the start it is given for it', async () => {
-    renderSource(true);
+    renderSource({canDrag: true});
 
     await pressAndMove();
 
@@ -118,7 +118,7 @@ describe('usePatternDrag', () => {
   });
 
   it('drops at that start, and the release does not count as a click', async () => {
-    renderSource(true);
+    renderSource({canDrag: true});
 
     await pressAndMove();
     await letGo();
@@ -131,7 +131,7 @@ describe('usePatternDrag', () => {
   });
 
   it('only takes clicks when it cannot drag', async () => {
-    renderSource(false);
+    renderSource({canDrag: false});
 
     await pressAndMove();
     await letGo();

@@ -77,6 +77,9 @@ function PatternBlock(props: PatternBlockProps) {
 
   const isPlacing: boolean = pickedPattern !== undefined;
   const beat: number = Math.floor(block.position / columnsPerBeat);
+  const moveHint: string = isFitting
+    ? 'Drag it to move it.'
+    : 'It does not fit this time signature, so it cannot be moved.';
   const className: string = [
     'pattern-block',
     patternTintClass(pattern),
@@ -116,7 +119,7 @@ function PatternBlock(props: PatternBlockProps) {
         className="block-name"
         aria-label={`${pattern.name}, bar ${block.bar + 1}, beat ${beat + 1}`}
         aria-pressed={isSelected}
-        title={`${pattern.name}. Drag it to move it. Click to select it, then press Delete to remove it. Double-click to edit the pattern.`}
+        title={`${pattern.name}. ${moveHint} Click to select it, then press Delete to remove it. Double-click to edit the pattern.`}
         onFocus={pointAtStart}
         {...drag.handlers}
         onDoubleClick={openPattern}

@@ -73,7 +73,7 @@ export function snappedBlock(pattern: Pattern, column: SongColumn): Block {
   };
 }
 
-// How far into the block a column is, in whole beats, so that a dragged block changes its beat when the pointer does.
+// Whole beats, so that a dragged block changes its beat when the pointer does.
 export function heldColumnCount(
   block: Block,
   heldColumn: SongColumn,

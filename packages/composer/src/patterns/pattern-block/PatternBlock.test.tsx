@@ -342,5 +342,20 @@ describe('PatternBlock', () => {
 
       expect(dragMarks()).toBe(0);
     });
+
+    it('offers the drag in its tooltip only when its pattern fits the time signature', () => {
+      const fittingTooltip: string = nameButton().title;
+      act(() => {
+        store.dispatch(denominatorPicked(BeatUnit.Eighth));
+      });
+      const misfitTooltip: string = screen.getByRole('button', {
+        name: /^Verse, bar 2/,
+      }).title;
+
+      expect([fittingTooltip, misfitTooltip]).toStrictEqual([
+        'Verse. Drag it to move it. Click to select it, then press Delete to remove it. Double-click to edit the pattern.',
+        'Verse. It does not fit this time signature, so it cannot be moved. Click to select it, then press Delete to remove it. Double-click to edit the pattern.',
+      ]);
+    });
   });
 });

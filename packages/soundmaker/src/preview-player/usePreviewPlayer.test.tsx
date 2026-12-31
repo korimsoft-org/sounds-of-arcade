@@ -99,6 +99,23 @@ describe('usePreviewPlayer', () => {
     ]).toStrictEqual([true, 2]);
   });
 
+  it('drops the queued next round when the loop is switched off in the last 0.1 s of a round', () => {
+    const {hook, output}: GivenHook = renderPreview();
+    act(() => hook.result.current.play());
+    const roundSeconds: number =
+      (output.rounds[0]?.sound.samples.length ?? 0) /
+      (output.rounds[0]?.sound.sampleRate ?? 1);
+    output.seconds = roundSeconds - 0.05;
+    act(() => hook.result.current.switchLoop(true));
+
+    act(() => hook.result.current.switchLoop(false));
+
+    expect(output.rounds.map(extractAProperty('isStopped'))).toStrictEqual([
+      false,
+      true,
+    ]);
+  });
+
   it('sets the loop pause, and the next round of a loop starts after it: 0.5 s after the end', () => {
     const {hook, store, output}: GivenHook = renderPreview();
     act(() => hook.result.current.setLoopPause(0.5));

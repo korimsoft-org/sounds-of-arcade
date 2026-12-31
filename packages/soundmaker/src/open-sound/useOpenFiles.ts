@@ -1,7 +1,8 @@
-import {useCallback} from 'react';
+import {useCallback, useEffect, useState} from 'react';
 import {selectHasUnsavedChanges} from '../save-export/selectors.ts';
-import {useAppStore} from '../store/hooks.ts';
-import type {AppStore} from '../store/store.ts';
+import type {SoundConfig} from '../save-export/sound-config.ts';
+import {useAppDispatch, useAppSelector} from '../store/hooks.ts';
+import type {AppDispatch} from '../store/store.ts';
 import {fileRefused, replaceAsked} from './openSoundSlice.ts';
 import {
   type SoundConfigReading,
@@ -38,7 +39,21 @@ function commitDraft(): void {
 }
 
 export function useOpenFiles(): OpenFiles {
-  const store: AppStore = useAppStore();
+  const dispatch: AppDispatch = useAppDispatch();
+  const hasUnsavedChanges: boolean = useAppSelector(selectHasUnsavedChanges);
+  const [readConfig, setReadConfig] = useState<SoundConfig | null>(null);
+
+  // Decided after a render, so a draft committed just before counts as an unsaved change.
+  useEffect(() => {
+    if (readConfig === null) {
+      return;
+    }
+
+    setReadConfig(null);
+    dispatch(
+      hasUnsavedChanges ? replaceAsked(readConfig) : soundOpened(readConfig),
+    );
+  }, [readConfig, hasUnsavedChanges, dispatch]);
 
   return useCallback(
     async (files: File[]): Promise<void> => {
@@ -47,23 +62,19 @@ export function useOpenFiles(): OpenFiles {
         return;
       }
       if (files.length > 1) {
-        store.dispatch(fileRefused('Drop one file at a time'));
+        dispatch(fileRefused('Drop one file at a time'));
         return;
       }
 
       const {config, refusal}: SoundConfigReading = await readFile(file);
       if (config === null) {
-        store.dispatch(fileRefused(refusal));
+        dispatch(fileRefused(refusal));
         return;
       }
 
       commitDraft();
-      store.dispatch(
-        selectHasUnsavedChanges(store.getState())
-          ? replaceAsked(config)
-          : soundOpened(config),
-      );
+      setReadConfig(config);
     },
-    [store],
+    [dispatch],
   );
 }

@@ -21,6 +21,8 @@ Code that only tests use, such as `aPattern` (a pattern to test with) or a fake 
 
 The synth's `package.json` exports `src/index.ts` under the `development` condition. The soundmaker's dev server, typecheck and tests read the synth's source through it, so a change to the synth shows without building it; `vite build` and published users get `dist/`.
 
+Components and hooks read the state with `useAppSelector`, never with `store.getState()`, also in event handlers and effects; `pnpm lint` refuses `useStore`. Code that runs later, such as a timer, reads a ref that the hook updates after every render (`useAudioPlayer` in the composer, `usePreviewPlayer` in the soundmaker). Tests may call `store.getState()`.
+
 Math that more than one package or project needs, such as `clamp` (a number limited to a range) and interpolation, comes from Korimsoft's own library `korimsoft-korimath` (repository `korimsoft-org/korimath`): add a missing function there, not to one package or a copy in each. Korimsoft's libraries (`korimsoft-korimath`, `korimsoft-slizz`, `korimsoft-tyfun`) release every merged pull request to npm; `pnpm-workspace.yaml` exempts them from pnpm's minimum release age, so `pnpm update <name>` gets a new release at once. They are ES modules, so the root `jest.base.ts` lets `@swc/jest` turn them into CommonJS for Jest.
 
 Library code (everything in a package's `src/` except tests) runs in the browser too: no Node APIs such as `Buffer` or `fs`. The synth's build (`packages/synth/tsconfig.build.json`, no Node types) fails if they are used; nothing catches them in the apps and the ui, as `vite build` does not type check and their `tsconfig.json` loads Node's types.

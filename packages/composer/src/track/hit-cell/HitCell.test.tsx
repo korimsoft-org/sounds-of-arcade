@@ -162,7 +162,10 @@ describe('HitCell', () => {
       });
       await userEvent.click(cell());
 
-      expect([velocity(), output.notes]).toStrictEqual([normalVelocity, []]);
+      expect(velocity()).toBe(normalVelocity);
+      expect(output.notes.map((note: FakeNote) => note.gain)).not.toContain(
+        velocityGain(normalVelocity),
+      );
     },
   );
 

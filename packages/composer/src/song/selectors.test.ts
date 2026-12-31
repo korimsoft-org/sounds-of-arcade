@@ -80,7 +80,7 @@ describe('the song selectors', () => {
     );
 
     expect(
-      selectHitsInColumn(store.getState(), {bar: 1, position: 4}).map(
+      selectHitsInColumn(store.getState())({bar: 1, position: 4}).map(
         (hit: HitSound) => hit.key,
       ),
     ).toStrictEqual([36, 38]);
@@ -146,8 +146,8 @@ describe('the song selectors', () => {
     const state: AppState = store.getState();
 
     expect([
-      selectHitsInColumn(state, {bar: 0, position: 12}),
-      selectHitsInColumn(state, {bar: 1, position: 12}),
+      selectHitsInColumn(state)({bar: 0, position: 12}),
+      selectHitsInColumn(state)({bar: 1, position: 12}),
       selectPatternLookAt(state, {bar: 1, position: 12})?.id,
     ]).toStrictEqual([[verseSnare], [fillKick], 'fill']);
   });

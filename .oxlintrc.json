@@ -93,6 +93,13 @@
     "no-restricted-imports": [
       "error",
       {
+        "paths": [
+          {
+            "name": "react-redux",
+            "importNames": ["useStore"],
+            "message": "Read the state with useAppSelector, never with store.getState()."
+          }
+        ],
         "patterns": [
           {
             "group": ["**/fixtures/**"],

@@ -31,6 +31,7 @@ describe('createAppStore', () => {
       placement: {
         pickedPatternId: null,
         isDragging: false,
+        draggedBlockId: null,
         pointedColumn: null,
         selectedBlockId: null,
         areBarsMarkedByHand: false,

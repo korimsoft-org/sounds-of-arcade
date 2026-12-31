@@ -24,9 +24,15 @@ export type MarkedBeats = {
   to: number;
 };
 
+export type DraggedBlock = {
+  blockId: string;
+  patternId: string;
+};
+
 export type Placement = {
   pickedPatternId: string | null;
   isDragging: boolean;
+  draggedBlockId: string | null;
   // Where the pointer or the keyboard is on the grid while a pattern is picked.
   pointedColumn: SongColumn | null;
   selectedBlockId: string | null;
@@ -39,6 +45,7 @@ export type Placement = {
 const initialState: Placement = {
   pickedPatternId: null,
   isDragging: false,
+  draggedBlockId: null,
   pointedColumn: null,
   selectedBlockId: null,
   areBarsMarkedByHand: false,
@@ -63,6 +70,17 @@ export const placementSlice = createSlice({
         ...initialState,
         pickedPatternId: action.payload,
         isDragging: true,
+      };
+    },
+    blockDragged(
+      _state: Placement,
+      action: PayloadAction<DraggedBlock>,
+    ): Placement {
+      return {
+        ...initialState,
+        pickedPatternId: action.payload.patternId,
+        isDragging: true,
+        draggedBlockId: action.payload.blockId,
       };
     },
     fillRefused(state: Placement, action: PayloadAction<string>): void {
@@ -133,6 +151,7 @@ export const placementSlice = createSlice({
 export const {
   patternPicked,
   patternDragged,
+  blockDragged,
   fillRefused,
   placementCancelled,
   columnPointedAt,

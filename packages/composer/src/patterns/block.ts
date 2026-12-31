@@ -34,6 +34,11 @@ export type SongSize = {
   barCount: number;
 };
 
+export type BeatSize = {
+  columnsPerBar: number;
+  columnsPerBeat: number;
+};
+
 // The start counts from the first column of the song.
 export type BlockPiece = {
   startColumn: number;
@@ -66,6 +71,29 @@ export function snappedBlock(pattern: Pattern, column: SongColumn): Block {
     bar: column.bar,
     position,
   };
+}
+
+// How far into the block a column is, in whole beats, so that a dragged block changes its beat when the pointer does.
+export function heldColumnCount(
+  block: Block,
+  heldColumn: SongColumn,
+  {columnsPerBar, columnsPerBeat}: BeatSize,
+): number {
+  const columnCount: number =
+    columnNumber(heldColumn, columnsPerBar) -
+    columnNumber(block, columnsPerBar);
+  return columnCount - (columnCount % columnsPerBeat);
+}
+
+export function columnBefore(
+  column: SongColumn,
+  columnCount: number,
+  columnsPerBar: number,
+): SongColumn {
+  return songColumnAt(
+    Math.max(0, columnNumber(column, columnsPerBar) - columnCount),
+    columnsPerBar,
+  );
 }
 
 // A pattern is laid out and played like a small song, whose bars are its beats.

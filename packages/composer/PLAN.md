@@ -39,6 +39,7 @@ Example: kick on beats 1 and 3, snare on 2 and 4, closed hi-hat on every eighth 
 - A click inside a block does not change single hits. Double-click, or the pencil beside the pattern's name in the strip, opens the pattern for editing, in a box that floats under the strip; **Unlink** turns that one block into ordinary hits. Blocks it lies on are unlinked with it, and so are the blocks of its pattern that it shortens: they would cover its hits otherwise.
 - A drop **replaces** the ordinary hits it covers. Over part of a block of another pattern it lies on top: only its own hits sound there, the rest of the block below stays linked, and deleting the top block brings the covered part back. A block dropped over a whole block replaces it.
 - Blocks of the **same** pattern never overlap: a drop half over one is refused, and filling marked bars skips that place. When a longer pattern or another time signature would make them overlap, each block ends where the next one of its pattern starts, and gets its length back when there is room again.
+- **Moving one:** drag a block by its name. It moves by as many beats as the pointer and follows the rules of a drop: the new place lights up, the hits there are replaced, and the block then lies on top. The hits it replaced before do not return at its old place. One Undo takes back the move.
 - The Delete key removes a selected block. A drop that would run past the end of the track is refused. **Undo** takes back the last changes.
 - A pattern can be played alone and renamed, and its length can be changed. Its blocks stay where they start and change with it: a longer one lies over the ordinary hits after it, and over blocks of other patterns by the order they were placed in. What has no room, in the pattern or the song, is hidden and returns when there is room again. Deleting one that is in use turns its blocks into ordinary hits, so the beat sounds the same.
 - A pattern fits every time signature with the same beat length as the one it was made in; the others grey it out for new drops. A pattern from 4/4 also works in 3/4, but not in 6/8. Where the notes are not grouped in threes, a pattern's beat is one note of the bottom number: one eighth in 7/8.
@@ -87,11 +88,12 @@ Example: for three quick snares in the last sixteenth of beat 1, pick Triplet an
 6. **Patterns, mark beats by keyboard:** the row of block names takes the focus; Enter marks the first beat of the bar, the arrow keys move the mark, and with Shift they change its length. Marks, patterns and blocks of beats go on over bar lines. Done.
 7. **Patterns, drag and drop:** dragging a pattern from the strip, with the place it will cover lighting up. Done.
 8. **Patterns, beats only:** the choice between beats and bars goes; the length of a pattern is a number of beats, and every pattern snaps to beats. The four starter patterns and Save as pattern count in beats too. Drag and drop then snaps to beats only as well. Done.
-9. **Zoom:** 1×, 2× and 4× for the track and the pattern editor, with their blocks and the playhead. First, as the notes of a short split are too narrow to click without it. About 10 files without tests.
-10. **Triplets and quintuplets on the track:** the Notes and Length choices in the toolbar; inserting, editing, removing and playing them. Save as pattern is greyed out while the marked piece holds one, so none is lost silently. About 22 files without tests.
-11. **Triplets and quintuplets in patterns:** the same in the pattern editor, in playing a pattern alone, in blocks and in Unlink, and Save as pattern takes them. About 14 files without tests.
-12. **32nds:** the fourth Notes choice, on the track and in patterns. Before the song file, so its first version already holds all splits. About 6 files without tests.
-13. **Save, open and export:** the JSON song file, and the `.mid` with drums on channel 10, time signature, tempo and the loop markers `loopStart` / `loopEnd`. Checked by a save-and-reopen test and an independent MIDI parser.
+9. **Patterns, move blocks:** dragging a placed block to another beat. Done.
+10. **Zoom:** 1×, 2× and 4× for the track and the pattern editor, with their blocks and the playhead. First, as the notes of a short split are too narrow to click without it. About 10 files without tests.
+11. **Triplets and quintuplets on the track:** the Notes and Length choices in the toolbar; inserting, editing, removing and playing them. Save as pattern is greyed out while the marked piece holds one, so none is lost silently. About 22 files without tests.
+12. **Triplets and quintuplets in patterns:** the same in the pattern editor, in playing a pattern alone, in blocks and in Unlink, and Save as pattern takes them. About 14 files without tests.
+13. **32nds:** the fourth Notes choice, on the track and in patterns. Before the song file, so its first version already holds all splits. About 6 files without tests.
+14. **Save, open and export:** the JSON song file, and the `.mid` with drums on channel 10, time signature, tempo and the loop markers `loopStart` / `loopEnd`. Checked by a save-and-reopen test and an independent MIDI parser.
 
 ### Not in this step
 

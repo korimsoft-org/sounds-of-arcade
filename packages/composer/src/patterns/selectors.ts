@@ -34,6 +34,10 @@ export const selectIsDragging: SelectorFn<AppState, boolean> = (
   state: AppState,
 ): boolean => state.placement.isDragging;
 
+export const selectDraggedBlockId: SelectorFn<AppState, string | null> = (
+  state: AppState,
+): string | null => state.placement.draggedBlockId;
+
 export const selectOpenPattern: SelectorFn<AppState, Pattern | undefined> = (
   state: AppState,
 ): Pattern | undefined => {

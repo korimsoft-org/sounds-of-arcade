@@ -19,6 +19,7 @@ import {
   type TopBlocks,
   isInSpan,
   placementOf,
+  snappedBlock,
   topBlocksByColumn,
   withBlock,
 } from '../patterns/block.ts';
@@ -65,6 +66,11 @@ type ToggledHit = {
 
 type PlacedPattern = {
   patternId: string;
+  column: SongColumn;
+};
+
+type MovedBlock = {
+  blockId: string;
   column: SongColumn;
 };
 
@@ -127,13 +133,14 @@ function placeBlock(
   state: SongState,
   pattern: Pattern,
   column: SongColumn,
+  otherBlocks: SliceState<Block> = state.drumBlocks,
 ): void {
   const columnsPerBar: number = sixteenthsPerBar(state.timeSignature);
   const placement: BlockPlacement = placementOf(
     pattern,
     column,
     {columnsPerBar, barCount: state.bars},
-    itemsOf(state.drumBlocks),
+    itemsOf(otherBlocks),
   );
   if (!placement.isFitting) {
     return;
@@ -143,7 +150,7 @@ function placeBlock(
     isInSpan(placement.span, hit),
   );
   state.drumBlocks = withBlock(
-    state.drumBlocks,
+    otherBlocks,
     placement,
     state.drumPatterns,
     columnsPerBar,
@@ -218,6 +225,25 @@ export const songSlice = createSlice({
       const pattern: Pattern | undefined = fittingDrumPattern(state, patternId);
       if (pattern !== undefined) {
         placeBlock(state, pattern, column);
+      }
+    },
+    blockMoved(state: SongState, action: PayloadAction<MovedBlock>): void {
+      const {blockId, column}: MovedBlock = action.payload;
+      const block: Block | undefined = state.drumBlocks.byId[blockId];
+      const pattern: Pattern | undefined =
+        block && fittingDrumPattern(state, block.patternId);
+      if (pattern === undefined) {
+        return;
+      }
+
+      const {bar, position}: Block = snappedBlock(pattern, column);
+      if (bar !== block.bar || position !== block.position) {
+        placeBlock(
+          state,
+          pattern,
+          column,
+          withoutItems(state.drumBlocks, byId(blockId)),
+        );
       }
     },
     // One change to undo, however many bars it fills.
@@ -332,6 +358,7 @@ export const {
   hitToggled,
   velocitySet,
   blockPlaced,
+  blockMoved,
   barsFilled,
   blockRemoved,
   blockUnlinked,

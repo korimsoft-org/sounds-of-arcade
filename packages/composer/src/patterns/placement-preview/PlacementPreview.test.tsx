@@ -9,7 +9,12 @@ import type {SongColumn} from '../../track/track.ts';
 import {aPattern} from '../../fixtures/a-pattern.ts';
 import {aSongStore} from '../../fixtures/a-song-store.ts';
 import {type Pattern} from '../pattern.ts';
-import {columnPointedAt, patternPicked} from '../placementSlice.ts';
+import {selectBlocks} from '../../song/selectors.ts';
+import {
+  blockDragged,
+  columnPointedAt,
+  patternPicked,
+} from '../placementSlice.ts';
 import PlacementPreview from './PlacementPreview.tsx';
 
 const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
@@ -93,5 +98,23 @@ describe('PlacementPreview', () => {
     pointAt({bar: 0, position});
 
     expect(preview()?.className).toBe(className);
+  });
+
+  it('accepts a place half over the block that is dragged itself', () => {
+    store.dispatch(
+      blockPlaced({
+        patternId: twoBeatFill.id,
+        column: {bar: 0, position: 0},
+      }),
+    );
+    store.dispatch(
+      blockDragged({
+        blockId: selectBlocks(store.getState())[0].id,
+        patternId: twoBeatFill.id,
+      }),
+    );
+    pointAt({bar: 0, position: 4});
+
+    expect(preview()?.className).toBe('placement-preview');
   });
 });

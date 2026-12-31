@@ -1,5 +1,6 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
 import {act} from '@testing-library/react';
+import {blockPlaced} from '../../song/songSlice.ts';
 import {BeatUnit, type TimeSignature} from '../../song/time-signature.ts';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {sliceStateOf} from '../../store/slice-state.ts';
@@ -69,5 +70,29 @@ describe('PlacementPreview', () => {
     pointAt({bar: 1, position: 12});
 
     expect(preview()?.className).toBe('placement-preview is-refused');
+  });
+
+  it.each([
+    {
+      place: 'half over a block of the same pattern',
+      position: 4,
+      className: 'placement-preview is-refused',
+    },
+    {
+      place: 'right after a block of the same pattern',
+      position: 8,
+      className: 'placement-preview',
+    },
+  ])('has the class "$className" $place', ({position, className}) => {
+    store.dispatch(
+      blockPlaced({
+        patternId: twoBeatFill.id,
+        column: {bar: 0, position: 0},
+      }),
+    );
+    store.dispatch(patternPicked(twoBeatFill.id));
+    pointAt({bar: 0, position});
+
+    expect(preview()?.className).toBe(className);
   });
 });

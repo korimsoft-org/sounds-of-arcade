@@ -1,5 +1,6 @@
 import {BoundType, isInInterval} from 'korimsoft-korimath';
 import type {SliceState} from 'korimsoft-slizz';
+import {byProperty} from 'korimsoft-tyfun';
 import {itemsOf, sliceStateOf} from '../store/slice-state.ts';
 import {
   type Place,
@@ -150,14 +151,54 @@ function coversWhole(outer: BlockSpan, inner: BlockSpan): boolean {
   );
 }
 
+function columnName({bar, position}: SongColumn): string {
+  return `${bar}-${position}`;
+}
+
+function startName(span: BlockSpan): string {
+  return columnName(songColumnInSpan(span, 0));
+}
+
+function shortenedSpan(
+  span: BlockSpan,
+  startNames: ReadonlySet<string>,
+): BlockSpan {
+  const nextStart: number = columnsIn(span).findIndex(
+    (column: SongColumn, index: number) =>
+      index > 0 && startNames.has(columnName(column)),
+  );
+  return nextStart === -1 ? span : {...span, columnCount: nextStart};
+}
+
 export function placementOf(
   pattern: Pattern,
   column: SongColumn,
   size: SongSize,
+  blocks: Block[],
 ): BlockPlacement {
   const block: Block = snappedBlock(pattern, column);
-  const span: BlockSpan = blockSpan(block, pattern, size.columnsPerBar);
-  return {block, span, isFitting: fitsInSong(span, size)};
+  const fullSpan: BlockSpan = blockSpan(block, pattern, size.columnsPerBar);
+  const samePatternSpans: BlockSpan[] = blocks
+    .filter(byProperty('patternId', pattern.id))
+    .map((placedBlock: Block) =>
+      blockSpan(placedBlock, pattern, size.columnsPerBar),
+    );
+  const startNames = new Set<string>(samePatternSpans.map(startName));
+
+  if (startNames.has(startName(fullSpan))) {
+    // At its full length it would remove the next blocks of the pattern.
+    const span: BlockSpan = shortenedSpan(fullSpan, startNames);
+    return {block, span, isFitting: fitsInSong(span, size)};
+  }
+
+  const isOverlapping: boolean = samePatternSpans.some((span: BlockSpan) =>
+    doSpansOverlap(fullSpan, span),
+  );
+  return {
+    block,
+    span: fullSpan,
+    isFitting: fitsInSong(fullSpan, size) && !isOverlapping,
+  };
 }
 
 export function linkedBlocks(
@@ -165,12 +206,39 @@ export function linkedBlocks(
   patterns: SliceState<Pattern>,
   columnsPerBar: number,
 ): LinkedBlock[] {
-  return itemsOf(blocks).flatMap((block: Block) => {
+  const fullBlocks: LinkedBlock[] = itemsOf(blocks).flatMap((block: Block) => {
     const pattern: Pattern | undefined = patternById(patterns, block.patternId);
     return pattern === undefined
       ? []
       : [{block, pattern, span: blockSpan(block, pattern, columnsPerBar)}];
   });
+  const startNamesByPattern = new Map<string, Set<string>>();
+  fullBlocks.forEach(({pattern, span}: LinkedBlock) => {
+    const startNames: Set<string> =
+      startNamesByPattern.get(pattern.id) ?? new Set<string>();
+    startNamesByPattern.set(pattern.id, startNames.add(startName(span)));
+  });
+
+  return fullBlocks.map((linkedBlock: LinkedBlock) => ({
+    ...linkedBlock,
+    span: shortenedSpan(
+      linkedBlock.span,
+      startNamesByPattern.get(linkedBlock.pattern.id) ?? new Set<string>(),
+    ),
+  }));
+}
+
+export function isShortenedBy(
+  {pattern, span}: LinkedBlock,
+  nextBlock: LinkedBlock,
+): boolean {
+  const {columnsPerBar, barCount}: SongSize = patternSize(pattern);
+  const endName: string = columnName(songColumnInSpan(span, span.columnCount));
+  return (
+    pattern.id === nextBlock.pattern.id &&
+    span.columnCount < columnsPerBar * barCount &&
+    endName === startName(nextBlock.span)
+  );
 }
 
 export function withBlock(
@@ -183,10 +251,6 @@ export function withBlock(
     .filter(({span}: LinkedBlock) => !coversWhole(addedSpan, span))
     .map(({block}: LinkedBlock) => block);
   return sliceStateOf([...remainingBlocks, addedBlock]);
-}
-
-function columnName({bar, position}: SongColumn): string {
-  return `${bar}-${position}`;
 }
 
 // Every cell in view asks for its block at every change, too often to search all blocks each time.

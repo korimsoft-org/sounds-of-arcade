@@ -10,11 +10,13 @@ import {
   type BlockPlacement,
   type BlockPiece,
   type BlockSpan,
+  type LinkedBlock,
   type SongSize,
   blockPieces,
   blockSpan,
   doSpansOverlap,
   isInSpan,
+  linkedBlocks,
   patternHitAt,
   placementOf,
   snappedBlock,
@@ -122,9 +124,142 @@ describe('placementOf', () => {
       column: SongColumn;
       isFitting: boolean;
     }) => {
-      expect(placementOf(pattern, column, songSize).isFitting).toBe(isFitting);
+      expect(placementOf(pattern, column, songSize, []).isFitting).toBe(
+        isFitting,
+      );
     },
   );
+
+  it.each([
+    {
+      place: 'half over a block of the same pattern before it',
+      pattern: longVerse,
+      bar: 1,
+      isFitting: false,
+    },
+    {
+      place: 'right after a block of the same pattern',
+      pattern: longVerse,
+      bar: 2,
+      isFitting: true,
+    },
+    {
+      place: 'exactly on a block of the same pattern',
+      pattern: longVerse,
+      bar: 0,
+      isFitting: true,
+    },
+    {
+      place: 'on a block of another pattern',
+      pattern: verse,
+      bar: 1,
+      isFitting: true,
+    },
+  ])('has isFitting $isFitting $place', ({pattern, bar, isFitting}) => {
+    const placedBlock: Block = snappedBlock(longVerse, {bar: 0, position: 0});
+
+    expect(
+      placementOf(pattern, {bar, position: 0}, songSize, [placedBlock])
+        .isFitting,
+    ).toBe(isFitting);
+  });
+
+  it('refuses a place half over a block of the same pattern after it', () => {
+    const placedBlock: Block = snappedBlock(longVerse, {bar: 1, position: 0});
+
+    expect(
+      placementOf(longVerse, {bar: 0, position: 0}, songSize, [placedBlock])
+        .isFitting,
+    ).toBe(false);
+  });
+
+  it('ignores a block that a shorter bar hides', () => {
+    const hiddenOnBeatFour: Block = snappedBlock(longFill, {
+      bar: 0,
+      position: 12,
+    });
+
+    expect(
+      placementOf(
+        longFill,
+        {bar: 1, position: 0},
+        {columnsPerBar: 12, barCount: 4},
+        [hiddenOnBeatFour],
+      ).isFitting,
+    ).toBe(true);
+  });
+
+  it('still refuses to cross the end of the song where a hidden block of the same pattern follows', () => {
+    const hiddenAfterTheSong: Block = snappedBlock(longVerse, {
+      bar: 4,
+      position: 0,
+    });
+
+    expect(
+      placementOf(longVerse, {bar: 3, position: 0}, songSize, [
+        hiddenAfterTheSong,
+      ]).isFitting,
+    ).toBe(false);
+  });
+
+  it('covers only the shortened length when a shortened block is placed again', () => {
+    const blocks: Block[] = [0, 1].map((bar: number) =>
+      snappedBlock(longVerse, {bar, position: 0}),
+    );
+
+    expect(
+      placementOf(longVerse, {bar: 0, position: 0}, songSize, blocks),
+    ).toMatchObject({isFitting: true, span: {columnCount: 16}});
+  });
+});
+
+describe('linkedBlocks', () => {
+  function columnCounts(blocks: Block[], columnsPerBar: number): number[] {
+    return linkedBlocks(sliceStateOf(blocks), patterns, columnsPerBar).map(
+      ({span}: LinkedBlock) => span.columnCount,
+    );
+  }
+
+  it('ends a block where the next one of its pattern starts, in whatever order they were placed', () => {
+    const blocks: Block[] = [2, 0, 1].map((bar: number) =>
+      snappedBlock(longVerse, {bar, position: 0}),
+    );
+
+    expect(columnCounts(blocks, 16)).toStrictEqual([32, 16, 16]);
+  });
+
+  it('keeps the length of a block under one of another pattern', () => {
+    const blocks: Block[] = [
+      snappedBlock(longVerse, {bar: 0, position: 0}),
+      snappedBlock(verse, {bar: 1, position: 0}),
+    ];
+
+    expect(columnCounts(blocks, 16)).toStrictEqual([32, 16]);
+  });
+
+  it.each([
+    {signature: '4/4', columnsPerBar: 16, expectedCounts: [8, 8]},
+    {signature: '3/4', columnsPerBar: 12, expectedCounts: [4, 8]},
+  ])(
+    'gives a 2-beat block on beat 3 and one on the next bar the lengths $expectedCounts in $signature',
+    ({columnsPerBar, expectedCounts}) => {
+      const blocks: Block[] = [
+        snappedBlock(longFill, {bar: 0, position: 8}),
+        snappedBlock(longFill, {bar: 1, position: 0}),
+      ];
+
+      expect(columnCounts(blocks, columnsPerBar)).toStrictEqual(expectedCounts);
+    },
+  );
+
+  it('does not shorten a block for one that a shorter bar hides', () => {
+    const blocks: Block[] = [
+      snappedBlock(longFill, {bar: 0, position: 8}),
+      snappedBlock(longFill, {bar: 0, position: 12}),
+    ];
+
+    expect(columnCounts(blocks, 12)).toStrictEqual([8, 8]);
+  });
 });
 
 describe('blockSpan', () => {
@@ -194,6 +329,7 @@ describe('withBlock', () => {
     fill,
     {bar: 0, position: 12},
     songSize,
+    [],
   );
 
   it('lays a block over part of another on top of it', () => {
@@ -209,6 +345,7 @@ describe('withBlock', () => {
       longVerse,
       {bar: 0, position: 0},
       songSize,
+      [],
     );
 
     expect(

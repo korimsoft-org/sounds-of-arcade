@@ -2,14 +2,20 @@ import {describe, expect, it} from '@jest/globals';
 import {Dynamic} from '../dynamics/dynamic.ts';
 import {aPattern} from '../fixtures/a-pattern.ts';
 import {aSongStore} from '../fixtures/a-song-store.ts';
-import type {Block} from '../patterns/block.ts';
-import {type PatternHit, PatternUnit} from '../patterns/pattern.ts';
+import type {Block, BlockPiece} from '../patterns/block.ts';
+import {
+  type PatternHit,
+  PatternUnit,
+  aPatternLength,
+} from '../patterns/pattern.ts';
 import {sliceStateOf} from '../store/slice-state.ts';
 import {type AppStore, type AppState, createAppStore} from '../store/store.ts';
 import {type HitSound, type Place} from '../track/track.ts';
 import {
   selectBarCount,
   selectBeatsPerMinute,
+  selectBlockPieces,
+  selectBlocks,
   selectCanUndo,
   selectColumnsPerBar,
   selectColumnsPerBeat,
@@ -19,7 +25,12 @@ import {
   selectSecondsPerColumn,
   selectTimeSignature,
 } from './selectors.ts';
-import {blockPlaced, hitToggled} from './songSlice.ts';
+import {
+  barsFilled,
+  blockPlaced,
+  hitToggled,
+  patternLengthSet,
+} from './songSlice.ts';
 import {BeatUnit} from './time-signature.ts';
 
 const kick: Place = {key: 36, bar: 0, position: 0};
@@ -140,4 +151,43 @@ describe('the song selectors', () => {
       selectPatternLookAt(state, {bar: 1, position: 12})?.id,
     ]).toStrictEqual([[verseSnare], [fillKick], 'fill']);
   });
+
+  it.each([
+    {bars: 1, columnCounts: [16, 16, 16]},
+    {bars: 2, columnCounts: [16, 16, 32]},
+  ])(
+    'draw blocks in bars 1 to 3 with $columnCounts columns after their pattern is made 2 bars long and then $bars',
+    ({bars, columnCounts}) => {
+      const store: AppStore = aSongStore({
+        timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
+        bars: 4,
+        drumPatterns: sliceStateOf([
+          aPattern({
+            id: 'verse',
+            unit: PatternUnit.Bar,
+            unitCount: 1,
+            timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
+          }),
+        ]),
+      });
+      store.dispatch(barsFilled({patternId: 'verse', first: 0, last: 2}));
+      [2, bars].forEach((unitCount: number) =>
+        store.dispatch(
+          patternLengthSet({
+            patternId: 'verse',
+            length: aPatternLength(unitCount, PatternUnit.Bar),
+          }),
+        ),
+      );
+      const state: AppState = store.getState();
+
+      expect(
+        selectBlocks(state).flatMap((block: Block) =>
+          selectBlockPieces(state, block).map(
+            ({columnCount}: BlockPiece) => columnCount,
+          ),
+        ),
+      ).toStrictEqual(columnCounts);
+    },
+  );
 });

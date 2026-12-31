@@ -130,10 +130,12 @@ function placeBlock(
   column: SongColumn,
 ): void {
   const columnsPerBar: number = sixteenthsPerBar(state.timeSignature);
-  const placement: BlockPlacement = placementOf(pattern, column, {
-    columnsPerBar,
-    barCount: state.bars,
-  });
+  const placement: BlockPlacement = placementOf(
+    pattern,
+    column,
+    {columnsPerBar, barCount: state.bars},
+    itemsOf(state.drumBlocks),
+  );
   if (!placement.isFitting) {
     return;
   }

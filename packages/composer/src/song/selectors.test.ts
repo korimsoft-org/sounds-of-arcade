@@ -6,7 +6,7 @@ import type {Block} from '../patterns/block.ts';
 import {type PatternHit} from '../patterns/pattern.ts';
 import {sliceStateOf} from '../store/slice-state.ts';
 import {type AppStore, type AppState, createAppStore} from '../store/store.ts';
-import {type HitSound, type Place} from '../track/track.ts';
+import {type ColumnHit, type HitSound, type Place} from '../track/track.ts';
 import {
   selectBarCount,
   selectBeatsPerMinute,
@@ -26,6 +26,7 @@ import {
   blockPlaced,
   hitToggled,
   patternLengthSet,
+  splitInserted,
 } from './songSlice.ts';
 import {BeatUnit} from './time-signature.ts';
 
@@ -81,6 +82,31 @@ describe('the song selectors', () => {
       ),
     ).toStrictEqual([36, 38]);
   });
+
+  it.each([
+    {signature: '4/4', numerator: 4, denominator: BeatUnit.Quarter, starts: 3},
+    {signature: '6/8', numerator: 6, denominator: BeatUnit.Eighth, starts: 0},
+  ])(
+    'find $starts hits of a triplet on columns 5 to 8 in $signature',
+    ({numerator, denominator, starts}) => {
+      const store: AppStore = aSongStore({
+        timeSignature: {numerator, denominator},
+      });
+      store.dispatch(
+        splitInserted({
+          piece: {key: 36, bar: 0, position: 4, columnCount: 4},
+          noteCount: 3,
+          dynamic: Dynamic.Normal,
+        }),
+      );
+
+      expect(
+        [4, 5, 6, 7].flatMap((position: number): ColumnHit[] =>
+          selectHitsInColumn(store.getState())({bar: 0, position}),
+        ).length,
+      ).toBe(starts);
+    },
+  );
 
   it('find a placed hit, which can then be undone', () => {
     const store: AppStore = createAppStore();

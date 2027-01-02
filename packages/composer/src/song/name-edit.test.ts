@@ -7,6 +7,7 @@ import {
   hitToggled,
   patternLengthSet,
   patternVelocitySet,
+  splitNoteVelocitySet,
   tempoSet,
   velocitySet,
 } from './songSlice.ts';
@@ -43,6 +44,22 @@ describe('nameSongEdit', () => {
       editName('fill', 0, 91) === editName('fill', 0, 92),
       editName('fill', 0, 91) === editName('fill', 1, 91),
       editName('fill', 0, 91) === editName('verse', 0, 91),
+    ]).toStrictEqual([true, false, false]);
+  });
+
+  it('gives velocities of one note of a split the same name, and of two notes or splits different ones', () => {
+    function editName(
+      splitId: string,
+      noteIndex: number,
+      velocity: number,
+    ): string | null {
+      return nameSongEdit(splitNoteVelocitySet({splitId, noteIndex, velocity}));
+    }
+
+    expect([
+      editName('38-0-0', 0, 91) === editName('38-0-0', 0, 92),
+      editName('38-0-0', 0, 91) === editName('38-0-0', 1, 91),
+      editName('38-0-0', 0, 91) === editName('38-0-4', 0, 91),
     ]).toStrictEqual([true, false, false]);
   });
 

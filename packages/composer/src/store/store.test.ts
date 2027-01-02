@@ -4,6 +4,7 @@ import type {Block} from '../patterns/block.ts';
 import type {Pattern} from '../patterns/pattern.ts';
 import type {SongState} from '../song/songSlice.ts';
 import {BeatUnit} from '../song/time-signature.ts';
+import type {Split} from '../splits/split.ts';
 import {emptyTrack} from '../track/track.ts';
 import {historyOf} from '../undo/undoable.ts';
 import {sliceStateOf} from './slice-state.ts';
@@ -21,6 +22,7 @@ describe('createAppStore', () => {
           beatsPerMinute: 120,
           bars: 2,
           drumTrack: {byId: {}, allIds: []},
+          drumSplits: {byId: {}, allIds: []},
           drumPatterns: sliceStateOf(starterPatterns),
           nextPatternNumber: 1,
           drumBlocks: {byId: {}, allIds: []},
@@ -58,6 +60,7 @@ describe('createAppStore', () => {
       beatsPerMinute: 90,
       bars: 8,
       drumTrack: emptyTrack,
+      drumSplits: sliceStateOf<Split>([]),
       drumPatterns: sliceStateOf<Pattern>([]),
       nextPatternNumber: 1,
       drumBlocks: sliceStateOf<Block>([]),

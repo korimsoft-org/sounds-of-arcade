@@ -1,3 +1,4 @@
+import {roundTo} from 'korimsoft-korimath';
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
 import {type RenderHookResult, act, renderHook} from '@testing-library/react';
 import type {ReactNode} from 'react';
@@ -7,6 +8,7 @@ import {
   barCountSet,
   denominatorPicked,
   hitToggled,
+  splitInserted,
   numeratorSet,
   patternCreated,
   patternHitToggled,
@@ -141,6 +143,26 @@ describe('useAudioPlayer', () => {
     letPass(1000);
 
     expect(playedKeys()).toStrictEqual([kick, snare]);
+  });
+
+  it('spreads a triplet evenly over the half second of beat 1', async () => {
+    dispatch(
+      splitInserted({
+        piece: {key: snare, bar: 0, position: 0, columnCount: 4},
+        noteCount: 3,
+        dynamic: Dynamic.Normal,
+      }),
+    );
+    act(() => player.play());
+    await letSoundsLoad();
+    letPass(600);
+
+    const [firstTime, ...laterTimes]: number[] = output.notes
+      .filter((note: FakeNote) => note.key === snare)
+      .map((note: FakeNote) => note.startTime);
+    expect(
+      laterTimes.map((time: number) => roundTo(time - firstTime, 3)),
+    ).toStrictEqual([0.167, 0.333]);
   });
 
   it('silences what sounds on stop, and plays nothing more', async () => {

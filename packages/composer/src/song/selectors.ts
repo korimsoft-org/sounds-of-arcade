@@ -17,9 +17,15 @@ import {
   fittingPattern,
   patternById,
 } from '../patterns/pattern.ts';
+import type {Split} from '../splits/split.ts';
+import {
+  type VisibleSplits,
+  visibleSplitsByPlace,
+} from '../splits/visible-splits.ts';
 import {itemsOf} from '../store/slice-state.ts';
 import type {AppState} from '../store/store.ts';
 import type {
+  ColumnHit,
   HitSound,
   HitsInColumn,
   Place,
@@ -110,6 +116,15 @@ const selectTopBlocks: SelectorFn<AppState, TopBlocks> = createSelector(
   topBlocksByColumn,
 );
 
+const selectVisibleSplits: SelectorFn<AppState, VisibleSplits> = createSelector(
+  [
+    (state: AppState): SliceState<Split> => selectSong(state).drumSplits,
+    selectTopBlocks,
+    selectColumnsPerBeat,
+  ],
+  visibleSplitsByPlace,
+);
+
 export function selectBlockAt(
   state: AppState,
   column: SongColumn,
@@ -183,10 +198,18 @@ export const selectSecondsPerColumn: SelectorFn<AppState, number> = (
 
 export const selectHitsInColumn: SelectorFn<AppState, HitsInColumn> =
   createSelector(
-    [(state: AppState): Track => selectSong(state).drumTrack, selectTopBlocks],
-    (track: Track, topBlocks: TopBlocks): HitsInColumn =>
-      (column: SongColumn): HitSound[] =>
-        soundingHitsInColumn(track, topBlocks, column),
+    [
+      (state: AppState): Track => selectSong(state).drumTrack,
+      selectVisibleSplits,
+      selectTopBlocks,
+    ],
+    (
+      track: Track,
+      visibleSplits: VisibleSplits,
+      topBlocks: TopBlocks,
+    ): HitsInColumn =>
+      (column: SongColumn): ColumnHit[] =>
+        soundingHitsInColumn({track, visibleSplits, topBlocks}, column),
   );
 
 export const selectCanUndo: SelectorFn<AppState, boolean> = (

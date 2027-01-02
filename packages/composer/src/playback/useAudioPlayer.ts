@@ -14,6 +14,7 @@ import type {
   AudioOutput,
   AudioOutputFactory,
 } from './audio-output/audio-output.ts';
+import {drumHitsInTimeOrder} from './drum-hits.ts';
 import {type DrumMachine, createDrumMachine} from './drum-machine.ts';
 import {
   type PlayingPart,
@@ -73,12 +74,14 @@ function createAudioPlayer(
           return route === null ? null : columnAfter(column, route);
         },
         secondsPerColumn: () => musicRef.current.secondsPerColumn,
-        playColumn: (column: SongColumn, time: number): void =>
-          musicRef.current
-            .hitsInColumn(column)
-            .forEach((hit: HitSound) =>
-              drumMachine.hit({key: hit.key, velocity: hit.velocity, time}),
-            ),
+        playColumn: (column: SongColumn, startTime: number): void => {
+          const {hitsInColumn, secondsPerColumn}: PlayedMusic =
+            musicRef.current;
+          drumHitsInTimeOrder(hitsInColumn(column), {
+            startTime,
+            secondsPerColumn,
+          }).forEach(drumMachine.hit);
+        },
         onEnd: (): void => {
           dispatch(playbackEnded());
         },

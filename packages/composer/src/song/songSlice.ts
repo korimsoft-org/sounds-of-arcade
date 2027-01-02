@@ -48,6 +48,7 @@ import {
   withNoteToggled,
   withNoteVelocity,
   withSplit,
+  withSplitChanged,
 } from '../splits/split.ts';
 import {
   type VisibleSplits,
@@ -62,7 +63,6 @@ import {
   BeatUnit,
   type TimeSignature,
   sixteenthsPerBar,
-  sixteenthsPerBeat,
 } from './time-signature.ts';
 
 export type SongState = {
@@ -215,17 +215,6 @@ function changePattern(
   }
 }
 
-function changeSplit(
-  state: SongState,
-  splitId: string,
-  change: (split: Split) => Split,
-): void {
-  const split: Split | undefined = state.drumSplits.byId[splitId];
-  if (split !== undefined) {
-    state.drumSplits.byId[splitId] = change(split);
-  }
-}
-
 function unlinkBlocks(state: SongState, blockIds: string[]): void {
   const {track, splits, blocks}: TrackLayers = withBlocksUnlinked(
     {
@@ -295,8 +284,10 @@ export const songSlice = createSlice({
       action: PayloadAction<ToggledSplitNote>,
     ): void {
       const {splitId, noteIndex, dynamic}: ToggledSplitNote = action.payload;
-      changeSplit(state, splitId, (split: Split) =>
-        withNoteToggled(split, noteIndex, dynamic),
+      state.drumSplits = withSplitChanged(
+        state.drumSplits,
+        splitId,
+        (split: Split) => withNoteToggled(split, noteIndex, dynamic),
       );
     },
     splitNoteVelocitySet(
@@ -304,8 +295,10 @@ export const songSlice = createSlice({
       action: PayloadAction<SplitNoteVelocity>,
     ): void {
       const {splitId, noteIndex, velocity}: SplitNoteVelocity = action.payload;
-      changeSplit(state, splitId, (split: Split) =>
-        withNoteVelocity(split, noteIndex, velocity),
+      state.drumSplits = withSplitChanged(
+        state.drumSplits,
+        splitId,
+        (split: Split) => withNoteVelocity(split, noteIndex, velocity),
       );
     },
     blockPlaced(state: SongState, action: PayloadAction<PlacedPattern>): void {
@@ -375,7 +368,7 @@ export const songSlice = createSlice({
       const visibleSplits: VisibleSplits = visibleSplitsByPlace(
         state.drumSplits,
         topBlocks,
-        sixteenthsPerBeat(state.timeSignature),
+        columnsPerBar,
       );
       const span: BlockSpan = blockSpan(start, emptyPattern, columnsPerBar);
       // A pattern holds no splits yet, so they would be lost.

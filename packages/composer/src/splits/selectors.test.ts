@@ -1,8 +1,18 @@
 import {describe, expect, it} from '@jest/globals';
-import {type AppState, createAppStore} from '../store/store.ts';
+import {aPattern} from '../fixtures/a-pattern.ts';
+import {aSongStore} from '../fixtures/a-song-store.ts';
+import {blockPlaced, denominatorPicked} from '../song/songSlice.ts';
+import {BeatUnit} from '../song/time-signature.ts';
+import {sliceStateOf} from '../store/slice-state.ts';
+import {type AppState, type AppStore, createAppStore} from '../store/store.ts';
 import {NoteKind} from './note-kind.ts';
-import {selectPickedNoteKind, selectPickedSplitLength} from './selectors.ts';
+import {
+  selectPickedNoteKind,
+  selectPickedSplitLength,
+  selectSplitPieceAt,
+} from './selectors.ts';
 import {SplitLength} from './split-length.ts';
+import {splitLengthPicked} from './splitChoiceSlice.ts';
 
 const state: AppState = createAppStore({
   splitChoice: {noteKind: NoteKind.Triplet, length: SplitLength.TwoCells},
@@ -21,5 +31,33 @@ describe('selectPickedSplitLength', () => {
 
   it('gives the whole beat where the picked length is longer than the beat', () => {
     expect(selectPickedSplitLength(state, 1)).toBe(SplitLength.OneBeat);
+  });
+});
+
+describe('selectSplitPieceAt', () => {
+  it('gives the piece of the picked length, but none where a block covers a part of it', () => {
+    const store: AppStore = aSongStore({
+      timeSignature: {numerator: 8, denominator: BeatUnit.Eighth},
+      drumPatterns: sliceStateOf([
+        aPattern({
+          id: 'fill',
+          beatCount: 1,
+          timeSignature: {numerator: 8, denominator: BeatUnit.Eighth},
+        }),
+      ]),
+    });
+    store.dispatch(
+      blockPlaced({patternId: 'fill', column: {bar: 0, position: 2}}),
+    );
+    store.dispatch(denominatorPicked(BeatUnit.Quarter));
+    store.dispatch(splitLengthPicked(SplitLength.OneBeat));
+
+    expect([
+      selectSplitPieceAt(store.getState(), {key: 38, bar: 0, position: 0}),
+      selectSplitPieceAt(store.getState(), {key: 38, bar: 0, position: 5}),
+    ]).toStrictEqual([
+      undefined,
+      {key: 38, bar: 0, position: 5, columnCount: 4},
+    ]);
   });
 });

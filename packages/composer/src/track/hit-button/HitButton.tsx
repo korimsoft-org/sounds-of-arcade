@@ -20,6 +20,7 @@ type HitButtonProps = {
   bar: number;
   position: number;
   columnsPerBeat: number;
+  noteNumber?: number;
   hit: HitSound | undefined;
   blockPattern?: PatternLook;
   canDrag?: boolean;
@@ -39,7 +40,14 @@ const arrowSteps: Partial<Record<string, number>> = {
   ArrowDown: -1,
 };
 
-function gridClassName(position: number, columnsPerBeat: number): string {
+function gridClassName({
+  position,
+  columnsPerBeat,
+  noteNumber = 1,
+}: HitButtonProps): string {
+  if (noteNumber > 1) {
+    return 'hit-button';
+  }
   if (position === 0) {
     return 'hit-button is-bar-start';
   }
@@ -48,12 +56,9 @@ function gridClassName(position: number, columnsPerBeat: number): string {
     : 'hit-button';
 }
 
-function buttonClassName({
-  position,
-  columnsPerBeat,
-  blockPattern,
-}: HitButtonProps): string {
-  const className: string = gridClassName(position, columnsPerBeat);
+function buttonClassName(props: HitButtonProps): string {
+  const {blockPattern}: HitButtonProps = props;
+  const className: string = gridClassName(props);
   return blockPattern === undefined
     ? className
     : `${className} is-in-block ${patternTintClass(blockPattern)}`;
@@ -112,6 +117,7 @@ function HitButton(props: HitButtonProps) {
       data-row={props.rowName}
       data-bar={props.bar + 1}
       data-column={props.position + 1}
+      data-note={props.noteNumber}
       aria-pressed={hit !== undefined}
       title={buttonTitle(props)}
       {...dragHandlers}

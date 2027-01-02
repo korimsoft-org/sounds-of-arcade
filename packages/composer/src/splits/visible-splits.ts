@@ -7,23 +7,32 @@ import {
 } from '../patterns/block.ts';
 import {itemsOf, withoutItems} from '../store/slice-state.ts';
 import {type Place, hitIdAt} from '../track/track.ts';
-import {type Split, isInOneBeat, placesOf} from './split.ts';
+import {type LinePiece, type Split, isInBar, placesOf} from './split.ts';
 
 export type VisibleSplits = ReadonlyMap<string, Split>;
+
+export function hasRoomForSplit(
+  piece: LinePiece,
+  topBlocks: TopBlocks,
+  columnsPerBar: number,
+): boolean {
+  return (
+    isInBar(piece, columnsPerBar) &&
+    placesOf(piece).every(
+      (place: Place) => topBlockAt(topBlocks, place) === undefined,
+    )
+  );
+}
 
 export function visibleSplitsByPlace(
   splits: SliceState<Split>,
   topBlocks: TopBlocks,
-  columnsPerBeat: number,
+  columnsPerBar: number,
 ): VisibleSplits {
   return new Map(
     itemsOf(splits)
-      .filter(
-        (split: Split) =>
-          isInOneBeat(split, columnsPerBeat) &&
-          placesOf(split).every(
-            (place: Place) => topBlockAt(topBlocks, place) === undefined,
-          ),
+      .filter((split: Split) =>
+        hasRoomForSplit(split, topBlocks, columnsPerBar),
       )
       .flatMap((split: Split) =>
         placesOf(split).map((place: Place): [string, Split] => [
@@ -49,7 +58,7 @@ export function hasVisibleSplitIn(
   visibleSplits: VisibleSplits,
   span: BlockSpan,
 ): boolean {
-  return [...visibleSplits.values()].some((split: Split) =>
+  return [...new Set(visibleSplits.values())].some((split: Split) =>
     isSplitInSpan(split, span),
   );
 }

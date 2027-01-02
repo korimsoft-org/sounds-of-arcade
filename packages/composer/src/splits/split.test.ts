@@ -1,7 +1,9 @@
 import {describe, expect, it} from '@jest/globals';
+import type {SliceState} from 'korimsoft-slizz';
 import {Dynamic} from '../dynamics/dynamic.ts';
 import {itemsOf, sliceStateOf} from '../store/slice-state.ts';
 import type {ColumnHit} from '../track/track.ts';
+import {SplitLength} from './split-length.ts';
 import {
   type LinePiece,
   type Split,
@@ -9,12 +11,16 @@ import {
   SplitNoteKind,
   aFilledSplit,
   aSplit,
-  isInOneBeat,
+  columnOfNote,
+  isInBar,
   placesOf,
+  soundOfNote,
   splitHitsInColumn,
+  splitPieceAt,
   withNoteToggled,
   withNoteVelocity,
   withSplit,
+  withSplitChanged,
 } from './split.ts';
 
 const snare: number = 38;
@@ -53,21 +59,90 @@ describe('placesOf', () => {
   });
 });
 
-describe('isInOneBeat', () => {
+describe('splitPieceAt', () => {
   it.each([
-    {position: 4, columnCount: 4, columnsPerBeat: 4, isInside: true},
-    {position: 4, columnCount: 4, columnsPerBeat: 6, isInside: false},
-    {position: 0, columnCount: 4, columnsPerBeat: 6, isInside: true},
-    {position: 0, columnCount: 4, columnsPerBeat: 2, isInside: false},
-    {position: 7, columnCount: 1, columnsPerBeat: 4, isInside: true},
+    {length: SplitLength.OneCell, position: 5, piece: [5, 1]},
+    {length: SplitLength.TwoCells, position: 5, piece: [5, 2]},
+    {length: SplitLength.OneBeat, position: 5, piece: [5, 4]},
+    {length: SplitLength.TwoCells, position: 15, piece: [14, 2]},
+    {length: SplitLength.OneBeat, position: 14, piece: [12, 4]},
   ])(
-    'is $isInside for $columnCount columns from $position in beats of $columnsPerBeat',
-    ({position, columnCount, columnsPerBeat, isInside}) => {
+    'gives the start and the columns $piece for $length at $position in a bar of 16 columns and beats of 4',
+    ({length, position, piece}) => {
       expect(
-        isInOneBeat({...secondBeat, position, columnCount}, columnsPerBeat),
-      ).toBe(isInside);
+        splitPieceAt({key: snare, bar: 1, position}, length, {
+          columnsPerBar: 16,
+          columnsPerBeat: 4,
+        }),
+      ).toStrictEqual({
+        key: snare,
+        bar: 1,
+        position: piece[0],
+        columnCount: piece[1],
+      });
     },
   );
+});
+
+describe('columnOfNote', () => {
+  it('gives the column each note starts in', () => {
+    const quintuplet: Split = aFilledSplit(secondBeat, 5, Dynamic.Normal);
+
+    expect(
+      [0, 1, 2, 3, 4].map((noteIndex: number) =>
+        columnOfNote(quintuplet, noteIndex),
+      ),
+    ).toStrictEqual([4, 4, 5, 6, 7]);
+  });
+});
+
+describe('soundOfNote', () => {
+  it('gives the hit of a note, and none for a rest', () => {
+    const split: Split = aSplit(secondBeat, [accent, rest]);
+
+    expect([soundOfNote(split, 0), soundOfNote(split, 1)]).toStrictEqual([
+      {key: snare, dynamic: Dynamic.Accent, velocity: 120},
+      undefined,
+    ]);
+  });
+});
+
+describe('isInBar', () => {
+  it.each([
+    {position: 8, columnCount: 4, isInside: true},
+    {position: 9, columnCount: 4, isInside: false},
+    {position: 12, columnCount: 1, isInside: false},
+  ])(
+    'is $isInside for $columnCount columns from $position in a bar of 12',
+    ({position, columnCount, isInside}) => {
+      expect(isInBar({...secondBeat, position, columnCount}, 12)).toBe(
+        isInside,
+      );
+    },
+  );
+});
+
+describe('withSplitChanged', () => {
+  const splits: SliceState<Split> = sliceStateOf([
+    aSplit(secondBeat, [accent, rest]),
+  ]);
+
+  it.each([
+    {change: 'keeps a split with a hit', notes: [rest, accent], count: 1},
+    {change: 'removes a split without one', notes: [rest, rest], count: 0},
+  ])('$change', ({notes, count}) => {
+    const changedSplit: Split = aSplit(secondBeat, notes);
+
+    expect(
+      itemsOf(withSplitChanged(splits, '38-1-4', () => changedSplit)),
+    ).toStrictEqual([changedSplit].slice(0, count));
+  });
+
+  it('gives the same splits for a change that changes nothing', () => {
+    expect(withSplitChanged(splits, '38-1-4', (split: Split) => split)).toBe(
+      splits,
+    );
+  });
 });
 
 describe('splitHitsInColumn', () => {

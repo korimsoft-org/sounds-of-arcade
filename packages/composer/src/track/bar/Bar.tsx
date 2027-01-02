@@ -1,7 +1,7 @@
 import {memo} from 'react';
 import BlockLane from '../../patterns/block-lane/BlockLane.tsx';
 import BarNumber from '../bar-number/BarNumber.tsx';
-import HitCell from '../hit-cell/HitCell.tsx';
+import LineCell from '../line-cell/LineCell.tsx';
 import type {TrackLine} from '../track.ts';
 import './Bar.css';
 
@@ -26,7 +26,7 @@ function Bar(props: BarProps) {
       {props.lines.map((line: TrackLine) => (
         <div key={line.key} className="bar-line">
           {positions.map((position: number) => (
-            <HitCell
+            <LineCell
               key={position}
               line={line}
               bar={props.bar}

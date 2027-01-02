@@ -1,11 +1,13 @@
 import {clamp} from 'korimsoft-korimath';
 import type {SliceState} from 'korimsoft-slizz';
+import {byId} from 'korimsoft-tyfun';
 import {
   type Dynamic,
   dynamicVelocities,
   velocityLimits,
 } from '../dynamics/dynamic.ts';
-import {itemsOf, sliceStateOf} from '../store/slice-state.ts';
+import type {BeatSize} from '../patterns/block.ts';
+import {itemsOf, sliceStateOf, withoutItems} from '../store/slice-state.ts';
 import {
   type ColumnHit,
   type HitSound,
@@ -13,6 +15,7 @@ import {
   hitIdAt,
   soundAfterToggle,
 } from '../track/track.ts';
+import {SplitLength} from './split-length.ts';
 
 export const SplitNoteKind = {
   Hit: 'hit',
@@ -81,14 +84,46 @@ export function placesOf({
   );
 }
 
-export function isInOneBeat(
-  {position, columnCount}: LinePiece,
+function columnCountOfLength(
+  length: SplitLength,
   columnsPerBeat: number,
-): boolean {
-  return (position % columnsPerBeat) + columnCount <= columnsPerBeat;
+): number {
+  switch (length) {
+    case SplitLength.OneCell:
+      return 1;
+    case SplitLength.TwoCells:
+      return 2;
+    case SplitLength.OneBeat:
+      return columnsPerBeat;
+  }
 }
 
-function soundOfNote(
+export function splitPieceAt(
+  {key, bar, position}: Place,
+  length: SplitLength,
+  {columnsPerBar, columnsPerBeat}: BeatSize,
+): LinePiece {
+  const columnCount: number = columnCountOfLength(length, columnsPerBeat);
+  return {
+    key,
+    bar,
+    position: Math.min(position, columnsPerBar - columnCount),
+    columnCount,
+  };
+}
+
+export function isInBar(
+  {position, columnCount}: LinePiece,
+  columnsPerBar: number,
+): boolean {
+  return position + columnCount <= columnsPerBar;
+}
+
+function hasHit({notes}: Split): boolean {
+  return notes.some(({kind}: SplitNote) => kind === SplitNoteKind.Hit);
+}
+
+export function soundOfNote(
   {key, notes}: Split,
   noteIndex: number,
 ): HitSound | undefined {
@@ -98,15 +133,21 @@ function soundOfNote(
     : undefined;
 }
 
+export function columnOfNote(
+  {position, columnCount, notes}: Split,
+  noteIndex: number,
+): number {
+  // Divided last: a note that starts with a column must not land just before it by a rounding error.
+  return position + Math.floor((noteIndex * columnCount) / notes.length);
+}
+
 export function splitHitsInColumn(split: Split, position: number): ColumnHit[] {
   const {columnCount, notes}: Split = split;
   return notes.flatMap((_note: SplitNote, noteIndex: number): ColumnHit[] => {
     const sound: HitSound | undefined = soundOfNote(split, noteIndex);
-    // Divided last: a note that starts with a column must not land just before it by a rounding error.
-    const column: number = Math.floor((noteIndex * columnCount) / notes.length);
     const startInColumn: number =
       ((noteIndex * columnCount) % notes.length) / notes.length;
-    return sound !== undefined && split.position + column === position
+    return sound !== undefined && columnOfNote(split, noteIndex) === position
       ? [{...sound, startInColumn}]
       : [];
   });
@@ -175,4 +216,20 @@ export function withNoteVelocity(
     noteIndex,
     aNote({...sound, velocity: limitedVelocity}),
   );
+}
+
+export function withSplitChanged(
+  splits: SliceState<Split>,
+  splitId: string,
+  change: (split: Split) => Split,
+): SliceState<Split> {
+  const split: Split | undefined = splits.byId[splitId];
+  const changedSplit: Split | undefined = split && change(split);
+  if (changedSplit === undefined || changedSplit === split) {
+    return splits;
+  }
+
+  return hasHit(changedSplit)
+    ? {...splits, byId: {...splits.byId, [splitId]: changedSplit}}
+    : withoutItems(splits, byId(splitId));
 }

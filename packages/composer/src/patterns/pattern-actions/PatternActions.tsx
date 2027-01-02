@@ -4,9 +4,11 @@ import type {AppDispatch} from '../../store/store.ts';
 import type {Block} from '../block.ts';
 import type {Stretch} from '../stretch.ts';
 import {
+  selectIsSplitMarked,
   selectMarkedPieceText,
   selectMarkedStretch,
   selectSelectedBlock,
+  splitsNotSavedText,
 } from '../selectors.ts';
 import {type NewPatternMaker, useNewPattern} from '../use-new-pattern.ts';
 import './PatternActions.css';
@@ -15,6 +17,7 @@ function PatternActions() {
   const markedPieceText: string = useAppSelector(selectMarkedPieceText);
   const selectedBlock: Block | undefined = useAppSelector(selectSelectedBlock);
   const markedStretch: Stretch = useAppSelector(selectMarkedStretch);
+  const isSplitMarked: boolean = useAppSelector(selectIsSplitMarked);
   const newPattern: NewPatternMaker = useNewPattern();
   const dispatch: AppDispatch = useAppDispatch();
 
@@ -34,7 +37,12 @@ function PatternActions() {
       <button
         type="button"
         className="glow-button"
-        title={`Make a pattern of ${markedPieceText}, and link it there. Mark another piece by the bar numbers, or by the row below them for beats, with a click, a drag or the arrow keys.`}
+        title={
+          isSplitMarked
+            ? splitsNotSavedText
+            : `Make a pattern of ${markedPieceText}, and link it there. Mark another piece by the bar numbers, or by the row below them for beats, with a click, a drag or the arrow keys.`
+        }
+        disabled={isSplitMarked}
         onClick={saveStretch}
       >
         Save as pattern

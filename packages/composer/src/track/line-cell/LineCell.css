@@ -1,0 +1,15 @@
+.split-notes {
+  display: flex;
+  flex: none;
+}
+
+.split-notes .hit-button {
+  flex: 1;
+  min-width: 0;
+  /* At zoom 1×, the notes of a quintuplet in one cell are narrower than the usual padding. */
+  padding-inline: 0;
+}
+
+.split-notes .hit-button:not(:first-child) {
+  border-left-color: var(--sun);
+}

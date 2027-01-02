@@ -13,6 +13,9 @@ import {
   selectSoundingHitAt,
 } from '../../song/selectors.ts';
 import {blockPlaced, hitToggled, velocitySet} from '../../song/songSlice.ts';
+import {NoteKind} from '../../splits/note-kind.ts';
+import {selectPickedNoteKind} from '../../splits/selectors.ts';
+import {useSplitInsertion} from '../../splits/use-split-insertion.ts';
 import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
 import type {AppDispatch, AppState} from '../../store/store.ts';
 import HitButton from '../hit-button/HitButton.tsx';
@@ -42,6 +45,8 @@ function HitCell(props: HitCellProps) {
     haveSameValues,
   );
   const pickedDynamic: Dynamic = useAppSelector(selectPickedDynamic);
+  const pickedNoteKind: NoteKind = useAppSelector(selectPickedNoteKind);
+  const insertSplit: () => void = useSplitInsertion(place);
   const pickedPatternId: string | undefined = useAppSelector(
     (state: AppState) => selectPickedPattern(state)?.id,
   );
@@ -69,8 +74,10 @@ function HitCell(props: HitCellProps) {
       dispatch(blockPlaced({patternId: pickedPatternId, column}));
     } else if (blockId !== undefined) {
       dispatch(blockSelected(blockId));
-    } else {
+    } else if (pickedNoteKind === NoteKind.Single) {
       toggleHit();
+    } else {
+      insertSplit();
     }
   }
 

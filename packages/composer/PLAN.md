@@ -52,12 +52,13 @@ Example: a song of 16 bars is built from two patterns of 4 beats, "Verse" in bar
 
 - **What they are:** a triplet is three evenly spaced hits, a quintuplet five, and a pair of 32nds two in the time of one cell, which is a sixteenth note. Each is a **split** of a piece of one drum's line, so the other drums keep their cells there.
 - **Notes**, a choice beside **Velocity** in the toolbar and the pattern editor: **Single** (on opening), **32nds**, **Triplet**, **Quintuplet**.
-- **Length**, beside it, says how much time a triplet or quintuplet takes: **1 cell**, **2 cells** or **1 beat** (on opening). 1 cell splits the clicked cell, 2 cells the pair it is in, counted from the start of the beat, 1 beat its beat. A length longer than the beat is greyed out, such as 2 cells in 5/16; if it was picked, 1 beat takes its place until the beats are long enough again. The whole choice is greyed out for Single and for 32nds, which always split one cell into two.
+- **Length**, beside it, says how much time a triplet or quintuplet takes: **1 cell**, **2 cells** or **1 beat** (on opening). It starts at the clicked cell, also in the middle of a beat, and can go on into the next beat, but not over a bar line: where the bar has too few cells left, it takes the last ones of the bar. A length longer than the beat is greyed out, such as 2 cells in 5/16; if it was picked, 1 beat takes its place until the beats are long enough again. The whole choice is greyed out for Single and for 32nds, which always split one cell into two.
 - **Inserting one:** a click on a drum's line splits that piece and fills all its notes with hits of the picked velocity.
 - **Removing one:** a click on it with the same Notes choice removes it; another choice replaces it.
 - **Editing one:** with Single picked, its notes work like any other cells: a click adds or removes a hit, a drag or the arrow keys set its velocity.
 - Ordinary hits under a split are hidden, and return when it is removed. One Undo takes back an insertion, and brings back a split it replaced.
-- A split always lies inside one beat. One that no longer does after a change of the time signature, or that the song has no room for, is hidden, and returns when it fits again. So is one that a longer pattern grows over, even in part.
+- **Emptying one:** a split whose last hit is removed disappears.
+- A split always lies inside one bar. One that no longer does after a change of the time signature, or that the song has no room for, is hidden, and returns when it fits again. So is one that a longer pattern grows over, even in part.
 - A pattern placed over a split replaces it, as it does ordinary hits.
 - **Zoom:** 1×, 2× or 4×, one setting in the toolbar for both the track and the pattern editor. It widens the columns of all drums together and keeps the height of the lines. At 1× a cell is 24 pixels wide, so the notes of a triplet in one cell are only 8 pixels wide; at 4× they are 32.
 
@@ -93,7 +94,7 @@ Example: for three quick snares in the last sixteenth of beat 1, pick Triplet an
 11. **Hits between columns:** the player can start a hit partway through its column, and sends the hits of a column in time order. Nothing changes for the user yet. Done.
 12. **Notes and Length choices:** the two choices and their state, tested but not in the toolbar yet. The radio buttons in `packages/ui` learn to grey out options. Done.
 13. **Triplets and quintuplets in the song:** the track holds splits: inserting, removing and playing them, changing their single notes, hiding those that do not fit, and replacing them when a pattern is placed over them. A split can hold any number of notes, so that 15 and 16 can be built in parallel. Nothing changes for the user yet. Needs 11. Done.
-14. **Triplets and quintuplets on the page:** the two choices in the toolbar; inserting, editing and removing splits by clicking on the track. Save as pattern is greyed out while the marked piece holds one, so none is lost silently. Needs 12 and 13. About 25 files with tests.
+14. **Triplets and quintuplets on the page:** the two choices in the toolbar; inserting, editing and removing splits by clicking on the track. Save as pattern is greyed out while the marked piece holds one, so none is lost silently. Needs 12 and 13. Done.
 15. **Triplets and quintuplets in patterns:** the same in the pattern editor, in playing a pattern alone, in blocks and in Unlink, and Save as pattern takes them. Needs 14. About 26 files with tests.
 16. **32nds:** the fourth Notes choice, on the track and in patterns. Needs 14; whichever of 15 and 16 is merged last also checks 32nds in patterns. Before the song file, so its first version already holds all splits. About 10 files with tests.
 17. **Save, open and export:** the JSON song file, and the `.mid` with drums on channel 10, time signature, tempo and the loop markers `loopStart` / `loopEnd`. Checked by a save-and-reopen test and an independent MIDI parser. Needs 15 and 16.

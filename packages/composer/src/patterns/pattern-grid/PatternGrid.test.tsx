@@ -1,5 +1,6 @@
-import {describe, expect, it} from '@jest/globals';
-import {act, fireEvent, screen} from '@testing-library/react';
+import {afterEach, describe, expect, it, jest} from '@jest/globals';
+import {screen} from '@testing-library/react';
+import {userEvent} from '@testing-library/user-event';
 import {Dynamic} from '../../dynamics/dynamic.ts';
 import {aPattern} from '../../fixtures/a-pattern.ts';
 import {aSongStore} from '../../fixtures/a-song-store.ts';
@@ -7,13 +8,19 @@ import {getCell, queryCell} from '../../fixtures/hit-cells.ts';
 import {renderWithPlayer} from '../../fixtures/render-with-player.tsx';
 import {BeatUnit} from '../../song/time-signature.ts';
 import {sliceStateOf} from '../../store/slice-state.ts';
-import type {AppStore} from '../../store/store.ts';
-import {Zoom} from '../../zoom/zoom.ts';
-import {zoomPicked} from '../../zoom/zoomSlice.ts';
+import ZoomChoice from '../../zoom/zoom-choice/ZoomChoice.tsx';
 import {type Pattern} from '../pattern.ts';
 import PatternGrid from './PatternGrid.tsx';
 
+function drawnBeatCount(container: HTMLElement): number {
+  return container.querySelectorAll('.virtual-row-item').length;
+}
+
 describe('PatternGrid', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   it('has a line per drum, as long as the pattern: 2 beats of 6/8 are 12 sixteenths', () => {
     const pattern: Pattern = aPattern({
       id: 'fill',
@@ -56,31 +63,35 @@ describe('PatternGrid', () => {
     ]).toStrictEqual(['true', null]);
   });
 
-  it('widens its columns with the zoom and keeps the same beat at its left edge', () => {
+  it('widens its columns with the zoom and draws only the beats then in view', async () => {
+    let rowWidth: number = 4000;
+    jest
+      .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
+      .mockImplementation(() => rowWidth);
+    jest.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(350);
     const pattern: Pattern = aPattern({
       id: 'fill',
       beatCount: 40,
       timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
     });
-    const store: AppStore = aSongStore({drumPatterns: sliceStateOf([pattern])});
     const {container} = renderWithPlayer(
-      <PatternGrid pattern={pattern} lines={[{key: 36, name: 'Kick'}]} />,
-      store,
+      <>
+        <ZoomChoice />
+        <PatternGrid pattern={pattern} lines={[{key: 36, name: 'Kick'}]} />
+      </>,
+      aSongStore({drumPatterns: sliceStateOf([pattern])}),
     );
-    const scroller: Element = container.querySelector(
-      '.virtual-row',
-    ) as Element;
-    fireEvent.scroll(scroller, {target: {scrollLeft: 300}});
+    const beatsOnOpening: number = drawnBeatCount(container);
 
-    act(() => {
-      store.dispatch(zoomPicked(Zoom.Quadruple));
-    });
+    rowWidth = 16000;
+    await userEvent.click(screen.getByLabelText('4×'));
 
     expect([
       container
         .querySelector<HTMLElement>('.pattern-grid')
         ?.style.getPropertyValue('--column-width'),
-      scroller.scrollLeft,
-    ]).toStrictEqual(['calc(4 * var(--cell-size))', 1200]);
+      beatsOnOpening,
+      drawnBeatCount(container),
+    ]).toStrictEqual(['calc(4 * var(--cell-size))', 5, 2]);
   });
 });

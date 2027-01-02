@@ -15,8 +15,7 @@ import {aSongStore} from '../../fixtures/a-song-store.ts';
 import {sliceStateOf} from '../../store/slice-state.ts';
 import {patternPicked} from '../../patterns/placementSlice.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
-import {Zoom} from '../../zoom/zoom.ts';
-import {zoomPicked} from '../../zoom/zoomSlice.ts';
+import ZoomChoice from '../../zoom/zoom-choice/ZoomChoice.tsx';
 import TrackGrid from './TrackGrid.tsx';
 
 let store: AppStore;
@@ -35,7 +34,7 @@ function renderGrid(): HTMLElement {
 
 function barNames(): (string | null)[] {
   return screen
-    .getAllByRole('group')
+    .getAllByRole('group', {name: /^Bar /})
     .map((bar: HTMLElement) => bar.getAttribute('aria-label'));
 }
 
@@ -170,22 +169,36 @@ describe('TrackGrid', () => {
     ]);
   });
 
-  it('widens its columns with the zoom and keeps the same bar at its left edge', () => {
+  it('widens its columns with the zoom and draws only the bars then in view', async () => {
+    let rowWidth: number = 2000;
+    jest
+      .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
+      .mockImplementation(() => rowWidth);
+    jest.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(150);
     store.dispatch(barCountSet(20));
-    const grid: HTMLElement = renderGrid();
-    const scroller: Element = grid.querySelector('.virtual-row') as Element;
-    fireEvent.scroll(scroller, {target: {scrollLeft: 1000}});
+    const {container} = renderWithPlayer(
+      <>
+        <ZoomChoice />
+        <TrackGrid lines={[{key: 36, name: 'Kick'}]} />
+      </>,
+      store,
+    );
+    const barsOnOpening: (string | null)[] = barNames();
 
-    act(() => {
-      store.dispatch(zoomPicked(Zoom.Double));
-    });
+    rowWidth = 4000;
+    await userEvent.click(screen.getByLabelText('2×'));
 
     expect([
-      grid
+      container
         .querySelector<HTMLElement>('.track-grid')
         ?.style.getPropertyValue('--column-width'),
-      scroller.scrollLeft,
-    ]).toStrictEqual(['calc(2 * var(--cell-size))', 2000]);
+      barsOnOpening,
+      barNames(),
+    ]).toStrictEqual([
+      'calc(2 * var(--cell-size))',
+      ['Bar 1', 'Bar 2', 'Bar 3'],
+      ['Bar 1', 'Bar 2'],
+    ]);
   });
 
   it('scrolls to a beat marked by the arrow keys in a bar wider than the view: beat 4 of a 1600 pixel bar in a 700 pixel view', async () => {

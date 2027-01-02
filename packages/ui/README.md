@@ -8,6 +8,8 @@ An app imports `sounds-of-arcade-ui/theme.css`, then `sounds-of-arcade-ui/root.c
 
 `IconButton` is a button with an icon in place of its text: `<IconButton icon={IconName.Play} label="Play" onClick={play} />`. The label is its name for screen readers and its tooltip; `title` gives it a longer tooltip.
 
+`RadioChoice` is a group of radio buttons of which one is picked: `<RadioChoice legend="Speed" name="speed" options={[1, 2]} optionNames={{1: 'Slow', 2: 'Fast'}} picked={speed} onPick={pickSpeed} />`. The options listed in `disabledOptions` are greyed out.
+
 `Switch` is a labelled on/off switch: `<Switch label="Loop" isOn={isLooping} onSwitch={switchLoop} />`, where `switchLoop` gets the new state.
 
 `useWindowKeyDown(onKeyDown)` calls the handler for every key pressed on the page, wherever the focus is, until the component is gone.

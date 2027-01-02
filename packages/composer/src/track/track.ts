@@ -45,7 +45,12 @@ export type HitSound = {
   velocity: number;
 };
 
-export type HitsInColumn = (column: SongColumn) => HitSound[];
+// How far into its column the hit starts, from 0 up to but not including 1. Left out, it starts with the column.
+export type ColumnHit = HitSound & {
+  startInColumn?: number;
+};
+
+export type HitsInColumn = (column: SongColumn) => ColumnHit[];
 
 export type Hit = Place &
   HitSound & {

@@ -4,6 +4,7 @@ import {aBuilder} from 'korimsoft-tyfun';
 import {Dynamic} from '../dynamics/dynamic.ts';
 import {aPattern} from '../fixtures/a-pattern.ts';
 import {BeatUnit, type TimeSignature} from '../song/time-signature.ts';
+import {type Split, aFilledSplit} from '../splits/split.ts';
 import {sliceStateOf} from '../store/slice-state.ts';
 import {emptyTrack} from '../track/track.ts';
 import type {Block} from './block.ts';
@@ -13,6 +14,8 @@ import {type TrackLayers, withBlocksUnlinked} from './unlink-blocks.ts';
 const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
 
 const columnsPerBar: number = 16;
+
+const noSplits: SliceState<Split> = sliceStateOf<Split>([]);
 
 function kicksAt(...columns: number[]): PatternHit[] {
   return columns.map((column: number) => ({
@@ -63,6 +66,7 @@ function unlinked(blockId: string): TrackLayers {
   return withBlocksUnlinked(
     {
       track: emptyTrack,
+      splits: noSplits,
       blocks: sliceStateOf([verseBlock, laterVerse, fillOnVerse]),
     },
     patterns,
@@ -109,7 +113,11 @@ describe('withBlocksUnlinked', () => {
 
     expect(
       withBlocksUnlinked(
-        {track: emptyTrack, blocks: sliceStateOf([fillOnVerse])},
+        {
+          track: emptyTrack,
+          splits: noSplits,
+          blocks: sliceStateOf([fillOnVerse]),
+        },
         sliceStateOf([shortFill]),
         ['fill-on-verse'],
         columnsPerBar,
@@ -127,7 +135,11 @@ describe('withBlocksUnlinked', () => {
 
     expect(
       withBlocksUnlinked(
-        {track: emptyTrack, blocks: sliceStateOf([fillOnVerse])},
+        {
+          track: emptyTrack,
+          splits: noSplits,
+          blocks: sliceStateOf([fillOnVerse]),
+        },
         sliceStateOf([longFill]),
         ['fill-on-verse'],
         columnsPerBar,
@@ -146,6 +158,29 @@ describe('withBlocksUnlinked', () => {
     });
   });
 
+  it('removes the splits a block lay on, and keeps the others', () => {
+    const splits: Split[] = [0, 4].map((position: number) =>
+      aFilledSplit(
+        {key: 36, bar: 0, position, columnCount: 4},
+        3,
+        Dynamic.Normal,
+      ),
+    );
+
+    expect(
+      withBlocksUnlinked(
+        {
+          track: emptyTrack,
+          splits: sliceStateOf(splits),
+          blocks: sliceStateOf([fillOnVerse]),
+        },
+        patterns,
+        ['fill-on-verse'],
+        columnsPerBar,
+      ).splits.allIds,
+    ).toStrictEqual(['36-0-0']);
+  });
+
   it('unlinks the whole row of shortened blocks before the unlinked one too, which would grow over its hits', () => {
     const versesInEachBar: Block[] = [0, 1, 2].map((bar: number) => ({
       ...verseBlock,
@@ -154,7 +189,11 @@ describe('withBlocksUnlinked', () => {
     }));
 
     const {track, blocks}: TrackLayers = withBlocksUnlinked(
-      {track: emptyTrack, blocks: sliceStateOf(versesInEachBar)},
+      {
+        track: emptyTrack,
+        splits: noSplits,
+        blocks: sliceStateOf(versesInEachBar),
+      },
       patterns,
       ['verse-2'],
       columnsPerBar,

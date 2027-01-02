@@ -13,6 +13,9 @@ import {
   hitToggled,
   numeratorSet,
   patternDeleted,
+  splitInserted,
+  splitNoteToggled,
+  splitRemoved,
   stretchSaved,
 } from '../song/songSlice.ts';
 import type {SongColumn} from '../track/track.ts';
@@ -112,11 +115,6 @@ export const placementSlice = createSlice({
     },
   },
   extraReducers: builder => {
-    builder.addCase(hitToggled, (state: Placement): void => {
-      state.selectedBlockId = null;
-      state.areBarsMarkedByHand = false;
-      state.markedBeats = null;
-    });
     builder.addCase(barsFilled, (state: Placement): void => {
       state.refusedPatternId = null;
     });
@@ -124,6 +122,14 @@ export const placementSlice = createSlice({
     // It can take away the dragged pattern.
     builder.addCase(undone, (state: Placement): Placement =>
       state.isDragging ? initialState : state,
+    );
+    builder.addMatcher(
+      isAnyOf(hitToggled, splitInserted, splitRemoved, splitNoteToggled),
+      (state: Placement): void => {
+        state.selectedBlockId = null;
+        state.areBarsMarkedByHand = false;
+        state.markedBeats = null;
+      },
     );
     builder.addMatcher(
       isAnyOf(numeratorSet, denominatorPicked, undone),

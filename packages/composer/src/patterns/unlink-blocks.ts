@@ -1,4 +1,6 @@
 import type {SliceState} from 'korimsoft-slizz';
+import type {Split} from '../splits/split.ts';
+import {withoutSplitsIn} from '../splits/visible-splits.ts';
 import {itemsOf, sliceStateOf, withoutItems} from '../store/slice-state.ts';
 import {
   type Hit,
@@ -20,6 +22,7 @@ import type {Pattern, PatternHit} from './pattern.ts';
 
 export type TrackLayers = {
   track: Track;
+  splits: SliceState<Split>;
   blocks: SliceState<Block>;
 };
 
@@ -70,7 +73,7 @@ function blocksToUnlink(
 }
 
 export function withBlocksUnlinked(
-  {track, blocks}: TrackLayers,
+  {track, splits, blocks}: TrackLayers,
   patterns: SliceState<Pattern>,
   blockIds: string[],
   columnsPerBar: number,
@@ -84,6 +87,12 @@ export function withBlocksUnlinked(
   );
   return {
     track: unlinkedBlocks.reduce(withHitsOfBlock, track),
+    // A split left below an unlinked block would show again and silence its hits.
+    splits: unlinkedBlocks.reduce(
+      (remainingSplits: SliceState<Split>, {span}: LinkedBlock) =>
+        withoutSplitsIn(remainingSplits, span),
+      splits,
+    ),
     blocks: withoutItems(blocks, (block: Block) => unlinkedIds.has(block.id)),
   };
 }

@@ -5,6 +5,7 @@ import {
   numeratorSet,
   patternLengthSet,
   patternVelocitySet,
+  splitNoteVelocitySet,
   tempoSet,
   velocitySet,
 } from './songSlice.ts';
@@ -13,6 +14,10 @@ import {
 export function nameSongEdit(action: UnknownAction): string | null {
   if (velocitySet.match(action)) {
     return `${action.type} ${hitIdAt(action.payload.place)}`;
+  }
+  if (splitNoteVelocitySet.match(action)) {
+    const {splitId, noteIndex}: typeof action.payload = action.payload;
+    return `${action.type} ${splitId} ${noteIndex}`;
   }
   if (patternVelocitySet.match(action)) {
     const {patternId, place}: typeof action.payload = action.payload;

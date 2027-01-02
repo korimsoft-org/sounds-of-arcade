@@ -3,6 +3,12 @@ import {Dynamic} from '../dynamics/dynamic.ts';
 import {aPattern} from '../fixtures/a-pattern.ts';
 import type {Block} from '../patterns/block.ts';
 import {type Pattern, type PatternPlace} from '../patterns/pattern.ts';
+import {
+  type LinePiece,
+  type Split,
+  type SplitNote,
+  aFilledSplit,
+} from '../splits/split.ts';
 import {itemsOf, sliceStateOf} from '../store/slice-state.ts';
 import {type Place, emptyTrack, hitAt} from '../track/track.ts';
 import {
@@ -23,6 +29,10 @@ import {
   patternRenamed,
   patternVelocitySet,
   songSlice,
+  splitInserted,
+  splitNoteToggled,
+  splitNoteVelocitySet,
+  splitRemoved,
   stretchSaved,
   tempoSet,
   velocitySet,
@@ -34,6 +44,7 @@ const song: SongState = {
   beatsPerMinute: 120,
   bars: 2,
   drumTrack: emptyTrack,
+  drumSplits: sliceStateOf<Split>([]),
   drumPatterns: sliceStateOf<Pattern>([]),
   nextPatternNumber: 1,
   drumBlocks: sliceStateOf<Block>([]),
@@ -364,6 +375,143 @@ describe('songSlice', () => {
       [['saved', 1, 4]],
       ['36-1-1'],
     ]);
+  });
+
+  describe('with a triplet over a hit on beat 2 of the snare', () => {
+    const coveredHit: Place = {key: 38, bar: 0, position: 4};
+    const secondBeat: LinePiece = {...coveredHit, columnCount: 4};
+    const withTriplet: SongState = [
+      hitToggled({place: coveredHit, dynamic: Dynamic.Accent}),
+      splitInserted({
+        piece: secondBeat,
+        noteCount: 3,
+        dynamic: Dynamic.Normal,
+      }),
+    ].reduce(songSlice.reducer, songWithPatterns);
+
+    it('keeps the hit under it, also after the triplet is removed', () => {
+      const withoutTriplet: SongState = songSlice.reducer(
+        withTriplet,
+        splitRemoved('38-0-4'),
+      );
+
+      expect([
+        withTriplet.drumSplits,
+        withTriplet.drumTrack.allIds,
+        withoutTriplet.drumSplits.allIds,
+        withoutTriplet.drumTrack.allIds,
+      ]).toStrictEqual([
+        sliceStateOf([aFilledSplit(secondBeat, 3, Dynamic.Normal)]),
+        ['38-0-4'],
+        [],
+        ['38-0-4'],
+      ]);
+    });
+
+    it('replaces it with a quintuplet in one of its cells', () => {
+      const replacedSong: SongState = songSlice.reducer(
+        withTriplet,
+        splitInserted({
+          piece: {...secondBeat, position: 5, columnCount: 1},
+          noteCount: 5,
+          dynamic: Dynamic.Normal,
+        }),
+      );
+
+      expect(
+        itemsOf(replacedSong.drumSplits).map(({id, notes}: Split) => [
+          id,
+          notes.length,
+        ]),
+      ).toStrictEqual([['38-0-5', 5]]);
+    });
+
+    it('changes single notes and their velocity', () => {
+      const editedSong: SongState = [
+        splitNoteToggled({
+          splitId: '38-0-4',
+          noteIndex: 1,
+          dynamic: Dynamic.Normal,
+        }),
+        splitNoteVelocitySet({splitId: '38-0-4', noteIndex: 2, velocity: 91}),
+      ].reduce(songSlice.reducer, withTriplet);
+
+      expect(
+        editedSong.drumSplits.byId['38-0-4'].notes.map((note: SplitNote) =>
+          note.kind === 'hit' ? note.velocity : null,
+        ),
+      ).toStrictEqual([90, null, 91]);
+    });
+
+    it.each([
+      {beat: 1, position: 0, splitIds: ['38-0-4']},
+      {beat: 2, position: 4, splitIds: []},
+    ])(
+      'holds the splits $splitIds after a pattern of 1 beat is placed on beat $beat',
+      ({position, splitIds}) => {
+        const withFill: SongState = [
+          patternLengthSet({patternId: 'long-fill', beatCount: 1}),
+          blockPlaced({patternId: 'long-fill', column: {bar: 0, position}}),
+        ].reduce(songSlice.reducer, withTriplet);
+
+        expect(withFill.drumSplits.allIds).toStrictEqual(splitIds);
+      },
+    );
+
+    it('removes it when a block that grew over it is unlinked', () => {
+      const withFill: SongState = [
+        patternLengthSet({patternId: 'long-fill', beatCount: 1}),
+        blockPlaced({
+          patternId: 'long-fill',
+          column: {bar: 0, position: 0},
+        }),
+        patternLengthSet({patternId: 'long-fill', beatCount: 2}),
+      ].reduce(songSlice.reducer, withTriplet);
+
+      expect([
+        withFill.drumSplits.allIds,
+        songSlice.reducer(
+          withFill,
+          blockUnlinked(withFill.drumBlocks.allIds[0]),
+        ).drumSplits.allIds,
+      ]).toStrictEqual([['38-0-4'], []]);
+    });
+
+    it.each([
+      {
+        refusal: 'to save a stretch that holds it as a pattern',
+        action: stretchSaved({
+          pattern: aPattern({
+            id: 'saved',
+            beatCount: 4,
+            timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
+          }),
+          start: {bar: 0, position: 0},
+        }),
+      },
+      {
+        refusal: 'to remove a split it does not have',
+        action: splitRemoved('unknown'),
+      },
+      {
+        refusal: 'to change a note of a split it does not have',
+        action: splitNoteToggled({
+          splitId: 'unknown',
+          noteIndex: 0,
+          dynamic: Dynamic.Normal,
+        }),
+      },
+      {
+        refusal: 'the velocity a note has already',
+        action: splitNoteVelocitySet({
+          splitId: '38-0-4',
+          noteIndex: 0,
+          velocity: 90,
+        }),
+      },
+    ])('refuses $refusal, leaving nothing to undo', ({action}) => {
+      expect(songSlice.reducer(withTriplet, action)).toBe(withTriplet);
+    });
   });
 
   it('changes the hits of a pattern and their velocity', () => {

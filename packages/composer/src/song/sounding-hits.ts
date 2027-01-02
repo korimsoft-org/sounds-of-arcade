@@ -6,7 +6,10 @@ import {
   patternHitAt,
   topBlockAt,
 } from '../patterns/block.ts';
+import {splitHitsInColumn, type Split} from '../splits/split.ts';
+import {type VisibleSplits, visibleSplitAt} from '../splits/visible-splits.ts';
 import {
+  type ColumnHit,
   type HitSound,
   type Place,
   type SongColumn,
@@ -14,6 +17,12 @@ import {
   type TrackLine,
   hitAt,
 } from '../track/track.ts';
+
+export type SoundingLayers = {
+  track: Track;
+  visibleSplits: VisibleSplits;
+  topBlocks: TopBlocks;
+};
 
 export function soundingHitAt(
   track: Track,
@@ -27,13 +36,14 @@ export function soundingHitAt(
 }
 
 export function soundingHitsInColumn(
-  track: Track,
-  topBlocks: TopBlocks,
+  {track, visibleSplits, topBlocks}: SoundingLayers,
   column: SongColumn,
-): HitSound[] {
-  return drums
-    .map((drum: TrackLine) =>
-      soundingHitAt(track, topBlocks, {key: drum.key, ...column}),
-    )
-    .filter(notNil());
+): ColumnHit[] {
+  return drums.flatMap(({key}: TrackLine): ColumnHit[] => {
+    const place: Place = {key, ...column};
+    const split: Split | undefined = visibleSplitAt(visibleSplits, place);
+    return split === undefined
+      ? [soundingHitAt(track, topBlocks, place)].filter(notNil())
+      : splitHitsInColumn(split, column.position);
+  });
 }

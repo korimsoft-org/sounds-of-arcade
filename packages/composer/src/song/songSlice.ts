@@ -16,6 +16,7 @@ import {fillStarts} from '../patterns/bar-fill.ts';
 import {
   type Block,
   type BlockPlacement,
+  type BlockSpan,
   type TopBlocks,
   isInSpan,
   placementOf,
@@ -26,6 +27,7 @@ import {
 import {
   type Pattern,
   type PatternPlace,
+  columnCountOf,
   fittingPattern,
   patternById,
   withBeatCount,
@@ -39,6 +41,20 @@ import {
   type TrackLayers,
   withBlocksUnlinked,
 } from '../patterns/unlink-blocks.ts';
+import {
+  type LinePiece,
+  type Split,
+  aFilledSplit,
+  withNoteToggled,
+  withNoteVelocity,
+  withSplit,
+} from '../splits/split.ts';
+import {
+  type VisibleSplits,
+  hasVisibleSplitIn,
+  visibleSplitsByPlace,
+  withoutSplitsIn,
+} from '../splits/visible-splits.ts';
 import {starterPatterns} from '../patterns/starter-patterns.ts';
 import {itemsOf, sliceStateOf, withoutItems} from '../store/slice-state.ts';
 import {soundingHitsInColumn} from './sounding-hits.ts';
@@ -47,6 +63,7 @@ import {
   BeatUnit,
   type TimeSignature,
   sixteenthsPerBar,
+  sixteenthsPerBeat,
 } from './time-signature.ts';
 
 export type SongState = {
@@ -54,6 +71,7 @@ export type SongState = {
   beatsPerMinute: number;
   bars: number;
   drumTrack: Track;
+  drumSplits: SliceState<Split>;
   drumPatterns: SliceState<Pattern>;
   nextPatternNumber: number;
   drumBlocks: SliceState<Block>;
@@ -82,6 +100,24 @@ type FilledBars = {
 
 type PlacedVelocity = {
   place: Place;
+  velocity: number;
+};
+
+type InsertedSplit = {
+  piece: LinePiece;
+  noteCount: number;
+  dynamic: Dynamic;
+};
+
+type ToggledSplitNote = {
+  splitId: string;
+  noteIndex: number;
+  dynamic: Dynamic;
+};
+
+type SplitNoteVelocity = {
+  splitId: string;
+  noteIndex: number;
   velocity: number;
 };
 
@@ -117,6 +153,7 @@ export const initialSong: SongState = {
   beatsPerMinute: 120,
   bars: 2,
   drumTrack: emptyTrack,
+  drumSplits: sliceStateOf<Split>([]),
   drumPatterns: sliceStateOf(starterPatterns),
   nextPatternNumber: 1,
   drumBlocks: sliceStateOf<Block>([]),
@@ -149,6 +186,7 @@ function placeBlock(
   state.drumTrack = withoutItems(state.drumTrack, (hit: Hit) =>
     isInSpan(placement.span, hit),
   );
+  state.drumSplits = withoutSplitsIn(state.drumSplits, placement.span);
   state.drumBlocks = withBlock(
     otherBlocks,
     placement,
@@ -176,14 +214,30 @@ function changePattern(
   }
 }
 
+function changeSplit(
+  state: SongState,
+  splitId: string,
+  change: (split: Split) => Split,
+): void {
+  const split: Split | undefined = state.drumSplits.byId[splitId];
+  if (split !== undefined) {
+    state.drumSplits.byId[splitId] = change(split);
+  }
+}
+
 function unlinkBlocks(state: SongState, blockIds: string[]): void {
-  const {track, blocks}: TrackLayers = withBlocksUnlinked(
-    {track: state.drumTrack, blocks: state.drumBlocks},
+  const {track, splits, blocks}: TrackLayers = withBlocksUnlinked(
+    {
+      track: state.drumTrack,
+      splits: state.drumSplits,
+      blocks: state.drumBlocks,
+    },
     state.drumPatterns,
     blockIds,
     sixteenthsPerBar(state.timeSignature),
   );
   state.drumTrack = track;
+  state.drumSplits = splits;
   state.drumBlocks = blocks;
 }
 
@@ -218,6 +272,39 @@ export const songSlice = createSlice({
         state.drumTrack,
         action.payload.place,
         action.payload.velocity,
+      );
+    },
+    splitInserted(
+      state: SongState,
+      action: PayloadAction<InsertedSplit>,
+    ): void {
+      const {piece, noteCount, dynamic}: InsertedSplit = action.payload;
+      state.drumSplits = withSplit(
+        state.drumSplits,
+        aFilledSplit(piece, noteCount, dynamic),
+      );
+    },
+    splitRemoved(state: SongState, action: PayloadAction<string>): void {
+      if (state.drumSplits.byId[action.payload] !== undefined) {
+        state.drumSplits = withoutItems(state.drumSplits, byId(action.payload));
+      }
+    },
+    splitNoteToggled(
+      state: SongState,
+      action: PayloadAction<ToggledSplitNote>,
+    ): void {
+      const {splitId, noteIndex, dynamic}: ToggledSplitNote = action.payload;
+      changeSplit(state, splitId, (split: Split) =>
+        withNoteToggled(split, noteIndex, dynamic),
+      );
+    },
+    splitNoteVelocitySet(
+      state: SongState,
+      action: PayloadAction<SplitNoteVelocity>,
+    ): void {
+      const {splitId, noteIndex, velocity}: SplitNoteVelocity = action.payload;
+      changeSplit(state, splitId, (split: Split) =>
+        withNoteVelocity(split, noteIndex, velocity),
       );
     },
     blockPlaced(state: SongState, action: PayloadAction<PlacedPattern>): void {
@@ -278,18 +365,37 @@ export const songSlice = createSlice({
     },
     stretchSaved(state: SongState, action: PayloadAction<SavedStretch>): void {
       const {pattern: emptyPattern, start}: SavedStretch = action.payload;
+      const columnsPerBar: number = sixteenthsPerBar(state.timeSignature);
       const topBlocks: TopBlocks = topBlocksByColumn(
         state.drumBlocks,
         state.drumPatterns,
-        sixteenthsPerBar(state.timeSignature),
+        columnsPerBar,
       );
+      const visibleSplits: VisibleSplits = visibleSplitsByPlace(
+        state.drumSplits,
+        topBlocks,
+        sixteenthsPerBeat(state.timeSignature),
+      );
+      const span: BlockSpan = {
+        ...start,
+        columnCount: columnCountOf(emptyPattern),
+        columnsPerBar,
+      };
+      // A pattern holds no splits yet, so they would be lost.
+      if (hasVisibleSplitIn(visibleSplits, span)) {
+        return;
+      }
+
       const pattern: Pattern = {
         ...emptyPattern,
         hits: hitsOfStretch(
           {beatCount: emptyPattern.beatCount, start},
           state.timeSignature,
           (column: SongColumn) =>
-            soundingHitsInColumn(state.drumTrack, topBlocks, column),
+            soundingHitsInColumn(
+              {track: state.drumTrack, visibleSplits, topBlocks},
+              column,
+            ),
         ),
       };
       addPattern(state, pattern);
@@ -357,6 +463,10 @@ export const {
   barCountSet,
   hitToggled,
   velocitySet,
+  splitInserted,
+  splitRemoved,
+  splitNoteToggled,
+  splitNoteVelocitySet,
   blockPlaced,
   blockMoved,
   barsFilled,

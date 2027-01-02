@@ -14,6 +14,9 @@ import {
   hitToggled,
   numeratorSet,
   patternDeleted,
+  splitInserted,
+  splitNoteToggled,
+  splitRemoved,
   stretchSaved,
 } from '../song/songSlice.ts';
 import {aPattern} from '../fixtures/a-pattern.ts';
@@ -173,6 +176,32 @@ describe('placementSlice', () => {
       before: blockPicked,
       action: hitToggled({
         place: {key: 36, bar: 0, position: 0},
+        dynamic: Dynamic.Normal,
+      }),
+      after: nothingPicked,
+    },
+    {
+      change: 'lets go of the selected block when a split is inserted',
+      before: blockPicked,
+      action: splitInserted({
+        piece: {key: 36, bar: 0, position: 0, columnCount: 4},
+        noteCount: 3,
+        dynamic: Dynamic.Normal,
+      }),
+      after: nothingPicked,
+    },
+    {
+      change: 'lets go of the marked beats when a split is removed',
+      before: someBeatsMarked,
+      action: splitRemoved('36-0-0'),
+      after: nothingPicked,
+    },
+    {
+      change: 'lets go of the marked bars when a note of a split is changed',
+      before: barsMarked,
+      action: splitNoteToggled({
+        splitId: '36-0-0',
+        noteIndex: 1,
         dynamic: Dynamic.Normal,
       }),
       after: nothingPicked,

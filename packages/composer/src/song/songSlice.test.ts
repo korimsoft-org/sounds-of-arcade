@@ -7,6 +7,7 @@ import {
   type LinePiece,
   type Split,
   type SplitNote,
+  SplitNoteKind,
   aFilledSplit,
 } from '../splits/split.ts';
 import {itemsOf, sliceStateOf} from '../store/slice-state.ts';
@@ -438,7 +439,7 @@ describe('songSlice', () => {
 
       expect(
         editedSong.drumSplits.byId['38-0-4'].notes.map((note: SplitNote) =>
-          note.kind === 'hit' ? note.velocity : null,
+          note.kind === SplitNoteKind.Hit ? note.velocity : null,
         ),
       ).toStrictEqual([90, null, 91]);
     });

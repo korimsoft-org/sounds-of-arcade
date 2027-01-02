@@ -11,6 +11,7 @@ import {
 } from '../track/track.ts';
 import {
   type Block,
+  type BlockSpan,
   type LinkedBlock,
   doSpansOverlap,
   isInSpan,
@@ -20,13 +21,29 @@ import {
 } from './block.ts';
 import type {Pattern, PatternHit} from './pattern.ts';
 
-export type TrackLayers = {
+export type OrdinaryNotes = {
   track: Track;
   splits: SliceState<Split>;
+};
+
+export type TrackLayers = OrdinaryNotes & {
   blocks: SliceState<Block>;
 };
 
-function withHitsOfBlock(track: Track, {pattern, span}: LinkedBlock): Track {
+export function withSpanCleared(
+  {track, splits}: OrdinaryNotes,
+  span: BlockSpan,
+): OrdinaryNotes {
+  return {
+    track: withoutItems(track, (hit: Hit) => isInSpan(span, hit)),
+    splits: withoutSplitsIn(splits, span),
+  };
+}
+
+function withHitsOfBlock(
+  notes: OrdinaryNotes,
+  {pattern, span}: LinkedBlock,
+): OrdinaryNotes {
   // A shortened pattern or block keeps the hits past its end, which are not played.
   const playedHits: PatternHit[] = pattern.hits.filter(
     (hit: PatternHit) => hit.column < span.columnCount,
@@ -41,10 +58,11 @@ function withHitsOfBlock(track: Track, {pattern, span}: LinkedBlock): Track {
       velocity: hit.velocity,
     };
   });
-  const uncoveredTrack: Track = withoutItems(track, (hit: Hit) =>
-    isInSpan(span, hit),
-  );
-  return sliceStateOf([...itemsOf(uncoveredTrack), ...blockHits]);
+  const {track, splits}: OrdinaryNotes = withSpanCleared(notes, span);
+  return {
+    track: sliceStateOf([...itemsOf(track), ...blockHits]),
+    splits,
+  };
 }
 
 // A block covers the ordinary hits of its place, so one left below an unlinked block, or one that grows into its place, would silence the unlinked hits: it is unlinked too.
@@ -86,13 +104,7 @@ export function withBlocksUnlinked(
     unlinkedBlocks.map(({block}: LinkedBlock) => block.id),
   );
   return {
-    track: unlinkedBlocks.reduce(withHitsOfBlock, track),
-    // A split left below an unlinked block would show again and silence its hits.
-    splits: unlinkedBlocks.reduce(
-      (remainingSplits: SliceState<Split>, {span}: LinkedBlock) =>
-        withoutSplitsIn(remainingSplits, span),
-      splits,
-    ),
+    ...unlinkedBlocks.reduce(withHitsOfBlock, {track, splits}),
     blocks: withoutItems(blocks, (block: Block) => unlinkedIds.has(block.id)),
   };
 }

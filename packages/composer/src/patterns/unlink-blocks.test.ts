@@ -15,8 +15,6 @@ const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
 
 const columnsPerBar: number = 16;
 
-const noSplits: SliceState<Split> = sliceStateOf<Split>([]);
-
 function kicksAt(...columns: number[]): PatternHit[] {
   return columns.map((column: number) => ({
     key: 36,
@@ -62,13 +60,17 @@ const laterVerse: Block = aBuilder<Block>()
   .withPosition(0)
   .build();
 
+function layersWithBlocks(blocks: Block[]): TrackLayers {
+  return {
+    track: emptyTrack,
+    splits: sliceStateOf<Split>([]),
+    blocks: sliceStateOf(blocks),
+  };
+}
+
 function unlinked(blockId: string): TrackLayers {
   return withBlocksUnlinked(
-    {
-      track: emptyTrack,
-      splits: noSplits,
-      blocks: sliceStateOf([verseBlock, laterVerse, fillOnVerse]),
-    },
+    layersWithBlocks([verseBlock, laterVerse, fillOnVerse]),
     patterns,
     [blockId],
     columnsPerBar,
@@ -113,11 +115,7 @@ describe('withBlocksUnlinked', () => {
 
     expect(
       withBlocksUnlinked(
-        {
-          track: emptyTrack,
-          splits: noSplits,
-          blocks: sliceStateOf([fillOnVerse]),
-        },
+        layersWithBlocks([fillOnVerse]),
         sliceStateOf([shortFill]),
         ['fill-on-verse'],
         columnsPerBar,
@@ -135,11 +133,7 @@ describe('withBlocksUnlinked', () => {
 
     expect(
       withBlocksUnlinked(
-        {
-          track: emptyTrack,
-          splits: noSplits,
-          blocks: sliceStateOf([fillOnVerse]),
-        },
+        layersWithBlocks([fillOnVerse]),
         sliceStateOf([longFill]),
         ['fill-on-verse'],
         columnsPerBar,
@@ -170,9 +164,8 @@ describe('withBlocksUnlinked', () => {
     expect(
       withBlocksUnlinked(
         {
-          track: emptyTrack,
+          ...layersWithBlocks([fillOnVerse]),
           splits: sliceStateOf(splits),
-          blocks: sliceStateOf([fillOnVerse]),
         },
         patterns,
         ['fill-on-verse'],
@@ -189,11 +182,7 @@ describe('withBlocksUnlinked', () => {
     }));
 
     const {track, blocks}: TrackLayers = withBlocksUnlinked(
-      {
-        track: emptyTrack,
-        splits: noSplits,
-        blocks: sliceStateOf(versesInEachBar),
-      },
+      layersWithBlocks(versesInEachBar),
       patterns,
       ['verse-2'],
       columnsPerBar,

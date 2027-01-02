@@ -105,7 +105,7 @@ export function patternSize(pattern: Pattern): SongSize {
 }
 
 export function blockSpan(
-  {bar, position}: Block,
+  {bar, position}: SongColumn,
   pattern: Pattern,
   columnsPerSongBar: number,
 ): BlockSpan {

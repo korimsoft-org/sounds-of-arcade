@@ -38,18 +38,8 @@ export type Split = LinePiece & {
   notes: SplitNote[];
 };
 
-export function aSplit(
-  {key, bar, position, columnCount}: LinePiece,
-  notes: SplitNote[],
-): Split {
-  return {
-    id: hitIdAt({key, bar, position}),
-    key,
-    bar,
-    position,
-    columnCount,
-    notes,
-  };
+export function aSplit(piece: LinePiece, notes: SplitNote[]): Split {
+  return {...piece, id: hitIdAt(piece), notes};
 }
 
 function aNote(sound: HitSound | undefined): SplitNote {

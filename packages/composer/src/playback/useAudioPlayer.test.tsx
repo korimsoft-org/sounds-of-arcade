@@ -1,3 +1,4 @@
+import {roundTo} from 'korimsoft-korimath';
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
 import {type RenderHookResult, act, renderHook} from '@testing-library/react';
 import type {ReactNode} from 'react';
@@ -160,7 +161,7 @@ describe('useAudioPlayer', () => {
       .filter((note: FakeNote) => note.key === snare)
       .map((note: FakeNote) => note.startTime);
     expect(
-      laterTimes.map((time: number) => Number((time - firstTime).toFixed(3))),
+      laterTimes.map((time: number) => roundTo(time - firstTime, 3)),
     ).toStrictEqual([0.167, 0.333]);
   });
 

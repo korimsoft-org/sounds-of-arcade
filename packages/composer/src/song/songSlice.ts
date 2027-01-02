@@ -4,7 +4,6 @@ import type {SliceState} from 'korimsoft-slizz';
 import {byId, byProperty, extractId} from 'korimsoft-tyfun';
 import type {Dynamic} from '../dynamics/dynamic.ts';
 import {
-  type Hit,
   type Place,
   type SongColumn,
   type Track,
@@ -18,7 +17,7 @@ import {
   type BlockPlacement,
   type BlockSpan,
   type TopBlocks,
-  isInSpan,
+  blockSpan,
   placementOf,
   snappedBlock,
   topBlocksByColumn,
@@ -27,7 +26,6 @@ import {
 import {
   type Pattern,
   type PatternPlace,
-  columnCountOf,
   fittingPattern,
   patternById,
   withBeatCount,
@@ -38,8 +36,10 @@ import {
 } from '../patterns/pattern-edit.ts';
 import {hitsOfStretch} from '../patterns/stretch.ts';
 import {
+  type OrdinaryNotes,
   type TrackLayers,
   withBlocksUnlinked,
+  withSpanCleared,
 } from '../patterns/unlink-blocks.ts';
 import {
   type LinePiece,
@@ -53,7 +53,6 @@ import {
   type VisibleSplits,
   hasVisibleSplitIn,
   visibleSplitsByPlace,
-  withoutSplitsIn,
 } from '../splits/visible-splits.ts';
 import {starterPatterns} from '../patterns/starter-patterns.ts';
 import {itemsOf, sliceStateOf, withoutItems} from '../store/slice-state.ts';
@@ -183,10 +182,12 @@ function placeBlock(
     return;
   }
 
-  state.drumTrack = withoutItems(state.drumTrack, (hit: Hit) =>
-    isInSpan(placement.span, hit),
+  const {track, splits}: OrdinaryNotes = withSpanCleared(
+    {track: state.drumTrack, splits: state.drumSplits},
+    placement.span,
   );
-  state.drumSplits = withoutSplitsIn(state.drumSplits, placement.span);
+  state.drumTrack = track;
+  state.drumSplits = splits;
   state.drumBlocks = withBlock(
     otherBlocks,
     placement,
@@ -376,11 +377,7 @@ export const songSlice = createSlice({
         topBlocks,
         sixteenthsPerBeat(state.timeSignature),
       );
-      const span: BlockSpan = {
-        ...start,
-        columnCount: columnCountOf(emptyPattern),
-        columnsPerBar,
-      };
+      const span: BlockSpan = blockSpan(start, emptyPattern, columnsPerBar);
       // A pattern holds no splits yet, so they would be lost.
       if (hasVisibleSplitIn(visibleSplits, span)) {
         return;

@@ -1,7 +1,7 @@
 import {beforeEach, describe, expect, it} from '@jest/globals';
 import {act} from '@testing-library/react';
 import {userEvent} from '@testing-library/user-event';
-import {getCell} from '../../fixtures/hit-cells.ts';
+import {dragCell, getCell} from '../../fixtures/hit-cells.ts';
 import {renderWithPlayer} from '../../fixtures/render-with-player.tsx';
 import {Dynamic} from '../../dynamics/dynamic.ts';
 import {dynamicPicked} from '../../dynamics/dynamicSlice.ts';
@@ -26,7 +26,10 @@ import {
 import {selectBlocks} from '../../song/selectors.ts';
 import {blockPlaced, hitToggled} from '../../song/songSlice.ts';
 import {BeatUnit, type TimeSignature} from '../../song/time-signature.ts';
-import {sliceStateOf} from '../../store/slice-state.ts';
+import {NoteKind} from '../../splits/note-kind.ts';
+import {itemsOf, sliceStateOf} from '../../store/slice-state.ts';
+import {aFilledSplit} from '../../splits/split.ts';
+import {noteKindPicked} from '../../splits/splitChoiceSlice.ts';
 import type {AppStore} from '../../store/store.ts';
 import {undone} from '../../undo/undoable.ts';
 import {type Place, hitAt} from '../track.ts';
@@ -73,15 +76,6 @@ function undo(): void {
   act(() => {
     store.dispatch(undone());
   });
-}
-
-async function drag(...heights: number[]): Promise<void> {
-  const target: HTMLElement = cell();
-  await userEvent.pointer([
-    {keys: '[MouseLeft>]', target, coords: {clientY: 100}},
-    ...heights.map((clientY: number) => ({target, coords: {clientY}})),
-    {keys: '[/MouseLeft]', target},
-  ]);
 }
 
 async function pressKeysOnCell(keys: string): Promise<void> {
@@ -186,7 +180,7 @@ describe('HitCell', () => {
     async ({clientY, draggedVelocity}) => {
       placeNormalHit();
 
-      await drag(clientY);
+      await dragCell(cell(), clientY);
 
       expect(velocity()).toBe(draggedVelocity);
     },
@@ -195,7 +189,7 @@ describe('HitCell', () => {
   it('changes the velocity by whole steps when dragged by a fraction of a pixel', async () => {
     placeNormalHit();
 
-    await drag(89.6);
+    await dragCell(cell(), 89.6);
 
     expect(velocity()).toBe(100);
   });
@@ -203,7 +197,7 @@ describe('HitCell', () => {
   it('takes a move of 2 pixels as a click, which removes the hit', async () => {
     placeNormalHit();
 
-    await drag(98);
+    await dragCell(cell(), 98);
 
     expect(velocity()).toBeUndefined();
   });
@@ -211,8 +205,8 @@ describe('HitCell', () => {
   it('removes the hit on a click after a drag', async () => {
     placeNormalHit();
 
-    await drag(80);
-    await drag();
+    await dragCell(cell(), 80);
+    await dragCell(cell());
 
     expect(velocity()).toBeUndefined();
   });
@@ -220,7 +214,7 @@ describe('HitCell', () => {
   it('follows no pointer after a drag', async () => {
     placeNormalHit();
 
-    await drag(80);
+    await dragCell(cell(), 80);
     await userEvent.pointer({target: cell(), coords: {clientY: 50}});
 
     expect(velocity()).toBe(110);
@@ -229,8 +223,8 @@ describe('HitCell', () => {
   it('makes one change to undo of each drag', async () => {
     placeNormalHit();
 
-    await drag(90, 80);
-    await drag(95, 90);
+    await dragCell(cell(), 90, 80);
+    await dragCell(cell(), 95, 90);
     undo();
 
     expect(velocity()).toBe(110);
@@ -332,6 +326,38 @@ describe('HitCell', () => {
     await userEvent.dblClick(cell());
 
     expect(selectOpenPattern(store.getState())).toBeUndefined();
+  });
+
+  it('inserts a quintuplet of the picked dynamic on a click, and keeps the hit under it', async () => {
+    placeNormalHit();
+    pickDynamic(Dynamic.Ghost);
+    act(() => {
+      store.dispatch(noteKindPicked(NoteKind.Quintuplet));
+    });
+
+    await userEvent.click(cell());
+
+    expect([
+      itemsOf(store.getState().song.present.drumSplits),
+      velocity(),
+    ]).toStrictEqual([
+      [aFilledSplit({...place, columnCount: 4}, 5, Dynamic.Ghost)],
+      normalVelocity,
+    ]);
+  });
+
+  it('selects its block on a click while triplets are picked', async () => {
+    placeFill();
+    act(() => {
+      store.dispatch(noteKindPicked(NoteKind.Triplet));
+    });
+
+    await userEvent.click(cell());
+
+    expect([
+      selectSelectedBlock(store.getState())?.patternId,
+      itemsOf(store.getState().song.present.drumSplits),
+    ]).toStrictEqual(['fill', []]);
   });
 
   it('selects its block on a click, and changes no hit', async () => {

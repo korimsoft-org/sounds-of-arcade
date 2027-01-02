@@ -14,6 +14,7 @@ const fill: Pattern = aPattern({name: 'Fill', tint: PatternTint.Sun});
 type HitChanges = {
   blockPattern?: Pattern;
   canDrag?: boolean;
+  noteNumber?: number;
 };
 
 function renderHit(changes: HitChanges): jest.Mock<(velocity: number) => void> {
@@ -75,6 +76,18 @@ describe('HitButton', () => {
 
     expect(onVelocitySet).not.toHaveBeenCalled();
   });
+
+  it.each([
+    {noteNumber: 1, className: 'hit-button is-beat-start'},
+    {noteNumber: 2, className: 'hit-button'},
+  ])(
+    'has the class "$className" as note $noteNumber of a split on a beat',
+    ({noteNumber, className}) => {
+      renderHit({noteNumber});
+
+      expect(screen.getByRole('button').className).toBe(className);
+    },
+  );
 
   it('marks the start of a beat, and the block it lies in by its colour', () => {
     renderHit({blockPattern: fill});

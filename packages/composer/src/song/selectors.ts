@@ -20,6 +20,7 @@ import {
 import type {Split} from '../splits/split.ts';
 import {
   type VisibleSplits,
+  visibleSplitAt,
   visibleSplitsByPlace,
 } from '../splits/visible-splits.ts';
 import {itemsOf} from '../store/slice-state.ts';
@@ -111,19 +112,27 @@ export function selectFittingPattern(
   );
 }
 
-const selectTopBlocks: SelectorFn<AppState, TopBlocks> = createSelector(
+export const selectTopBlocks: SelectorFn<AppState, TopBlocks> = createSelector(
   [selectDrumBlocks, selectDrumPatterns, selectColumnsPerBar],
   topBlocksByColumn,
 );
 
-const selectVisibleSplits: SelectorFn<AppState, VisibleSplits> = createSelector(
-  [
-    (state: AppState): SliceState<Split> => selectSong(state).drumSplits,
-    selectTopBlocks,
-    selectColumnsPerBeat,
-  ],
-  visibleSplitsByPlace,
-);
+export const selectVisibleSplits: SelectorFn<AppState, VisibleSplits> =
+  createSelector(
+    [
+      (state: AppState): SliceState<Split> => selectSong(state).drumSplits,
+      selectTopBlocks,
+      selectColumnsPerBar,
+    ],
+    visibleSplitsByPlace,
+  );
+
+export function selectVisibleSplitAt(
+  state: AppState,
+  place: Place,
+): Split | undefined {
+  return visibleSplitAt(selectVisibleSplits(state), place);
+}
 
 export function selectBlockAt(
   state: AppState,

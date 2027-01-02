@@ -52,16 +52,18 @@ Example: a song of 16 bars is built from two patterns of 4 beats, "Verse" in bar
 
 - **What they are:** a triplet is three evenly spaced hits, a quintuplet five, and a pair of 32nds two in the time of one cell, which is a sixteenth note. Each is a **split** of a piece of one drum's line, so the other drums keep their cells there.
 - **Notes**, a choice beside **Velocity** in the toolbar and the pattern editor: **Single** (on opening), **32nds**, **Triplet**, **Quintuplet**.
-- **Length**, beside it, says how much time a triplet or quintuplet takes: **1 cell**, **2 cells** or **1 beat** (on opening). 1 cell splits the clicked cell, 2 cells the pair it is in, counted from the start of the beat, 1 beat its beat. A length longer than the beat is greyed out, such as 2 cells in 5/16; if it was picked, 1 beat takes its place until the beats are long enough again. The whole choice is greyed out for Single and for 32nds, which always split one cell into two.
-- **Inserting one:** a click on a drum's line splits that piece and fills all its notes with hits of the picked velocity.
-- **Removing one:** a click on it with the same Notes choice removes it; another choice replaces it.
+- **Inserting one:** drag sideways over a drum's line, and the triplet or quintuplet takes the time of the cells dragged over, from one cell to the whole bar. A short drag that stays inside one cell gives one cell. The cells light up during the drag; letting go fills all its notes with hits of the picked velocity, and Escape cancels. It can start at any cell and go on over beats, but not over a bar line.
+- **Inserting by a click:** a click without a drag, or Enter, inserts one as long as a beat, from the clicked cell. Where the bar has too few cells left, it takes the last ones of the bar. 32nds always split the one clicked cell into two.
+- **Changing its length:** drag the right edge of a triplet or quintuplet, or press Shift with the left or right arrow key on one of its notes. It keeps its start, its notes and their velocities, which spread over the new length. It stops at the bar line, at a block and at the next split of its line. One Undo takes back the whole drag.
+- **Removing one:** a click on it with the same Notes choice removes it; another choice removes it completely and inserts the new one from the clicked cell, or with Enter from the cell where the note starts.
 - **Editing one:** with Single picked, its notes work like any other cells: a click adds or removes a hit, a drag or the arrow keys set its velocity.
 - Ordinary hits under a split are hidden, and return when it is removed. One Undo takes back an insertion, and brings back a split it replaced.
-- A split always lies inside one beat. One that no longer does after a change of the time signature, or that the song has no room for, is hidden, and returns when it fits again. So is one that a longer pattern grows over, even in part.
+- **Emptying one:** a split whose last hit is removed disappears.
+- A split always lies inside one bar. One that no longer does after a change of the time signature, or that the song has no room for, is hidden, and returns when it fits again. So is one that a longer pattern grows over, even in part.
 - A pattern placed over a split replaces it, as it does ordinary hits.
 - **Zoom:** 1×, 2× or 4×, one setting in the toolbar for both the track and the pattern editor. It widens the columns of all drums together and keeps the height of the lines. At 1× a cell is 24 pixels wide, so the notes of a triplet in one cell are only 8 pixels wide; at 4× they are 32.
 
-Example: for three quick snares in the last sixteenth of beat 1, pick Triplet and 1 cell, and click the fourth snare cell of the beat. This is a 32nd-note triplet. Over 2 cells it would be a sixteenth triplet, over the beat an eighth triplet.
+Example: for three quick snares in the last sixteenth of beat 1, pick Triplet and make a short drag inside the fourth snare cell of the beat. This is a 32nd-note triplet. Dragged over 2 cells it would be a sixteenth triplet, over 4 cells an eighth triplet.
 
 ### Saving
 
@@ -92,14 +94,15 @@ Example: for three quick snares in the last sixteenth of beat 1, pick Triplet an
 10. **Zoom:** 1×, 2× and 4× for the track and the pattern editor, with their blocks and the playhead. First, as the notes of a short split are too narrow to click without it. Done.
 11. **Hits between columns:** the player can start a hit partway through its column, and sends the hits of a column in time order. Nothing changes for the user yet. Done.
 12. **Notes and Length choices:** the two choices and their state, tested but not in the toolbar yet. The radio buttons in `packages/ui` learn to grey out options. Done.
-13. **Triplets and quintuplets in the song:** the track holds splits: inserting, removing and playing them, changing their single notes, hiding those that do not fit, and replacing them when a pattern is placed over them. A split can hold any number of notes, so that 15 and 16 can be built in parallel. Nothing changes for the user yet. Needs 11. Done.
-14. **Triplets and quintuplets on the page:** the two choices in the toolbar; inserting, editing and removing splits by clicking on the track. Save as pattern is greyed out while the marked piece holds one, so none is lost silently. Needs 12 and 13. About 25 files with tests.
-15. **Triplets and quintuplets in patterns:** the same in the pattern editor, in playing a pattern alone, in blocks and in Unlink, and Save as pattern takes them. Needs 14. About 26 files with tests.
-16. **32nds:** the fourth Notes choice, on the track and in patterns. Needs 14; whichever of 15 and 16 is merged last also checks 32nds in patterns. Before the song file, so its first version already holds all splits. About 10 files with tests.
-17. **Save, open and export:** the JSON song file, and the `.mid` with drums on channel 10, time signature, tempo and the loop markers `loopStart` / `loopEnd`. Checked by a save-and-reopen test and an independent MIDI parser. Needs 15 and 16.
+13. **Triplets and quintuplets in the song:** the track holds splits: inserting, removing and playing them, changing their single notes, hiding those that do not fit, and replacing them when a pattern is placed over them. A split can hold any number of notes, so that 16 and 17 can be built in parallel. Nothing changes for the user yet. Needs 11. Done.
+14. **Triplets and quintuplets on the page:** the two choices in the toolbar; inserting, editing and removing splits by clicking on the track. Save as pattern is greyed out while the marked piece holds one, so none is lost silently. Needs 12 and 13. Done.
+15. **Length by dragging:** a drag over the cells of a line inserts a triplet or quintuplet of that length, and a drag of its right edge, or Shift and the arrow keys, changes it later. A click still inserts one of 1 beat. The **Length** choice in the toolbar goes, and with it the rule that greys out 2 cells in short beats. Before the patterns, so the pattern editor gets the drag at once and never the Length choice. Needs 14. About 27 files with tests.
+16. **Triplets and quintuplets in patterns:** the same in the pattern editor, dragging included, in playing a pattern alone, in blocks and in Unlink, and Save as pattern takes them. Needs 15. About 26 files with tests.
+17. **32nds:** the fourth Notes choice, on the track and in patterns. Needs 14; whichever of 16 and 17 is merged last also checks 32nds in patterns. Before the song file, so its first version already holds all splits. About 10 files with tests.
+18. **Save, open and export:** the JSON song file, and the `.mid` with drums on channel 10, time signature, tempo and the loop markers `loopStart` / `loopEnd`. Checked by a save-and-reopen test and an independent MIDI parser. Needs 16 and 17.
 
 ### Not in this step
 
-Patterns inside patterns, signature or tempo changes in the middle of a track, swing, triplets and quintuplets longer than a beat, splits inside splits, the harmonic helper, opening a `.mid`, and the bass and synth tracks themselves. To decide when those come: whether a block can be shifted in pitch, such as one bass pattern played on A and then on F.
+Patterns inside patterns, signature or tempo changes in the middle of a track, swing, triplets and quintuplets that go over a bar line, splits inside splits, the harmonic helper, opening a `.mid`, and the bass and synth tracks themselves. To decide when those come: whether a block can be shifted in pitch, such as one bass pattern played on A and then on F.
 
 The bass and synth tracks also get dotted notes, held half as long again as the plain ones: a dotted eighth lasts three sixteenths. The drum track needs none, as a drum hit has no length: a hit in the first and the fourth cell of a beat already sounds like a dotted eighth and a sixteenth.

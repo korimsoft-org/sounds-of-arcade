@@ -32,3 +32,45 @@ export async function clickCell(
 ): Promise<void> {
   await userEvent.click(getCell(row, bar, columnInBar, container));
 }
+
+export function queryNote(
+  row: string,
+  bar: number,
+  splitColumnInBar: number,
+  noteNumber: number,
+): HTMLElement | null {
+  return document.querySelector<HTMLElement>(
+    `[data-row="${row}"][data-bar="${bar}"][data-column="${splitColumnInBar}"][data-note="${noteNumber}"]`,
+  );
+}
+
+export function getNote(
+  row: string,
+  bar: number,
+  splitColumnInBar: number,
+  noteNumber: number,
+): HTMLElement {
+  const note: HTMLElement | null = queryNote(
+    row,
+    bar,
+    splitColumnInBar,
+    noteNumber,
+  );
+  if (note === null) {
+    throw new Error(
+      `No note ${noteNumber} in row ${row}, bar ${bar}, column ${splitColumnInBar}`,
+    );
+  }
+  return note;
+}
+
+export async function dragCell(
+  target: HTMLElement,
+  ...heights: number[]
+): Promise<void> {
+  await userEvent.pointer([
+    {keys: '[MouseLeft>]', target, coords: {clientY: 100}},
+    ...heights.map((clientY: number) => ({target, coords: {clientY}})),
+    {keys: '[/MouseLeft]', target},
+  ]);
+}

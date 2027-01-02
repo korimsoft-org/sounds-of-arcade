@@ -31,12 +31,12 @@ const tripletOnSecondBeat: Split = aFilledSplit(
 
 function visibleSplits(
   topBlocks: TopBlocks,
-  columnsPerBeat: number,
+  columnsInBar: number,
 ): VisibleSplits {
   return visibleSplitsByPlace(
     sliceStateOf([tripletOnSecondBeat]),
     topBlocks,
-    columnsPerBeat,
+    columnsInBar,
   );
 }
 
@@ -53,11 +53,14 @@ describe('visibleSplitsByPlace', () => {
         {key: snare, bar: 0, position: 7},
         {key: snare, bar: 0, position: 8},
         {key: 36, bar: 0, position: 4},
-      ].map(place => visibleSplitAt(visibleSplits(noBlocks, 4), place)?.id),
+      ].map(
+        place =>
+          visibleSplitAt(visibleSplits(noBlocks, columnsPerBar), place)?.id,
+      ),
     ).toStrictEqual([undefined, '38-0-4', '38-0-4', undefined, undefined]);
   });
 
-  it('hides a split that lies in two beats', () => {
+  it('hides a split on columns 5 to 8 in a bar of 6 columns', () => {
     expect(visibleSplits(noBlocks, 6).size).toBe(0);
   });
 
@@ -74,7 +77,7 @@ describe('visibleSplitsByPlace', () => {
       columnsPerBar,
     );
 
-    expect(visibleSplits(blockOverLastColumns, 4).size).toBe(0);
+    expect(visibleSplits(blockOverLastColumns, columnsPerBar).size).toBe(0);
   });
 });
 
@@ -87,7 +90,10 @@ describe('hasVisibleSplitIn', () => {
     'is $hasSplit for beat $beat when beat 2 holds a triplet',
     ({position, hasSplit}) => {
       expect(
-        hasVisibleSplitIn(visibleSplits(noBlocks, 4), spanOfOneBeat(position)),
+        hasVisibleSplitIn(
+          visibleSplits(noBlocks, columnsPerBar),
+          spanOfOneBeat(position),
+        ),
       ).toBe(hasSplit);
     },
   );

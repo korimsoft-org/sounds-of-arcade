@@ -20,6 +20,7 @@ import {
   selectSoundingHitAt,
   selectSecondsPerColumn,
   selectTimeSignature,
+  selectVisibleSplitAt,
 } from './selectors.ts';
 import {
   barsFilled,
@@ -85,7 +86,7 @@ describe('the song selectors', () => {
 
   it.each([
     {signature: '4/4', numerator: 4, denominator: BeatUnit.Quarter, starts: 3},
-    {signature: '6/8', numerator: 6, denominator: BeatUnit.Eighth, starts: 0},
+    {signature: '3/8', numerator: 3, denominator: BeatUnit.Eighth, starts: 0},
   ])(
     'find $starts hits of a triplet on columns 5 to 8 in $signature',
     ({numerator, denominator, starts}) => {
@@ -107,6 +108,27 @@ describe('the song selectors', () => {
       ).toBe(starts);
     },
   );
+
+  it('find a split at each of its columns, and none beside it', () => {
+    const store: AppStore = aSongStore({
+      timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
+    });
+    store.dispatch(
+      splitInserted({
+        piece: {key: 36, bar: 0, position: 4, columnCount: 2},
+        noteCount: 3,
+        dynamic: Dynamic.Normal,
+      }),
+    );
+
+    expect(
+      [3, 4, 5, 6].map(
+        (position: number) =>
+          selectVisibleSplitAt(store.getState(), {key: 36, bar: 0, position})
+            ?.id,
+      ),
+    ).toStrictEqual([undefined, '36-0-4', '36-0-4', undefined]);
+  });
 
   it('find a placed hit, which can then be undone', () => {
     const store: AppStore = createAppStore();

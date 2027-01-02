@@ -444,6 +444,26 @@ describe('songSlice', () => {
       ).toStrictEqual([90, null, 91]);
     });
 
+    it('removes it with its last hit, so the hit under it returns', () => {
+      const clickedNotes: SongState[] = [0, 1, 2].map((lastIndex: number) =>
+        [0, 1, 2]
+          .slice(0, lastIndex + 1)
+          .map((noteIndex: number) =>
+            splitNoteToggled({
+              splitId: '38-0-4',
+              noteIndex,
+              dynamic: Dynamic.Normal,
+            }),
+          )
+          .reduce(songSlice.reducer, withTriplet),
+      );
+
+      expect([
+        clickedNotes.map(({drumSplits}: SongState) => drumSplits.allIds),
+        clickedNotes[2].drumTrack.allIds,
+      ]).toStrictEqual([[['38-0-4'], ['38-0-4'], []], ['38-0-4']]);
+    });
+
     it.each([
       {beat: 1, position: 0, splitIds: ['38-0-4']},
       {beat: 2, position: 4, splitIds: []},

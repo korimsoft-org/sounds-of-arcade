@@ -12,7 +12,12 @@ import {
   selectFittingPattern,
   selectPatternById,
   selectSongSize,
+  selectVisibleSplits,
 } from '../song/selectors.ts';
+import {
+  type VisibleSplits,
+  hasVisibleSplitIn,
+} from '../splits/visible-splits.ts';
 import type {AppState} from '../store/store.ts';
 import {type SongColumn, songColumnAt} from '../track/track.ts';
 import {canFillBars} from './bar-fill.ts';
@@ -108,6 +113,27 @@ export const selectMarkedStretch: SelectorFn<AppState, Stretch> =
     },
   );
 
+export const selectIsSplitMarked: SelectorFn<AppState, boolean> =
+  createSelector(
+    [
+      selectVisibleSplits,
+      selectMarkedStretch,
+      selectColumnsPerBeat,
+      selectColumnsPerBar,
+    ],
+    (
+      visibleSplits: VisibleSplits,
+      {beatCount, start}: Stretch,
+      columnsPerBeat: number,
+      columnsPerBar: number,
+    ): boolean =>
+      hasVisibleSplitIn(visibleSplits, {
+        ...start,
+        columnCount: beatCount * columnsPerBeat,
+        columnsPerBar,
+      }),
+  );
+
 function rangeText(unitName: string, first: number, last: number): string {
   return first === last
     ? `${unitName} ${first}`
@@ -131,6 +157,9 @@ export const selectMarkedPieceText: SelectorFn<AppState, string> = (
     ? `${rangeText('beat', firstBeat + 1, lastBeat.position + 1)} of bar ${start.bar + 1}`
     : `beat ${firstBeat + 1} of bar ${start.bar + 1} to beat ${lastBeat.position + 1} of bar ${start.bar + lastBeat.bar + 1}`;
 };
+
+export const splitsNotSavedText: string =
+  'Triplets and quintuplets cannot be saved as a pattern yet';
 
 // Bars marked while a pattern is picked are only a jump: the next click places that pattern on the grid.
 export const selectAreBarsChosen: SelectorFn<AppState, boolean> = (
@@ -172,7 +201,9 @@ export const selectPlacementHint: SelectorFn<AppState, string> = (
       : `Click the grid to place ${pickedPattern.name}`;
   }
   if (selectMarkedColumns(state) !== undefined) {
-    return `Save as pattern makes one of ${selectMarkedPieceText(state)}`;
+    return selectIsSplitMarked(state)
+      ? splitsNotSavedText
+      : `Save as pattern makes one of ${selectMarkedPieceText(state)}`;
   }
   if (!selectAreBarsChosen(state)) {
     return 'Click a pattern, then its place on the grid';

@@ -2,11 +2,13 @@ import {describe, expect, it} from '@jest/globals';
 import {act, screen} from '@testing-library/react';
 import {userEvent} from '@testing-library/user-event';
 import {aBuilder} from 'korimsoft-tyfun';
+import {Dynamic} from '../../dynamics/dynamic.ts';
 import {aPattern} from '../../fixtures/a-pattern.ts';
 import {aSongStore} from '../../fixtures/a-song-store.ts';
 import {renderWithStore} from '../../fixtures/render-with-store.tsx';
 import {barsDragged} from '../../playback/playbackSlice.ts';
 import {selectBlocks} from '../../song/selectors.ts';
+import {splitInserted} from '../../song/songSlice.ts';
 import {BeatUnit} from '../../song/time-signature.ts';
 import {sliceStateOf} from '../../store/slice-state.ts';
 import type {AppStore} from '../../store/store.ts';
@@ -80,6 +82,32 @@ describe('PatternActions', () => {
       ]).toMatchObject([beatCount, start]);
     },
   );
+
+  it('greys out Save as pattern while the marked beat holds a triplet, and says why', () => {
+    const store: AppStore = renderActions();
+    dispatch(
+      store,
+      splitInserted({
+        piece: {key: 38, bar: 1, position: 4, columnCount: 4},
+        noteCount: 3,
+        dynamic: Dynamic.Normal,
+      }),
+    );
+    dispatch(store, beatsMarked({from: 5, to: 5}));
+    const {disabled: isDisabledWithTriplet, title}: HTMLButtonElement =
+      button('Save as pattern');
+    dispatch(store, beatsMarked({from: 6, to: 6}));
+
+    expect([
+      isDisabledWithTriplet,
+      title,
+      button('Save as pattern').disabled,
+    ]).toStrictEqual([
+      true,
+      'Triplets and quintuplets cannot be saved as a pattern yet',
+      false,
+    ]);
+  });
 
   it('unlinks the selected block, and only then', async () => {
     const store: AppStore = renderActions();

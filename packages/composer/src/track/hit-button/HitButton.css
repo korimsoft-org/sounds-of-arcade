@@ -2,7 +2,8 @@
   display: flex;
   align-items: flex-end;
   box-sizing: border-box;
-  width: var(--cell-size);
+  /* cells-wide.ts sets --column-width. */
+  width: var(--column-width);
   height: var(--cell-size);
   padding: var(--space-3xs);
   border-style: solid;

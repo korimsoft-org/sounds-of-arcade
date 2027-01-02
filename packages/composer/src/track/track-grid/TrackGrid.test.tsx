@@ -15,6 +15,7 @@ import {aSongStore} from '../../fixtures/a-song-store.ts';
 import {sliceStateOf} from '../../store/slice-state.ts';
 import {patternPicked} from '../../patterns/placementSlice.ts';
 import {type AppStore, createAppStore} from '../../store/store.ts';
+import ZoomChoice from '../../zoom/zoom-choice/ZoomChoice.tsx';
 import TrackGrid from './TrackGrid.tsx';
 
 let store: AppStore;
@@ -33,7 +34,7 @@ function renderGrid(): HTMLElement {
 
 function barNames(): (string | null)[] {
   return screen
-    .getAllByRole('group')
+    .getAllByRole('group', {name: /^Bar /})
     .map((bar: HTMLElement) => bar.getAttribute('aria-label'));
 }
 
@@ -166,5 +167,59 @@ describe('TrackGrid', () => {
       ['Bar 1', 'Bar 2', 'Bar 3'],
       ['Bar 10', 'Bar 11', 'Bar 12', 'Bar 13'],
     ]);
+  });
+
+  it('widens its columns with the zoom and draws only the bars then in view', async () => {
+    let rowWidth: number = 2000;
+    jest
+      .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
+      .mockImplementation(() => rowWidth);
+    jest.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(150);
+    store.dispatch(barCountSet(20));
+    const {container} = renderWithPlayer(
+      <>
+        <ZoomChoice />
+        <TrackGrid lines={[{key: 36, name: 'Kick'}]} />
+      </>,
+      store,
+    );
+    const barsOnOpening: (string | null)[] = barNames();
+
+    rowWidth = 4000;
+    await userEvent.click(screen.getByLabelText('2×'));
+
+    expect([
+      container
+        .querySelector<HTMLElement>('.track-grid')
+        ?.style.getPropertyValue('--column-width'),
+      barsOnOpening,
+      barNames(),
+    ]).toStrictEqual([
+      'calc(2 * var(--cell-size))',
+      ['Bar 1', 'Bar 2', 'Bar 3'],
+      ['Bar 1', 'Bar 2'],
+    ]);
+  });
+
+  it('scrolls to a beat marked by the arrow keys in a bar wider than the view: beat 4 of a 1600 pixel bar in a 700 pixel view', async () => {
+    store = aSongStore({
+      timeSignature: {numerator: 4, denominator: BeatUnit.Quarter},
+      bars: 1,
+    });
+    const scroller: Element = renderGrid().querySelector(
+      '.virtual-row',
+    ) as Element;
+    jest
+      .spyOn(Element.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: Element): DOMRect {
+        return this === scroller
+          ? new DOMRect(0, 0, 700, 10)
+          : new DOMRect(-scroller.scrollLeft, 0, 1600, 10);
+      });
+    screen.getByRole('button', {name: 'Mark beats in bar 1'}).focus();
+
+    await userEvent.keyboard('{Enter}{ArrowRight>3/}');
+
+    expect(scroller.scrollLeft).toBe(900);
   });
 });

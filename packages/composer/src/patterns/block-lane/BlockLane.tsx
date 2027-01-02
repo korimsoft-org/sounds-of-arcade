@@ -17,6 +17,7 @@ import {
   columnPointedAt,
 } from '../placementSlice.ts';
 import {selectMarkedColumns, selectPickedPattern} from '../selectors.ts';
+import {scrollBeatIntoView} from './scroll-beat-into-view.ts';
 import './BlockLane.css';
 
 type BlockLaneProps = {
@@ -142,6 +143,7 @@ function BlockLane(props: BlockLaneProps) {
     if (event.currentTarget.matches(':focus-visible')) {
       dispatch(columnPointedAt({bar, position: 0}));
       scrollWholeBarIntoView(event.currentTarget);
+      scrollBeatIntoView(event.currentTarget, {beatInBar: 0, beatsPerBar});
     }
   }
 
@@ -156,6 +158,7 @@ function BlockLane(props: BlockLaneProps) {
 
     if (markInThisBar === null) {
       markBeats(firstBeat, firstBeat);
+      scrollBeatIntoView(event.currentTarget, {beatInBar: 0, beatsPerBar});
       return;
     }
 
@@ -169,6 +172,10 @@ function BlockLane(props: BlockLaneProps) {
     if (nextLane !== null) {
       dispatch(beatsMarked(nextMark));
       nextLane.focus();
+      scrollBeatIntoView(nextLane, {
+        beatInBar: nextMark.to % beatsPerBar,
+        beatsPerBar,
+      });
       return;
     }
 

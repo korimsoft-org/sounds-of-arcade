@@ -63,8 +63,8 @@ describe('PlacementPreview', () => {
       preview()?.style.width,
       preview()?.className,
     ]).toStrictEqual([
-      'calc(20 * var(--cell-size))',
-      'calc(8 * var(--cell-size))',
+      'calc(20 * var(--column-width))',
+      'calc(8 * var(--column-width))',
       'placement-preview',
     ]);
   });

@@ -14,7 +14,9 @@ import {
 import {useAppDispatch, useAppSelector} from '../../store/hooks.ts';
 import type {AppDispatch} from '../../store/store.ts';
 import Bar from '../bar/Bar.tsx';
-import {cellsWide} from '../cells-wide.ts';
+import {cellsWide, columnWidthStyle} from '../cells-wide.ts';
+import {selectZoom} from '../../zoom/selectors.ts';
+import type {Zoom} from '../../zoom/zoom.ts';
 import LineName from '../line-name/LineName.tsx';
 import type {TrackLine} from '../track.ts';
 import './TrackGrid.css';
@@ -27,6 +29,7 @@ function TrackGrid(props: TrackGridProps) {
   const barCount: number = useAppSelector(selectBarCount);
   const columnsPerBar: number = useAppSelector(selectColumnsPerBar);
   const columnsPerBeat: number = useAppSelector(selectColumnsPerBeat);
+  const zoom: Zoom = useAppSelector(selectZoom);
   const scroller = useRef<HTMLDivElement>(null);
 
   const dispatch: AppDispatch = useAppDispatch();
@@ -36,7 +39,7 @@ function TrackGrid(props: TrackGridProps) {
   }
 
   return (
-    <div className="track-grid">
+    <div className="track-grid" style={columnWidthStyle(zoom)}>
       <div className="line-names">
         {props.lines.map((line: TrackLine) => (
           <LineName key={line.key} line={line} />
@@ -47,6 +50,7 @@ function TrackGrid(props: TrackGridProps) {
           scroller={scroller}
           itemCount={barCount}
           itemWidth={cellsWide(columnsPerBar)}
+          zoom={zoom}
           renderItem={(bar: number) => (
             <Bar
               bar={bar}

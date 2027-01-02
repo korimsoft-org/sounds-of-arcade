@@ -7,11 +7,12 @@ let rowWidth: number;
 let viewWidth: number;
 let scroller: RefObject<HTMLDivElement | null>;
 
-function aRow(itemCount: number, itemWidth: string) {
+function aRow(itemCount: number, itemWidth: string, zoom?: number) {
   return (
     <VirtualRow
       itemCount={itemCount}
       itemWidth={itemWidth}
+      zoom={zoom}
       renderItem={(index: number) => <p>{`Item ${index}`}</p>}
       scroller={scroller}
     />
@@ -117,5 +118,36 @@ describe('VirtualRow', () => {
     rerender(aRow(3, '100px'));
 
     expect(drawnItems()).toStrictEqual(['Item 0', 'Item 1', 'Item 2']);
+  });
+
+  it('keeps the item at the left edge there when it is zoomed in, and draws the items around it', () => {
+    rowWidth = 2000;
+    viewWidth = 150;
+    const {container, rerender} = render(aRow(20, 'var(--width)', 1));
+    fireEvent.scroll(container.firstElementChild as Element, {
+      target: {scrollLeft: 1000},
+    });
+
+    rowWidth = 4000;
+    rerender(aRow(20, 'var(--width)', 2));
+
+    expect([scroller.current?.scrollLeft, drawnItems()]).toStrictEqual([
+      2000,
+      ['Item 9', 'Item 10', 'Item 11'],
+    ]);
+  });
+
+  it('keeps its place when zoomed out, though the browser first scrolls the narrower row back', () => {
+    rowWidth = 8000;
+    viewWidth = 150;
+    const {container, rerender} = render(aRow(20, 'var(--width)', 4));
+    const scrollElement: Element = container.firstElementChild as Element;
+    fireEvent.scroll(scrollElement, {target: {scrollLeft: 4000}});
+
+    rowWidth = 2000;
+    scrollElement.scrollLeft = 1850;
+    rerender(aRow(20, 'var(--width)', 1));
+
+    expect(scrollElement.scrollLeft).toBe(1000);
   });
 });

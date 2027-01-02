@@ -10,7 +10,7 @@ import {sliceStateOf} from './slice-state.ts';
 import {type AppStore, createAppStore} from './store.ts';
 
 describe('createAppStore', () => {
-  it('opens with an empty song of 2 bars in 4/4 at 120 beats per minute, the starter patterns, normal hits picked, the song looping from its first bar and nothing to undo', () => {
+  it('opens with an empty song of 2 bars in 4/4 at 120 beats per minute, the starter patterns, normal hits picked, no zoom, the song looping from its first bar and nothing to undo', () => {
     const store: AppStore = createAppStore();
 
     expect(store.getState()).toStrictEqual({
@@ -28,6 +28,7 @@ describe('createAppStore', () => {
         openEdit: null,
       },
       dynamic: 'normal',
+      zoom: 1,
       placement: {
         pickedPatternId: null,
         isDragging: false,

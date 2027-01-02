@@ -76,8 +76,8 @@ describe('PatternBlock', () => {
       ]),
     ).toStrictEqual([
       [
-        'calc(16 * var(--cell-size))',
-        'calc(32 * var(--cell-size))',
+        'calc(16 * var(--column-width))',
+        'calc(32 * var(--column-width))',
         'pattern-block pattern-tint-sun',
       ],
     ]);
@@ -94,7 +94,7 @@ describe('PatternBlock', () => {
         piece.style.width,
       ]),
     ).toStrictEqual([
-      ['calc(20 * var(--cell-size))', 'calc(32 * var(--cell-size))'],
+      ['calc(20 * var(--column-width))', 'calc(32 * var(--column-width))'],
     ]);
   });
 
@@ -264,7 +264,7 @@ describe('PatternBlock', () => {
 
       expect(
         grid.querySelector<HTMLElement>('.placement-preview')?.style.left,
-      ).toBe('calc(20 * var(--cell-size))');
+      ).toBe('calc(20 * var(--column-width))');
       expect(document.querySelector('.pattern-drag-label')?.textContent).toBe(
         'Verse',
       );

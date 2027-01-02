@@ -1,0 +1,3 @@
+.choices label:has(input:disabled) {
+  opacity: var(--opacity-disabled);
+}

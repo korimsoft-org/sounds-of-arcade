@@ -28,6 +28,7 @@ describe('createAppStore', () => {
         openEdit: null,
       },
       dynamic: 'normal',
+      splitChoice: {noteKind: 'single', length: '1-beat'},
       zoom: 1,
       placement: {
         pickedPatternId: null,

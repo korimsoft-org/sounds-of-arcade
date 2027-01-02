@@ -90,10 +90,12 @@ Example: for three quick snares in the last sixteenth of beat 1, pick Triplet an
 8. **Patterns, beats only:** the choice between beats and bars goes; the length of a pattern is a number of beats, and every pattern snaps to beats. The four starter patterns and Save as pattern count in beats too. Drag and drop then snaps to beats only as well. Done.
 9. **Patterns, move blocks:** dragging a placed block to another beat. Done.
 10. **Zoom:** 1×, 2× and 4× for the track and the pattern editor, with their blocks and the playhead. First, as the notes of a short split are too narrow to click without it. Done.
-11. **Triplets and quintuplets on the track:** the Notes and Length choices in the toolbar; inserting, editing, removing and playing them. Save as pattern is greyed out while the marked piece holds one, so none is lost silently. About 22 files without tests.
-12. **Triplets and quintuplets in patterns:** the same in the pattern editor, in playing a pattern alone, in blocks and in Unlink, and Save as pattern takes them. About 14 files without tests.
-13. **32nds:** the fourth Notes choice, on the track and in patterns. Before the song file, so its first version already holds all splits. About 6 files without tests.
-14. **Save, open and export:** the JSON song file, and the `.mid` with drums on channel 10, time signature, tempo and the loop markers `loopStart` / `loopEnd`. Checked by a save-and-reopen test and an independent MIDI parser.
+11. **Hits between columns:** the player can start a hit partway through its column, and sends the hits of a column in time order. Nothing changes for the user yet. Needs none of the steps below. About 7 files with tests.
+12. **Notes and Length choices:** the two choices and their state, tested but not in the toolbar yet. The radio buttons in `packages/ui` learn to grey out options. Needs none of the other steps, so it can be built in parallel with 11. About 14 files with tests.
+13. **Triplets and quintuplets on the track:** the two choices in the toolbar; inserting, editing, removing and playing splits. A split can hold any number of notes, so that 14 and 15 can be built in parallel. Save as pattern is greyed out while the marked piece holds one, so none is lost silently. Needs 11 and 12. About 28 files with tests; if it grows past 30, editing single notes becomes a pull request of its own.
+14. **Triplets and quintuplets in patterns:** the same in the pattern editor, in playing a pattern alone, in blocks and in Unlink, and Save as pattern takes them. Needs 13. About 26 files with tests.
+15. **32nds:** the fourth Notes choice, on the track and in patterns. Needs 13; whichever of 14 and 15 is merged last also checks 32nds in patterns. Before the song file, so its first version already holds all splits. About 10 files with tests.
+16. **Save, open and export:** the JSON song file, and the `.mid` with drums on channel 10, time signature, tempo and the loop markers `loopStart` / `loopEnd`. Checked by a save-and-reopen test and an independent MIDI parser. Needs 14 and 15.
 
 ### Not in this step
 

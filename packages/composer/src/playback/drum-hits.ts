@@ -1,3 +1,4 @@
+import {compareProperty} from 'korimsoft-tyfun';
 import type {ColumnHit} from '../track/track.ts';
 import type {DrumHit} from './drum-machine.ts';
 
@@ -16,5 +17,5 @@ export function drumHitsInTimeOrder(
       velocity,
       time: startTime + startInColumn * secondsPerColumn,
     }))
-    .sort((hit: DrumHit, otherHit: DrumHit) => hit.time - otherHit.time);
+    .sort(compareProperty('time'));
 }

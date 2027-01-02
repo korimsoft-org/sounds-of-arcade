@@ -46,7 +46,7 @@ function HitCell(props: HitCellProps) {
   );
   const pickedDynamic: Dynamic = useAppSelector(selectPickedDynamic);
   const pickedNoteKind: NoteKind = useAppSelector(selectPickedNoteKind);
-  const insertSplit: () => void = useSplitInsertion(place);
+  const insertSplit: (place: Place) => void = useSplitInsertion();
   const pickedPatternId: string | undefined = useAppSelector(
     (state: AppState) => selectPickedPattern(state)?.id,
   );
@@ -77,7 +77,7 @@ function HitCell(props: HitCellProps) {
     } else if (pickedNoteKind === NoteKind.Single) {
       toggleHit();
     } else {
-      insertSplit();
+      insertSplit(place);
     }
   }
 

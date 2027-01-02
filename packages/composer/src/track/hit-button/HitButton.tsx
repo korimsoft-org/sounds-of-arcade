@@ -1,4 +1,4 @@
-import type {KeyboardEvent, PointerEvent} from 'react';
+import type {KeyboardEvent, MouseEvent, PointerEvent} from 'react';
 import {dynamicNames, velocityLimits} from '../../dynamics/dynamic.ts';
 import type {PatternLook} from '../../patterns/pattern.ts';
 import {patternTintClass} from '../../patterns/pattern-tint.ts';
@@ -24,7 +24,7 @@ type HitButtonProps = {
   hit: HitSound | undefined;
   blockPattern?: PatternLook;
   canDrag?: boolean;
-  onClick: () => void;
+  onClick: (event: MouseEvent<HTMLElement>) => void;
   onVelocitySet: (velocity: number) => void;
   onPointAt?: () => void;
   onDoubleClick?: () => void;

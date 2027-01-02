@@ -11,6 +11,7 @@ import {
   SplitNoteKind,
   aFilledSplit,
   aSplit,
+  columnInNote,
   columnOfNote,
   isInBar,
   placesOf,
@@ -94,6 +95,27 @@ describe('columnOfNote', () => {
       ),
     ).toStrictEqual([4, 4, 5, 6, 7]);
   });
+});
+
+describe('columnInNote', () => {
+  it.each([
+    {noteIndex: 0, shareOfNote: 0.5, column: 4},
+    {noteIndex: 1, shareOfNote: 0.25, column: 4},
+    {noteIndex: 1, shareOfNote: 0.75, column: 5},
+    {noteIndex: 0, shareOfNote: -0.1, column: 4},
+    {noteIndex: 2, shareOfNote: 1, column: 5},
+  ])(
+    'gives column $column at $shareOfNote of the note at index $noteIndex of a triplet on columns 4 and 5',
+    ({noteIndex, shareOfNote, column}) => {
+      const triplet: Split = aFilledSplit(
+        {key: snare, bar: 1, position: 4, columnCount: 2},
+        3,
+        Dynamic.Normal,
+      );
+
+      expect(columnInNote(triplet, noteIndex, shareOfNote)).toBe(column);
+    },
+  );
 });
 
 describe('soundOfNote', () => {

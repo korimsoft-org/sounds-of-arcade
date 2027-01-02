@@ -55,7 +55,7 @@ Example: a song of 16 bars is built from two patterns of 4 beats, "Verse" in bar
 - **Inserting one:** drag sideways over a drum's line, and the triplet or quintuplet takes the time of the cells dragged over, from one cell to the whole bar. A short drag that stays inside one cell gives one cell. The cells light up during the drag; letting go fills all its notes with hits of the picked velocity, and Escape cancels. It can start at any cell and go on over beats, but not over a bar line.
 - **Inserting by a click:** a click without a drag, or Enter, inserts one as long as a beat, from the clicked cell. Where the bar has too few cells left, it takes the last ones of the bar. 32nds always split the one clicked cell into two.
 - **Changing its length:** drag the right edge of a triplet or quintuplet, or press Shift with the left or right arrow key on one of its notes. It keeps its start, its notes and their velocities, which spread over the new length. It stops at the bar line, at a block and at the next split of its line. One Undo takes back the whole drag.
-- **Removing one:** a click on it with the same Notes choice removes it; another choice replaces it.
+- **Removing one:** a click on it with the same Notes choice removes it; another choice removes it completely and inserts the new one from the clicked cell, or with Enter from the cell where the note starts.
 - **Editing one:** with Single picked, its notes work like any other cells: a click adds or removes a hit, a drag or the arrow keys set its velocity.
 - Ordinary hits under a split are hidden, and return when it is removed. One Undo takes back an insertion, and brings back a split it replaced.
 - **Emptying one:** a split whose last hit is removed disappears.

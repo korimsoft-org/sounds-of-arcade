@@ -1,5 +1,4 @@
 import {flushSync} from 'react-dom';
-import {haveSameValues} from 'sounds-of-arcade-ui';
 import {type Dynamic, dynamicVelocities} from '../dynamics/dynamic.ts';
 import {selectPickedDynamic} from '../dynamics/selectors.ts';
 import type {Player} from '../playback/player.ts';
@@ -9,7 +8,11 @@ import {useAppDispatch, useAppSelector} from '../store/hooks.ts';
 import type {AppDispatch, AppState} from '../store/store.ts';
 import type {Place} from '../track/track.ts';
 import {NoteKind, noteCounts} from './note-kind.ts';
-import {selectPickedNoteKind, selectSplitPieceAt} from './selectors.ts';
+import {
+  type SplitPieceFinder,
+  selectPickedNoteKind,
+  selectSplitPieceFinder,
+} from './selectors.ts';
 import type {LinePiece} from './split.ts';
 
 // The edit can take the focused cell off the page, and the focus with it.
@@ -24,20 +27,20 @@ export function keepFocusInLine(position: number, edit: () => void): void {
   }
 }
 
-export function useSplitInsertion(place: Place): () => void {
+export function useSplitInsertion(): (place: Place) => void {
   const pickedNoteKind: NoteKind = useAppSelector(selectPickedNoteKind);
   const pickedDynamic: Dynamic = useAppSelector(selectPickedDynamic);
-  const piece: LinePiece | undefined = useAppSelector(
+  const findSplitPiece: SplitPieceFinder | undefined = useAppSelector(
     (state: AppState) =>
       selectPickedNoteKind(state) === NoteKind.Single
         ? undefined
-        : selectSplitPieceAt(state, place),
-    haveSameValues,
+        : selectSplitPieceFinder(state),
   );
   const dispatch: AppDispatch = useAppDispatch();
   const player: Player = usePlayer();
 
-  function insertSplit(): void {
+  function insertSplit(place: Place): void {
+    const piece: LinePiece | undefined = findSplitPiece?.(place);
     if (piece === undefined) {
       return;
     }

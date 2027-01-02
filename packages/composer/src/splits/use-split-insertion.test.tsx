@@ -1,4 +1,4 @@
-import {beforeEach, describe, expect, it} from '@jest/globals';
+import {describe, expect, it} from '@jest/globals';
 import {act} from '@testing-library/react';
 import {userEvent} from '@testing-library/user-event';
 import {Dynamic} from '../dynamics/dynamic.ts';
@@ -11,14 +11,16 @@ import {fakeScrollIntoView} from '../fixtures/fake-scroll-into-view.ts';
 import {getCell, getNote} from '../fixtures/hit-cells.ts';
 import {renderWithPlayer} from '../fixtures/render-with-player.tsx';
 import {patternPicked} from '../patterns/placementSlice.ts';
-import {blockPlaced, denominatorPicked} from '../song/songSlice.ts';
-import {BeatUnit} from '../song/time-signature.ts';
+import {blockPlaced} from '../song/songSlice.ts';
+import {BeatUnit, type TimeSignature} from '../song/time-signature.ts';
 import {sliceStateOf} from '../store/slice-state.ts';
 import type {AppStore} from '../store/store.ts';
 import Bar from '../track/bar/Bar.tsx';
 import {NoteKind} from './note-kind.ts';
 import {SplitLength} from './split-length.ts';
 import {noteKindPicked, splitLengthPicked} from './splitChoiceSlice.ts';
+
+const fourFour: TimeSignature = {numerator: 4, denominator: BeatUnit.Quarter};
 
 let store: AppStore;
 let output: FakeAudioOutput;
@@ -34,40 +36,48 @@ async function pressEnterOn(cell: HTMLElement): Promise<void> {
   await userEvent.keyboard('{Enter}');
 }
 
+function dispatch(...actions: Parameters<AppStore['dispatch']>[0][]): void {
+  act(() => {
+    actions.forEach((action: Parameters<AppStore['dispatch']>[0]) =>
+      store.dispatch(action),
+    );
+  });
+}
+
+function renderSnareBar(): void {
+  store = aSongStore({
+    timeSignature: fourFour,
+    bars: 1,
+    drumPatterns: sliceStateOf([
+      aPattern({id: 'fill', beatCount: 1, timeSignature: fourFour}),
+    ]),
+  });
+  output = renderWithPlayer(
+    <Bar
+      bar={0}
+      lines={[{key: 38, name: 'Snare'}]}
+      columnsPerBar={16}
+      columnsPerBeat={4}
+    />,
+    store,
+  ).output;
+}
+
+function pickTripletOfOneBeat(): void {
+  dispatch(
+    noteKindPicked(NoteKind.Triplet),
+    splitLengthPicked(SplitLength.OneBeat),
+  );
+}
+
 describe('useSplitInsertion', () => {
   fakeScrollIntoView();
 
-  beforeEach(() => {
-    store = aSongStore({
-      timeSignature: {numerator: 8, denominator: BeatUnit.Eighth},
-      bars: 1,
-      drumPatterns: sliceStateOf([
-        aPattern({
-          id: 'fill',
-          beatCount: 1,
-          timeSignature: {numerator: 8, denominator: BeatUnit.Eighth},
-        }),
-      ]),
-    });
-    store.dispatch(
-      blockPlaced({patternId: 'fill', column: {bar: 0, position: 2}}),
-    );
-    store.dispatch(denominatorPicked(BeatUnit.Quarter));
-    store.dispatch(noteKindPicked(NoteKind.Triplet));
-    store.dispatch(splitLengthPicked(SplitLength.OneBeat));
-    store.dispatch(dynamicPicked(Dynamic.Accent));
-    output = renderWithPlayer(
-      <Bar
-        bar={0}
-        lines={[{key: 38, name: 'Snare'}]}
-        columnsPerBar={32}
-        columnsPerBeat={4}
-      />,
-      store,
-    ).output;
-  });
-
   it('plays the drum once for an inserted split', async () => {
+    renderSnareBar();
+    pickTripletOfOneBeat();
+    dispatch(dynamicPicked(Dynamic.Accent));
+
     await userEvent.click(getCell('Snare', 1, 7));
 
     expect([
@@ -77,12 +87,19 @@ describe('useSplitInsertion', () => {
   });
 
   it('neither inserts nor plays a split that a block covers in part', async () => {
-    await userEvent.click(getCell('Snare', 1, 1));
+    renderSnareBar();
+    pickTripletOfOneBeat();
+    dispatch(blockPlaced({patternId: 'fill', column: {bar: 0, position: 4}}));
+
+    await userEvent.click(getCell('Snare', 1, 3));
 
     expect([splitIds(), output.notes]).toStrictEqual([[], []]);
   });
 
   it('keeps the focus of the keyboard in the line: on the first note of an inserted split, and on the cell where a removed one was', async () => {
+    renderSnareBar();
+    pickTripletOfOneBeat();
+
     await pressEnterOn(getCell('Snare', 1, 7));
     const isFirstNoteFocused: boolean =
       document.activeElement === getNote('Snare', 1, 7, 1);
@@ -96,10 +113,11 @@ describe('useSplitInsertion', () => {
   });
 
   it('keeps the focus in the line when Enter removes the last hit of a triplet note by note', async () => {
+    renderSnareBar();
+    pickTripletOfOneBeat();
+    dispatch(dynamicPicked(Dynamic.Normal));
     await userEvent.click(getCell('Snare', 1, 7));
-    act(() => {
-      store.dispatch(noteKindPicked(NoteKind.Single));
-    });
+    dispatch(noteKindPicked(NoteKind.Single));
 
     await pressEnterOn(getNote('Snare', 1, 7, 1));
     await pressEnterOn(getNote('Snare', 1, 7, 2));
@@ -115,11 +133,10 @@ describe('useSplitInsertion', () => {
   });
 
   it('keeps the focus in the line when a picked pattern replaces the triplet', async () => {
-    store.dispatch(denominatorPicked(BeatUnit.Eighth));
+    renderSnareBar();
+    pickTripletOfOneBeat();
     await userEvent.click(getCell('Snare', 1, 7));
-    act(() => {
-      store.dispatch(patternPicked('fill'));
-    });
+    dispatch(patternPicked('fill'));
 
     await pressEnterOn(getNote('Snare', 1, 7, 1));
 

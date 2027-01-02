@@ -141,6 +141,17 @@ export function columnOfNote(
   return position + Math.floor((noteIndex * columnCount) / notes.length);
 }
 
+export function columnInNote(
+  {position, columnCount, notes}: Split,
+  noteIndex: number,
+  shareOfNote: number,
+): number {
+  const columnInSplit: number = Math.floor(
+    ((noteIndex + shareOfNote) * columnCount) / notes.length,
+  );
+  return position + clamp(columnInSplit, 0, columnCount - 1);
+}
+
 export function splitHitsInColumn(split: Split, position: number): ColumnHit[] {
   const {columnCount, notes}: Split = split;
   return notes.flatMap((_note: SplitNote, noteIndex: number): ColumnHit[] => {

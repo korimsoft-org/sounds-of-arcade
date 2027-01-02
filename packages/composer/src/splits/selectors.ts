@@ -1,9 +1,11 @@
+import {createSelector} from '@reduxjs/toolkit';
 import type {SelectorFn} from 'korimsoft-slizz';
 import {
   selectColumnsPerBar,
   selectColumnsPerBeat,
   selectTopBlocks,
 } from '../song/selectors.ts';
+import type {TopBlocks} from '../patterns/block.ts';
 import type {AppState} from '../store/store.ts';
 import type {Place} from '../track/track.ts';
 import type {NoteKind} from './note-kind.ts';
@@ -22,18 +24,30 @@ export function selectPickedSplitLength(
   return fittingLength(state.splitChoice.length, columnsPerBeat);
 }
 
-export function selectSplitPieceAt(
-  state: AppState,
-  place: Place,
-): LinePiece | undefined {
-  const columnsPerBar: number = selectColumnsPerBar(state);
-  const columnsPerBeat: number = selectColumnsPerBeat(state);
-  const piece: LinePiece = splitPieceAt(
-    place,
-    selectPickedSplitLength(state, columnsPerBeat),
-    {columnsPerBar, columnsPerBeat},
+export type SplitPieceFinder = (place: Place) => LinePiece | undefined;
+
+export const selectSplitPieceFinder: SelectorFn<AppState, SplitPieceFinder> =
+  createSelector(
+    [
+      (state: AppState): SplitLength =>
+        selectPickedSplitLength(state, selectColumnsPerBeat(state)),
+      selectTopBlocks,
+      selectColumnsPerBar,
+      selectColumnsPerBeat,
+    ],
+    (
+      length: SplitLength,
+      topBlocks: TopBlocks,
+      columnsPerBar: number,
+      columnsPerBeat: number,
+    ): SplitPieceFinder =>
+      (place: Place): LinePiece | undefined => {
+        const piece: LinePiece = splitPieceAt(place, length, {
+          columnsPerBar,
+          columnsPerBeat,
+        });
+        return hasRoomForSplit(piece, topBlocks, columnsPerBar)
+          ? piece
+          : undefined;
+      },
   );
-  return hasRoomForSplit(piece, selectTopBlocks(state), columnsPerBar)
-    ? piece
-    : undefined;
-}

@@ -7,9 +7,10 @@ import {sliceStateOf} from '../store/slice-state.ts';
 import {type AppState, type AppStore, createAppStore} from '../store/store.ts';
 import {NoteKind} from './note-kind.ts';
 import {
+  type SplitPieceFinder,
   selectPickedNoteKind,
   selectPickedSplitLength,
-  selectSplitPieceAt,
+  selectSplitPieceFinder,
 } from './selectors.ts';
 import {SplitLength} from './split-length.ts';
 import {splitLengthPicked} from './splitChoiceSlice.ts';
@@ -34,8 +35,8 @@ describe('selectPickedSplitLength', () => {
   });
 });
 
-describe('selectSplitPieceAt', () => {
-  it('gives the piece of the picked length, but none where a block covers a part of it', () => {
+describe('selectSplitPieceFinder', () => {
+  it('finds the piece of the picked length, but none where a block covers a part of it', () => {
     const store: AppStore = aSongStore({
       timeSignature: {numerator: 8, denominator: BeatUnit.Eighth},
       drumPatterns: sliceStateOf([
@@ -52,9 +53,13 @@ describe('selectSplitPieceAt', () => {
     store.dispatch(denominatorPicked(BeatUnit.Quarter));
     store.dispatch(splitLengthPicked(SplitLength.OneBeat));
 
+    const findSplitPiece: SplitPieceFinder = selectSplitPieceFinder(
+      store.getState(),
+    );
+
     expect([
-      selectSplitPieceAt(store.getState(), {key: 38, bar: 0, position: 0}),
-      selectSplitPieceAt(store.getState(), {key: 38, bar: 0, position: 5}),
+      findSplitPiece({key: 38, bar: 0, position: 0}),
+      findSplitPiece({key: 38, bar: 0, position: 5}),
     ]).toStrictEqual([
       undefined,
       {key: 38, bar: 0, position: 5, columnCount: 4},

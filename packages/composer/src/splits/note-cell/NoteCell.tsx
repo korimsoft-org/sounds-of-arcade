@@ -1,3 +1,5 @@
+import {inverseLinearInterpolation} from 'korimsoft-korimath';
+import type {MouseEvent} from 'react';
 import type {Dynamic} from '../../dynamics/dynamic.ts';
 import {selectPickedDynamic} from '../../dynamics/selectors.ts';
 import {columnPointedAt} from '../../patterns/placementSlice.ts';
@@ -15,13 +17,14 @@ import type {AppDispatch, AppState} from '../../store/store.ts';
 import HitButton from '../../track/hit-button/HitButton.tsx';
 import {
   type HitSound,
+  type Place,
   type SongColumn,
   type TrackLine,
   soundAfterToggle,
 } from '../../track/track.ts';
 import {NoteKind, noteCounts} from '../note-kind.ts';
 import {selectPickedNoteKind} from '../selectors.ts';
-import {type Split, columnOfNote, soundOfNote} from '../split.ts';
+import {type Split, columnInNote, columnOfNote, soundOfNote} from '../split.ts';
 import {keepFocusInLine, useSplitInsertion} from '../use-split-insertion.ts';
 
 type NoteCellProps = {
@@ -44,7 +47,7 @@ function NoteCell(props: NoteCellProps) {
   const pickedPatternId: string | undefined = useAppSelector(
     (state: AppState) => selectPickedPattern(state)?.id,
   );
-  const insertSplit: () => void = useSplitInsertion(split);
+  const insertSplit: (place: Place) => void = useSplitInsertion();
   const dispatch: AppDispatch = useAppDispatch();
   const player: Player = usePlayer();
 
@@ -69,7 +72,21 @@ function NoteCell(props: NoteCellProps) {
     }
   }
 
-  function clickNote(): void {
+  function clickedColumn(event: MouseEvent<HTMLElement>): number {
+    const isClickByKeyboard: boolean = event.detail === 0;
+    if (isClickByKeyboard) {
+      return noteColumn.position;
+    }
+
+    const {left, right}: DOMRect = event.currentTarget.getBoundingClientRect();
+    return columnInNote(
+      split,
+      noteIndex,
+      inverseLinearInterpolation({lower: left, upper: right}, event.clientX),
+    );
+  }
+
+  function clickNote(event: MouseEvent<HTMLElement>): void {
     if (pickedPatternId !== undefined) {
       keepFocusInLine(noteColumn.position, () =>
         dispatch(blockPlaced({patternId: pickedPatternId, column: noteColumn})),
@@ -79,7 +96,11 @@ function NoteCell(props: NoteCellProps) {
     } else if (noteCounts[pickedNoteKind] === split.notes.length) {
       keepFocusInLine(split.position, () => dispatch(splitRemoved(split.id)));
     } else {
-      insertSplit();
+      insertSplit({
+        key: split.key,
+        bar: split.bar,
+        position: clickedColumn(event),
+      });
     }
   }
 
